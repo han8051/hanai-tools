@@ -737,6 +737,7 @@ root.BooksCore = C;
 'use strict';
 const $ = id => document.getElementById(id);
 const el = Moa.el, esc = Moa.esc, C = window.BooksCore;
+const APP_VER = '2026-12-04c';
 const PLUS = (document.querySelector('meta[name="hanai-edition"]') || {}).content === 'plus' || /\/plus\//.test(location.pathname);
 Moa.icons.sparkle = '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>';
 Moa.icons.book = '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M8 7h8M8 11h6"/>';
@@ -797,7 +798,34 @@ const GH = {
     return r;
   },
   path(name){ const c = ghCfg(); return (c.dir ? c.dir.replace(/^\/+|\/+$/g, '') + '/' : '') + name; },
+  // 토큰 없이 공개 저장소를 볼 때는 GitHub API 시간당 60번 제한(폰 데이터망은 여러 사람이 한 주소를 나눠 써서 금방 참)을 피해 다른 길로 읽음
+  async rawRead(path){
+    const c = ghCfg();
+    const urls = [];
+    if (ghDefaultRepo && c.repo === ghDefaultRepo && c.branch === 'main') urls.push(location.pathname.replace(/^(\/[^/]+\/).*$/, '$1') + encPath(path) + '?t=' + Date.now());   // 웹판: 같은 사이트의 파일
+    urls.push('https://raw.githubusercontent.com/' + c.repo + '/' + encodeURIComponent(c.branch) + '/' + encPath(path) + '?t=' + Date.now());
+    let miss = 0;
+    for (const u of urls){
+      try { const r = await fetch(u, {cache:'no-store'}); if (r.ok) return await r.text(); if (r.status === 404) miss++; } catch(e){}
+    }
+    return miss === urls.length ? null : undefined;   // 모두 404면 '없음', 연결 실패면 API로
+  },
+  async cdnList(){
+    const c = ghCfg(), dir = c.dir.replace(/^\/+|\/+$/g, '');
+    const r = await fetch('https://data.jsdelivr.com/v1/packages/gh/' + c.repo + '@' + encodeURIComponent(c.branch) + '?structure=flat', {cache:'no-store'});
+    if (!r.ok) throw new Error('jsDelivr ' + r.status);
+    const j = await r.json();
+    const pre = '/' + (dir ? dir + '/' : '');
+    return (j.files || []).filter(f => f.name.startsWith(pre) && !f.name.slice(pre.length).includes('/')).map(f => ({name:f.name.slice(pre.length), size:f.size}));
+  },
   async list(){
+    try { return await this.apiList(); }
+    catch(e){
+      if (ghTok()) throw e;
+      try { const l = await this.cdnList(); status('GitHub 직접 조회가 막혀 jsDelivr로 목록을 받았습니다 (최근에 올린 파일은 늦게 보일 수 있음)'); return l; } catch(e2){ throw e; }
+    }
+  },
+  async apiList(){
     const c = ghCfg();
     const r = await this.api('/contents/' + encPath(c.dir.replace(/^\/+|\/+$/g, '')) + '?ref=' + encodeURIComponent(c.branch), {allow404:true});
     if (!r) return [];
@@ -805,6 +833,7 @@ const GH = {
   },
   async read(name){
     const c = ghCfg();
+    if (!ghTok()){ const t = await this.rawRead(this.path(name)); if (t !== undefined) return t; }
     const r = await this.api('/contents/' + encPath(this.path(name)) + '?ref=' + encodeURIComponent(c.branch), {headers:{Accept:'application/vnd.github.raw+json'}, allow404:true});
     return r ? await r.text() : null;
   },
@@ -1720,7 +1749,7 @@ function aiDialog(){
 
 /* 도움말 */
 function helpDialog(){
-  Moa.modal({title:'HANAI Books 도움말', width:700, body:el('div', {class:'b-help', html:`
+  Moa.modal({title:'HANAI Books 도움말 (버전 ' + APP_VER + ')', width:700, body:el('div', {class:'b-help', html:`
 <p><b>HANAI Books</b>는 글자가 들어 있는 PDF 책(또는 TXT)을 열어, 읽지 않고도 내용을 알 수 있게 정리해 주는 프로그램입니다. 파일은 인터넷으로 보내지 않고 이 기기 안에서 정리합니다.</p>
 <h3>정리 노트에 들어가는 것</h3>
 <ul><li><b>세 줄 요약 · 한눈에 보기</b>: 책 전체에서 가장 중심이 되는 문장</li><li><b>핵심 키워드</b>: 책에 자주, 고르게 나오는 낱말 (누르면 찾기)</li><li><b>장별 정리</b>: 장마다 핵심 문장·키워드, 내 메모, 「다 봄」 표시</li><li><b>용어 정리</b>: 책에서 「~란 ~이다」처럼 뜻을 풀어 쓴 문장</li><li><b>기억할 문장 · 숫자로 보는 책</b></li></ul>
@@ -1768,7 +1797,7 @@ document.addEventListener('keydown', e => {
 });
 window.addEventListener('beforeunload', () => { if (cur){ clearTimeout(saveT); saveRec(cur.rec, {touch:false, quiet:true}); } });
 
-$('homeHint').innerHTML = '· 정리는 이 기기 브라우저에 자동 저장됩니다. 다른 기기에서도 보려면 위쪽 <b>「저장 위치」</b>에서 GitHub나 동기화 폴더를 설정하고, 책을 연 뒤 <b>「저장」</b>을 누르세요.<br>· 지금은 <b>자동 추출 정리</b>(원문 핵심 문장 고르기)입니다. AI가 새로 써 주는 정리는 Plus판에 추가될 예정입니다.';
+$('homeHint').innerHTML = '· 정리는 이 기기 브라우저에 자동 저장됩니다. 다른 기기에서도 보려면 위쪽 <b>「저장 위치」</b>에서 GitHub나 동기화 폴더를 설정하고, 책을 연 뒤 <b>「저장」</b>을 누르세요.<br>· 지금은 <b>자동 추출 정리</b>(원문 핵심 문장 고르기)입니다. AI가 새로 써 주는 정리는 Plus판에 추가될 예정입니다.<br><span style="opacity:.7">· 버전 ' + APP_VER + '</span>';
 (async () => {
   try { const h = await db.get('kv', 'dir'); if (h){ dirHandle = h; await FD.perm(false); } } catch(e){}
   updateSyncBadge();
