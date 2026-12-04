@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%237c8cff%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2219%22 font-family=%22Arial%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22white%22%3EH%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hanai-edition" content="plus">
+<title>HANAI Books Plus - HANAI Tools 책 정리</title>
+<link rel="stylesheet" href="../lib/moa.css">
+<style>
+/* HANAI Books — PDF 책을 읽지 않아도 될 만큼 정리 */
+.moa-title .sp{flex:1}
+.moa-title .btn svg,.b-ic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.moa-title .ed{font-size:10px;padding:1px 6px;border-radius:9px;background:var(--accent);color:var(--accentText);font-weight:700}
+.b-view{flex:1;min-height:0;display:flex;flex-direction:column}
+/* 책장 */
+.b-home{overflow:auto}
+.b-homein{max-width:1100px;margin:0 auto;padding:18px 18px 40px}
+.b-hbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.b-hbar input[type=search]{flex:1;min-width:160px;padding:7px 10px}
+.b-tabs{display:flex;gap:6px;margin:4px 0 14px;flex-wrap:wrap}
+.b-tab{padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--dim)}
+.b-tab.on{background:var(--accent);border-color:var(--accent);color:var(--accentText);font-weight:700}
+.b-tab .n{opacity:.75;margin-left:4px;font-size:11px}
+.b-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:14px}
+.b-card{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;cursor:pointer;transition:transform .12s,border-color .12s}
+.b-card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.b-cover{height:150px;background:var(--panel2);display:grid;place-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+.b-cover img{width:100%;height:100%;object-fit:cover;object-position:top}
+.b-cover .ph{font-size:15px;font-weight:700;padding:14px;text-align:center;color:var(--dim);line-height:1.5}
+.b-cinfo{padding:9px 11px 11px;display:flex;flex-direction:column;gap:3px}
+.b-cinfo b{font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.b-cinfo span{font-size:11.5px;color:var(--dim)}
+.b-badge{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:9px;border:1px solid var(--line);margin-right:4px;color:var(--dim)}
+.b-badge.ok{color:var(--ok);border-color:var(--ok)}.b-badge.warn{color:var(--warn);border-color:var(--warn)}.b-badge.acc{color:var(--accent);border-color:var(--accent)}
+.b-more{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:8px;border:0;background:color-mix(in srgb,var(--bg2) 80%,transparent);color:var(--text);font-size:16px;line-height:1}
+.b-drop{border:2px dashed var(--line);border-radius:14px;padding:34px 18px;text-align:center;color:var(--dim);line-height:1.8;margin-top:6px}
+.b-drop b{color:var(--text);font-size:16px}
+.b-note-hint{color:var(--dim);font-size:12px;margin-top:16px;line-height:1.7}
+/* 책 보기 */
+.b-main{flex:1;min-height:0;display:flex;position:relative}
+.b-toc{width:250px;flex:none;border-right:1px solid var(--line);background:var(--bg2);overflow:auto;padding:10px 6px 30px}
+.b-toc a{display:flex;gap:6px;align-items:baseline;padding:5px 9px;border-radius:7px;color:var(--text);text-decoration:none;font-size:12.5px;line-height:1.4}
+.b-toc a:hover{background:var(--hover)}
+.b-toc a.on{background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent);font-weight:700}
+.b-toc a.ex{opacity:.45}
+.b-toc a .n{color:var(--dim);font-size:11px;min-width:16px}
+.b-toc a.lv1{padding-left:22px;font-size:12px}
+.b-toc a .rd{margin-left:auto;color:var(--ok);font-size:11px}
+.b-toc .grp{font-size:11px;color:var(--dim);padding:10px 9px 3px;letter-spacing:.03em}
+.b-note{flex:1;min-width:0;overflow:auto;scroll-behavior:smooth}
+.b-notein{max-width:860px;margin:0 auto;padding:22px 26px 80px;font-size:14.5px;line-height:1.75}
+.b-head h1{font-size:24px;margin:0 0 4px;line-height:1.35}
+.b-head .by{color:var(--dim);margin-bottom:10px}
+.b-stats{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.b-stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:12px;color:var(--dim)}
+.b-stat b{display:block;color:var(--text);font-size:15px}
+.b-sec{margin-top:30px;scroll-margin-top:10px}
+.b-sec>h2{font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.4}
+.b-sec>h2 .no{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:8px;background:var(--accent);color:var(--accentText);font-size:13px}
+.b-sec>h2 small{font-size:12px;color:var(--dim);font-weight:400}
+.b-sec>h2 .sp{flex:1}
+.b-three{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--panel)),var(--panel));border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 12px}
+.b-three ol{margin:4px 0 0;padding-left:22px}
+.b-three li{margin:4px 0}
+.b-kws{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.b-kw{padding:2px 10px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px;cursor:pointer}
+.b-kw:hover{border-color:var(--accent)}
+.b-kw i{font-style:normal;color:var(--dim);font-size:11px;margin-left:3px}
+ul.b-ss{list-style:none;margin:0;padding:0}
+ul.b-ss li{position:relative;padding:6px 64px 6px 18px;border-radius:8px}
+ul.b-ss li::before{content:'';position:absolute;left:5px;top:16px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+ul.b-ss li:hover{background:var(--panel)}
+ul.b-ss li.pin::before{background:var(--warn);width:8px;height:8px;left:4px;top:15px}
+ul.b-ss li .tx{cursor:pointer}
+ul.b-ss li .pg{color:var(--dim);font-size:11px;margin-left:6px;cursor:pointer;white-space:nowrap}
+ul.b-ss li .pg:hover{color:var(--accent)}
+ul.b-ss li .act{position:absolute;right:4px;top:4px;display:none;gap:2px}
+ul.b-ss li:hover .act{display:flex}
+ul.b-ss .act button{width:28px;height:26px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);font-size:13px;padding:0}
+ul.b-ss .act button.on{color:var(--warn)}
+.b-term{display:grid;grid-template-columns:130px 1fr;gap:4px 14px;padding:7px 10px;border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.b-term b{color:var(--accent)}
+.b-term .tx{cursor:pointer}
+.b-quote{border-left:3px solid var(--accent2);padding:6px 12px;margin:8px 0;background:var(--panel);border-radius:0 8px 8px 0;cursor:pointer}
+.b-quote .pg{color:var(--dim);font-size:11px;margin-left:6px}
+.b-chfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.b-memo{width:100%;min-height:58px;resize:vertical;margin-top:6px;line-height:1.6}
+.b-ex{color:var(--dim);font-size:13px;padding:8px 12px;border:1px dashed var(--line);border-radius:8px}
+.b-auto{font-size:12px;color:var(--dim);margin:2px 0 0}
+.b-seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0 6px;align-self:center;flex:none}
+.b-seg button{border:0;background:var(--panel2);padding:6px 11px;font-size:12px;color:var(--text)}
+.b-seg button.on{background:var(--accent);color:var(--accentText);font-weight:700}
+mark{background:color-mix(in srgb,var(--warn) 45%,transparent);color:inherit;border-radius:3px}
+/* 원문 */
+.b-src{width:min(520px,46%);flex:none;border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column}
+.b-src header{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);font-weight:700}
+.b-src header .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b-srcbody{flex:1;overflow:auto;padding:14px 18px 60px;font-size:14px;line-height:1.85}
+.b-srcbody p{margin:0 0 10px;text-indent:.6em}
+.b-srcbody .pno{display:block;color:var(--dim);font-size:11px;text-align:right;margin:4px 0;border-top:1px dashed var(--line)}
+.b-srcbody span.s{cursor:pointer;border-radius:3px}
+.b-srcbody span.s:hover{background:var(--hover)}
+.b-srcbody span.pk{background:color-mix(in srgb,var(--accent) 20%,transparent)}
+.b-srcbody span.pin{background:color-mix(in srgb,var(--warn) 30%,transparent)}
+.b-srcbody span.hi{outline:2px solid var(--accent2);background:color-mix(in srgb,var(--accent2) 25%,transparent)}
+.b-srcbody span.hid{text-decoration:line-through;opacity:.6}
+.b-prog{min-width:340px}
+.b-prog .progress{margin:10px 0 6px}
+.b-list{max-height:55vh;overflow:auto}
+.b-res{padding:7px 9px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px;line-height:1.6}
+.b-res:hover{background:var(--hover)}
+.b-res small{color:var(--dim)}
+.b-form .field{grid-template-columns:120px 1fr}
+.b-form input[type=text],.b-form input[type=password]{width:100%}
+.b-help h3{margin:14px 0 6px;font-size:14px}
+.b-help p,.b-help li{line-height:1.7}
+.b-sync{font-size:11px;color:var(--dim)}
+.b-only-m{display:none!important}
+@media (max-width:760px){
+  .b-only-m{display:flex!important}
+  .b-toc{position:absolute;z-index:40;left:0;top:0;bottom:0;width:78%;max-width:300px;transform:translateX(-102%);transition:transform .2s;box-shadow:var(--shadow)}
+  .b-main.tocopen .b-toc{transform:none}
+  .b-src{position:absolute;inset:0;width:auto;z-index:45}
+  .b-notein{padding:14px 14px 70px;font-size:15px}
+  .b-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .b-cover{height:130px}
+  .moa-title .lbl{display:none}
+  .moa-title .sub{display:none}
+  .b-sync{display:none}
+  ul.b-ss li{padding-right:8px}
+  ul.b-ss li .act{position:static;display:inline-flex;margin-left:6px;vertical-align:middle}
+  .b-term{grid-template-columns:1fr}
+}
+@media (hover:none){ ul.b-ss li .act{position:static;display:inline-flex;margin-left:6px;vertical-align:middle} ul.b-ss li{padding-right:8px} }
+@media print{
+  .moa-title,.moa-toolbar,.moa-status,.b-toc,.b-src,.act,.b-chfoot,.b-noprint,.moa-toast{display:none!important}
+  html,body,.moa-app,.b-view,.b-main,.b-note{height:auto!important;overflow:visible!important;display:block!important}
+  body{background:#fff;color:#000}
+  .b-notein{max-width:none;padding:0}
+  .b-sec{break-inside:auto}
+  ul.b-ss li{padding-right:0}
+}
+</style>
+</head>
+<body>
+<div class="moa-app">
+  <div class="moa-title">
+    <div class="moa-logo">H</div>
+    <h1>HANAI Books</h1><span class="sub">책 정리</span><span class="ed hidden" id="edBadge">Plus</span>
+    <span class="sp"></span>
+    <span class="b-sync" id="syncInfo"></span>
+    <button class="btn sm" id="bSet" title="저장 위치(GitHub·폴더) 설정"><span class="b-ic" data-ic="gear"></span><span class="lbl">저장 위치</span></button>
+    <button class="btn sm" id="bSkin" title="스킨"><span class="b-ic" data-ic="palette"></span><span class="lbl">스킨</span></button>
+    <button class="btn sm" id="bHelp" title="도움말 (F1)"><span class="b-ic" data-ic="help"></span><span class="lbl">도움말</span></button>
+  </div>
+
+  <div class="b-view b-home" id="home">
+    <div class="b-homein">
+      <div class="b-hbar">
+        <button class="btn primary" id="hOpen"><span class="b-ic" data-ic="open"></span>책 열기 (PDF·TXT)</button>
+        <button class="btn" id="hImport" title=".hanaibook 정리 파일 가져오기"><span class="b-ic" data-ic="down"></span>정리 파일 가져오기</button>
+        <input type="search" id="hSearch" placeholder="책 제목·지은이·정리 내용에서 찾기 ( / )">
+        <select id="hSort" title="정렬"><option value="opened">최근에 본 순</option><option value="added">추가한 순</option><option value="title">제목 순</option></select>
+      </div>
+      <div class="b-tabs" id="hTabs"></div>
+      <div class="b-grid" id="shelf"></div>
+      <div id="shelfEmpty"></div>
+      <div class="b-note-hint" id="homeHint"></div>
+    </div>
+  </div>
+
+  <div class="b-view hidden" id="reader">
+    <div class="moa-toolbar" id="rtb"></div>
+    <div class="b-main" id="rmain">
+      <nav class="b-toc" id="toc"></nav>
+      <div class="b-note" id="note"><div class="b-notein" id="notein"></div></div>
+      <aside class="b-src hidden" id="src">
+        <header><button class="ibtn" id="srcPrev" title="앞 장 ([)">‹</button><span class="t" id="srcTitle"></span><button class="ibtn" id="srcNext" title="다음 장 (])">›</button><button class="ibtn" id="srcClose" title="닫기 (Esc)"></button></header>
+        <div class="b-srcbody" id="srcBody"></div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="moa-status"><span class="grow" id="status">준비</span><span id="status2"></span></div>
+</div>
+
+<script src="../lib/pdfjs.js"></script>
+<script src="../lib/pdfjs-worker.js"></script>
+<script src="../lib/pdfjs-data.js"></script>
+<script src="../lib/moa-common.js"></script>
+<script src="../lib/moa-pdf.js"></script>
+<script>/* books-core.js — HANAI Books 정리 엔진 (화면과 무관한 계산만: 줄 정리·장 나누기·문장 나누기·핵심 문장 고르기)
+   모든 계산은 이 기기 안에서만 하며 인터넷을 쓰지 않습니다. */
+(function(root){
+'use strict';
+const C = {};
+const HG = /[가-힣]/;
+C.norm = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f­​-‏﻿]/g, '').replace(/\s+/g, ' ').trim();
+
+/* ───────── 1. 쪽별 줄 → 정리된 흐름(flow) ─────────
+   pages: [{lines:[{t, s, g}]}]  t 글자, s 글자 크기, g 앞줄과의 세로 간격(글자 크기 배수)
+   반환: [{p, t, s, g}]  (머리글·바닥글·쪽 번호 제거) */
+C.cleanPages = function(pages){
+  const n = pages.length;
+  const key = t => t.replace(/\d+/g, '#').replace(/\s+/g, '').toLowerCase();
+  const pageNum = /^[\s\-–—·|[\]()]*(\d{1,4}|[ivxlcdm]{1,7})[\s\-–—·|[\]()]*$/i;
+  const cnt = new Map();
+  pages.forEach(pg => {
+    const L = pg.lines, seen = new Set();
+    L.forEach((l, i) => { if (i < 2 || i >= L.length - 2){ const k = key(C.norm(l.t)); if (k && k.length < 90 && !seen.has(k)){ seen.add(k); cnt.set(k, (cnt.get(k) || 0) + 1); } } });
+  });
+  // 본문 글자 크기(대략)
+  const all = []; pages.forEach(pg => pg.lines.forEach(l => all.push(l)));
+  const body = C.bodySize(all.map(l => ({t:l.t, s:l.s})));
+  const thrAll = Math.max(3, n * 0.25);
+  const firstKept = new Set();
+  const out = [];
+  pages.forEach((pg, p) => {
+    const L = pg.lines;
+    L.forEach((l, i) => {
+      const t = C.norm(l.t); if (!t) return;
+      const edge = i < 2 || i >= L.length - 2;
+      if (edge){
+        if (pageNum.test(t)) return;
+        const k = key(t), c = cnt.get(k) || 0;
+        const shortLine = (t.length <= 32 || (l.s && body && l.s < body * 0.92)) && !/[.?!。…]["'”’)]*$/.test(t);   // 머리글은 대개 짧거나 작은 글씨
+        if (n >= 4 && c >= thrAll && shortLine) return;          // 거의 모든 쪽에 있는 머리글·바닥글
+        if (c >= 3 && shortLine){                                              // 몇 쪽마다 되풀이되는 장 머리글
+          const big = l.s && body && l.s >= body * 1.12;
+          if (!big) return;                                       // 작은 글씨 → 머리글로 보고 뺌
+          if (firstKept.has(k)) return;                           // 큰 글씨여도 처음 한 번만 남김
+          firstKept.add(k);
+        }
+      }
+      if (TOC_LINE.test(t)) return;                              // 차례의 "제목 ........ 23" 줄
+      // 줄 끝 쪽 번호가 붙은 경우 (예: "책 제목 23")는 그대로 둠 — 본문일 수도 있음
+      out.push({p, t, s: Math.round((l.s || 0) * 10) / 10, g: Math.round((l.g || 0) * 10) / 10});
+    });
+  });
+  return out;
+};
+
+const TOC_LINE = /(?:\.{4,}|…{2,}|·{4,}|_{4,}|-{5,})\s*\d{1,4}\s*$/;
+C.bodySize = function(flow){
+  const arr = flow.filter(l => l.s > 0).map(l => [l.s, l.t.length]).sort((a, b) => a[0] - b[0]);
+  const tot = arr.reduce((a, b) => a + b[1], 0); let acc = 0;
+  for (const [s, w] of arr){ acc += w; if (acc >= tot / 2) return s; }
+  return 0;
+};
+
+/* ───────── 2. 장 나누기 ───────── */
+C.CH_RE = /^(?:제\s*[0-9一二三四五六七八九十百]+\s*[장부편강화절]|[0-9]{1,2}\s*[장부편강](?:\s|$|[.:·)])|(?:chapter|part|lesson|section)\s*[0-9ivxlc]+\b|(?:CHAPTER|PART)\b|(?:프롤로그|에필로그|들어가며|들어가는\s?말|들어가는\s?글|머리말|머리글|서문|서론|본론|결론|나가며|나오며|맺음말|맺는\s?말|마치며|마치는\s?글|맺는\s?글|여는\s?글|닫는\s?글|부록|감사의\s?말|추천사|추천의\s?글|옮긴이의\s?말|역자\s?후기|작가의\s?말|지은이의\s?말|저자\s?서문|prologue|epilogue|introduction|conclusion|preface|foreword|afterword|appendix|acknowledg(?:e)?ments?)(?:\s|$|[.:·]))/i;
+C.SKIP_RE = /^(?:차\s?례|목\s?차|contents|table of contents|찾아보기|색인|index|참고\s?문헌|참고\s?자료|bibliography|references|미주|주석|주|notes|저작권|copyright|판권|도판\s?출처|이미지\s?출처|그림\s?출처|사진\s?출처|감사의\s?말|acknowledg(?:e)?ments?)\s*$/i;
+const SENT_END_RE = /(?:다|요|죠|까|니다|[.?!。])["'”’)\]]*$/;
+
+function headingLike(t){ return t.length >= 1 && t.length <= 60 && /[가-힣A-Za-z0-9]/.test(t) && !/[,，]$/.test(t); }
+
+/* 큰 글씨 제목 후보 (여러 줄로 이어진 제목은 합침) */
+C.fontHeadings = function(flow, body){
+  const res = [];
+  for (let i = 0; i < flow.length; i++){
+    const l = flow[i];
+    if (!(l.s && body && l.s >= body * 1.25 && headingLike(l.t))) continue;
+    let t = l.t, j = i;
+    while (j + 1 < flow.length && flow[j + 1].p === l.p && Math.abs(flow[j + 1].s - l.s) < 0.6 && (t + flow[j + 1].t).length <= 80 && j - i < 2){ j++; t += ' ' + flow[j].t; }
+    res.push({line:i, end:j, title:t, s:l.s});
+    i = j;
+  }
+  return res;
+};
+
+/* 목차(북마크) 항목 → 흐름의 줄 번호 */
+C.mapOutline = function(flow, outline, depth){
+  const items = (outline || []).filter(o => o.level < depth && o.page != null && o.page >= 0);
+  const firstOfPage = new Map();
+  flow.forEach((l, i) => { if (!firstOfPage.has(l.p)) firstOfPage.set(l.p, i); });
+  const squash = s => s.replace(/[\s\d.·:'"“”‘’()\-–—]/g, '').toLowerCase();
+  const out = [];
+  for (const o of items){
+    let p = o.page, start = null;
+    while (start == null && p < o.page + 3){ if (firstOfPage.has(p)) start = firstOfPage.get(p); else p++; }
+    if (start == null) continue;
+    // 그 쪽 앞부분에서 제목과 같은 줄 찾기
+    const want = squash(o.title).slice(0, 8); let hl = false, end = start;
+    if (want.length >= 2){
+      for (let i = start; i < flow.length && flow[i].p === p && i < start + 12; i++){
+        const sq = squash(flow[i].t);
+        if (sq && (sq.startsWith(want) || want.startsWith(sq.slice(0, 8)) && sq.length >= 2)){
+          start = i; hl = true; end = i;
+          while (end + 1 < flow.length && flow[end + 1].p === p && squash(o.title).includes(squash(flow[end + 1].t)) && squash(flow[end + 1].t).length >= 2 && end - i < 2) end++;
+          break;
+        }
+      }
+    }
+    out.push({start, end: hl ? end : start - 1, title: C.norm(o.title), level: o.level, hl});
+  }
+  return out;
+};
+
+/* mode: auto | outline | heading | font | pages ;  opts: {depth, every}
+   반환: {mode, chapters:[{start, hlEnd, title, level}]}  hlEnd ≥ start 이면 start..hlEnd 줄은 제목(문장에서 뺌) */
+C.chapters = function(flow, outline, mode, opts){
+  opts = opts || {};
+  const body = C.bodySize(flow);
+  const pages = flow.length ? flow[flow.length - 1].p + 1 : 0;
+  const hasOutline = (outline || []).filter(o => o.page != null).length >= 2;
+  let used = mode, list = null;
+  const tryOutline = () => {
+    let depth = opts.depth || 0;
+    if (!depth){ const l0 = outline.filter(o => o.level === 0).length; depth = l0 >= 3 ? 1 : 2; }
+    const m = C.mapOutline(flow, outline, depth);
+    return m.length >= 2 ? m.map(o => ({start:o.start, hlEnd:o.hl ? o.end : -1, title:o.title, level:o.level})) : null;
+  };
+  const tryHeading = () => {
+    const r = [];
+    for (let i = 0; i < flow.length; i++){
+      const t = flow[i].t;
+      if (t.length <= 60 && C.CH_RE.test(t) && !(SENT_END_RE.test(t) && t.length > 25)){
+        // "제1장" 처럼 번호만 있는 줄이면 다음 줄(장 이름)을 이어 붙임
+        let title = t, end = i;
+        const nx = flow[i + 1];
+        if (nx && nx.p === flow[i].p && /^(?:제\s*[0-9一二三四五六七八九十百]+\s*[장부편강화절]|[0-9]{1,2}\s*[장부편강]|(?:chapter|part|lesson|section)\s*[0-9ivxlc]+|chapter|part)[.:]?$/i.test(t) && headingLike(nx.t) && nx.t.length <= 40 && !SENT_END_RE.test(nx.t)){ title = t + ' ' + nx.t; end = i + 1; }
+        if (r.length && r[r.length - 1].title === title) continue;
+        r.push({start:i, hlEnd:end, title, level:0}); i = end;
+      }
+    }
+    // 차례(목차)에 나열된 장 이름 걸러내기: 사이에 본문 없이 3개 이상 잇달아 나오면 차례로 봄
+    const bad = new Set();
+    for (let a = 0; a < r.length; ){
+      let b = a;
+      while (b + 1 < r.length && r[b + 1].start - r[b].hlEnd <= 2) b++;
+      if (b - a >= 2) for (let k = a; k <= b; k++) bad.add(k);
+      a = b + 1;
+    }
+    const f = r.filter((h, k) => !bad.has(k));
+    return f.length >= 2 ? f : null;
+  };
+  const tryFont = () => {
+    const cand = C.fontHeadings(flow, body);
+    if (!cand.length) return null;
+    const buckets = new Map();
+    cand.forEach(c => { const k = Math.round(c.s); if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(c); });
+    const keys = [...buckets.keys()].sort((a, b) => b - a);
+    const maxCnt = Math.max(3, Math.min(80, Math.ceil(pages / 2)));
+    for (const k of keys){
+      let b = buckets.get(k);
+      const byPage = new Map(); b.forEach(h => { const p = flow[h.line].p; byPage.set(p, (byPage.get(p) || 0) + 1); });
+      b = b.filter(h => byPage.get(flow[h.line].p) <= 2);
+      if (b.length >= 2 && b.length <= maxCnt) return b.map(h => ({start:h.line, hlEnd:h.end, title:h.title, level:0}));
+    }
+    return null;
+  };
+  const byPages = () => {
+    const every = opts.every || Math.max(5, Math.ceil(pages / 10));
+    const r = []; let lastP = -1;
+    flow.forEach((l, i) => { if (Math.floor(l.p / every) !== lastP){ lastP = Math.floor(l.p / every); r.push({start:i, hlEnd:-1, title:`${lastP * every + 1}~${Math.min(pages, (lastP + 1) * every)}쪽`, level:0}); } });
+    return r;
+  };
+  if (mode === 'outline') list = hasOutline ? tryOutline() : null;
+  else if (mode === 'heading') list = tryHeading();
+  else if (mode === 'font') list = tryFont();
+  else if (mode === 'pages') list = byPages();
+  else {
+    used = 'outline'; list = hasOutline ? tryOutline() : null;
+    if (!list){ used = 'heading'; list = tryHeading(); }
+    if (!list){ used = 'font'; list = tryFont(); }
+  }
+  if (!list){ used = 'pages'; list = byPages(); }
+  list.sort((a, b) => a.start - b.start);
+  // 같은 줄에서 시작하는 것 정리
+  const u = []; list.forEach(c => { if (!u.length || c.start > u[u.length - 1].start) u.push(c); else if (c.level < u[u.length - 1].level) u[u.length - 1] = c; });
+  list = u;
+  // 첫 장 앞부분 처리
+  if (list.length && list[0].start > 0){
+    let chars = 0; for (let i = 0; i < list[0].start; i++) chars += flow[i].t.length;
+    if (chars >= 400) list.unshift({start:0, hlEnd:-1, title:'시작 부분', level:0});
+    else list[0] = Object.assign({}, list[0], {pre:list[0].start});
+  }
+  if (!list.length && flow.length) list = [{start:0, hlEnd:-1, title:'본문', level:0}];
+  return {mode:used, chapters:list, body};
+};
+
+/* ───────── 3. 줄 → 문단 → 문장 ───────── */
+const ABBR = /(?:\b(?:Mr|Mrs|Ms|Dr|Prof|St|vs|etc|e\.g|i\.e|cf|No|Vol|pp|p|Fig|Inc|Ltd|Co|Jr|Sr)|\b[A-Z])$/;
+C.splitSentences = function(text){
+  const out = []; let start = 0;
+  const ends = '.?!。？！…';
+  for (let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if (ends.indexOf(ch) < 0) continue;
+    let j = i + 1;
+    while (j < text.length && ends.indexOf(text[j]) >= 0) j++;
+    while (j < text.length && /["'”’»)\]」』]/.test(text[j])) j++;
+    if (j < text.length && !/\s/.test(text[j])){ i = j - 1; continue; }
+    const seg = text.slice(start, j);
+    if (ch === '.' && j === i + 1){
+      const before = text.slice(start, i);
+      if (ABBR.test(before)) { i = j - 1; continue; }
+      if (/^\s*[\dA-Za-z가-힣]{1,3}$/.test(before)) { i = j - 1; continue; }      // "1." "가." 번호
+    }
+    if (seg.trim()) out.push([start, j]);
+    start = j; i = j - 1;
+  }
+  if (start < text.length && text.slice(start).trim()) out.push([start, text.length]);
+  // 앞 공백 정리
+  return out.map(([a, b]) => { while (a < b && /\s/.test(text[a])) a++; return [a, b]; });
+};
+
+/* 줄 이음: 한글 줄 끝이 단어 중간에서 잘렸는지(붙여 씀) 띄어 쓴 것인지 책 전체 통계로 판단 */
+C.makeJoiner = function(flow){
+  const cnt = new Map();
+  const add = w => cnt.set(w, (cnt.get(w) || 0) + 1);
+  flow.forEach(l => { const w = l.t.split(' '); for (let k = 1; k < w.length - 1; k++){ const x = w[k].replace(/^[^가-힣]+|[^가-힣]+$/g, ''); if (x && /^[가-힣]+$/.test(x)) add(x); } });
+  const c = w => cnt.get(w) || 0;
+  const lastTok = t => { const m = t.match(/([가-힣]+)$/); return m ? m[1] : null; };
+  const firstTok = t => { const m = t.match(/^([가-힣]+)/); return m ? m[1] : null; };
+  const firstWord = t => (t.match(/^[가-힣]+[^\s]*/) || [''])[0].replace(/[^가-힣]+$/, '');
+  // 1단계: 판단 가능한 줄 끝으로 책의 줄바꿈 방식 추정
+  let glue = 0, space = 0;
+  for (let i = 1; i < flow.length; i++){
+    const a = lastTok(flow[i - 1].t), b = firstTok(flow[i].t); if (!a || !b) continue;
+    if (/\s$/.test(flow[i - 1].t)) continue;
+    const ab = c(a + firstWord(flow[i].t)) + c(a + b), ca = c(a), cb = c(firstWord(flow[i].t));
+    if (ab > 0 && ab >= Math.min(ca, cb)) glue++;
+    else if (ca > 0 && cb > 0) space++;
+  }
+  const glueBook = glue > space * 1.2;
+  C._joinStat = {glue, space};
+  // 음절이 낱말 끝/처음에 오는 비율 (판단할 수 없는 경우에 씀)
+  const occ = new Map(), endc = new Map(), stc = new Map();
+  cnt.forEach((n, w) => { for (let k = 0; k < w.length; k++){ const ch = w[k]; occ.set(ch, (occ.get(ch) || 0) + n); if (k === w.length - 1) endc.set(ch, (endc.get(ch) || 0) + n); if (k === 0) stc.set(ch, (stc.get(ch) || 0) + n); } });
+  // 두 음절 사이: 붙어 나온 횟수 / 띄어 나온 횟수 (줄 안쪽 글자로 셈)
+  const bgl = new Map(), bsp = new Map();
+  flow.forEach(l => { const t = l.t; for (let k = 0; k + 1 < t.length; k++){ const x = t[k]; if (!HG.test(x)) continue; const y = t[k + 1]; if (HG.test(y)){ const q = x + y; bgl.set(q, (bgl.get(q) || 0) + 1); } else if (y === ' ' && HG.test(t[k + 2] || '')){ const q = x + t[k + 2]; bsp.set(q, (bsp.get(q) || 0) + 1); } } });
+  const endP = ch => { const o = occ.get(ch) || 0; return o >= 3 ? (endc.get(ch) || 0) / o : 0.5; };
+  const stP = ch => { const o = occ.get(ch) || 0; return o >= 3 ? (stc.get(ch) || 0) / o : 0.5; };
+  return function(prev, next){
+    if (/-$/.test(prev) && /[A-Za-z]-$/.test(prev) && /^[a-z]/.test(next)) return {cut:1, sep:''};
+    const a = lastTok(prev), b = firstTok(next);
+    if (!a || !b) return {cut:0, sep:' '};
+    const fw = firstWord(next);
+    const ab = c(a + fw) + c(a + b), ca = c(a), cb = c(fw);
+    if (ab > 0 && ab >= Math.min(ca, cb) * 0.5) return {cut:0, sep:''};
+    if (ca > 0 && cb > 0) return {cut:0, sep:' '};
+    const q = a[a.length - 1] + (fw[0] || b[0]), g = bgl.get(q) || 0, sp = bsp.get(q) || 0;
+    if (g + sp >= 2){ const pb = (sp + 0.5) / (g + sp + 1); if (C._dbg) C._dbg.push([a, fw, 'bi', g, sp]); return {cut:0, sep: pb >= 0.5 ? ' ' : ''}; }
+    const pr = (endP(a[a.length - 1]) + stP(fw[0] || b[0])) / 2;
+    if (C._dbg) C._dbg.push([a, fw, pr, glueBook]);
+    return {cut:0, sep: pr >= (glueBook ? 0.55 : 0.38) ? ' ' : ''};
+  };
+};
+
+/* ───────── 4. 낱말(키워드) ───────── */
+const JOSA = ['에서부터','으로부터','이라는','이라고','이라면','이었다','이었던','에서는','에서도','에게서','에게는','으로서','으로써','으로는','으로도','까지는','부터는','하였다','되었다','했었다','입니다','합니다','됩니다','습니다','였다','이다','에서','에게','한테','께서','으로','부터','까지','처럼','보다','마저','조차','라는','라고','이나','이며','이고','과는','와는','하고','하는','하며','하여','해서','했다','한다','하다','하게','하지','해야','했던','하면','된다','되는','되어','되고','된다','적인','적으로','들은','들이','들을','들의','들과','들도','들에','에는','에도','로는','로도','이란','어야','아야','어서','아서','었다','았다','겠다','었던','았던','어도','아도','란','기','지','게','면','서','니','데','은','는','이','가','을','를','의','에','도','만','와','과','로','고','며','나','들','다','요','한','된','할','될','적'].sort((a, b) => b.length - a.length);
+const STOP = new Set(('그는 그가 그를 그의 그에게 그녀 그녀는 그녀가 나는 내가 나를 너는 네가 우리는 저는 제가 이는 이가 그건 이건 저건 만에 말한 말했 조금씩 다들 누군가 무언가 어떤것 것이라 것으로 정도로 때문이다 그것 것이 것은 것을 것도 있다 있는 하는 한다 했다 싶은 않기 않게 않아 너무 어떤 정말 그런 이런  이것 저것 우리 그들 자신 하나 경우 때문 정도 모든 어떤 이런 그런 저런 또한 그리고 그러나 하지만 그래서 따라서 그러면 그런데 위해 대해 대한 통해 관한 관해 있다 없다 있는 없는 있을 없을 있었 있으 아니 않는 않다 않은 않고 같은 같이 다른 많은 많이 가장 매우 정말 바로 다시 이미 아직 이제 지금 여기 거기 어디 무엇 누구 어떻게 얼마 모두 각각 이후 이전 동안 사이 만큼 더욱 특히 결국 물론 역시 과연 아마 대부분 일부 부분 가지 생각 이야기 말했 것이 것은 것을 것이다 수도 이라 이렇게 그렇게 저렇게 그러 이러 어느 이번 다음 지난 통한 위한 따른 대하 관하 그녀 그의 이들 여러 무슨 얼마나 언제 때로 항상 계속 함께 또는 혹은 거의 아주 너무 조금 훨씬 오히려 비록 만약 마치 그냥 이렇 그렇 저렇 되었 하였 했고 하고 했다 한다 된다 되는 하는 있고 있어 있지 없이 없고 이었 였고 것들 그때 이때 당시 오늘 내일 어제 이상 이하 뿐만 아니라 정말로 사실 실제 실제로 단지 그저 우선 먼저 다만 한편 반면 즉 게다가 그러므로 왜냐하면 예를 들어 들어 예컨대 어쨌든 the and for that with this from are was were have has had not but you your his her its they them their what which who will would can could should there here been into than then also more most such some any all one two about our out when where how why these those because very just only other over after before each may might must like page chapter she him its being does did doing done get got make made many much own same so too yet nor off upon per via among between within without through during against under above below while whose whom shall let'.split(/\s+/)));
+C.stem = function(w){
+  if (!HG.test(w)) return w.toLowerCase();
+  for (let r = 0; r < 2; r++){ let hit = false; for (const j of JOSA) if (w.length - j.length >= 2 && w.endsWith(j)){ w = w.slice(0, -j.length); hit = true; break; } if (!hit) break; }
+  return w;
+};
+C.tokens = function(t){
+  const ws = t.match(/[가-힣]+|[A-Za-z][A-Za-z'-]*[A-Za-z]/g) || [];
+  const out = [];
+  for (const w of ws){ const s = C.stem(w); if (s.length >= 2 && !STOP.has(s) && !STOP.has(w.toLowerCase())) out.push(s); }
+  return out;
+};
+
+/* ───────── 5. 준비(무거운 계산): 문장·장·점수 ───────── */
+const CUE = /(핵심은|핵심이다|중요한 것은|중요하다|결론적으로|결론은|요컨대|요약하면|정리하면|다시 말해|다시 말하면|즉,|결국|따라서|그러므로|가장 중요한|기억해야|명심|반드시|원칙|법칙|비결|교훈|in short|in conclusion|the key|most important|therefore|in other words)/i;
+const ANAPH = /^(그래서|그러나|하지만|그런데|또한|그리고|이것은|이는|이것이|그것은|그것이|그는|그녀는|그들은|이처럼|이렇게|그렇게|게다가|반면|한편|또|물론|예를 들어|예컨대|However|But|And|So|This|That|It)\b/;
+const NUM_RE = /\d[\d,.]*\s*(?:%|퍼센트|배|년|명|개|억|만|천|조|달러|원|kg|km|시간|분|초|세|살|위|번째|가지|종|회|권|쪽)/;
+
+C.prepare = function(rec, settings){
+  settings = settings || {};
+  const flow = rec.flow;
+  const user = rec.user || {};
+  const chs = C.chapters(flow, rec.outline, settings.mode || 'auto', {depth:settings.depth, every:settings.every});
+  let list = chs.chapters.map(c => Object.assign({}, c));
+  // 사용자 편집: 합치기
+  const merged = new Set(user.merged || []);
+  list = list.filter((c, i) => i === 0 || !merged.has(c.start));
+  const headLines = new Set();
+  list.forEach(c => { if (c.hlEnd >= c.start) for (let i = c.start; i <= c.hlEnd; i++) headLines.add(i); });
+  // 문단 만들기
+  const join = C.makeJoiner(flow);
+  const paras = []; let cur = null;
+  const flush = () => { if (cur && cur.text.trim()) paras.push(cur); cur = null; };
+  const chStarts = new Set(list.map(c => c.start));
+  for (let i = 0; i < flow.length; i++){
+    const l = flow[i];
+    if (chStarts.has(i)) flush();
+    if (headLines.has(i)){ flush(); continue; }
+    const t = l.t;
+    if (cur){
+      const prevT = flow[i - 1] ? flow[i - 1].t : '';
+      const ended = SENT_END_RE.test(cur.text) || /[:：]$/.test(cur.text);
+      const bigGap = l.g > 1.9 && l.p === flow[i - 1].p;
+      const listItem = /^(?:[•·▪■□○●◆◇▶►\-–*]|\(?\d{1,2}[.)]|[①-⑳])\s/.test(t);
+      const shortPrev = ended && prevT.length < 20 && cur.text.length > 40;
+      if (bigGap || (ended && listItem) || shortPrev || (l.s && flow[i - 1].s && Math.abs(l.s - flow[i - 1].s) > 1.5)) flush();
+    }
+    if (!cur){ cur = {line:i, p:l.p, text:t, lines:[[0, i]]}; continue; }
+    const j = join(cur.text, t);
+    if (j.cut) cur.text = cur.text.slice(0, -1);
+    cur.text += j.sep; cur.lines.push([cur.text.length, i]); cur.text += t;
+  }
+  flush();
+  // 문장
+  const sents = [];
+  const lineAt = (para, off) => { let li = para.lines[0][1]; for (const [o, l] of para.lines){ if (o <= off) li = l; else break; } return li; };
+  paras.forEach((pa, pi) => {
+    pa.s0 = sents.length;
+    C.splitSentences(pa.text).forEach(([a, b], k) => {
+      const t = pa.text.slice(a, b).trim(); if (!t) return;
+      const line = lineAt(pa, a);
+      sents.push({i:sents.length, t, line, p:flow[line].p, para:pi, first:k === 0});
+    });
+    pa.s1 = sents.length;
+  });
+  // 장 범위
+  const chapters = list.map((c, k) => {
+    const end = k + 1 < list.length ? list[k + 1].start : flow.length;
+    const title = (user.titles && user.titles[c.start]) || c.title;
+    const auto = C.SKIP_RE.test(C.norm(title).replace(/^\d+[.)]?\s*/, ''));
+    const ex = user.excl && user.excl[c.start] != null ? !!user.excl[c.start] : auto;
+    return {k, start:c.start, end, title, origTitle:c.title, level:c.level || 0, excluded:ex, autoEx:auto,
+      p0: flow[Math.min(c.start, flow.length - 1)] ? flow[Math.min(c.start, flow.length - 1)].p : 0, p1: flow[Math.max(0, end - 1)] ? flow[Math.max(0, end - 1)].p : 0, sents:[], paras:[], chars:0};
+  });
+  let ci = 0;
+  sents.forEach(s => { while (ci + 1 < chapters.length && s.line >= chapters[ci + 1].start) ci++; s.ch = ci; chapters[ci].sents.push(s.i); chapters[ci].chars += s.t.length; });
+  ci = 0;
+  paras.forEach((pa, pi) => { while (ci + 1 < chapters.length && pa.line >= chapters[ci + 1].start) ci++; chapters[ci].paras.push(pi); });
+  // 낱말 벡터
+  const df = new Map(); const toks = sents.map(s => C.tokens(s.t));
+  toks.forEach(ts => new Set(ts).forEach(w => df.set(w, (df.get(w) || 0) + 1)));
+  const N = Math.max(1, sents.length);
+  const idf = w => Math.log(1 + N / (df.get(w) || 1));
+  sents.forEach((s, i) => {
+    const tf = new Map(); toks[i].forEach(w => tf.set(w, (tf.get(w) || 0) + 1));
+    const v = new Map(); let nn = 0;
+    tf.forEach((c, w) => { const x = (1 + Math.log(c)) * idf(w); v.set(w, x); nn += x * x; });
+    s.v = v; s.n = Math.sqrt(nn) || 1;
+  });
+  // 같은 문장이 여러 번 나오면(되풀이 문구) 감점
+  const dup = new Map(); sents.forEach(s => { const k = s.t.replace(/\s+/g, ''); dup.set(k, (dup.get(k) || 0) + 1); });
+  sents.forEach(s => { s.dup = dup.get(s.t.replace(/\s+/g, '')) > 1; });
+  // 장별 점수
+  chapters.forEach(ch => scoreChapter(ch, sents, df));
+  // 장 키워드: 장 단위 tf-idf
+  const chTf = chapters.map(ch => { const m = new Map(); ch.sents.forEach(i => toks[i].forEach(w => m.set(w, (m.get(w) || 0) + 1))); return m; });
+  const chDf = new Map(); chTf.forEach(m => m.forEach((c, w) => chDf.set(w, (chDf.get(w) || 0) + 1)));
+  const NC = chapters.length;
+  chapters.forEach((ch, k) => {
+    const arr = [];
+    chTf[k].forEach((c, w) => { if (c >= 2) arr.push([w, c * (NC > 1 ? Math.log(1 + NC / chDf.get(w)) : idf(w)) * (w.length >= 3 ? 1.1 : 1)]); });
+    arr.sort((a, b) => b[1] - a[1]);
+    ch.kw = arr.slice(0, 10).map(a => a[0]);
+  });
+  // 책 키워드
+  const bookTf = new Map(); toks.forEach((ts, i) => { if (!chapters[sents[i].ch].excluded) ts.forEach(w => bookTf.set(w, (bookTf.get(w) || 0) + 1)); });
+  const bk = []; bookTf.forEach((c, w) => { if (c >= 3) bk.push([w, c * Math.log(1 + N / df.get(w)) * Math.sqrt((chDf.get(w) || 1) / NC + 0.2), c]); });
+  bk.sort((a, b) => b[1] - a[1]);
+  const bookKw = bk.slice(0, 30).map(a => ({w:a[0], n:a[2]}));
+  // 책 중심 벡터
+  const cen = new Map(); sents.forEach(s => { if (chapters[s.ch].excluded) return; s.v.forEach((x, w) => cen.set(w, (cen.get(w) || 0) + x / s.n)); });
+  let cn = 0; cen.forEach(x => cn += x * x); cn = Math.sqrt(cn) || 1;
+  sents.forEach(s => { let d = 0; s.v.forEach((x, w) => { const y = cen.get(w); if (y) d += x * y; }); s.gc = d / (s.n * cn); });
+  const chars = flow.reduce((a, l) => a + l.t.length, 0);
+  return {mode:chs.mode, body:chs.body, flow, paras, sents, chapters, bookKw, df, N, chars, pages: flow.length ? flow[flow.length - 1].p + 1 : 0};
+};
+
+function cos(a, b){ let d = 0; const [x, y] = a.v.size < b.v.size ? [a, b] : [b, a]; x.v.forEach((v, w) => { const u = y.v.get(w); if (u) d += v * u; }); return d / (a.n * b.n); }
+C.cos = cos;
+
+function scoreChapter(ch, sents, df){
+  const S = ch.sents.map(i => sents[i]); const n = S.length;
+  if (!n){ ch.maxScore = 0; return; }
+  // 중심 벡터
+  const cen = new Map(); S.forEach(s => s.v.forEach((x, w) => cen.set(w, (cen.get(w) || 0) + x / s.n)));
+  let cn = 0; cen.forEach(x => cn += x * x); cn = Math.sqrt(cn) || 1;
+  const cenS = S.map(s => { let d = 0; s.v.forEach((x, w) => { const y = cen.get(w); if (y) d += x * y; }); return d / (s.n * cn); });
+  // TextRank (흔한 낱말은 빼고 희소 행렬로)
+  let pr = new Float64Array(n).fill(1 / n);
+  if (n >= 3 && n <= 2500){
+    const post = new Map(); S.forEach((s, k) => s.v.forEach((x, w) => { if (!post.has(w)) post.set(w, []); post.get(w).push(k); }));
+    const lim = Math.max(8, n * 0.25);
+    const dot = new Map();
+    post.forEach((ks, w) => {
+      if (ks.length < 2 || ks.length > lim) return;
+      for (let a = 0; a < ks.length; a++) for (let b = a + 1; b < ks.length; b++){
+        const ka = ks[a], kb = ks[b], key = ka * 4096 + kb;   // n ≤ 2500
+        dot.set(key, (dot.get(key) || 0) + S[ka].v.get(w) * S[kb].v.get(w));
+      }
+    });
+    const adj = Array.from({length:n}, () => []); const out = new Float64Array(n);
+    dot.forEach((d, key) => { const a = Math.floor(key / 4096), b = key % 4096; const sim = d / (S[a].n * S[b].n); if (sim < 0.04) return; adj[a].push([b, sim]); adj[b].push([a, sim]); out[a] += sim; out[b] += sim; });
+    for (let it = 0; it < 30; it++){
+      const nx = new Float64Array(n).fill(0.15 / n);
+      for (let a = 0; a < n; a++){ if (!out[a]) continue; const share = 0.85 * pr[a] / out[a]; for (const [b, sim] of adj[a]) nx[b] += share * sim; }
+      let tot = 0; for (let a = 0; a < n; a++) tot += nx[a];
+      for (let a = 0; a < n; a++) nx[a] /= tot;
+      pr = nx;
+    }
+  }
+  const mx = arr => { let m = 0; for (const x of arr) if (x > m) m = x; return m || 1; };
+  const prM = mx(pr), ceM = mx(cenS);
+  const titleT = new Set(C.tokens(ch.title));
+  S.forEach((s, k) => {
+    const L = s.t.length;
+    let lenF = L < 15 ? 0.05 : L < 25 ? 0.4 : L < 40 ? 0.8 : L <= 200 ? 1 : L <= 300 ? 0.75 : 0.45;
+    let pen = 1;
+    if (ANAPH.test(s.t)) pen *= 0.85;
+    if (s.dup) pen *= 0.45;
+    if (/\?["'”’)]*$/.test(s.t)) pen *= 0.8;
+    const digits = (s.t.match(/[0-9]/g) || []).length; if (digits / L > 0.25) pen *= 0.3;
+    if (!/[가-힣a-zA-Z]{2}/.test(s.t)) pen *= 0.1;
+    if (!/[.?!。？！…]["'”’)\]]*$/.test(s.t)) pen *= 0.7;        // 문장이 끝나지 않은 조각(표·그림 설명 등)
+    const pos = k === 0 ? 1 : (k === n - 1 ? 0.5 : (s.first ? 0.35 : 0));
+    const cue = CUE.test(s.t) ? 1 : 0;
+    let tt = 0; if (titleT.size){ let h = 0; s.v.forEach((x, w) => { if (titleT.has(w)) h++; }); tt = h / titleT.size; }
+    s.cue = cue;
+    s.score = (0.45 * pr[k] / prM + 0.35 * cenS[k] / ceM + 0.1 * pos + 0.1 * cue + 0.1 * tt) * lenF * pen;
+  });
+  ch.maxScore = Math.max(...S.map(s => s.score)) || 1;
+}
+
+/* ───────── 6. 정리(가벼운 계산): 요약 길이에 따라 문장 고르기 ───────── */
+C.LEVELS = {1:{name:'짧게', ratio:0.035, min:1, max:6, ov:5, q:5}, 2:{name:'보통', ratio:0.08, min:2, max:12, ov:8, q:8}, 3:{name:'자세히', ratio:0.16, min:3, max:28, ov:12, q:12}};
+
+function mmr(cands, k, lam){
+  const chosen = [];
+  const pool = cands.slice();
+  while (chosen.length < k && pool.length){
+    let best = -1, bv = -1e9;
+    for (let a = 0; a < pool.length; a++){
+      let ms = 0; for (const c of chosen){ const x = cos(pool[a].s, c.s); if (x > ms) ms = x; }
+      const v = lam * pool[a].w - (1 - lam) * ms;
+      if (v > bv){ bv = v; best = a; }
+    }
+    const pick = pool.splice(best, 1)[0];
+    if (chosen.some(c => cos(c.s, pick.s) > 0.82)) continue;      // 거의 같은 문장은 건너뜀
+    chosen.push(pick);
+  }
+  return chosen;
+}
+
+C.summarize = function(P, level, user){
+  user = user || {};
+  const L = C.LEVELS[level] || C.LEVELS[2];
+  const hidden = new Set(user.hidden || []), pinned = new Set(user.pinned || []);
+  const good = s => s.t.length >= 18 && s.t.length <= 320 && !hidden.has(s.i);
+  const res = {level, chapters:[]};
+  P.chapters.forEach(ch => {
+    const S = ch.sents.map(i => P.sents[i]);
+    const k = Math.max(L.min, Math.min(L.max, Math.round(S.length * L.ratio)));
+    const cands = S.filter(good).sort((a, b) => b.score - a.score).slice(0, Math.max(k * 4, 20)).map(s => ({s, w:s.score / (ch.maxScore || 1)}));
+    let picked = ch.excluded ? [] : mmr(cands, Math.min(k, cands.length), 0.75).map(c => c.s.i);
+    ch.sents.forEach(i => { if (pinned.has(i) && !picked.includes(i)) picked.push(i); });
+    picked.sort((a, b) => a - b);
+    res.chapters.push({k:ch.k, picks:picked});
+  });
+  const inc = P.chapters.filter(ch => !ch.excluded);
+  // 한눈에 보기
+  const pool = [];
+  res.chapters.forEach(rc => { const ch = P.chapters[rc.k]; if (ch.excluded) return; rc.picks.forEach(i => { const s = P.sents[i]; if (!good(s)) return; pool.push({s, w:(0.55 * s.score / (ch.maxScore || 1) + 0.45 * Math.max(0, s.gc)) * (s.dup ? 0.4 : 1) * (s.cue ? 1.15 : 1)}); }); });
+  const gm = Math.max(...pool.map(p => p.w), 1e-9); pool.forEach(p => p.w /= gm);
+  pool.sort((a, b) => b.w - a.w);
+  const ov = mmr(pool.slice(0, 200), L.ov, 0.7);
+  res.overview = ov.map(c => c.s.i).sort((a, b) => a - b);
+  res.three = mmr(ov.slice(), 3, 0.6).map(c => c.s.i).sort((a, b) => a - b);
+  // 기억할 문장
+  const used = new Set(res.overview);
+  const qc = [];
+  inc.forEach(ch => ch.sents.forEach(i => { const s = P.sents[i]; if (used.has(i) || hidden.has(i) || s.t.length < 20 || s.t.length > 150) return;
+    const quoted = /[“"「『].{8,}[”"」』]/.test(s.t);
+    const w = s.score / (ch.maxScore || 1) * (s.dup ? 0.4 : 1) * (s.cue ? 1.35 : 1) * (quoted ? 1.2 : 1) * (s.t.length <= 100 ? 1.15 : 1) * (pinned.has(i) ? 2 : 1);
+    qc.push({s, w}); }));
+  qc.sort((a, b) => b.w - a.w);
+  res.quotes = mmr(qc.slice(0, 150), L.q, 0.7).map(c => c.s.i).sort((a, b) => a - b);
+  // 숫자로 보는 책
+  const nc = [];
+  inc.forEach(ch => ch.sents.forEach(i => { const s = P.sents[i]; if (hidden.has(i) || s.t.length < 20 || s.t.length > 240 || !NUM_RE.test(s.t)) return; const dg = (s.t.match(/\d/g) || []).length; if (dg / s.t.length > 0.2) return; nc.push({s, w:s.score / (ch.maxScore || 1)}); }));
+  nc.sort((a, b) => b.w - a.w);
+  res.numbers = mmr(nc.slice(0, 100), Math.min(L.q, 10), 0.7).map(c => c.s.i).sort((a, b) => a - b);
+  // 용어 정리
+  res.terms = C.terms(P, hidden, level === 1 ? 8 : level === 2 ? 14 : 22);
+  // 분량
+  let sc = 0; const all = new Set(); res.chapters.forEach(rc => rc.picks.forEach(i => all.add(i))); all.forEach(i => sc += P.sents[i].t.length);
+  res.summaryChars = sc;
+  return res;
+};
+
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+C.terms = function(P, hidden, max){
+  const words = new Set();
+  P.bookKw.forEach(k => words.add(k.w));
+  P.chapters.forEach(ch => { if (!ch.excluded){ ch.kw.slice(0, 5).forEach(w => words.add(w)); C.tokens(ch.title.replace(/^(?:제\s*\d+\s*[장부편절]|\d+\s*[장부편.])\s*/, '')).forEach(w => words.add(w)); } });
+  const out = [];
+  const endRe = /(이다|입니다|말한다|말합니다|뜻한다|뜻합니다|의미한다|의미합니다|가리킨다|일컫는다|부른다|부릅니다)[.。]?["'”’)]*$/;
+  for (const w of words){
+    if (!HG.test(w) && w.length < 3) continue;
+    const re = new RegExp('(?:^|[\\s"“‘\'(「])' + esc(w) + '[가-힣]{0,2}(?:\\([^)]{1,40}\\))?(?:이?란|이라는 것은|라는 것은|이라 함은|은|는)\\s');
+    let best = null, bv = 0;
+    for (const s of P.sents){
+      if (hidden.has(s.i) || P.chapters[s.ch].excluded || s.t.length < 18 || s.t.length > 220) continue;
+      const m = re.exec(s.t); if (!m) continue;
+      const strong = /(이?란|라는 것은|이라 함은)\s/.test(m[0]);
+      if (m.index > (strong ? 14 : 2)) continue;
+      if (!endRe.test(s.t)) continue;
+      let v = 1 + (/(이?란|라는 것은|이라 함은)\s/.test(m[0]) ? 1.5 : 0) + (/(말한다|뜻한다|의미한다|가리킨다|일컫는다|말합니다|뜻합니다|의미합니다)/.test(s.t) ? 1.5 : 0) + (s.t.length <= 120 ? 0.4 : 0) + s.score;
+      if (ANAPH.test(s.t)) v -= 0.5;
+      if (v > bv){ bv = v; best = s; }
+    }
+    if (best && bv >= 2.2) out.push({w, i:best.i, v:bv});
+  }
+  out.sort((a, b) => b.v - a.v);
+  const seen = new Set(); const r = [];
+  for (const o of out){ if (seen.has(o.i)) continue; seen.add(o.i); r.push(o); if (r.length >= max) break; }
+  return r.sort((a, b) => a.w.localeCompare(b.w, 'ko'));
+};
+
+/* 읽는 시간(분): 한국어 약 500자/분 */
+C.minutes = chars => Math.max(1, Math.round(chars / 500));
+C.fmtMin = m => m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ' ' + (m % 60) + '분' : ''}` : `${m}분`;
+
+root.BooksCore = C;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* books-app.js — 화면·책장·저장(GitHub/폴더) */
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const el = Moa.el, esc = Moa.esc, C = window.BooksCore;
+const PLUS = (document.querySelector('meta[name="hanai-edition"]') || {}).content === 'plus' || /\/plus\//.test(location.pathname);
+Moa.icons.sparkle = '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>';
+Moa.icons.book = '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M8 7h8M8 11h6"/>';
+Moa.icons.cloud = '<path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/><path d="M12 11v6M9.5 13.5 12 11l2.5 2.5"/>';
+Moa.icons.github = '<path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.7 11.7 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>';
+document.querySelectorAll('[data-ic]').forEach(e => e.innerHTML = Moa.icon(e.dataset.ic));
+$('srcClose').innerHTML = Moa.icon('x');
+if (PLUS){ $('edBadge').classList.remove('hidden'); document.title = 'HANAI Books Plus - HANAI Tools 책 정리'; }
+Moa.applyTheme('books');
+
+/* ───────── 저장소 (이 기기: IndexedDB) ───────── */
+const db = Moa.idb('hanai-books', ['books', 'meta', 'kv']);
+const VER = 1;
+let metas = [];             // 이 기기 책장 목록
+const pack = rec => Object.assign({}, rec, {flow: rec.flow.map(l => [l.p, l.s, l.g, l.t])});
+const unpack = obj => Object.assign({}, obj, {flow: (obj.flow || []).map(a => Array.isArray(a) ? {p:a[0], s:a[1], g:a[2], t:a[3]} : a)});
+const metaOf = r => ({id:r.id, title:r.title, author:r.author || '', pages:r.pages, chars:r.chars, added:r.added, updated:r.updated, opened:r.opened || r.added, cover:r.cover || '', file:r.file || '', synced:r.synced || {}, summaryText:r.summaryText || ''});
+async function loadMetas(){ metas = (await db.all('meta')) || []; }
+async function saveRec(rec, {touch=true, quiet=false}={}){
+  if (touch) rec.updated = Date.now();
+  await db.set('books', rec.id, pack(rec));
+  const m = metaOf(rec); await db.set('meta', rec.id, m);
+  const k = metas.findIndex(x => x.id === rec.id); if (k >= 0) metas[k] = m; else metas.push(m);
+  if (!quiet) updateSyncBadge();
+}
+async function getRec(id){ const o = await db.get('books', id); return o ? unpack(o) : null; }
+async function delRec(id){ await db.del('books', id); await db.del('meta', id); metas = metas.filter(m => m.id !== id); }
+
+/* ───────── 원격 저장소: GitHub / 폴더 ───────── */
+const GHKEY = 'hanai.books.github', TOKKEY = 'hanai.books.github.token';
+const ghCfg = () => Object.assign({repo:'', branch:'main', dir:'books'}, Moa.store.get(GHKEY, {}));
+const ghTok = () => { try { return localStorage.getItem(TOKKEY) || ''; } catch(e){ return ''; } };
+const utf8b64 = text => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(new Blob([text], {type:'text/plain;charset=utf-8'})); });
+const encPath = p => p.split('/').map(encodeURIComponent).join('/');
+const GH = {
+  kind:'github', label:'GitHub',
+  ready(){ const c = ghCfg(); return !!(c.repo && /^[^/\s]+\/[^/\s]+$/.test(c.repo) && ghTok()); },
+  where(){ const c = ghCfg(); return c.repo + '/' + c.dir; },
+  async api(path, opt={}){
+    const c = ghCfg();
+    const headers = Object.assign({'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28'}, opt.headers || {});
+    const t = ghTok(); if (t) headers.Authorization = 'Bearer ' + t;
+    let r;
+    try { r = await fetch('https://api.github.com/repos/' + c.repo + path, Object.assign({}, opt, {headers, cache:'no-store'})); }
+    catch(e){ throw new Error('GitHub에 연결하지 못했습니다. 인터넷 연결을 확인하세요.'); }
+    if (r.status === 404 && opt.allow404) return null;
+    if (!r.ok){
+      let msg = ''; try { msg = (await r.json()).message || ''; } catch(e){}
+      if (r.status === 401) throw new Error('GitHub 토큰이 틀렸거나 만료되었습니다. 「저장 위치」에서 토큰을 다시 넣으세요.');
+      if (r.status === 403 || r.status === 404) throw new Error('저장소에 접근할 수 없습니다 (' + r.status + '). 저장소 이름과 토큰 권한(Contents 읽기·쓰기)을 확인하세요.' + (msg ? '\n' + msg : ''));
+      if (r.status === 409) throw new Error('저장소가 비어 있습니다. GitHub에서 README를 하나 만들어 첫 커밋을 해 주세요.');
+      throw new Error('GitHub 오류 ' + r.status + (msg ? ': ' + msg : ''));
+    }
+    return r;
+  },
+  path(name){ const c = ghCfg(); return (c.dir ? c.dir.replace(/^\/+|\/+$/g, '') + '/' : '') + name; },
+  async list(){
+    const c = ghCfg();
+    const r = await this.api('/contents/' + encPath(c.dir.replace(/^\/+|\/+$/g, '')) + '?ref=' + encodeURIComponent(c.branch), {allow404:true});
+    if (!r) return [];
+    const arr = await r.json(); return Array.isArray(arr) ? arr.filter(f => f.type === 'file').map(f => ({name:f.name, sha:f.sha, size:f.size})) : [];
+  },
+  async read(name){
+    const c = ghCfg();
+    const r = await this.api('/contents/' + encPath(this.path(name)) + '?ref=' + encodeURIComponent(c.branch), {headers:{Accept:'application/vnd.github.raw+json'}, allow404:true});
+    return r ? await r.text() : null;
+  },
+  async sha(name){ const c = ghCfg(); const r = await this.api('/contents/' + encPath(this.path(name)) + '?ref=' + encodeURIComponent(c.branch), {allow404:true}); if (!r) return null; const j = await r.json(); return j.sha || null; },
+  async write(name, text, sha){
+    const c = ghCfg();
+    if (sha === undefined) sha = await this.sha(name);
+    const body = {message:'HANAI Books: ' + name + ' 저장', content: await utf8b64(text), branch:c.branch};
+    if (sha) body.sha = sha;
+    await this.api('/contents/' + encPath(this.path(name)), {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  },
+  async remove(name, sha){
+    const c = ghCfg();
+    if (sha === undefined) sha = await this.sha(name);
+    if (!sha) return;
+    await this.api('/contents/' + encPath(this.path(name)), {method:'DELETE', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:'HANAI Books: ' + name + ' 삭제', sha, branch:c.branch})});
+  }
+};
+let dirHandle = null;
+const FD = {
+  kind:'folder', label:'폴더',
+  ready(){ return !!dirHandle && FD.ok; }, ok:false,
+  where(){ return dirHandle ? dirHandle.name : ''; },
+  async perm(ask){ if (!dirHandle) return false; const o = {mode:'readwrite'}; try { if (await dirHandle.queryPermission(o) === 'granted') return FD.ok = true; if (!ask) return false; return FD.ok = (await dirHandle.requestPermission(o)) === 'granted'; } catch(e){ return false; } },
+  async list(){ const out = []; for await (const [name, h] of dirHandle.entries()) if (h.kind === 'file') out.push({name}); return out; },
+  async read(name){ try { const h = await dirHandle.getFileHandle(name); return await (await h.getFile()).text(); } catch(e){ return null; } },
+  async write(name, text){ const h = await dirHandle.getFileHandle(name, {create:true}); const w = await h.createWritable(); await w.write(new Blob([text], {type:'application/json'})); await w.close(); },
+  async remove(name){ try { await dirHandle.removeEntry(name); } catch(e){} }
+};
+const REMOTES = [GH, FD];
+const INDEX = '_index.json';
+const safeName = s => (s || '책').replace(/[\\/:*?"<>|#%\u0000-\u001f]/g, '_').replace(/\s+/g, ' ').trim().slice(0, 60) || '책';
+const fileNameOf = r => safeName(r.title) + ' [' + r.id.slice(-8) + '].hanaibook';
+async function readIndex(R){
+  const t = await R.read(INDEX); let ix = null;
+  if (t){ try { ix = JSON.parse(t); } catch(e){} }
+  if (!ix || !Array.isArray(ix.books)) ix = {app:'HANAI Books', v:1, books:[]};
+  return ix;
+}
+async function writeIndex(R, ix){ ix.updated = Date.now(); await R.write(INDEX, JSON.stringify(ix, null, 1)); }
+function serialize(rec){
+  const o = pack(rec); delete o.synced; delete o.opened;
+  o.app = 'HANAI Books'; o.v = VER;
+  return JSON.stringify(o);
+}
+/* 책 하나를 원격에 저장 */
+async function pushBook(R, rec){
+  const name = fileNameOf(rec);
+  const ix = await readIndex(R);
+  const old = ix.books.find(b => b.id === rec.id);
+  if (old && old.file && old.file !== name) await R.remove(old.file);
+  await R.write(name, serialize(rec));
+  const m = {id:rec.id, file:name, title:rec.title, author:rec.author || '', pages:rec.pages, chars:rec.chars, updated:rec.updated, added:rec.added, cover:rec.cover || '', summaryText:(rec.summaryText || '').slice(0, 400)};
+  ix.books = ix.books.filter(b => b.id !== rec.id); ix.books.push(m);
+  ix.deleted = (ix.deleted || []).filter(d => d.id !== rec.id);
+  await writeIndex(R, ix);
+  rec.synced = Object.assign({}, rec.synced || {}, {[R.kind]: rec.updated});
+  await saveRec(rec, {touch:false});
+}
+async function pullBook(R, entry){
+  const t = await R.read(entry.file);
+  if (!t) throw new Error('파일을 찾지 못했습니다: ' + entry.file);
+  const obj = JSON.parse(t);
+  if (obj.app !== 'HANAI Books' || !obj.id || !obj.flow) throw new Error('HANAI Books 정리 파일이 아닙니다.');
+  const rec = unpack(obj);
+  const local = await getRec(rec.id);
+  rec.opened = local ? local.opened : Date.now();
+  rec.synced = Object.assign({}, local && local.synced || {}, {[R.kind]: rec.updated});
+  await saveRec(rec, {touch:false});
+  return rec;
+}
+async function removeRemote(R, entry){
+  const ix = await readIndex(R);
+  await R.remove(entry.file);
+  ix.books = ix.books.filter(b => b.id !== entry.id);
+  ix.deleted = (ix.deleted || []).filter(d => d.id !== entry.id); ix.deleted.push({id:entry.id, title:entry.title, at:Date.now()});
+  if (ix.deleted.length > 300) ix.deleted = ix.deleted.slice(-300);
+  await writeIndex(R, ix);
+  const local = await getRec(entry.id);
+  if (local && local.synced){ delete local.synced[R.kind]; await saveRec(local, {touch:false}); }
+}
+
+/* ───────── 상태 ───────── */
+let tab = 'local';             // local | github | folder
+let remoteList = {github:null, folder:null};
+let cur = null;                // 열린 책 {rec, P, S}
+const status = (t, t2) => { $('status').textContent = t; if (t2 != null) $('status2').textContent = t2; };
+const tick = () => new Promise(r => setTimeout(r, 0));
+
+/* ───────── 진행 창 ───────── */
+function progress(title){
+  let cancelled = false;
+  const bar = el('i'), msg = el('div', {class:'dim'}, '준비 중…');
+  const box = el('div', {class:'b-prog'}, msg, el('div', {class:'progress'}, bar));
+  Moa.modal({title, body:box, buttons:[{label:'취소', value:'cancel'}], closeOnBg:false}).then(v => { if (v !== 'done') cancelled = true; });
+  const m = Moa._lastModal;
+  return {set(t, f){ msg.textContent = t; if (f != null) bar.style.width = Math.round(f * 100) + '%'; }, get cancelled(){ return cancelled; }, close(){ cancelled = cancelled || false; m.close('done'); }};
+}
+
+/* ───────── PDF·TXT → 책 기록 ───────── */
+function linesFromItems(items){
+  const lines = []; let c = null;
+  const push = () => { if (c && c.t.trim()) lines.push({t:c.t, s:c.n ? c.sz / c.n : 0, y:c.y}); c = null; };
+  for (const it of items){
+    if (!('str' in it)) continue;
+    const tr = it.transform, size = Math.hypot(tr[2], tr[3]) || it.height || 0, x = tr[4], y = tr[5];
+    if (c && it.str.trim() && Math.abs(y - c.y) > Math.max(1.5, (size || c.size) * 0.5)) push();
+    if (!c) c = {t:'', y, sz:0, n:0, xe:x, size};
+    else if (it.str && c.t && !/\s$/.test(c.t) && !/^\s/.test(it.str) && x - c.xe > (size || c.size) * 0.2) c.t += ' ';
+    c.t += it.str;
+    const k = it.str.replace(/\s/g, '').length; if (k){ c.sz += size * k; c.n += k; c.size = size; }
+    c.xe = x + (it.width || 0);
+    if (it.hasEOL) push();
+  }
+  push();
+  for (let i = 0; i < lines.length; i++) lines[i].g = i ? Math.abs(lines[i - 1].y - lines[i].y) / (lines[i].s || 10) : 0;
+  return lines;
+}
+async function flattenOutline(doc, items, level, out){
+  for (const it of items || []){
+    let page = null;
+    try {
+      let d = it.dest; if (typeof d === 'string') d = await doc.getDestination(d);
+      if (Array.isArray(d) && d[0] != null) page = typeof d[0] === 'number' ? d[0] : await doc.getPageIndex(d[0]);
+    } catch(e){}
+    out.push({title:C.norm(it.title || ''), page, level});
+    if (it.items && it.items.length && level < 3) await flattenOutline(doc, it.items, level + 1, out);
+  }
+  return out;
+}
+async function makeId(title, flow){
+  const sample = flow.slice(0, 300).map(l => l.t).join('').slice(0, 4000) + '|' + flow.length;
+  return 'b' + Moa.crc32(new TextEncoder().encode(sample)).toString(16).padStart(8, '0') + Moa.crc32(new TextEncoder().encode(title || '')).toString(16).padStart(8, '0');
+}
+function closeDoc(doc){ try { if (doc.loadingTask) doc.loadingTask.destroy(); else if (doc.destroy) doc.destroy(); } catch(e){} }
+async function readPdf(file, pg){
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const doc = await MoaPDF.load(bytes, async again => { pg.set('암호가 필요합니다'); return Moa.prompt(again ? '암호가 틀렸습니다. 다시 넣으세요' : '이 PDF는 암호가 걸려 있습니다', '', {type:'password'}); });
+  const n = doc.numPages, pages = [];
+  for (let i = 1; i <= n; i++){
+    if (pg.cancelled){ closeDoc(doc); return null; }
+    const page = await doc.getPage(i);
+    const tc = await page.getTextContent();
+    pages.push({lines: linesFromItems(tc.items)});
+    page.cleanup();
+    if (i % 3 === 0 || i === n) pg.set(`글자 읽는 중… ${i} / ${n}쪽`, i / n * 0.85);
+  }
+  let outline = [];
+  try { outline = await flattenOutline(doc, await doc.getOutline(), 0, []); } catch(e){}
+  let info = {};
+  try { info = (await doc.getMetadata()).info || {}; } catch(e){}
+  let cover = '';
+  try {
+    const p1 = await doc.getPage(1); const vp = p1.getViewport({scale:1});
+    const {canvas} = await MoaPDF.renderPage(p1, 220 / vp.width);
+    cover = canvas.toDataURL('image/jpeg', 0.72);
+  } catch(e){}
+  closeDoc(doc);
+  return {pages, outline, info, cover, n};
+}
+async function readTxt(file){
+  const text = (await Moa.readText(file)).replace(/\r\n?/g, '\n');
+  const raw = text.split('\n');
+  const pages = []; let curp = {lines:[]}, chars = 0, blank = false;
+  for (const line of raw){
+    if (!line.trim()){ blank = true; continue; }
+    let t = line, s = 10;
+    const m = t.match(/^(#{1,3})\s+(.*)$/); if (m){ t = m[2]; s = 16 - m[1].length * 2; }
+    curp.lines.push({t, s, g: blank ? 2.5 : 1.2}); blank = false; chars += t.length;
+    if (chars >= 1800){ pages.push(curp); curp = {lines:[]}; chars = 0; }
+  }
+  if (curp.lines.length) pages.push(curp);
+  const h1 = raw.find(l => /^#\s+\S/.test(l));
+  return {pages, outline:[], info:h1 ? {Title:h1.replace(/^#\s+/, '')} : {}, cover:'', n:pages.length};
+}
+async function openFiles(files){
+  const books = files.filter(f => /\.(pdf|txt|md)$/i.test(f.name));
+  const packs = files.filter(f => /\.(hanaibook|json)$/i.test(f.name));
+  for (const f of packs) await importPack(f);
+  let last = null;
+  for (const f of books){ const r = await addBook(f); if (r) last = r; }
+  if (!books.length && !packs.length && files.length) Moa.alert('PDF(글자가 들어 있는 것)나 TXT 파일을 넣어 주세요.\n정리 파일(.hanaibook)도 가져올 수 있습니다.');
+  await renderHome();
+  if (last && books.length === 1) openBook(last.id);
+}
+async function addBook(file){
+  const pg = progress('책 읽기 — ' + file.name);
+  try {
+    const isPdf = /\.pdf$/i.test(file.name);
+    const src = isPdf ? await readPdf(file, pg) : await readTxt(file);
+    if (!src) return null;
+    pg.set('정리하는 중…', 0.9); await tick();
+    const flow = C.cleanPages(src.pages);
+    const chars = flow.reduce((a, l) => a + l.t.length, 0);
+    if (chars < Math.max(200, src.n * 40)){
+      pg.close();
+      await Moa.alert(`이 파일에서 글자를 거의 찾지 못했습니다 (${src.n}쪽에 ${chars}자).\n\n스캔한 이미지로 된 PDF로 보입니다. HANAI PDF Plus의 「문자 인식(OCR)」으로 글자를 넣은 PDF를 만든 뒤 다시 열어 주세요.`, '글자가 없는 PDF');
+      return null;
+    }
+    let title = C.norm(src.info.Title || '');
+    if (!title || /^(untitled|제목 없음|microsoft word|document)/i.test(title) || /\.(docx?|hwpx?|pdf|html?|txt|pptx?)$/i.test(title)) title = file.name.replace(/\.[^.]+$/, '');
+    const id = await makeId(title, flow);
+    const exist = await getRec(id);
+    if (exist){
+      pg.close();
+      const v = await Moa.modal({title:'이미 책장에 있는 책', body:el('div', null, `「${exist.title}」은(는) 이미 책장에 있습니다.`), buttons:[{label:'취소', value:null}, {label:'새로 읽어 바꾸기', value:'re'}, {label:'열기', primary:true, value:'open'}]});
+      if (v === 'open'){ return exist; }
+      if (v !== 're') return null;
+    }
+    const rec = {id, title, author:C.norm(src.info.Author || ''), file:file.name, size:file.size, pages:src.n, chars, added:exist ? exist.added : Date.now(), opened:Date.now(), cover:src.cover, outline:src.outline, flow,
+      user: exist ? exist.user : {level:2, mode:'auto'}, synced: exist ? exist.synced : {}};
+    // 처음 정리해서 요약문 미리 만들기
+    const P = C.prepare(rec, rec.user); const S = C.summarize(P, rec.user.level || 2, rec.user);
+    rec.summaryText = S.three.map(i => P.sents[i].t).join(' ');
+    rec.user.lastMode = P.mode;
+    await saveRec(rec);
+    pg.close();
+    Moa.toast(`「${title}」을(를) 책장에 넣었습니다`);
+    return rec;
+  } catch(e){
+    console.error(e); pg.close();
+    Moa.alert('책을 읽지 못했습니다.\n' + (e && e.message || e));
+    return null;
+  }
+}
+async function importPack(file){
+  try {
+    const obj = JSON.parse(await Moa.readText(file));
+    const list = Array.isArray(obj) ? obj : [obj];
+    let n = 0;
+    for (const o of list){
+      if (o.app !== 'HANAI Books' || !o.id || !o.flow) continue;
+      const rec = unpack(o); const local = await getRec(rec.id);
+      if (local && local.updated > rec.updated && !(await Moa.confirm(`「${rec.title}」은(는) 이 기기에 있는 것이 더 최근입니다.\n가져온 파일로 바꿀까요?`))) continue;
+      rec.opened = local ? local.opened : Date.now(); rec.synced = local ? local.synced : {};
+      await saveRec(rec, {touch:false}); n++;
+    }
+    Moa.toast(n ? `정리 파일 ${n}개를 가져왔습니다` : '가져올 HANAI Books 정리 파일이 없습니다');
+  } catch(e){ Moa.alert('정리 파일을 읽지 못했습니다.\n' + e.message); }
+}
+
+/* ───────── 책장 화면 ───────── */
+function updateSyncBadge(){
+  const s = [];
+  if (GH.ready()) s.push('GitHub: ' + ghCfg().repo);
+  if (dirHandle) s.push('폴더: ' + dirHandle.name + (FD.ok ? '' : ' (다시 연결 필요)'));
+  $('syncInfo').textContent = s.join(' · ');
+}
+function cardCover(m){
+  return m.cover ? el('div', {class:'b-cover'}, el('img', {src:m.cover, alt:''})) : el('div', {class:'b-cover'}, el('div', {class:'ph'}, m.title));
+}
+function ago(t){ if (!t) return ''; return Moa.fmtDate(t).slice(0, 10); }
+async function renderHome(){
+  await loadMetas();
+  const tabs = $('hTabs'); tabs.innerHTML = '';
+  const addTab = (k, label, n) => { const b = el('button', {class:'b-tab' + (tab === k ? ' on' : '')}, label, n != null ? el('span', {class:'n'}, n) : null); b.onclick = () => { tab = k; renderHome(); }; tabs.append(b); };
+  addTab('local', '이 기기', metas.length);
+  addTab('github', 'GitHub 책장', remoteList.github ? remoteList.github.length : null);
+  if (window.showDirectoryPicker || dirHandle) addTab('folder', '폴더 책장', remoteList.folder ? remoteList.folder.length : null);
+  const q = $('hSearch').value.trim().toLowerCase();
+  const grid = $('shelf'); grid.innerHTML = ''; $('shelfEmpty').innerHTML = '';
+  const sortBy = $('hSort').value;
+  const sortFn = (a, b) => sortBy === 'title' ? a.title.localeCompare(b.title, 'ko') : (b[sortBy] || 0) - (a[sortBy] || 0);
+  const match = m => !q || (m.title + ' ' + (m.author || '') + ' ' + (m.summaryText || '')).toLowerCase().includes(q);
+  if (tab === 'local'){
+    const list = metas.filter(match).sort(sortFn);
+    list.forEach(m => {
+      const badges = [];
+      if (m.synced && m.synced.github) badges.push(m.synced.github >= m.updated ? el('span', {class:'b-badge ok', title:'GitHub에 저장됨'}, 'GitHub ✓') : el('span', {class:'b-badge warn', title:'GitHub에 저장한 뒤 바뀜'}, 'GitHub 저장 필요'));
+      if (m.synced && m.synced.folder) badges.push(m.synced.folder >= m.updated ? el('span', {class:'b-badge ok'}, '폴더 ✓') : el('span', {class:'b-badge warn'}, '폴더 저장 필요'));
+      const more = el('button', {class:'b-more', title:'메뉴'}, '⋯');
+      const card = el('div', {class:'b-card', title:m.title}, cardCover(m), el('div', {class:'b-cinfo'}, el('b', null, m.title), el('span', null, (m.author ? m.author + ' · ' : '') + m.pages + '쪽'), el('span', null, badges.length ? badges : '이 기기에만 있음')), more);
+      card.onclick = e => { if (e.target === more) return; openBook(m.id); };
+      card.oncontextmenu = e => { e.preventDefault(); localMenu(m, e.clientX, e.clientY); };
+      more.onclick = e => { e.stopPropagation(); const r = more.getBoundingClientRect(); localMenu(m, r.left - 150, r.bottom + 4); };
+      grid.append(card);
+    });
+    if (!metas.length){
+      $('shelfEmpty').append(el('div', {class:'b-drop'}, el('b', null, 'PDF 책을 여기에 끌어다 놓거나 「책 열기」를 누르세요'), el('br'), '글자가 들어 있는 PDF(전자책·문서)와 TXT를 정리합니다. 장마다 핵심 문장·키워드·용어·기억할 문장을 뽑아 줍니다.', el('br'), '파일은 인터넷으로 보내지 않고 이 기기 안에서만 처리합니다.'));
+    } else if (!list.length) $('shelfEmpty').append(el('div', {class:'dim'}, '찾는 책이 없습니다.'));
+  } else {
+    const R = tab === 'github' ? GH : FD;
+    if (R === GH && !GH.ready()){
+      $('shelfEmpty').append(el('div', {class:'b-drop'}, el('b', null, 'GitHub 책장을 쓰려면 저장소와 토큰을 먼저 설정하세요'), el('br'), '한 기기에서 정리한 책을 GitHub에 저장해 두면, 다른 기기에서 목록을 보고 열 수 있습니다.', el('br'), el('button', {class:'btn primary', style:{marginTop:'10px'}, onclick:settingsDialog}, '저장 위치 설정')));
+      return;
+    }
+    if (R === FD && !dirHandle){
+      $('shelfEmpty').append(el('div', {class:'b-drop'}, el('b', null, '동기화 폴더를 연결하세요'), el('br'), 'Google Drive·OneDrive처럼 여러 기기에서 함께 보이는 폴더를 고르면, 정리 결과를 파일로 저장해 다른 기기와 나눠 볼 수 있습니다.', el('br'), el('button', {class:'btn primary', style:{marginTop:'10px'}, onclick:connectFolder}, '폴더 고르기')));
+      return;
+    }
+    if (R === FD && !FD.ok){
+      $('shelfEmpty').append(el('div', {class:'b-drop'}, el('b', null, `「${dirHandle.name}」 폴더에 다시 접근하려면 허락이 필요합니다`), el('br'), el('button', {class:'btn primary', style:{marginTop:'10px'}, onclick:async () => { if (await FD.perm(true)){ remoteList.folder = null; renderHome(); } }}, '다시 연결')));
+      return;
+    }
+    if (!remoteList[R.kind]){ $('shelfEmpty').append(el('div', {class:'dim'}, '목록을 불러오는 중…')); refreshRemote(R); return; }
+    const list = remoteList[R.kind].filter(match).sort(sortFn);
+    const head = el('div', {class:'b-hbar'}, el('span', {class:'dim'}, (R === GH ? 'GitHub ' : '폴더 ') + R.where() + ' — ' + remoteList[R.kind].length + '권'), el('button', {class:'btn sm', onclick:() => { remoteList[R.kind] = null; renderHome(); }}, '새로 고침'));
+    $('shelfEmpty').append(head);
+    list.forEach(m => {
+      const local = metas.find(x => x.id === m.id);
+      const b = !local ? el('span', {class:'b-badge acc'}, '이 기기에 없음') : (local.updated > m.updated ? el('span', {class:'b-badge warn'}, '이 기기 것이 더 새로움') : (local.updated < m.updated ? el('span', {class:'b-badge warn'}, '여기 것이 더 새로움') : el('span', {class:'b-badge ok'}, '이 기기와 같음')));
+      const more = el('button', {class:'b-more', title:'메뉴'}, '⋯');
+      const card = el('div', {class:'b-card', title:m.title}, cardCover(m), el('div', {class:'b-cinfo'}, el('b', null, m.title), el('span', null, (m.author ? m.author + ' · ' : '') + (m.pages || '?') + '쪽 · ' + ago(m.updated)), el('span', null, b)), more);
+      card.onclick = e => { if (e.target === more) return; openRemote(R, m); };
+      card.oncontextmenu = e => { e.preventDefault(); remoteMenu(R, m, e.clientX, e.clientY); };
+      more.onclick = e => { e.stopPropagation(); const r = more.getBoundingClientRect(); remoteMenu(R, m, r.left - 150, r.bottom + 4); };
+      grid.append(card);
+    });
+    if (!remoteList[R.kind].length) $('shelfEmpty').append(el('div', {class:'b-drop'}, el('b', null, '아직 저장한 책이 없습니다'), el('br'), '책을 열고 위쪽 「저장」 단추를 누르면 여기에 올라갑니다.'));
+  }
+}
+async function refreshRemote(R){
+  try {
+    status(R.label + ' 목록을 불러오는 중…');
+    const ix = await readIndex(R);
+    // 색인에 없는 파일도 찾아 넣기 (다른 방법으로 올린 파일)
+    const files = await R.list();
+    const names = new Set(files.map(f => f.name));
+    let list = ix.books.filter(b => names.has(b.file));
+    const known = new Set(list.map(b => b.file));
+    for (const f of files) if (/\.hanaibook$/i.test(f.name) && !known.has(f.name)) list.push({id:'?' + f.name, file:f.name, title:f.name.replace(/ \[[0-9a-f]+\]\.hanaibook$|\.hanaibook$/i, ''), pages:null, updated:0, unknown:true});
+    remoteList[R.kind] = list;
+    status(R.label + ' 책장: ' + list.length + '권');
+  } catch(e){ remoteList[R.kind] = []; status(R.label + ' 목록 오류'); Moa.alert(e.message); }
+  renderHome();
+}
+function localMenu(m, x, y){
+  const items = [{label:'열기', onClick:() => openBook(m.id)}];
+  if (GH.ready()) items.push({label:'GitHub에 저장', onClick:async () => { const r = await getRec(m.id); await doPush(GH, r); renderHome(); }});
+  if (FD.ready()) items.push({label:'폴더에 저장', onClick:async () => { const r = await getRec(m.id); await doPush(FD, r); renderHome(); }});
+  items.push({label:'정리 파일로 내보내기 (.hanaibook)', onClick:async () => { const r = await getRec(m.id); Moa.saveAs(new Blob([serialize(r)], {type:'application/json'}), fileNameOf(r)); }});
+  items.push('-', {label:'이 기기에서 지우기', onClick:async () => {
+    const remote = Object.keys(m.synced || {}).length;
+    if (!(await Moa.confirm(`「${m.title}」을(를) 이 기기 책장에서 지울까요?` + (remote ? '\nGitHub·폴더에 저장한 것은 남습니다. (거기서 지우려면 그 책장 탭에서 지우세요)' : '\n다른 곳에 저장하지 않았다면 정리 내용과 메모가 모두 사라집니다.'), '책 지우기'))) return;
+    await delRec(m.id); renderHome(); Moa.toast('지웠습니다');
+  }});
+  Moa.menu(x, y, items);
+}
+function remoteMenu(R, m, x, y){
+  Moa.menu(x, y, [
+    {label:'열기 (이 기기로 받기)', onClick:() => openRemote(R, m)},
+    '-',
+    {label:R.label + '에서 지우기', onClick:async () => {
+      if (!(await Moa.confirm(`「${m.title}」을(를) ${R.label} 책장(${R.where()})에서 지울까요?\n다른 기기에서도 더 이상 보이지 않습니다. 이 기기 책장에 받아 둔 것은 남습니다.`, R.label + '에서 지우기'))) return;
+      try { status('지우는 중…'); await removeRemote(R, m); remoteList[R.kind] = null; Moa.toast(R.label + '에서 지웠습니다'); renderHome(); }
+      catch(e){ Moa.alert(e.message); }
+    }}
+  ]);
+}
+async function openRemote(R, m){
+  const local = metas.find(x => x.id === m.id);
+  if (local && local.updated > m.updated){
+    const v = await Moa.modal({title:'이 기기 것이 더 새롭습니다', body:el('div', null, `이 기기에 있는 「${m.title}」이(가) ${R.label}에 저장된 것보다 최근에 바뀌었습니다.`), buttons:[{label:'취소', value:null}, {label:R.label + ' 것으로 바꾸기', value:'pull'}, {label:'이 기기 것 열기', primary:true, value:'local'}]});
+    if (v === 'local') return openBook(m.id);
+    if (v !== 'pull') return;
+  } else if (local && local.updated === m.updated) return openBook(m.id);
+  try {
+    status(R.label + '에서 받는 중…');
+    const rec = await pullBook(R, m);
+    status('받았습니다');
+    openBook(rec.id);
+  } catch(e){ Moa.alert(e.message); }
+}
+async function doPush(R, rec){
+  try {
+    status(R.label + '에 저장하는 중…');
+    await pushBook(R, rec);
+    remoteList[R.kind] = null;
+    status(R.label + '에 저장했습니다: ' + fileNameOf(rec));
+    Moa.toast(R.label + '에 저장했습니다');
+    return true;
+  } catch(e){ status(R.label + ' 저장 실패'); Moa.alert(e.message, R.label + ' 저장 실패'); return false; }
+}
+async function connectFolder(){
+  if (!window.showDirectoryPicker){ Moa.alert('이 브라우저는 폴더 연결을 지원하지 않습니다. PC의 Chrome·Edge를 쓰거나 GitHub 책장을 쓰세요.'); return; }
+  try {
+    const h = await showDirectoryPicker({id:'hanai-books', mode:'readwrite'});
+    dirHandle = h; await db.set('kv', 'dir', h); FD.ok = true;
+    remoteList.folder = null; tab = 'folder'; updateSyncBadge(); renderHome();
+  } catch(e){ if (e.name !== 'AbortError') Moa.alert(e.message); }
+}
+
+/* ───────── 저장 위치 설정 ───────── */
+function settingsDialog(){
+  const c = ghCfg();
+  const repo = el('input', {type:'text', value:c.repo, placeholder:'예: han8051/hanai-books-data'});
+  const branch = el('input', {type:'text', value:c.branch});
+  const dir = el('input', {type:'text', value:c.dir});
+  const tok = el('input', {type:'password', value:ghTok(), placeholder:'github_pat_… 또는 ghp_…', autocomplete:'off'});
+  const res = el('div', {class:'dim', style:{minHeight:'20px', whiteSpace:'pre-wrap'}});
+  const fdInfo = el('span', null, dirHandle ? dirHandle.name + (FD.ok ? ' (연결됨)' : ' (다시 연결 필요)') : '연결 안 됨');
+  const body = el('div', {class:'b-form'},
+    el('fieldset', null, el('legend', null, 'GitHub 책장'),
+      el('label', {class:'field'}, el('span', null, '저장소'), repo),
+      el('label', {class:'field'}, el('span', null, '브랜치'), branch),
+      el('label', {class:'field'}, el('span', null, '폴더'), dir),
+      el('label', {class:'field'}, el('span', null, '토큰'), tok),
+      el('div', {class:'dim', style:{fontSize:'12px', lineHeight:'1.7'}, html:'· 토큰은 <b>이 기기 브라우저에만</b> 저장되고 GitHub 말고 다른 곳으로는 보내지 않습니다.<br>· <b>공개 저장소에 저장하면 누구나 정리 내용을 볼 수 있습니다.</b> 정리용 <b>비공개(Private) 저장소</b>를 따로 만들어 쓰세요.<br>· 토큰 만드는 법: GitHub → Settings → Developer settings → Fine-grained tokens → 그 저장소만 고르고 <b>Contents: Read and write</b> 권한. 자세한 내용은 도움말(F1).'}),
+      el('div', {class:'row', style:{marginTop:'8px'}}, el('button', {class:'btn sm', onclick:async () => {
+        save(); res.textContent = '확인 중…';
+        try { const r = await GH.api('', {}); const j = await r.json(); res.textContent = `연결됨: ${j.full_name} (${j.private ? '비공개' : '공개 — 누구나 볼 수 있음!'})`; }
+        catch(e){ res.textContent = e.message; }
+      }}, '연결 시험'), res)),
+    el('fieldset', null, el('legend', null, '폴더 책장 (Google Drive·OneDrive 폴더 등)'),
+      el('div', {class:'row'}, fdInfo, el('span', {class:'sp grow'}),
+        el('button', {class:'btn sm', onclick:async () => { await connectFolder(); fdInfo.textContent = dirHandle ? dirHandle.name + ' (연결됨)' : '연결 안 됨'; }}, dirHandle ? '다른 폴더' : '폴더 고르기'),
+        dirHandle ? el('button', {class:'btn sm', onclick:async () => { dirHandle = null; FD.ok = false; await db.del('kv', 'dir'); fdInfo.textContent = '연결 안 됨'; remoteList.folder = null; updateSyncBadge(); }}, '연결 끊기') : null),
+      el('div', {class:'dim', style:{fontSize:'12px', marginTop:'6px'}}, 'PC의 Chrome·Edge에서만 됩니다. 브라우저를 다시 열면 처음 한 번 「다시 연결」 허락이 필요합니다.')));
+  function save(){
+    Moa.store.set(GHKEY, {repo:repo.value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/+$/, ''), branch:branch.value.trim() || 'main', dir:dir.value.trim().replace(/^\/+|\/+$/g, '')});
+    try { if (tok.value.trim()) localStorage.setItem(TOKKEY, tok.value.trim()); else localStorage.removeItem(TOKKEY); } catch(e){}
+    remoteList.github = null; updateSyncBadge();
+  }
+  Moa.modal({title:'저장 위치 설정', body, width:600, buttons:[{label:'닫기', value:null}, {label:'저장', primary:true, onClick:() => { save(); Moa.toast('저장했습니다'); if (!cur) renderHome(); }}]});
+}
+
+/* ───────── 책 보기 ───────── */
+async function openBook(id){
+  const rec = await getRec(id);
+  if (!rec){ Moa.alert('책을 찾지 못했습니다.'); return; }
+  rec.user = Object.assign({level:2, mode:'auto', pinned:[], hidden:[], memos:{}, read:{}, titles:{}, merged:[], excl:{}}, rec.user || {});
+  rec.opened = Date.now(); await saveRec(rec, {touch:false, quiet:true});
+  status('정리하는 중…'); await tick();
+  const t0 = performance.now();
+  cur = {rec};
+  analyze();
+  $('home').classList.add('hidden'); $('reader').classList.remove('hidden');
+  buildToolbar(); render();
+  $('note').scrollTop = 0;
+  if (rec.user.pos){ const e = document.getElementById(rec.user.pos); if (e) setTimeout(() => { $('note').style.scrollBehavior = 'auto'; e.scrollIntoView(); $('note').style.scrollBehavior = ''; }, 30); }
+  status(`「${rec.title}」 — 정리 ${Math.round(performance.now() - t0)}ms`);
+}
+function analyze(){
+  const rec = cur.rec, u = rec.user;
+  cur.P = C.prepare(rec, u);
+  cur.S = C.summarize(cur.P, u.level || 2, u);
+  u.lastMode = cur.P.mode;
+  const st = rec.summaryText;
+  rec.summaryText = cur.S.three.map(i => cur.P.sents[i].t).join(' ');
+  return st !== rec.summaryText;
+}
+function resummarize(){ const u = cur.rec.user; cur.S = C.summarize(cur.P, u.level || 2, u); cur.rec.summaryText = cur.S.three.map(i => cur.P.sents[i].t).join(' '); }
+let saveT = null;
+function changed(){ clearTimeout(saveT); saveT = setTimeout(() => saveRec(cur.rec), 400); }
+function closeBook(){
+  if (!cur) return;
+  clearTimeout(saveT); saveRec(cur.rec, {touch:false, quiet:true});
+  cur = null; $('src').classList.add('hidden');
+  $('reader').classList.add('hidden'); $('home').classList.remove('hidden'); renderHome(); status('책장');
+}
+function buildToolbar(){
+  const tb = $('rtb'); tb.innerHTML = '';
+  Moa.toolbar(tb, [
+    {id:'tBack', icon:'home', label:'책장', title:'책장으로 (Alt+←)', onClick:closeBook},
+    {id:'tToc', icon:'list', label:'목차', title:'목차 열기', onClick:() => $('rmain').classList.toggle('tocopen')},
+    '|']);
+  $('tToc').classList.add('b-only-m');
+  const seg = el('div', {class:'b-seg', title:'요약 길이 (1·2·3)'});
+  [1, 2, 3].forEach(l => { const b = el('button', {class:(cur.rec.user.level || 2) === l ? 'on' : ''}, C.LEVELS[l].name); b.onclick = () => setLevel(l); seg.append(b); });
+  tb.append(seg);
+  Moa.toolbar(tb, [
+    '|',
+    {id:'tSplit', icon:'split', label:'장 나누기', title:'장을 나누는 방법 바꾸기', onClick:splitDialog},
+    {id:'tFind', icon:'search', label:'찾기', title:'책 전체에서 찾기 (Ctrl+F)', onClick:findDialog},
+    {id:'tSrc', icon:'book', label:'원문', title:'원문 읽기', onClick:() => toggleSrc()},
+    '|',
+    {id:'tSave', icon:'cloud', label:'저장', title:'GitHub·폴더 책장에 저장 (Ctrl+S)', onClick:saveRemote},
+    {id:'tExport', icon:'save', label:'내보내기', title:'Markdown·TXT·HTML·정리 파일로 내보내기', onClick:e => exportMenu(e)},
+    {id:'tPrint', icon:'print', label:'인쇄', title:'정리 노트 인쇄·PDF로 저장 (Ctrl+P)', onClick:() => window.print()},
+    '|',
+    {id:'tAI', icon:'sparkle', label:'AI 정리', title:PLUS ? 'AI 정리 (준비 중)' : 'AI 정리 (Plus판에서 추가 예정)', onClick:aiDialog},
+  ]);
+}
+function setLevel(l){
+  if (!cur) return;
+  cur.rec.user.level = l; resummarize(); changed();
+  $('rtb').querySelectorAll('.b-seg button').forEach((b, k) => b.classList.toggle('on', k + 1 === l));
+  const y = $('note').scrollTop; render(); $('note').style.scrollBehavior = 'auto'; $('note').scrollTop = y; $('note').style.scrollBehavior = '';
+  Moa.toast('요약 길이: ' + C.LEVELS[l].name);
+}
+const modeName = {auto:'자동', outline:'목차(책갈피)', heading:'장 제목 글자', font:'큰 글씨 제목', pages:'쪽 수'};
+
+/* 정리 노트 그리기 */
+function sentLi(i, opt={}){
+  const s = cur.P.sents[i], u = cur.rec.user;
+  const pin = u.pinned.includes(i);
+  const li = el('li', {class:pin ? 'pin' : '', 'data-i':i},
+    el('span', {class:'tx', title:'원문에서 보기'}, s.t), el('span', {class:'pg', title:'원문 ' + (s.p + 1) + '쪽'}, 'p.' + (s.p + 1)),
+    opt.noAct ? null : el('span', {class:'act'}, el('button', {'data-a':'pin', class:pin ? 'on' : '', title:pin ? '별표 빼기' : '별표 (요약 길이와 상관없이 늘 넣기)'}, '★'), el('button', {'data-a':'hide', title:'이 문장 빼기'}, '✕')));
+  return li;
+}
+function chMeta(ch){ return `p.${ch.p0 + 1}–${ch.p1 + 1} · ${C.fmtMin(C.minutes(ch.chars))} 분량`; }
+function render(){
+  const {rec, P, S} = cur, u = rec.user;
+  const box = $('notein'); box.innerHTML = '';
+  const sumChars = S.summaryChars, totM = C.minutes(P.chars), sumM = C.minutes(sumChars + S.overview.reduce((a, i) => a + P.sents[i].t.length, 0));
+  // 머리
+  box.append(el('div', {class:'b-head b-sec', id:'sec-top'},
+    el('h1', null, rec.title), el('div', {class:'by'}, [rec.author, rec.file].filter(Boolean).join(' · ')),
+    el('div', {class:'b-stats'},
+      el('div', {class:'b-stat'}, el('b', null, P.pages + '쪽'), '원문'),
+      el('div', {class:'b-stat'}, el('b', null, C.fmtMin(totM)), '원문 읽는 시간'),
+      el('div', {class:'b-stat'}, el('b', null, C.fmtMin(sumM)), '정리 읽는 시간'),
+      el('div', {class:'b-stat'}, el('b', null, P.chapters.length + '개'), '장 (' + modeName[P.mode] + ')'),
+      el('div', {class:'b-stat'}, el('b', null, C.LEVELS[u.level || 2].name), '요약 길이')),
+    el('p', {class:'b-auto'}, '자동 추출 정리: 원문에서 중요한 문장을 골라 모은 것입니다(문장을 새로 쓰지 않음). 문장을 누르면 원문에서 앞뒤 내용을 볼 수 있고, ★로 꼭 넣을 문장, ✕로 뺄 문장을 정할 수 있습니다.')));
+  // 한눈에 보기
+  const ov = el('section', {class:'b-sec', id:'sec-ov'}, el('h2', null, '한눈에 보기'));
+  ov.append(el('div', {class:'b-three'}, el('b', null, '세 줄 요약'), el('ol', null, S.three.map(i => el('li', {class:'tx', 'data-i':i, style:{cursor:'pointer'}}, cur.P.sents[i].t)))));
+  ov.append(el('ul', {class:'b-ss'}, S.overview.map(i => sentLi(i))));
+  box.append(ov);
+  // 키워드
+  if (P.bookKw.length){
+    box.append(el('section', {class:'b-sec', id:'sec-kw'}, el('h2', null, '핵심 키워드'),
+      el('div', {class:'b-kws'}, P.bookKw.slice(0, u.level === 1 ? 12 : u.level === 3 ? 30 : 20).map(k => el('span', {class:'b-kw', 'data-kw':k.w, title:'책에서 찾기'}, k.w, el('i', null, k.n))))));
+  }
+  // 장별 정리
+  box.append(el('div', {class:'b-sec', id:'sec-chs'}, el('h2', null, '장별 정리', el('small', null, P.chapters.length + '개 장 · 나눈 방법: ' + modeName[P.mode]))));
+  P.chapters.forEach((ch, k) => {
+    const rc = S.chapters[k];
+    const sec = el('section', {class:'b-sec b-ch', id:'ch-' + ch.start, 'data-k':k});
+    const menuBtn = el('button', {class:'btn sm b-noprint', 'data-chmenu':k, title:'장 메뉴'}, '⋯');
+    sec.append(el('h2', null, el('span', {class:'no'}, k + 1), el('span', null, ch.title), el('small', null, chMeta(ch)), el('span', {class:'sp'}), menuBtn));
+    if (ch.excluded){
+      sec.append(el('div', {class:'b-ex'}, (ch.autoEx ? '차례·찾아보기·참고 문헌처럼 보여서 ' : '') + '정리에서 뺀 장입니다. ', el('button', {class:'btn sm', 'data-chinc':k}, '정리에 넣기')));
+    } else {
+      if (ch.kw && ch.kw.length) sec.append(el('div', {class:'b-kws'}, ch.kw.slice(0, 8).map(w => el('span', {class:'b-kw', 'data-kw':w}, w))));
+      if (rc.picks.length) sec.append(el('ul', {class:'b-ss'}, rc.picks.map(i => sentLi(i))));
+      else sec.append(el('div', {class:'dim'}, ch.sents.length ? '고를 만한 문장이 없습니다.' : '본문 글자가 없는 장입니다.'));
+    }
+    const memo = el('textarea', {class:'b-memo', placeholder:'이 장에 대한 내 메모', 'data-memo':ch.start});
+    memo.value = (u.memos && u.memos[ch.start]) || '';
+    const rd = el('input', {type:'checkbox', 'data-read':ch.start}); rd.checked = !!(u.read && u.read[ch.start]);
+    const foot = el('div', {class:'b-chfoot'}, el('label', {class:'chk'}, rd, '다 봄'), el('button', {class:'btn sm', 'data-chsrc':k}, '원문 읽기'), (u.memos && u.memos[ch.start]) ? null : el('button', {class:'btn sm', 'data-memoopen':ch.start}, '메모 쓰기'));
+    sec.append(foot);
+    if (u.memos && u.memos[ch.start]) sec.append(memo); else { memo.classList.add('hidden'); sec.append(memo); }
+    if (u.memos && u.memos[ch.start]) sec.append(el('div', {class:'b-memoprint hidden'}));
+    box.append(sec);
+  });
+  // 용어
+  if (S.terms.length){
+    box.append(el('section', {class:'b-sec', id:'sec-terms'}, el('h2', null, '용어 정리', el('small', null, '책에서 뜻을 풀어 쓴 문장')),
+      S.terms.map(t => el('div', {class:'b-term'}, el('b', null, t.w), el('span', {class:'tx', 'data-i':t.i}, P.sents[t.i].t, el('span', {class:'dim', style:{fontSize:'11px', marginLeft:'6px'}}, 'p.' + (P.sents[t.i].p + 1)))))));
+  }
+  // 기억할 문장
+  if (S.quotes.length){
+    box.append(el('section', {class:'b-sec', id:'sec-q'}, el('h2', null, '기억할 문장'),
+      S.quotes.map(i => el('div', {class:'b-quote tx', 'data-i':i}, P.sents[i].t, el('span', {class:'pg'}, 'p.' + (P.sents[i].p + 1))))));
+  }
+  if (S.numbers.length){
+    box.append(el('section', {class:'b-sec', id:'sec-num'}, el('h2', null, '숫자로 보는 책'), el('ul', {class:'b-ss'}, S.numbers.map(i => sentLi(i, {noAct:true})))));
+  }
+  // 책 전체 메모
+  const bm = el('textarea', {class:'b-memo', placeholder:'이 책 전체에 대한 내 생각·메모', 'data-memo':'book', style:{minHeight:'110px'}});
+  bm.value = u.note || '';
+  box.append(el('section', {class:'b-sec', id:'sec-memo'}, el('h2', null, '내 메모'), bm));
+  // 빠진 문장
+  if (u.hidden.length) box.append(el('div', {class:'dim b-noprint', style:{marginTop:'20px', fontSize:'12px'}}, `뺀 문장 ${u.hidden.length}개 `, el('button', {class:'btn sm', id:'unhideAll'}, '모두 되돌리기')));
+  renderToc();
+  status2();
+  observe();
+}
+function status2(){
+  const {P, S} = cur; const n = S.chapters.reduce((a, c) => a + c.picks.length, 0);
+  $('status2').textContent = `원문 ${P.pages}쪽 · 문장 ${P.sents.length}개 → 골라낸 문장 ${n}개 (${Math.max(1, Math.round(S.summaryChars / Math.max(1, P.chars) * 100))}%)`;
+}
+function renderToc(){
+  const {P, rec} = cur, u = rec.user;
+  const t = $('toc'); t.innerHTML = '';
+  const a = (href, label, cls, n, extra) => el('a', {href:'#' + href, class:cls || '', 'data-h':href}, n != null ? el('span', {class:'n'}, n) : null, el('span', null, label), extra || null);
+  t.append(el('div', {class:'grp'}, '정리'));
+  t.append(a('sec-top', '책 정보'), a('sec-ov', '한눈에 보기'));
+  if (P.bookKw.length) t.append(a('sec-kw', '핵심 키워드'));
+  t.append(el('div', {class:'grp'}, '장별 정리'));
+  P.chapters.forEach((ch, k) => t.append(a('ch-' + ch.start, ch.title, (ch.excluded ? 'ex ' : '') + (ch.level ? 'lv1' : ''), k + 1, u.read && u.read[ch.start] ? el('span', {class:'rd'}, '✓') : null)));
+  t.append(el('div', {class:'grp'}, '모음'));
+  if (cur.S.terms.length) t.append(a('sec-terms', '용어 정리'));
+  if (cur.S.quotes.length) t.append(a('sec-q', '기억할 문장'));
+  if (cur.S.numbers.length) t.append(a('sec-num', '숫자로 보는 책'));
+  t.append(a('sec-memo', '내 메모'));
+}
+let io = null;
+function observe(){
+  if (io) io.disconnect();
+  const links = new Map([...$('toc').querySelectorAll('a')].map(x => [x.dataset.h, x]));
+  const vis = new Set();
+  io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) vis.add(e.target.id); else vis.delete(e.target.id); });
+    const secs = [...$('notein').querySelectorAll('.b-sec[id]')].filter(s => vis.has(s.id) && links.has(s.id));
+    if (!secs.length) return;
+    const id = secs[0].id;
+    links.forEach((l, k) => l.classList.toggle('on', k === id));
+    if (cur) { cur.rec.user.pos = id; }
+  }, {root:$('note'), rootMargin:'0px 0px -60% 0px'});
+  $('notein').querySelectorAll('.b-sec[id]').forEach(s => io.observe(s));
+}
+/* 노트 클릭 처리 */
+$('notein').addEventListener('click', async e => {
+  if (!cur) return;
+  const u = cur.rec.user;
+  const act = e.target.closest('[data-a]');
+  if (act){
+    const i = +act.closest('[data-i]').dataset.i;
+    if (act.dataset.a === 'pin'){ const k = u.pinned.indexOf(i); if (k >= 0) u.pinned.splice(k, 1); else u.pinned.push(i); Moa.toast(k >= 0 ? '별표를 뺐습니다' : '별표: 요약 길이와 상관없이 늘 넣습니다'); }
+    else { if (!u.hidden.includes(i)) u.hidden.push(i); u.pinned = u.pinned.filter(x => x !== i); Moa.toast('문장을 뺐습니다 (아래 「모두 되돌리기」로 복구)'); }
+    resummarize(); changed(); keepScroll(render);
+    return;
+  }
+  const tx = e.target.closest('.tx, .pg');
+  if (tx){ const host = tx.closest('[data-i]'); if (host){ showSrc(+host.dataset.i); return; } }
+  const kw = e.target.closest('[data-kw]'); if (kw){ findDialog(kw.dataset.kw); return; }
+  const cm = e.target.closest('[data-chmenu]'); if (cm){ const r = cm.getBoundingClientRect(); chapterMenu(+cm.dataset.chmenu, r.left - 160, r.bottom + 4); return; }
+  const ci = e.target.closest('[data-chinc]'); if (ci){ const ch = cur.P.chapters[+ci.dataset.chinc]; u.excl[ch.start] = false; reanalyze(); return; }
+  const cs = e.target.closest('[data-chsrc]'); if (cs){ showSrcChapter(+cs.dataset.chsrc); return; }
+  const mo = e.target.closest('[data-memoopen]'); if (mo){ const ta = mo.closest('.b-sec').querySelector('textarea'); ta.classList.remove('hidden'); ta.focus(); mo.remove(); return; }
+  if (e.target.id === 'unhideAll'){ u.hidden = []; resummarize(); changed(); keepScroll(render); Moa.toast('뺀 문장을 모두 되돌렸습니다'); return; }
+});
+$('notein').addEventListener('input', e => {
+  if (!cur) return; const u = cur.rec.user;
+  const m = e.target.dataset.memo;
+  if (m === 'book'){ u.note = e.target.value; changed(); }
+  else if (m != null){ if (e.target.value) u.memos[m] = e.target.value; else delete u.memos[m]; changed(); }
+});
+$('notein').addEventListener('change', e => {
+  if (!cur) return; const r = e.target.dataset.read;
+  if (r != null){ if (e.target.checked) cur.rec.user.read[r] = Date.now(); else delete cur.rec.user.read[r]; changed(); renderToc(); }
+});
+$('toc').addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a) return; e.preventDefault();
+  const t = document.getElementById(a.dataset.h); if (t) t.scrollIntoView();
+  $('rmain').classList.remove('tocopen');
+});
+function keepScroll(fn){ const y = $('note').scrollTop; fn(); $('note').style.scrollBehavior = 'auto'; $('note').scrollTop = y; $('note').style.scrollBehavior = ''; }
+function reanalyze(){ analyze(); changed(); keepScroll(render); if (!$('src').classList.contains('hidden') && srcK != null) showSrcChapter(Math.min(srcK, cur.P.chapters.length - 1)); }
+function chapterMenu(k, x, y){
+  const {P, rec} = cur, ch = P.chapters[k], u = rec.user;
+  Moa.menu(x, y, [
+    {label:'제목 바꾸기', onClick:async () => { const t = await Moa.prompt('장 제목', ch.title); if (t == null) return; if (t.trim() && t.trim() !== ch.origTitle) u.titles[ch.start] = t.trim(); else delete u.titles[ch.start]; reanalyze(); }},
+    {label:ch.excluded ? '정리에 넣기' : '정리에서 빼기 (차례·부록 등)', onClick:() => { u.excl[ch.start] = !ch.excluded; reanalyze(); }},
+    {label:'앞 장과 합치기', disabled:k === 0, onClick:() => { u.merged.push(ch.start); reanalyze(); Moa.toast('앞 장과 합쳤습니다 (「장 나누기」에서 되돌리기)'); }},
+    '-',
+    {label:'원문 읽기', onClick:() => showSrcChapter(k)},
+    {label:'이 장만 찾기…', onClick:() => findDialog('', k)},
+  ]);
+}
+
+/* 원문 */
+let srcK = null;
+function toggleSrc(){ if ($('src').classList.contains('hidden')){ const k = currentChapter(); showSrcChapter(k); } else $('src').classList.add('hidden'); }
+function currentChapter(){ const id = cur.rec.user.pos || ''; const m = id.match(/^ch-(\d+)$/); if (m){ const k = cur.P.chapters.findIndex(c => c.start === +m[1]); if (k >= 0) return k; } return 0; }
+function showSrc(i){ const s = cur.P.sents[i]; showSrcChapter(s.ch, i); }
+function showSrcChapter(k, hi){
+  const {P, S, rec} = cur, ch = P.chapters[k];
+  srcK = k;
+  const picks = new Set(S.chapters[k].picks), pins = new Set(rec.user.pinned), hid = new Set(rec.user.hidden);
+  $('srcTitle').textContent = (k + 1) + '. ' + ch.title;
+  const body = $('srcBody'); body.innerHTML = '';
+  let lastP = -1;
+  ch.paras.forEach(pi => {
+    const pa = P.paras[pi];
+    if (pa.p !== lastP){ body.append(el('span', {class:'pno'}, (pa.p + 1) + '쪽')); lastP = pa.p; }
+    const p = el('p');
+    for (let i = pa.s0; i < pa.s1; i++){
+      const s = P.sents[i];
+      if (s.p !== lastP && i > pa.s0){ lastP = s.p; }
+      p.append(el('span', {class:'s' + (picks.has(i) ? ' pk' : '') + (pins.has(i) ? ' pin' : '') + (hid.has(i) ? ' hid' : '') + (i === hi ? ' hi' : ''), 'data-i':i, title:'누르면 ★ 꼭 넣기 / 다시 누르면 보통'}, s.t), ' ');
+    }
+    body.append(p);
+  });
+  if (!ch.paras.length) body.append(el('div', {class:'dim'}, '본문 글자가 없는 장입니다.'));
+  $('src').classList.remove('hidden');
+  const t = hi != null ? body.querySelector('.hi') : null;
+  if (t) t.scrollIntoView({block:'center'}); else body.scrollTop = 0;
+}
+$('srcBody').addEventListener('click', e => {
+  const s = e.target.closest('span.s'); if (!s || !cur) return;
+  const i = +s.dataset.i, u = cur.rec.user;
+  if (u.hidden.includes(i)){ u.hidden = u.hidden.filter(x => x !== i); Moa.toast('뺀 문장을 되돌렸습니다'); }
+  else if (u.pinned.includes(i)){ u.pinned = u.pinned.filter(x => x !== i); Moa.toast('별표를 뺐습니다'); }
+  else { u.pinned.push(i); Moa.toast('★ 정리에 꼭 넣습니다'); }
+  resummarize(); changed(); keepScroll(render);
+  const y = $('srcBody').scrollTop; showSrcChapter(srcK); $('srcBody').scrollTop = y;
+});
+$('srcClose').onclick = () => $('src').classList.add('hidden');
+$('srcPrev').onclick = () => { if (srcK > 0) showSrcChapter(srcK - 1); };
+$('srcNext').onclick = () => { if (srcK < cur.P.chapters.length - 1) showSrcChapter(srcK + 1); };
+
+/* 찾기 */
+function findDialog(q, onlyK){
+  if (!cur) return;
+  const inp = el('input', {type:'search', value:q || '', placeholder:'찾을 낱말', style:{width:'100%'}});
+  const list = el('div', {class:'b-list'});
+  const info = el('div', {class:'dim', style:{margin:'6px 0'}});
+  const run = () => {
+    list.innerHTML = ''; const w = inp.value.trim(); if (!w){ info.textContent = ''; return; }
+    const re = new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+    let n = 0;
+    for (const s of cur.P.sents){
+      if (onlyK != null && s.ch !== onlyK) continue;
+      re.lastIndex = 0; if (!re.test(s.t)) continue;
+      n++; if (n > 300) continue;
+      const r = el('div', {class:'b-res'}, el('div', {html:esc(s.t).replace(new RegExp(esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), m => '<mark>' + m + '</mark>')}), el('small', null, `${s.ch + 1}장 ${cur.P.chapters[s.ch].title} · p.${s.p + 1}`));
+      r.onclick = () => { Moa._lastModal && Moa._lastModal.close(null); showSrc(s.i); };
+      list.append(r);
+    }
+    info.textContent = n ? `${n}개 문장${n > 300 ? ' (300개까지 보여 줌)' : ''}` : '찾지 못했습니다';
+  };
+  inp.oninput = run;
+  Moa.modal({title:onlyK != null ? `찾기 — ${onlyK + 1}장` : '책 전체에서 찾기', body:el('div', null, inp, info, list), width:640, buttons:[]});
+  if (q) run();
+}
+
+/* 장 나누기 설정 */
+function splitDialog(){
+  const {rec, P} = cur, u = rec.user;
+  const hasOutline = (rec.outline || []).filter(o => o.page != null).length >= 2;
+  const opts = [['auto', '자동 (추천)', '목차(책갈피) → 장 제목 글자 → 큰 글씨 → 쪽 수 순서로 찾음'], ['outline', '목차(책갈피)', hasOutline ? 'PDF에 들어 있는 책갈피를 따름' : '이 PDF에는 책갈피가 없음'], ['heading', '장 제목 글자', '「제1장」「Chapter 1」「프롤로그」 같은 줄'], ['font', '큰 글씨 제목', '본문보다 큰 글씨로 된 줄'], ['pages', '쪽 수로 나누기', '일정한 쪽 수마다']];
+  const box = el('div', {class:'b-form'});
+  let mode = u.mode || 'auto';
+  opts.forEach(([k, label, d]) => {
+    const r = el('input', {type:'radio', name:'bm', value:k}); r.checked = mode === k; if (k === 'outline' && !hasOutline) r.disabled = true;
+    r.onchange = () => mode = k;
+    box.append(el('label', {class:'chk', style:{display:'flex', margin:'6px 0'}}, r, el('b', null, label), el('span', {class:'dim', style:{fontSize:'12px'}}, ' — ' + d)));
+  });
+  const depth = el('select', null, el('option', {value:0}, '자동'), el('option', {value:1}, '1단계 (큰 장만)'), el('option', {value:2}, '2단계 (작은 절까지)'), el('option', {value:3}, '3단계'));
+  depth.value = u.depth || 0;
+  const every = el('input', {type:'number', min:1, max:500, value:u.every || Math.max(5, Math.ceil(P.pages / 10)), style:{width:'90px'}});
+  box.append(el('label', {class:'field'}, el('span', null, '책갈피 깊이'), depth), el('label', {class:'field'}, el('span', null, '쪽 수 (N쪽마다)'), every));
+  box.append(el('div', {class:'dim', style:{fontSize:'12px', margin:'8px 0'}}, `지금: ${modeName[P.mode]}로 ${P.chapters.length}개 장` + (u.merged.length || Object.keys(u.titles).length ? ` · 합친 장 ${u.merged.length}개, 바꾼 제목 ${Object.keys(u.titles).length}개` : '')));
+  const reset = el('label', {class:'chk'}, el('input', {type:'checkbox', id:'bmReset'}), '합치기·제목 바꾸기·빼기 설정 되돌리기');
+  box.append(reset);
+  Moa.modal({title:'장 나누기', body:box, width:560, buttons:[{label:'취소', value:null}, {label:'적용', primary:true, onClick:() => {
+    u.mode = mode; u.depth = +depth.value || 0; u.every = Math.max(1, +every.value || 0);
+    if (box.querySelector('#bmReset').checked){ u.merged = []; u.titles = {}; u.excl = {}; }
+    reanalyze(); Moa.toast(`${modeName[cur.P.mode]}로 ${cur.P.chapters.length}개 장으로 나눴습니다`);
+  }}]});
+}
+
+/* GitHub·폴더에 저장 */
+async function saveRemote(){
+  if (!cur) return;
+  clearTimeout(saveT); await saveRec(cur.rec, {touch:false});
+  const rs = REMOTES.filter(R => R.ready());
+  if (!rs.length){
+    const v = await Moa.modal({title:'저장 위치가 없습니다', body:el('div', null, '정리 결과를 다른 기기에서 보려면 GitHub 저장소나 동기화 폴더(Google Drive 등)를 먼저 설정하세요.\n(이 기기 책장에는 이미 자동 저장되어 있습니다.)'), buttons:[{label:'닫기', value:null}, {label:'정리 파일로 내보내기', value:'file'}, {label:'저장 위치 설정', primary:true, value:'set'}]});
+    if (v === 'set') settingsDialog(); else if (v === 'file') Moa.saveAs(new Blob([serialize(cur.rec)], {type:'application/json'}), fileNameOf(cur.rec));
+    return;
+  }
+  for (const R of rs) await doPush(R, cur.rec);
+}
+
+/* 내보내기 */
+function noteData(){
+  const {rec, P, S} = cur, u = rec.user, T = i => P.sents[i].t, pg = i => ' (p.' + (P.sents[i].p + 1) + ')';
+  return {rec, P, S, u, T, pg};
+}
+function toMarkdown(){
+  const {rec, P, S, u, T, pg} = noteData();
+  const L = [];
+  L.push('# ' + rec.title, '');
+  if (rec.author) L.push('- 지은이: ' + rec.author);
+  L.push(`- 원문: ${P.pages}쪽, 읽는 시간 약 ${C.fmtMin(C.minutes(P.chars))}`, `- 정리: HANAI Books 자동 추출 정리 (요약 길이 ${C.LEVELS[u.level || 2].name}, ${Moa.fmtDate(Date.now())})`, '');
+  L.push('## 세 줄 요약', ''); S.three.forEach((i, k) => L.push(`${k + 1}. ${T(i)}`)); L.push('');
+  L.push('## 한눈에 보기', ''); S.overview.forEach(i => L.push('- ' + T(i) + pg(i))); L.push('');
+  if (P.bookKw.length){ L.push('## 핵심 키워드', '', P.bookKw.slice(0, 20).map(k => '`' + k.w + '`').join(' '), ''); }
+  L.push('## 장별 정리', '');
+  P.chapters.forEach((ch, k) => {
+    L.push(`### ${k + 1}. ${ch.title}`, '', `*p.${ch.p0 + 1}–${ch.p1 + 1}*` + (ch.kw && ch.kw.length && !ch.excluded ? ' · 키워드: ' + ch.kw.slice(0, 8).join(', ') : ''), '');
+    if (ch.excluded) L.push('(정리에서 뺀 장)', '');
+    else { S.chapters[k].picks.forEach(i => L.push('- ' + (u.pinned.includes(i) ? '★ ' : '') + T(i) + pg(i))); L.push(''); }
+    if (u.memos[ch.start]) L.push('> 메모: ' + u.memos[ch.start].replace(/\n/g, '\n> '), '');
+  });
+  if (S.terms.length){ L.push('## 용어 정리', ''); S.terms.forEach(t => L.push(`- **${t.w}**: ${T(t.i)}${pg(t.i)}`)); L.push(''); }
+  if (S.quotes.length){ L.push('## 기억할 문장', ''); S.quotes.forEach(i => L.push('> ' + T(i) + pg(i), '')); }
+  if (S.numbers.length){ L.push('## 숫자로 보는 책', ''); S.numbers.forEach(i => L.push('- ' + T(i) + pg(i))); L.push(''); }
+  if (u.note) L.push('## 내 메모', '', u.note, '');
+  return L.join('\n');
+}
+function toText(){
+  return toMarkdown().replace(/^#{1,3} (.*)$/gm, (m, t) => '\n■ ' + t).replace(/\*\*(.+?)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1').replace(/^\*(.+)\*$/gm, '$1').replace(/^> ?/gm, '  ').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+}
+function toHtml(){
+  const md = toMarkdown().split('\n');
+  const out = []; let inList = false;
+  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/^\*(.+)\*$/, '<i>$1</i>');
+  for (const ln of md){
+    const isLi = /^(- |\d+\. )/.test(ln);
+    if (!isLi && inList){ out.push('</ul>'); inList = false; }
+    if (/^### /.test(ln)) out.push('<h3>' + inline(ln.slice(4)) + '</h3>');
+    else if (/^## /.test(ln)) out.push('<h2>' + inline(ln.slice(3)) + '</h2>');
+    else if (/^# /.test(ln)) out.push('<h1>' + inline(ln.slice(2)) + '</h1>');
+    else if (isLi){ if (!inList){ out.push('<ul>'); inList = true; } out.push('<li>' + inline(ln.replace(/^(- |\d+\. )/, '')) + '</li>'); }
+    else if (/^> /.test(ln)) out.push('<blockquote>' + inline(ln.slice(2)) + '</blockquote>');
+    else if (ln.trim()) out.push('<p>' + inline(ln) + '</p>');
+  }
+  if (inList) out.push('</ul>');
+  return '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(cur.rec.title) + ' — 정리</title><style>body{max-width:820px;margin:0 auto;padding:28px 20px;font:15px/1.8 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#1d2233}h1{font-size:26px}h2{margin-top:34px;border-bottom:2px solid #1f8fe0;padding-bottom:4px;font-size:19px}h3{margin-top:24px;font-size:16px}blockquote{border-left:3px solid #6a5cff;margin:8px 0;padding:4px 12px;background:#f3f5fa}code{background:#eef1f6;padding:1px 6px;border-radius:5px}li{margin:4px 0}</style></head><body>' + out.join('\n') + '<p style="color:#888;font-size:12px;margin-top:40px">HANAI Books로 정리함</p></body></html>';
+}
+function exportMenu(e){
+  const r = (e.currentTarget || e.target).getBoundingClientRect();
+  const base = safeName(cur.rec.title) + ' 정리';
+  Moa.menu(r.left, r.bottom + 4, [
+    {label:'Markdown (.md)', onClick:() => Moa.saveAs(new Blob(['﻿' + toMarkdown()], {type:'text/markdown'}), base + '.md')},
+    {label:'텍스트 (.txt)', onClick:() => Moa.saveAs(new Blob(['﻿' + toText().replace(/\n/g, '\r\n')], {type:'text/plain'}), base + '.txt')},
+    {label:'웹 문서 (.html)', onClick:() => Moa.saveAs(new Blob([toHtml()], {type:'text/html'}), base + '.html')},
+    {label:'정리 내용 복사 (Markdown)', onClick:async () => { try { await navigator.clipboard.writeText(toMarkdown()); Moa.toast('복사했습니다'); } catch(err){ Moa.alert('복사하지 못했습니다: ' + err.message); } }},
+    '-',
+    {label:'정리 파일 (.hanaibook) — 다른 기기로 옮기기', onClick:() => Moa.saveAs(new Blob([serialize(cur.rec)], {type:'application/json'}), fileNameOf(cur.rec))},
+    {label:'인쇄 · PDF로 저장', hint:'Ctrl+P', onClick:() => window.print()},
+  ]);
+}
+
+/* AI 정리 자리 (Plus판에서 추가 예정) */
+const AI = { /* Plus판에서 채울 자리: summarize(rec, P, onProgress) → {chapters:[{k, text}], overview, terms} 를 rec.ai 에 저장 */ engine:null };
+window.HanaiBooksAI = AI;
+function aiDialog(){
+  const txt = PLUS
+    ? 'AI 정리는 준비 중입니다.\n\n다음 업데이트에서 Claude AI가 각 장을 읽고 문장을 새로 써서 정리하는 기능이 이 단추로 들어옵니다. (API 키 설정, 인터넷 필요)\n\n지금은 기본 자동 추출 정리를 쓸 수 있습니다.'
+    : 'AI 정리는 HANAI Tools Plus판에서 추가될 예정인 기능입니다.\n\nClaude AI가 각 장을 읽고 문장을 새로 써서 정리합니다. (API 키 설정, 인터넷 필요)\n\n지금 기본판은 원문에서 핵심 문장을 골라 모아 정리합니다.';
+  Moa.alert(txt, 'AI 정리' + (PLUS ? ' (준비 중)' : ' — Plus판'));
+}
+
+/* 도움말 */
+function helpDialog(){
+  Moa.modal({title:'HANAI Books 도움말', width:700, body:el('div', {class:'b-help', html:`
+<p><b>HANAI Books</b>는 글자가 들어 있는 PDF 책(또는 TXT)을 열어, 읽지 않고도 내용을 알 수 있게 정리해 주는 프로그램입니다. 파일은 인터넷으로 보내지 않고 이 기기 안에서 정리합니다.</p>
+<h3>정리 노트에 들어가는 것</h3>
+<ul><li><b>세 줄 요약 · 한눈에 보기</b>: 책 전체에서 가장 중심이 되는 문장</li><li><b>핵심 키워드</b>: 책에 자주, 고르게 나오는 낱말 (누르면 찾기)</li><li><b>장별 정리</b>: 장마다 핵심 문장·키워드, 내 메모, 「다 봄」 표시</li><li><b>용어 정리</b>: 책에서 「~란 ~이다」처럼 뜻을 풀어 쓴 문장</li><li><b>기억할 문장 · 숫자로 보는 책</b></li></ul>
+<p class="dim">자동 추출 정리는 원문 문장을 골라 모은 것입니다. 문장을 새로 써서 정리하는 <b>AI 정리</b>는 Plus판에 추가될 예정입니다.</p>
+<h3>고치기</h3>
+<ul><li>요약 길이: <b>짧게 / 보통 / 자세히</b> (키 1·2·3)</li><li>문장 옆 <b>★</b>: 꼭 넣기, <b>✕</b>: 빼기. 문장을 누르면 원문에서 앞뒤를 보여 줍니다. 원문에서 문장을 누르면 ★가 붙습니다.</li><li><b>장 나누기</b>: 목차(책갈피)·장 제목 글자·큰 글씨·쪽 수 중에서 고르기. 장 메뉴(⋯)에서 제목 바꾸기·앞 장과 합치기·정리에서 빼기</li></ul>
+<h3>다른 기기에서 보기 (GitHub 책장)</h3>
+<ol><li>GitHub에서 정리용 <b>비공개(Private)</b> 저장소를 만듭니다 (예: <code>hanai-books-data</code>, 「Add a README」 체크).</li>
+<li>GitHub → 오른쪽 위 사진 → <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>. Repository access에서 그 저장소만 고르고, Permissions → Repository permissions → <b>Contents: Read and write</b>. 만든 토큰을 복사합니다.</li>
+<li>여기 위쪽 <b>「저장 위치」</b>에 저장소(<code>아이디/저장소</code>)와 토큰을 넣고 「연결 시험」 → 「저장」. 기기마다 한 번씩 넣어야 합니다.</li>
+<li>책을 열고 <b>「저장」</b>(Ctrl+S)을 누르면 <code>books/책제목 [번호].hanaibook</code>로 올라갑니다. 다른 기기에서는 책장의 <b>「GitHub 책장」</b> 탭에서 골라 엽니다. 카드의 ⋯ 메뉴로 GitHub에서 지울 수 있습니다.</li></ol>
+<p class="dim">공개 저장소에 저장하면 누구나 정리 내용을 볼 수 있습니다. PDF 원본은 올리지 않고, 정리에 쓴 본문 글자와 내 메모만 올라갑니다. 토큰은 이 기기 브라우저에만 저장됩니다.</p>
+<h3>폴더 책장 (Google Drive 등)</h3>
+<p>「저장 위치」에서 Google Drive·OneDrive처럼 여러 기기에 함께 보이는 폴더를 고르면, 「저장」 때 그 폴더에도 정리 파일이 저장되고 「폴더 책장」 탭에서 열 수 있습니다. (PC Chrome·Edge)</p>
+<h3>단축키</h3>${Moa.shortcutTable([['Ctrl+O', '책 열기'], ['1 / 2 / 3', '요약 길이 짧게·보통·자세히'], ['[ / ]', '원문: 앞 장 / 다음 장'], ['Ctrl+F', '책에서 찾기'], ['Ctrl+S', 'GitHub·폴더에 저장'], ['Ctrl+P', '인쇄·PDF로 저장'], ['Alt+←', '책장으로'], ['/', '책장에서 찾기'], ['Esc', '원문·창 닫기'], ['F1', '도움말']])}
+<h3>알아 둘 점</h3>
+<ul><li>스캔한 이미지 PDF는 글자가 없어 정리할 수 없습니다 → HANAI PDF Plus의 문자 인식(OCR)을 먼저 하세요.</li><li>두 단으로 된 책, 표·그림이 많은 책은 문장이 섞일 수 있습니다.</li><li>정리 결과는 이 기기 브라우저에 저장됩니다. 브라우저 기록을 지우면 사라질 수 있으니 GitHub·폴더에 저장해 두세요.</li></ul>`})});
+}
+
+/* ───────── 시작·이벤트 ───────── */
+$('hOpen').onclick = async () => { const fs = await Moa.pickFiles({accept:'.pdf,.txt,.md,application/pdf,text/plain'}); if (fs.length) openFiles(fs); };
+$('hImport').onclick = async () => { const fs = await Moa.pickFiles({accept:'.hanaibook,.json'}); if (fs.length) openFiles(fs); };
+$('hSearch').oninput = () => renderHome();
+$('hSort').onchange = () => { Moa.store.set('hanai.books.sort', $('hSort').value); renderHome(); };
+$('hSort').value = Moa.store.get('hanai.books.sort', 'opened');
+$('bSet').onclick = settingsDialog;
+$('bSkin').onclick = e => Moa.themeMenu('books', Math.max(6, e.clientX - 120), e.clientY + 14);
+$('bHelp').onclick = helpDialog;
+Moa.enableDrop(files => openFiles(files), 'PDF·TXT 책이나 정리 파일(.hanaibook)을 놓으세요');
+document.addEventListener('keydown', e => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+  if (e.key === 'F1'){ e.preventDefault(); helpDialog(); return; }
+  if (document.querySelector('.moa-modal-bg')) return;
+  if (e.ctrlKey && e.key.toLowerCase() === 'o'){ e.preventDefault(); $('hOpen').click(); return; }
+  if (!cur){ if (e.key === '/' && !typing){ e.preventDefault(); $('hSearch').focus(); } return; }
+  if (e.ctrlKey && e.key.toLowerCase() === 's'){ e.preventDefault(); saveRemote(); return; }
+  if (e.ctrlKey && e.key.toLowerCase() === 'f'){ e.preventDefault(); findDialog(); return; }
+  if (e.altKey && e.key === 'ArrowLeft'){ e.preventDefault(); closeBook(); return; }
+  if (typing) return;
+  if (e.key === 'Escape'){ if (!$('src').classList.contains('hidden')) $('src').classList.add('hidden'); else $('rmain').classList.remove('tocopen'); return; }
+  if (['1', '2', '3'].includes(e.key)){ setLevel(+e.key); return; }
+  if (e.key === '[' && !$('src').classList.contains('hidden')) $('srcPrev').click();
+  if (e.key === ']' && !$('src').classList.contains('hidden')) $('srcNext').click();
+});
+window.addEventListener('beforeunload', () => { if (cur){ clearTimeout(saveT); saveRec(cur.rec, {touch:false, quiet:true}); } });
+
+$('homeHint').innerHTML = '· 정리는 이 기기 브라우저에 자동 저장됩니다. 다른 기기에서도 보려면 위쪽 <b>「저장 위치」</b>에서 GitHub나 동기화 폴더를 설정하고, 책을 연 뒤 <b>「저장」</b>을 누르세요.<br>· 지금은 <b>자동 추출 정리</b>(원문 핵심 문장 고르기)입니다. AI가 새로 써 주는 정리는 Plus판에 추가될 예정입니다.';
+(async () => {
+  try { const h = await db.get('kv', 'dir'); if (h){ dirHandle = h; await FD.perm(false); } } catch(e){}
+  updateSyncBadge();
+  await renderHome();
+  status(metas.length ? `책 ${metas.length}권` : '책을 열어 주세요');
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e){}
+})();
+window.HanaiBooks = {openFiles, openBook, closeBook, settingsDialog, get cur(){ return cur; }, toMarkdown, toText, toHtml, GH, FD, pushBook, pullBook, removeRemote, readIndex, getRec, renderHome, setTab:t => { tab = t; return renderHome(); }, remoteList};
+})();
+</script>
+<script>/* 웹판: 처음 화면 · 기본판 ↔ Plus판 전환 */
+(function(){
+  var plus = /\/plus\//.test(location.pathname), f = location.pathname.split('/').pop() || 'index.html';
+  var t = document.querySelector('.moa-title'); if (!t) return;
+  function b(txt, href, title, ask){ var a = document.createElement('a'); a.className = 'btn sm'; a.textContent = txt; a.href = href; a.title = title; a.style.marginLeft = '6px'; a.style.textDecoration = 'none';
+    if (ask) a.onclick = function(e){ if (!confirm('지금 열려 있는 파일과 작업은 닫힙니다.\n' + (plus ? '기본판' : 'Plus판') + '으로 바꿀까요?')) e.preventDefault(); };
+    t.appendChild(a); }
+  b('처음 화면', './', 'HANAI Tools 처음 화면', true);
+  b(plus ? '기본판으로' : 'Plus판으로', (plus ? '../' : 'plus/') + f, plus ? '같은 프로그램의 기본판을 엽니다' : '같은 프로그램의 Plus판을 엽니다 (7Z·음정·MP3·글자 추출·AI 배경 지우기 등)', true);
+})();
+</script>
+</body>
+</html>

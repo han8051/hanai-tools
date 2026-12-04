@@ -42,6 +42,7 @@ body{overflow:auto}
 <script>
 Moa.applyTheme('home');
 Moa.icons.code = '<path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/>';
+Moa.icons.books = '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M8 7h8M8 11h6"/>';
 Moa.icons.todo = '<path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9"/>';
 const APPS = [
   {file:'song.html', name:'HANAI Song', color:'linear-gradient(135deg,#3fc1c9,#7c8cff)', icon:'music', desc:'음악 플레이어', feats:['싱크 가사·인터넷 가사 찾기·데스크톱 가사창','라이브러리·즐겨찾기·태그 일괄 편집','EQ·음장 효과·크로스페이드·음악 편집·녹음']},
@@ -53,12 +54,13 @@ const APPS = [
   {file:'photo.html', name:'HANAI Photo', color:'linear-gradient(135deg,#ff7a59,#ff3d77)', icon:'palette', desc:'사진 꾸미기·편집', feats:['액자·필터·글자·말풍선·스티커·잡티 제거','페이지(콜라주)·이어 붙이기·GIF·분할','일괄 편집·증명사진 인쇄·색 추출·이름 바꾸기']},
   {file:'code.html', name:'HANAI Code', color:'linear-gradient(135deg,#2f74c0,#14b8a6)', icon:'code', desc:'코드·텍스트 편집기', feats:['문법 강조 36가지 언어·Markdown/HTML 미리 보기','여러 곳 동시 편집·열(블록) 편집·정규식 찾기/바꾸기','UTF-8·EUC-KR·CRLF/LF·두 파일 비교·JSON/CSV 도구']},
   {file:'todo.html', name:'HANAI ToDo', color:'linear-gradient(135deg,#22b07d,#3fa9f5)', icon:'todo', desc:'할 일·일정 관리', feats:['날짜별 할 일·글자 색 6가지·완료 체크','매일·매주·매월 반복 등록, 달력·검색','폰·PC 브라우저에 저장, 백업·구글 시트 CSV 가져오기']},
+  {file:'books.html', name:'HANAI Books', color:'linear-gradient(135deg,#8b5cf6,#f59e0b)', icon:'books', desc:'책 정리 (PDF 요약)', feats:['PDF·TXT 책을 장별 핵심 문장·키워드·용어로 정리','요약 길이 3단계, 원문 보기, ★·✕로 고치기, 메모','GitHub·폴더에 저장해 다른 기기에서 보기, 내보내기']},
 ];
 const g = document.getElementById('grid');
 APPS.forEach(a => g.append(Moa.el('a',{class:'app', href:encodeURI(a.file)},
   Moa.el('div',{class:'ic', style:{background:a.color}, html:Moa.icon(a.icon)}),
   Moa.el('div',null, Moa.el('h2',null,a.name), Moa.el('p',null,a.desc), Moa.el('ul',null, ...a.feats.map(f => Moa.el('li',null,f)))))));
-document.getElementById('skin').onclick = e => Moa.themeMenu('home', e.clientX - 120, e.clientY + 14, k => { ['song','zip','see','pdf','cap','player','photo','code','todo'].forEach(x => Moa.store.set('moa.theme.' + x, k)); Moa.store.set('moa.theme', k); });
+document.getElementById('skin').onclick = e => Moa.themeMenu('home', e.clientX - 120, e.clientY + 14, k => { ['song','zip','see','pdf','cap','player','photo','code','todo','books'].forEach(x => Moa.store.set('moa.theme.' + x, k)); Moa.store.set('moa.theme', k); });
 </script>
 </body>
 </html>
