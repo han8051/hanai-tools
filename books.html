@@ -737,7 +737,7 @@ root.BooksCore = C;
 'use strict';
 const $ = id => document.getElementById(id);
 const el = Moa.el, esc = Moa.esc, C = window.BooksCore;
-const APP_VER = '2026-12-04c';
+const APP_VER = '2026-12-04d';
 const PLUS = (document.querySelector('meta[name="hanai-edition"]') || {}).content === 'plus' || /\/plus\//.test(location.pathname);
 Moa.icons.sparkle = '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>';
 Moa.icons.book = '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M8 7h8M8 11h6"/>';
@@ -769,7 +769,24 @@ async function delRec(id){ await db.del('books', id); await db.del('meta', id); 
 /* ───────── 원격 저장소: GitHub / 폴더 ───────── */
 const GHKEY = 'hanai.books.github', TOKKEY = 'hanai.books.github.token';
 const ghDefaultRepo = (() => { try { const h = location.hostname, seg = location.pathname.split('/').filter(Boolean); return /\.github\.io$/i.test(h) && seg.length && !/\.html?$/i.test(seg[0]) ? h.split('.')[0] + '/' + seg[0] : ''; } catch(e){ return ''; } })();
-const ghCfg = () => { const c = Object.assign({repo:'', branch:'main', dir:'books'}, Moa.store.get(GHKEY, {})); if (!c.repo && ghDefaultRepo){ c.repo = ghDefaultRepo; c.auto = true; } return c; };
+/* 저장소 칸에 들어온 여러 모양을 「아이디/저장소」로 바로잡음: 주소 전체, 아이디 없이 저장소만, 뒤에 폴더까지 붙인 것 등 */
+function normRepo(v, cfg){
+  v = String(v || '').trim().replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/^https?:\/\/([^.\/]+)\.github\.io\/([^\/?#]+).*$/i, '$1/$2').replace(/\.git$/i, '').replace(/[?#].*$/, '').replace(/^\/+|\/+$/g, '');
+  if (!v) return '';
+  let parts = v.split('/').filter(Boolean);
+  if (parts.length >= 4 && /^(tree|blob)$/.test(parts[2])) parts = [parts[0], parts[1]].concat(parts.slice(4));   // github.com/아이디/저장소/tree/main/books
+  if (parts.length === 1){ const owner = ghDefaultRepo ? ghDefaultRepo.split('/')[0] : ''; return owner ? owner + '/' + parts[0] : ''; }
+  if (parts.length > 2 && cfg && (!cfg.dir || cfg.dir === 'books')) cfg.dir = parts.slice(2).join('/');
+  return parts[0] + '/' + parts[1];
+}
+const ghCfg = () => {
+  const c = Object.assign({repo:'', branch:'main', dir:'books'}, Moa.store.get(GHKEY, {}));
+  c.repo = normRepo(c.repo, c);
+  if (!c.branch) c.branch = 'main';
+  if (c.dir == null) c.dir = 'books';
+  if (!c.repo && ghDefaultRepo){ c.repo = ghDefaultRepo; c.auto = true; }
+  return c;
+};
 const ghTok = () => { try { return localStorage.getItem(TOKKEY) || ''; } catch(e){ return ''; } };
 const utf8b64 = text => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(new Blob([text], {type:'text/plain;charset=utf-8'})); });
 const encPath = p => p.split('/').map(encodeURIComponent).join('/');
@@ -1334,7 +1351,9 @@ function settingsDialog(){
         dirHandle ? el('button', {class:'btn sm', onclick:async () => { dirHandle = null; FD.ok = false; await db.del('kv', 'dir'); fdInfo.textContent = '연결 안 됨'; remoteList.folder = null; updateSyncBadge(); }}, '연결 끊기') : null),
       el('div', {class:'dim', style:{fontSize:'12px', marginTop:'6px'}}, 'PC의 Chrome·Edge에서만 됩니다. 브라우저를 다시 열면 처음 한 번 「다시 연결」 허락이 필요합니다.')));
   function save(){
-    Moa.store.set(GHKEY, {repo:repo.value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/+$/, ''), branch:branch.value.trim() || 'main', dir:dir.value.trim().replace(/^\/+|\/+$/g, '')});
+    const cfg = {dir:dir.value.trim().replace(/^\/+|\/+$/g, '')}; const rv = normRepo(repo.value, cfg);
+    if (repo.value.trim() && !rv){ Moa.toast('저장소는 「아이디/저장소」 모양으로 넣어 주세요 (예: han8051/hanai-tools)'); }
+    Moa.store.set(GHKEY, {repo:rv, branch:branch.value.trim() || 'main', dir:cfg.dir});
     try { if (tok.value.trim()) localStorage.setItem(TOKKEY, tok.value.trim()); else localStorage.removeItem(TOKKEY); } catch(e){}
     remoteList.github = null; updateSyncBadge();
   }
