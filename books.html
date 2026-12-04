@@ -33,6 +33,11 @@
 .b-cinfo span{font-size:11.5px;color:var(--dim)}
 .b-badge{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:9px;border:1px solid var(--line);margin-right:4px;color:var(--dim)}
 .b-badge.ok{color:var(--ok);border-color:var(--ok)}.b-badge.warn{color:var(--warn);border-color:var(--warn)}.b-badge.acc{color:var(--accent);border-color:var(--accent)}
+.b-doccover{flex-direction:column;gap:4px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 14%,var(--panel2)),var(--panel2))}
+.b-doccover .ic svg{width:34px;height:34px;fill:none;stroke:var(--accent);stroke-width:1.6}
+.b-doccover .ph{padding:4px 12px;font-size:14px}
+.b-docbody{padding:0!important}
+.b-docframe{display:block;width:100%;height:76vh;border:0;background:#fff}
 .b-more{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:8px;border:0;background:color-mix(in srgb,var(--bg2) 80%,transparent);color:var(--text);font-size:16px;line-height:1}
 .b-drop{border:2px dashed var(--line);border-radius:14px;padding:34px 18px;text-align:center;color:var(--dim);line-height:1.8;margin-top:6px}
 .b-drop b{color:var(--text);font-size:16px}
@@ -762,13 +767,15 @@ async function delRec(id){ await db.del('books', id); await db.del('meta', id); 
 
 /* ───────── 원격 저장소: GitHub / 폴더 ───────── */
 const GHKEY = 'hanai.books.github', TOKKEY = 'hanai.books.github.token';
-const ghCfg = () => Object.assign({repo:'', branch:'main', dir:'books'}, Moa.store.get(GHKEY, {}));
+const ghDefaultRepo = (() => { try { const h = location.hostname, seg = location.pathname.split('/').filter(Boolean); return /\.github\.io$/i.test(h) && seg.length && !/\.html?$/i.test(seg[0]) ? h.split('.')[0] + '/' + seg[0] : ''; } catch(e){ return ''; } })();
+const ghCfg = () => { const c = Object.assign({repo:'', branch:'main', dir:'books'}, Moa.store.get(GHKEY, {})); if (!c.repo && ghDefaultRepo){ c.repo = ghDefaultRepo; c.auto = true; } return c; };
 const ghTok = () => { try { return localStorage.getItem(TOKKEY) || ''; } catch(e){ return ''; } };
 const utf8b64 = text => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(new Blob([text], {type:'text/plain;charset=utf-8'})); });
 const encPath = p => p.split('/').map(encodeURIComponent).join('/');
 const GH = {
   kind:'github', label:'GitHub',
-  ready(){ const c = ghCfg(); return !!(c.repo && /^[^/\s]+\/[^/\s]+$/.test(c.repo) && ghTok()); },
+  readable(){ const c = ghCfg(); return !!(c.repo && /^[^/\s]+\/[^/\s]+$/.test(c.repo)); },
+  ready(){ return this.readable() && !!ghTok(); },      // 쓰기(저장·지우기)까지 가능
   where(){ const c = ghCfg(); return c.repo + '/' + c.dir; },
   async api(path, opt={}){
     const c = ghCfg();
@@ -781,6 +788,8 @@ const GH = {
     if (!r.ok){
       let msg = ''; try { msg = (await r.json()).message || ''; } catch(e){}
       if (r.status === 401) throw new Error('GitHub 토큰이 틀렸거나 만료되었습니다. 「저장 위치」에서 토큰을 다시 넣으세요.');
+      if (r.status === 403 && /rate limit/i.test(msg)) throw new Error('토큰 없이 GitHub를 너무 자주 불렀습니다(시간당 60번 제한). 잠시 뒤 다시 하거나 「저장 위치」에 토큰을 넣으세요.');
+      if ((r.status === 403 || r.status === 404) && !ghTok()) throw new Error('저장소를 찾을 수 없습니다 (' + r.status + '). 저장소 이름을 확인하세요. 비공개 저장소는 토큰이 있어야 볼 수 있습니다.');
       if (r.status === 403 || r.status === 404) throw new Error('저장소에 접근할 수 없습니다 (' + r.status + '). 저장소 이름과 토큰 권한(Contents 읽기·쓰기)을 확인하세요.' + (msg ? '\n' + msg : ''));
       if (r.status === 409) throw new Error('저장소가 비어 있습니다. GitHub에서 README를 하나 만들어 첫 커밋을 해 주세요.');
       throw new Error('GitHub 오류 ' + r.status + (msg ? ': ' + msg : ''));
@@ -817,7 +826,7 @@ const GH = {
 let dirHandle = null;
 const FD = {
   kind:'folder', label:'폴더',
-  ready(){ return !!dirHandle && FD.ok; }, ok:false,
+  ready(){ return !!dirHandle && FD.ok; }, readable(){ return FD.ready(); }, ok:false,
   where(){ return dirHandle ? dirHandle.name : ''; },
   async perm(ask){ if (!dirHandle) return false; const o = {mode:'readwrite'}; try { if (await dirHandle.queryPermission(o) === 'granted') return FD.ok = true; if (!ask) return false; return FD.ok = (await dirHandle.requestPermission(o)) === 'granted'; } catch(e){ return false; } },
   async list(){ const out = []; for await (const [name, h] of dirHandle.entries()) if (h.kind === 'file') out.push({name}); return out; },
@@ -827,6 +836,7 @@ const FD = {
 };
 const REMOTES = [GH, FD];
 const INDEX = '_index.json';
+const DOC_RE = /\.(html?|md|markdown|txt)$/i;
 const safeName = s => (s || '책').replace(/[\\/:*?"<>|#%\u0000-\u001f]/g, '_').replace(/\s+/g, ' ').trim().slice(0, 60) || '책';
 const fileNameOf = r => safeName(r.title) + ' [' + r.id.slice(-8) + '].hanaibook';
 async function readIndex(R){
@@ -1040,7 +1050,7 @@ async function importPack(file){
 /* ───────── 책장 화면 ───────── */
 function updateSyncBadge(){
   const s = [];
-  if (GH.ready()) s.push('GitHub: ' + ghCfg().repo);
+  if (GH.readable()) s.push('GitHub: ' + ghCfg().repo + (GH.ready() ? '' : ' (보기만)'));
   if (dirHandle) s.push('폴더: ' + dirHandle.name + (FD.ok ? '' : ' (다시 연결 필요)'));
   $('syncInfo').textContent = s.join(' · ');
 }
@@ -1078,8 +1088,8 @@ async function renderHome(){
     } else if (!list.length) $('shelfEmpty').append(el('div', {class:'dim'}, '찾는 책이 없습니다.'));
   } else {
     const R = tab === 'github' ? GH : FD;
-    if (R === GH && !GH.ready()){
-      $('shelfEmpty').append(el('div', {class:'b-drop'}, el('b', null, 'GitHub 책장을 쓰려면 저장소와 토큰을 먼저 설정하세요'), el('br'), '한 기기에서 정리한 책을 GitHub에 저장해 두면, 다른 기기에서 목록을 보고 열 수 있습니다.', el('br'), el('button', {class:'btn primary', style:{marginTop:'10px'}, onclick:settingsDialog}, '저장 위치 설정')));
+    if (R === GH && !GH.readable()){
+      $('shelfEmpty').append(el('div', {class:'b-drop'}, el('b', null, 'GitHub 책장을 쓰려면 저장소를 먼저 설정하세요'), el('br'), '한 기기에서 정리한 책을 GitHub에 저장해 두면, 다른 기기에서 목록을 보고 열 수 있습니다.', el('br'), '공개 저장소는 저장소 이름만 넣어도 볼 수 있고, 저장·지우기와 비공개 저장소에는 토큰이 필요합니다.', el('br'), el('button', {class:'btn primary', style:{marginTop:'10px'}, onclick:settingsDialog}, '저장 위치 설정')));
       return;
     }
     if (R === FD && !dirHandle){
@@ -1091,10 +1101,19 @@ async function renderHome(){
       return;
     }
     if (!remoteList[R.kind]){ $('shelfEmpty').append(el('div', {class:'dim'}, '목록을 불러오는 중…')); refreshRemote(R); return; }
-    const list = remoteList[R.kind].filter(match).sort(sortFn);
-    const head = el('div', {class:'b-hbar'}, el('span', {class:'dim'}, (R === GH ? 'GitHub ' : '폴더 ') + R.where() + ' — ' + remoteList[R.kind].length + '권'), el('button', {class:'btn sm', onclick:() => { remoteList[R.kind] = null; renderHome(); }}, '새로 고침'));
+    const list = remoteList[R.kind].filter(match).sort((a, b) => (a.doc ? 1 : 0) - (b.doc ? 1 : 0) || sortFn(a, b));
+    const nb = remoteList[R.kind].filter(m => !m.doc).length, nd = remoteList[R.kind].length - nb;
+    const head = el('div', {class:'b-hbar'}, el('span', {class:'dim'}, (R === GH ? 'GitHub ' : '폴더 ') + R.where() + ' — 책 ' + nb + '권' + (nd ? ', 정리 문서 ' + nd + '개' : '') + (R === GH && !GH.ready() ? ' (토큰이 없어 보기만 가능)' : '')), el('button', {class:'btn sm', onclick:() => { remoteList[R.kind] = null; renderHome(); }}, '새로 고침'));
     $('shelfEmpty').append(head);
     list.forEach(m => {
+      if (m.doc){
+        const more = el('button', {class:'b-more', title:'메뉴'}, '⋯');
+        const card = el('div', {class:'b-card', title:m.file}, el('div', {class:'b-cover b-doccover'}, el('div', {class:'ic', html:Moa.icon('file')}), el('div', {class:'ph'}, m.title)), el('div', {class:'b-cinfo'}, el('b', null, m.title), el('span', null, (m.ext === 'md' || m.ext === 'markdown' ? 'Markdown' : m.ext === 'txt' ? '텍스트' : 'HTML') + ' · ' + (m.size ? Moa.fmtBytes(m.size) : '')), el('span', null, el('span', {class:'b-badge acc'}, '정리 문서'))), more);
+        card.onclick = e => { if (e.target === more) return; openDoc(R, m); };
+        card.oncontextmenu = e => { e.preventDefault(); docMenu(R, m, e.clientX, e.clientY); };
+        more.onclick = e => { e.stopPropagation(); const r = more.getBoundingClientRect(); docMenu(R, m, r.left - 150, r.bottom + 4); };
+        grid.append(card); return;
+      }
       const local = metas.find(x => x.id === m.id);
       const b = !local ? el('span', {class:'b-badge acc'}, '이 기기에 없음') : (local.updated > m.updated ? el('span', {class:'b-badge warn'}, '이 기기 것이 더 새로움') : (local.updated < m.updated ? el('span', {class:'b-badge warn'}, '여기 것이 더 새로움') : el('span', {class:'b-badge ok'}, '이 기기와 같음')));
       const more = el('button', {class:'b-more', title:'메뉴'}, '⋯');
@@ -1104,7 +1123,7 @@ async function renderHome(){
       more.onclick = e => { e.stopPropagation(); const r = more.getBoundingClientRect(); remoteMenu(R, m, r.left - 150, r.bottom + 4); };
       grid.append(card);
     });
-    if (!remoteList[R.kind].length) $('shelfEmpty').append(el('div', {class:'b-drop'}, el('b', null, '아직 저장한 책이 없습니다'), el('br'), '책을 열고 위쪽 「저장」 단추를 누르면 여기에 올라갑니다.'));
+    if (!remoteList[R.kind].length) $('shelfEmpty').append(el('div', {class:'b-drop'}, el('b', null, '아직 저장한 책이 없습니다'), el('br'), '책을 열고 위쪽 「저장」 단추를 누르면 여기에 올라갑니다.', el('br'), '정리한 HTML·Markdown·TXT 문서를 이 폴더(' + R.where() + ')에 직접 올려도 여기에 보입니다.'));
   }
 }
 async function refreshRemote(R){
@@ -1117,6 +1136,8 @@ async function refreshRemote(R){
     let list = ix.books.filter(b => names.has(b.file));
     const known = new Set(list.map(b => b.file));
     for (const f of files) if (/\.hanaibook$/i.test(f.name) && !known.has(f.name)) list.push({id:'?' + f.name, file:f.name, title:f.name.replace(/ \[[0-9a-f]+\]\.hanaibook$|\.hanaibook$/i, ''), pages:null, updated:0, unknown:true});
+    // 직접 올린 정리 문서 (HTML·Markdown·TXT)
+    for (const f of files) if (DOC_RE.test(f.name) && f.name !== INDEX) list.push({id:'doc:' + f.name, doc:true, file:f.name, title:f.name.replace(DOC_RE, ''), ext:(f.name.match(DOC_RE) || ['', ''])[1].toLowerCase(), size:f.size, updated:0});
     remoteList[R.kind] = list;
     status(R.label + ' 책장: ' + list.length + '권');
   } catch(e){ remoteList[R.kind] = []; status(R.label + ' 목록 오류'); Moa.alert(e.message); }
@@ -1144,6 +1165,85 @@ function remoteMenu(R, m, x, y){
       catch(e){ Moa.alert(e.message); }
     }}
   ]);
+}
+/* 직접 올린 정리 문서 보기 */
+function mdToHtml(md){
+  const out = []; let list = null, inCode = false, table = null;
+  const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<i>$2</i>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const endList = () => { if (list){ out.push('</' + list + '>'); list = null; } };
+  const endTable = () => { if (table){ out.push('</table>'); table = null; } };
+  for (const ln of md.replace(/\r\n?/g, '\n').split('\n')){
+    if (/^```/.test(ln)){ endList(); endTable(); out.push(inCode ? '</pre>' : '<pre>'); inCode = !inCode; continue; }
+    if (inCode){ out.push(esc(ln)); continue; }
+    if (/^\s*\|.*\|\s*$/.test(ln)){
+      endList();
+      const cells = ln.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue;
+      if (!table){ out.push('<table>'); table = 'th'; out.push('<tr>' + cells.map(c => '<th>' + inline(c) + '</th>').join('') + '</tr>'); table = 'td'; }
+      else out.push('<tr>' + cells.map(c => '<td>' + inline(c) + '</td>').join('') + '</tr>');
+      continue;
+    }
+    endTable();
+    let m;
+    if ((m = ln.match(/^(#{1,6})\s+(.*)$/))){ endList(); out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); }
+    else if ((m = ln.match(/^\s*[-*]\s+(.*)$/))){ if (list !== 'ul'){ endList(); out.push('<ul>'); list = 'ul'; } out.push('<li>' + inline(m[1]) + '</li>'); }
+    else if ((m = ln.match(/^\s*\d+\.\s+(.*)$/))){ if (list !== 'ol'){ endList(); out.push('<ol>'); list = 'ol'; } out.push('<li>' + inline(m[1]) + '</li>'); }
+    else if ((m = ln.match(/^>\s?(.*)$/))){ endList(); out.push('<blockquote>' + inline(m[1]) + '</blockquote>'); }
+    else if (/^-{3,}\s*$/.test(ln)){ endList(); out.push('<hr>'); }
+    else if (ln.trim()){ endList(); out.push('<p>' + inline(ln) + '</p>'); }
+    else endList();
+  }
+  endList(); endTable(); if (inCode) out.push('</pre>');
+  return out.join('\n');
+}
+function docPage(m, text){
+  if (m.ext === 'html' || m.ext === 'htm') return text;
+  const body = m.ext === 'txt' ? '<pre style="white-space:pre-wrap;font:inherit">' + esc(text) + '</pre>' : mdToHtml(text);
+  return '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(m.title) + '</title><style>body{max-width:820px;margin:0 auto;padding:24px 18px 60px;font:16px/1.8 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#1f2430;background:#fbfaf7}h1{font-size:25px}h2{font-size:20px;margin-top:36px;border-bottom:2px solid #b4532a;padding-bottom:4px}h3{color:#b4532a;margin-top:26px}blockquote{border-left:4px solid #b4532a;margin:10px 0;padding:6px 14px;background:#fff}table{border-collapse:collapse;width:100%;display:block;overflow-x:auto;font-size:14.5px}th,td{border:1px solid #e5e1d8;padding:6px 9px;text-align:left;vertical-align:top}code{background:#eee;padding:1px 5px;border-radius:4px}pre{background:#f3f1ec;padding:10px;border-radius:8px;overflow:auto}</style></head><body>' + body + '</body></html>';
+}
+const docCache = new Map();
+async function loadDoc(R, m){
+  const key = R.kind + ':' + R.where() + ':' + m.file;
+  if (docCache.has(key)) return docCache.get(key);
+  status(m.title + ' 받는 중…');
+  const t = await R.read(m.file);
+  if (t == null) throw new Error('문서를 찾지 못했습니다: ' + m.file);
+  docCache.set(key, t); status(m.title);
+  return t;
+}
+async function openDoc(R, m){
+  let text;
+  try { text = await loadDoc(R, m); } catch(e){ Moa.alert(e.message); return; }
+  const page = docPage(m, text);
+  // 문서는 따로 떨어진 칸(sandbox, 앱과 분리된 출처)에서 보여 줌. 문서 안 #목차 링크는 작은 스크립트로 처리
+  const fr = el('iframe', {class:'b-docframe', sandbox:'allow-scripts allow-popups allow-popups-to-escape-sandbox', title:m.title});
+  const jump = '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href^=\'#\']");if(!a)return;e.preventDefault();var t=document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1)));if(t)t.scrollIntoView({behavior:"smooth"});});document.addEventListener("keydown",function(e){if(e.key==="Escape")parent.postMessage("hanai-books-doc-close","*");});<\/script>';
+  fr.srcdoc = /<\/body>/i.test(page) ? page.replace(/<\/body>(?![\s\S]*<\/body>)/i, jump + '</body>') : page + jump;
+  Moa.modal({title:m.title, body:fr, width:'min(1000px,98vw)', buttons:[
+    {label:location.protocol === 'file:' ? '파일로 저장' : '새 창으로', onClick:() => { openDocWindow(m, page); return false; }},
+    {label:'닫기', primary:true, value:null}]});
+  const dm = Moa._lastModal;
+  const onMsg = e => { if (e.source === fr.contentWindow && e.data === 'hanai-books-doc-close'){ window.removeEventListener('message', onMsg); dm.close(null); } };
+  window.addEventListener('message', onMsg);
+  const bodyEl = fr.parentElement; if (bodyEl) bodyEl.classList.add('b-docbody');
+}
+function openDocWindow(m, page){
+  if (location.protocol === 'file:'){ Moa.saveAs(new Blob([page], {type:'text/html'}), m.title + '.html'); return; }   // 파일로 연 앱에서는 새 창(blob)이 막혀 있음
+  const u = URL.createObjectURL(new Blob([page], {type:'text/html;charset=utf-8'})); window.open(u, '_blank'); setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+function docMenu(R, m, x, y){
+  const items = [
+    {label:'열기', onClick:() => openDoc(R, m)},
+    location.protocol === 'file:' ? null : {label:'새 창으로 열기 (인쇄할 때)', onClick:async () => { try { openDocWindow(m, docPage(m, await loadDoc(R, m))); } catch(e){ Moa.alert(e.message); } }},
+    {label:'이 기기에 내려받기', onClick:async () => { try { const t = await loadDoc(R, m); Moa.saveAs(new Blob([t], {type:m.ext === 'txt' ? 'text/plain' : m.ext === 'md' || m.ext === 'markdown' ? 'text/markdown' : 'text/html'}), m.file); } catch(e){ Moa.alert(e.message); } }},
+  ];
+  const items2 = items.filter(Boolean); items.length = 0; items.push(...items2);
+  if (R.ready()) items.push('-', {label:R.label + '에서 지우기', onClick:async () => {
+    if (!(await Moa.confirm(`「${m.file}」을(를) ${R.label}(${R.where()})에서 지울까요?\n다른 기기에서도 더 이상 보이지 않습니다.`, R.label + '에서 지우기'))) return;
+    try { await R.remove(m.file); docCache.delete(R.kind + ':' + R.where() + ':' + m.file); remoteList[R.kind] = null; Moa.toast('지웠습니다'); renderHome(); } catch(e){ Moa.alert(e.message); }
+  }});
+  else if (R === GH) items.push('-', {label:'지우려면 토큰이 필요합니다', disabled:true});
+  Moa.menu(x, y, items);
 }
 async function openRemote(R, m){
   const local = metas.find(x => x.id === m.id);
@@ -1181,7 +1281,7 @@ async function connectFolder(){
 /* ───────── 저장 위치 설정 ───────── */
 function settingsDialog(){
   const c = ghCfg();
-  const repo = el('input', {type:'text', value:c.repo, placeholder:'예: han8051/hanai-books-data'});
+  const repo = el('input', {type:'text', value:c.auto ? '' : c.repo, placeholder:c.auto ? c.repo + ' (이 웹판의 저장소, 비워 두면 자동)' : '예: han8051/hanai-books-data'});
   const branch = el('input', {type:'text', value:c.branch});
   const dir = el('input', {type:'text', value:c.dir});
   const tok = el('input', {type:'password', value:ghTok(), placeholder:'github_pat_… 또는 ghp_…', autocomplete:'off'});
@@ -1193,7 +1293,7 @@ function settingsDialog(){
       el('label', {class:'field'}, el('span', null, '브랜치'), branch),
       el('label', {class:'field'}, el('span', null, '폴더'), dir),
       el('label', {class:'field'}, el('span', null, '토큰'), tok),
-      el('div', {class:'dim', style:{fontSize:'12px', lineHeight:'1.7'}, html:'· 토큰은 <b>이 기기 브라우저에만</b> 저장되고 GitHub 말고 다른 곳으로는 보내지 않습니다.<br>· <b>공개 저장소에 저장하면 누구나 정리 내용을 볼 수 있습니다.</b> 정리용 <b>비공개(Private) 저장소</b>를 따로 만들어 쓰세요.<br>· 토큰 만드는 법: GitHub → Settings → Developer settings → Fine-grained tokens → 그 저장소만 고르고 <b>Contents: Read and write</b> 권한. 자세한 내용은 도움말(F1).'}),
+      el('div', {class:'dim', style:{fontSize:'12px', lineHeight:'1.7'}, html:'· <b>공개 저장소는 저장소 이름만 넣어도 목록 보기·열기가 됩니다.</b> 저장·지우기와 비공개 저장소에는 토큰이 필요합니다.<br>· 그 폴더에 직접 올린 HTML·Markdown·TXT 정리 문서도 「GitHub 책장」에 함께 보입니다.<br>· 토큰은 <b>이 기기 브라우저에만</b> 저장되고 GitHub 말고 다른 곳으로는 보내지 않습니다.<br>· <b>공개 저장소에 저장하면 누구나 정리 내용을 볼 수 있습니다.</b> 정리용 <b>비공개(Private) 저장소</b>를 따로 만들어 쓰세요.<br>· 토큰 만드는 법: GitHub → Settings → Developer settings → Fine-grained tokens → 그 저장소만 고르고 <b>Contents: Read and write</b> 권한. 자세한 내용은 도움말(F1).'}),
       el('div', {class:'row', style:{marginTop:'8px'}}, el('button', {class:'btn sm', onclick:async () => {
         save(); res.textContent = '확인 중…';
         try { const r = await GH.api('', {}); const j = await r.json(); res.textContent = `연결됨: ${j.full_name} (${j.private ? '비공개' : '공개 — 누구나 볼 수 있음!'})`; }
@@ -1632,6 +1732,7 @@ function helpDialog(){
 <li>GitHub → 오른쪽 위 사진 → <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>. Repository access에서 그 저장소만 고르고, Permissions → Repository permissions → <b>Contents: Read and write</b>. 만든 토큰을 복사합니다.</li>
 <li>여기 위쪽 <b>「저장 위치」</b>에 저장소(<code>아이디/저장소</code>)와 토큰을 넣고 「연결 시험」 → 「저장」. 기기마다 한 번씩 넣어야 합니다.</li>
 <li>책을 열고 <b>「저장」</b>(Ctrl+S)을 누르면 <code>books/책제목 [번호].hanaibook</code>로 올라갑니다. 다른 기기에서는 책장의 <b>「GitHub 책장」</b> 탭에서 골라 엽니다. 카드의 ⋯ 메뉴로 GitHub에서 지울 수 있습니다.</li></ol>
+<p>그 폴더에 GitHub 사이트에서 직접 올린 <b>HTML·Markdown·TXT 정리 문서</b>도 「GitHub 책장」에 카드로 보이고, 눌러서 바로 읽을 수 있습니다. 공개 저장소는 토큰 없이 저장소 이름만 넣어도 볼 수 있습니다(웹판에서는 자동으로 이 웹판의 저장소 books 폴더).</p>
 <p class="dim">공개 저장소에 저장하면 누구나 정리 내용을 볼 수 있습니다. PDF 원본은 올리지 않고, 정리에 쓴 본문 글자와 내 메모만 올라갑니다. 토큰은 이 기기 브라우저에만 저장됩니다.</p>
 <h3>폴더 책장 (Google Drive 등)</h3>
 <p>「저장 위치」에서 Google Drive·OneDrive처럼 여러 기기에 함께 보이는 폴더를 고르면, 「저장」 때 그 폴더에도 정리 파일이 저장되고 「폴더 책장」 탭에서 열 수 있습니다. (PC Chrome·Edge)</p>
