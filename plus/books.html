@@ -737,7 +737,7 @@ root.BooksCore = C;
 'use strict';
 const $ = id => document.getElementById(id);
 const el = Moa.el, esc = Moa.esc, C = window.BooksCore;
-const APP_VER = '2026-12-04d';
+const APP_VER = '2026-12-04e';
 const PLUS = (document.querySelector('meta[name="hanai-edition"]') || {}).content === 'plus' || /\/plus\//.test(location.pathname);
 Moa.icons.sparkle = '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>';
 Moa.icons.book = '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M8 7h8M8 11h6"/>';
@@ -1335,6 +1335,8 @@ function settingsDialog(){
   const fdInfo = el('span', null, dirHandle ? dirHandle.name + (FD.ok ? ' (연결됨)' : ' (다시 연결 필요)') : '연결 안 됨');
   const body = el('div', {class:'b-form'},
     el('fieldset', null, el('legend', null, 'GitHub 책장'),
+      el('div', {class:'dim', style:{fontSize:'12px', marginBottom:'6px'}}, '지금 보는 곳: ' + (GH.readable() ? c.repo + '/' + c.dir + (c.auto ? ' (이 웹판 저장소, 자동)' : ' (직접 넣은 값)') : '없음') + (ghTok() ? ' · 토큰 있음' : ' · 토큰 없음'), ' ',
+        el('button', {class:'btn sm', onclick:async () => { if (!(await Moa.confirm('GitHub 저장소·토큰 설정을 지우고 처음 상태로 돌릴까요?\n(이 기기 책장의 책은 그대로 남습니다)'))) return; try { localStorage.removeItem(GHKEY); localStorage.removeItem(TOKKEY); } catch(e){} remoteList.github = null; docCache.clear(); updateSyncBadge(); Moa._lastModal && Moa._lastModal.close(null); Moa.toast('GitHub 설정을 처음 상태로 돌렸습니다'); if (!cur) renderHome(); }}, 'GitHub 설정 초기화')),
       el('label', {class:'field'}, el('span', null, '저장소'), repo),
       el('label', {class:'field'}, el('span', null, '브랜치'), branch),
       el('label', {class:'field'}, el('span', null, '폴더'), dir),
@@ -1823,7 +1825,22 @@ $('homeHint').innerHTML = '· 정리는 이 기기 브라우저에 자동 저장
   await renderHome();
   status(metas.length ? `책 ${metas.length}권` : '책을 열어 주세요');
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e){}
+  checkUpdate();
 })();
+/* 새 버전 확인 (웹판): 브라우저가 예전 파일을 붙들고 있으면 알려 주고 새로 고침 */
+async function checkUpdate(){
+  if (!/^https?:$/.test(location.protocol)) return;
+  try {
+    const r = await fetch(location.pathname + '?vcheck=' + Date.now(), {cache:'no-store'});
+    if (!r.ok) return;
+    const m = (await r.text()).match(/const APP_VER = '([^']+)'/);
+    if (!m || m[1] === APP_VER) return;
+    const bar = el('div', {style:{position:'fixed', left:'50%', bottom:'40px', transform:'translateX(-50%)', zIndex:3000, background:'var(--accent)', color:'var(--accentText)', padding:'10px 14px', borderRadius:'10px', boxShadow:'var(--shadow)', display:'flex', gap:'10px', alignItems:'center', maxWidth:'92vw'}},
+      el('span', null, '새 버전(' + m[1] + ')이 있습니다'),
+      el('button', {class:'btn sm', onclick:() => { const u = new URL(location.href); u.searchParams.set('v', m[1]); location.replace(u.toString()); }}, '지금 새로 고침'));
+    document.body.append(bar);
+  } catch(e){}
+}
 window.HanaiBooks = {openFiles, openBook, closeBook, settingsDialog, get cur(){ return cur; }, toMarkdown, toText, toHtml, GH, FD, pushBook, pullBook, removeRemote, readIndex, getRec, renderHome, setTab:t => { tab = t; return renderHome(); }, remoteList};
 })();
 </script>
