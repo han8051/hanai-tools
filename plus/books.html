@@ -1066,7 +1066,7 @@ async function renderHome(){
   addTab('github', 'GitHub 책장', remoteList.github ? remoteList.github.length : null);
   if (window.showDirectoryPicker || dirHandle) addTab('folder', '폴더 책장', remoteList.folder ? remoteList.folder.length : null);
   const q = $('hSearch').value.trim().toLowerCase();
-  const grid = $('shelf'); grid.innerHTML = ''; $('shelfEmpty').innerHTML = '';
+  const grid = $('shelf'); grid.innerHTML = ''; $('shelfEmpty').innerHTML = ''; const oh = $('remoteHead'); if (oh) oh.remove();
   const sortBy = $('hSort').value;
   const sortFn = (a, b) => sortBy === 'title' ? a.title.localeCompare(b.title, 'ko') : (b[sortBy] || 0) - (a[sortBy] || 0);
   const match = m => !q || (m.title + ' ' + (m.author || '') + ' ' + (m.summaryText || '')).toLowerCase().includes(q);
@@ -1104,7 +1104,7 @@ async function renderHome(){
     const list = remoteList[R.kind].filter(match).sort((a, b) => (a.doc ? 1 : 0) - (b.doc ? 1 : 0) || sortFn(a, b));
     const nb = remoteList[R.kind].filter(m => !m.doc).length, nd = remoteList[R.kind].length - nb;
     const head = el('div', {class:'b-hbar'}, el('span', {class:'dim'}, (R === GH ? 'GitHub ' : '폴더 ') + R.where() + ' — 책 ' + nb + '권' + (nd ? ', 정리 문서 ' + nd + '개' : '') + (R === GH && !GH.ready() ? ' (토큰이 없어 보기만 가능)' : '')), el('button', {class:'btn sm', onclick:() => { remoteList[R.kind] = null; renderHome(); }}, '새로 고침'));
-    $('shelfEmpty').append(head);
+    $('shelf').before(head); head.id = 'remoteHead';
     list.forEach(m => {
       if (m.doc){
         const more = el('button', {class:'b-more', title:'메뉴'}, '⋯');
