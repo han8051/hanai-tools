@@ -38,6 +38,22 @@
 .b-doccover .ph{padding:4px 12px;font-size:14px}
 .b-docbody{padding:0!important}
 .b-docframe{display:block;width:100%;height:76vh;border:0;background:#fff}
+.b-ai h3{font-size:15.5px;margin:16px 0 6px;color:var(--accent)}
+.b-ai h2{font-size:18px;margin:22px 0 10px}
+.b-ai ul,.b-ai ol{padding-left:22px;margin:4px 0}
+.b-ai li{margin:4px 0}
+.b-ai blockquote{border-left:3px solid var(--accent2);margin:8px 0;padding:6px 12px;background:var(--panel);border-radius:0 8px 8px 0}
+.b-ai table{border-collapse:collapse;width:100%;font-size:13.5px;display:block;overflow-x:auto;margin:6px 0}
+.b-ai th,.b-ai td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+.b-ai th{background:var(--panel2)}
+.b-ai td:first-child{white-space:nowrap;font-weight:600}
+.b-ai p{margin:6px 0}
+.b-pgl{color:var(--dim);font-size:11.5px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.b-pgl:hover{color:var(--accent);text-decoration:underline}
+.b-part{font-size:13px;color:var(--dim);margin:14px 0 2px}
+.b-pnohi{background:color-mix(in srgb,var(--accent2) 30%,transparent)}
+.b-aiest{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;line-height:1.8;font-size:13px}
+@media (max-width:760px){.b-ai td:first-child{white-space:normal}}
 .b-more{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:8px;border:0;background:color-mix(in srgb,var(--bg2) 80%,transparent);color:var(--text);font-size:16px;line-height:1}
 .b-drop{border:2px dashed var(--line);border-radius:14px;padding:34px 18px;text-align:center;color:var(--dim);line-height:1.8;margin-top:6px}
 .b-drop b{color:var(--text);font-size:16px}
@@ -155,7 +171,7 @@ mark{background:color-mix(in srgb,var(--warn) 45%,transparent);color:inherit;bor
     <h1>HANAI Books</h1><span class="sub">책 정리</span><span class="ed hidden" id="edBadge">Plus</span>
     <span class="sp"></span>
     <span class="b-sync" id="syncInfo"></span>
-    <button class="btn sm" id="bSet" title="저장 위치(GitHub·폴더) 설정"><span class="b-ic" data-ic="gear"></span><span class="lbl">저장 위치</span></button>
+    <button class="btn sm" id="bSet" title="저장 위치(GitHub·폴더) 설정"><span class="b-ic" data-ic="gear"></span><span class="lbl" id="bSetLbl">저장 위치</span></button>
     <button class="btn sm" id="bSkin" title="스킨"><span class="b-ic" data-ic="palette"></span><span class="lbl">스킨</span></button>
     <button class="btn sm" id="bHelp" title="도움말 (F1)"><span class="b-ic" data-ic="help"></span><span class="lbl">도움말</span></button>
   </div>
@@ -737,7 +753,7 @@ root.BooksCore = C;
 'use strict';
 const $ = id => document.getElementById(id);
 const el = Moa.el, esc = Moa.esc, C = window.BooksCore;
-const APP_VER = '2026-12-04e';
+const APP_VER = '2026-12-05a';
 const PLUS = (document.querySelector('meta[name="hanai-edition"]') || {}).content === 'plus' || /\/plus\//.test(location.pathname);
 Moa.icons.sparkle = '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>';
 Moa.icons.book = '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M8 7h8M8 11h6"/>';
@@ -745,7 +761,7 @@ Moa.icons.cloud = '<path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1
 Moa.icons.github = '<path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.7 11.7 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>';
 document.querySelectorAll('[data-ic]').forEach(e => e.innerHTML = Moa.icon(e.dataset.ic));
 $('srcClose').innerHTML = Moa.icon('x');
-if (PLUS){ $('edBadge').classList.remove('hidden'); document.title = 'HANAI Books Plus - HANAI Tools 책 정리'; }
+if (PLUS){ $('bSetLbl').textContent = '설정'; $('bSet').title = 'Claude AI 키·저장 위치(GitHub·폴더) 설정'; $('edBadge').classList.remove('hidden'); document.title = 'HANAI Books Plus - HANAI Tools 책 정리'; }
 Moa.applyTheme('books');
 
 /* ───────── 저장소 (이 기기: IndexedDB) ───────── */
@@ -754,7 +770,7 @@ const VER = 1;
 let metas = [];             // 이 기기 책장 목록
 const pack = rec => Object.assign({}, rec, {flow: rec.flow.map(l => [l.p, l.s, l.g, l.t])});
 const unpack = obj => Object.assign({}, obj, {flow: (obj.flow || []).map(a => Array.isArray(a) ? {p:a[0], s:a[1], g:a[2], t:a[3]} : a)});
-const metaOf = r => ({id:r.id, title:r.title, author:r.author || '', pages:r.pages, chars:r.chars, added:r.added, updated:r.updated, opened:r.opened || r.added, cover:r.cover || '', file:r.file || '', synced:r.synced || {}, summaryText:r.summaryText || ''});
+const metaOf = r => ({ai:!!(r.ai && r.ai.chapters && Object.keys(r.ai.chapters).length), id:r.id, title:r.title, author:r.author || '', pages:r.pages, chars:r.chars, added:r.added, updated:r.updated, opened:r.opened || r.added, cover:r.cover || '', file:r.file || '', synced:r.synced || {}, summaryText:r.summaryText || ''});
 async function loadMetas(){ metas = (await db.all('meta')) || []; }
 async function saveRec(rec, {touch=true, quiet=false}={}){
   if (touch) rec.updated = Date.now();
@@ -904,7 +920,7 @@ async function pushBook(R, rec){
   const old = ix.books.find(b => b.id === rec.id);
   if (old && old.file && old.file !== name) await R.remove(old.file);
   await R.write(name, serialize(rec));
-  const m = {id:rec.id, file:name, title:rec.title, author:rec.author || '', pages:rec.pages, chars:rec.chars, updated:rec.updated, added:rec.added, cover:rec.cover || '', summaryText:(rec.summaryText || '').slice(0, 400)};
+  const m = {ai:!!(rec.ai && rec.ai.chapters && Object.keys(rec.ai.chapters).length), id:rec.id, file:name, title:rec.title, author:rec.author || '', pages:rec.pages, chars:rec.chars, updated:rec.updated, added:rec.added, cover:rec.cover || '', summaryText:(rec.summaryText || '').slice(0, 400)};
   ix.books = ix.books.filter(b => b.id !== rec.id); ix.books.push(m);
   ix.deleted = (ix.deleted || []).filter(d => d.id !== rec.id);
   await writeIndex(R, ix);
@@ -1123,6 +1139,7 @@ async function renderHome(){
       if (m.synced && m.synced.github) badges.push(m.synced.github >= m.updated ? el('span', {class:'b-badge ok', title:'GitHub에 저장됨'}, 'GitHub ✓') : el('span', {class:'b-badge warn', title:'GitHub에 저장한 뒤 바뀜'}, 'GitHub 저장 필요'));
       if (m.synced && m.synced.folder) badges.push(m.synced.folder >= m.updated ? el('span', {class:'b-badge ok'}, '폴더 ✓') : el('span', {class:'b-badge warn'}, '폴더 저장 필요'));
       const more = el('button', {class:'b-more', title:'메뉴'}, '⋯');
+      if (m.ai) badges.unshift(el('span', {class:'b-badge acc'}, 'AI 정리'));
       const card = el('div', {class:'b-card', title:m.title}, cardCover(m), el('div', {class:'b-cinfo'}, el('b', null, m.title), el('span', null, (m.author ? m.author + ' · ' : '') + m.pages + '쪽'), el('span', null, badges.length ? badges : '이 기기에만 있음')), more);
       card.onclick = e => { if (e.target === more) return; openBook(m.id); };
       card.oncontextmenu = e => { e.preventDefault(); localMenu(m, e.clientX, e.clientY); };
@@ -1325,15 +1342,29 @@ async function connectFolder(){
 }
 
 /* ───────── 저장 위치 설정 ───────── */
-function settingsDialog(){
+function settingsDialog(focus){
   const c = ghCfg();
+  const ac = aiCfg();
+  const akey = el('input', {type:'password', value:aiKey(), placeholder:'sk-ant-…', autocomplete:'off'});
+  const amodel = el('select', null, Object.entries(AI_MODELS).map(([id, m]) => el('option', {value:id}, m.name + ` — 100만 토큰당 입력 $${m.inp} / 출력 $${m.out}`)));
+  amodel.value = ac.model;
+  const ares = el('div', {class:'dim', style:{minHeight:'20px', whiteSpace:'pre-wrap'}});
   const repo = el('input', {type:'text', value:c.auto ? '' : c.repo, placeholder:c.auto ? c.repo + ' (이 웹판의 저장소, 비워 두면 자동)' : '예: han8051/hanai-books-data'});
   const branch = el('input', {type:'text', value:c.branch});
   const dir = el('input', {type:'text', value:c.dir});
   const tok = el('input', {type:'password', value:ghTok(), placeholder:'github_pat_… 또는 ghp_…', autocomplete:'off'});
   const res = el('div', {class:'dim', style:{minHeight:'20px', whiteSpace:'pre-wrap'}});
   const fdInfo = el('span', null, dirHandle ? dirHandle.name + (FD.ok ? ' (연결됨)' : ' (다시 연결 필요)') : '연결 안 됨');
-  const body = el('div', {class:'b-form'},
+  const aiSet = !PLUS ? null : el('fieldset', {id:'aiSet'}, el('legend', null, 'Claude AI (AI 정리)'),
+      el('label', {class:'field'}, el('span', null, 'API 키'), akey),
+      el('label', {class:'field'}, el('span', null, '기본 모델'), amodel),
+      el('div', {class:'dim', style:{fontSize:'12px', lineHeight:'1.7'}, html:'· 키는 <b>platform.claude.com → API Keys</b>에서 만듭니다. 비용은 충전한 API 크레딧에서 빠집니다(Claude 앱 구독과는 별개).<br>· 키는 <b>이 기기 브라우저에만</b> 저장되고 api.anthropic.com 말고는 보내지 않습니다. 여러 사람이 쓰는 컴퓨터에서는 다 쓴 뒤 키를 지우세요.<br>· Console에서 <b>월 사용 한도</b>를 정해 두면 안심입니다.'}),
+      el('div', {class:'row', style:{marginTop:'8px'}}, el('button', {class:'btn sm', onclick:async () => {
+        saveAI(); ares.textContent = '확인 중…';
+        try { const j = await claudeCall('/v1/messages', {model:amodel.value, max_tokens:20, messages:[{role:'user', content:'"연결됨"이라고만 답하세요.'}]}); const t = (j.content || []).map(x => x.text || '').join('').trim(); ares.textContent = '연결됨: ' + (AI_MODELS[amodel.value] || {}).name + ' — ' + t.slice(0, 30); }
+        catch(e){ ares.textContent = e.message; }
+      }}, '연결 시험'), ares));
+  const body = el('div', {class:'b-form'}, aiSet,
     el('fieldset', null, el('legend', null, 'GitHub 책장'),
       el('div', {class:'dim', style:{fontSize:'12px', marginBottom:'6px'}}, '지금 보는 곳: ' + (GH.readable() ? c.repo + '/' + c.dir + (c.auto ? ' (이 웹판 저장소, 자동)' : ' (직접 넣은 값)') : '없음') + (ghTok() ? ' · 토큰 있음' : ' · 토큰 없음'), ' ',
         el('button', {class:'btn sm', onclick:async () => { if (!(await Moa.confirm('GitHub 저장소·토큰 설정을 지우고 처음 상태로 돌릴까요?\n(이 기기 책장의 책은 그대로 남습니다)'))) return; try { localStorage.removeItem(GHKEY); localStorage.removeItem(TOKKEY); } catch(e){} remoteList.github = null; docCache.clear(); updateSyncBadge(); Moa._lastModal && Moa._lastModal.close(null); Moa.toast('GitHub 설정을 처음 상태로 돌렸습니다'); if (!cur) renderHome(); }}, 'GitHub 설정 초기화')),
@@ -1352,14 +1383,21 @@ function settingsDialog(){
         el('button', {class:'btn sm', onclick:async () => { await connectFolder(); fdInfo.textContent = dirHandle ? dirHandle.name + ' (연결됨)' : '연결 안 됨'; }}, dirHandle ? '다른 폴더' : '폴더 고르기'),
         dirHandle ? el('button', {class:'btn sm', onclick:async () => { dirHandle = null; FD.ok = false; await db.del('kv', 'dir'); fdInfo.textContent = '연결 안 됨'; remoteList.folder = null; updateSyncBadge(); }}, '연결 끊기') : null),
       el('div', {class:'dim', style:{fontSize:'12px', marginTop:'6px'}}, 'PC의 Chrome·Edge에서만 됩니다. 브라우저를 다시 열면 처음 한 번 「다시 연결」 허락이 필요합니다.')));
+  function saveAI(){
+    if (!PLUS) return;
+    Moa.store.set(AICFG, Object.assign(aiCfg(), {model:amodel.value}));
+    try { if (akey.value.trim()) localStorage.setItem(AIKEY, akey.value.trim()); else localStorage.removeItem(AIKEY); } catch(e){}
+  }
   function save(){
+    saveAI();
     const cfg = {dir:dir.value.trim().replace(/^\/+|\/+$/g, '')}; const rv = normRepo(repo.value, cfg);
     if (repo.value.trim() && !rv){ Moa.toast('저장소는 「아이디/저장소」 모양으로 넣어 주세요 (예: han8051/hanai-tools)'); }
     Moa.store.set(GHKEY, {repo:rv, branch:branch.value.trim() || 'main', dir:cfg.dir});
     try { if (tok.value.trim()) localStorage.setItem(TOKKEY, tok.value.trim()); else localStorage.removeItem(TOKKEY); } catch(e){}
     remoteList.github = null; updateSyncBadge();
   }
-  Moa.modal({title:'저장 위치 설정', body, width:600, buttons:[{label:'닫기', value:null}, {label:'저장', primary:true, onClick:() => { save(); Moa.toast('저장했습니다'); if (!cur) renderHome(); }}]});
+  Moa.modal({title:PLUS ? '설정 — AI·저장 위치' : '저장 위치 설정', body, width:620, buttons:[{label:'닫기', value:null}, {label:'저장', primary:true, onClick:() => { save(); Moa.toast('저장했습니다'); if (!cur) renderHome(); else buildToolbar(); }}]});
+  if (focus === 'ai') setTimeout(() => akey.focus(), 50);
 }
 
 /* ───────── 책 보기 ───────── */
@@ -1370,7 +1408,7 @@ async function openBook(id){
   rec.opened = Date.now(); await saveRec(rec, {touch:false, quiet:true});
   status('정리하는 중…'); await tick();
   const t0 = performance.now();
-  cur = {rec};
+  cur = {rec, view: rec.ai && rec.user.view !== 'auto' ? 'ai' : 'auto'};
   analyze();
   $('home').classList.add('hidden'); $('reader').classList.remove('hidden');
   buildToolbar(); render();
@@ -1403,9 +1441,16 @@ function buildToolbar(){
     {id:'tToc', icon:'list', label:'목차', title:'목차 열기', onClick:() => $('rmain').classList.toggle('tocopen')},
     '|']);
   $('tToc').classList.add('b-only-m');
-  const seg = el('div', {class:'b-seg', title:'요약 길이 (1·2·3)'});
-  [1, 2, 3].forEach(l => { const b = el('button', {class:(cur.rec.user.level || 2) === l ? 'on' : ''}, C.LEVELS[l].name); b.onclick = () => setLevel(l); seg.append(b); });
-  tb.append(seg);
+  if (cur.rec.ai){
+    const vs = el('div', {class:'b-seg b-viewseg', title:'보기 바꾸기 (A)'});
+    [['ai', 'AI 정리'], ['auto', '자동 정리']].forEach(([v, n]) => { const b = el('button', {class:cur.view === v ? 'on' : ''}, n); b.onclick = () => setView(v); vs.append(b); });
+    tb.append(vs);
+  }
+  if (cur.view !== 'ai'){
+    const seg = el('div', {class:'b-seg', title:'요약 길이 (1·2·3)'});
+    [1, 2, 3].forEach(l => { const b = el('button', {class:(cur.rec.user.level || 2) === l ? 'on' : ''}, C.LEVELS[l].name); b.onclick = () => setLevel(l); seg.append(b); });
+    tb.append(seg);
+  }
   Moa.toolbar(tb, [
     '|',
     {id:'tSplit', icon:'split', label:'장 나누기', title:'장을 나누는 방법 바꾸기', onClick:splitDialog},
@@ -1416,13 +1461,13 @@ function buildToolbar(){
     {id:'tExport', icon:'save', label:'내보내기', title:'Markdown·TXT·HTML·정리 파일로 내보내기', onClick:e => exportMenu(e)},
     {id:'tPrint', icon:'print', label:'인쇄', title:'정리 노트 인쇄·PDF로 저장 (Ctrl+P)', onClick:() => window.print()},
     '|',
-    {id:'tAI', icon:'sparkle', label:'AI 정리', title:PLUS ? 'AI 정리 (준비 중)' : 'AI 정리 (Plus판에서 추가 예정)', onClick:aiDialog},
+    {id:'tAI', icon:'sparkle', label:cur.rec.ai ? (PLUS ? 'AI 정리 관리' : 'AI 정리') : 'AI 정리 만들기', title:PLUS ? 'Claude AI로 장마다 새로 써서 정리 (API 키 필요)' : 'AI 정리 만들기는 Plus판에서', onClick:aiDialog},
   ]);
 }
 function setLevel(l){
-  if (!cur) return;
+  if (!cur || cur.view === 'ai') return;
   cur.rec.user.level = l; resummarize(); changed();
-  $('rtb').querySelectorAll('.b-seg button').forEach((b, k) => b.classList.toggle('on', k + 1 === l));
+  $('rtb').querySelectorAll('.b-seg:not(.b-viewseg) button').forEach((b, k) => b.classList.toggle('on', k + 1 === l));
   const y = $('note').scrollTop; render(); $('note').style.scrollBehavior = 'auto'; $('note').scrollTop = y; $('note').style.scrollBehavior = '';
   Moa.toast('요약 길이: ' + C.LEVELS[l].name);
 }
@@ -1439,6 +1484,7 @@ function sentLi(i, opt={}){
 }
 function chMeta(ch){ return `p.${ch.p0 + 1}–${ch.p1 + 1} · ${C.fmtMin(C.minutes(ch.chars))} 분량`; }
 function render(){
+  if (cur.view === 'ai' && cur.rec.ai) return renderAI();
   const {rec, P, S} = cur, u = rec.user;
   const box = $('notein'); box.innerHTML = '';
   const sumChars = S.summaryChars, totM = C.minutes(P.chars), sumM = C.minutes(sumChars + S.overview.reduce((a, i) => a + P.sents[i].t.length, 0));
@@ -1516,6 +1562,14 @@ function renderToc(){
   const {P, rec} = cur, u = rec.user;
   const t = $('toc'); t.innerHTML = '';
   const a = (href, label, cls, n, extra) => el('a', {href:'#' + href, class:cls || '', 'data-h':href}, n != null ? el('span', {class:'n'}, n) : null, el('span', null, label), extra || null);
+  if (cur.view === 'ai'){
+    t.append(el('div', {class:'grp'}, 'AI 정리'), a('sec-top', '책 정보'));
+    if (rec.ai.book && rec.ai.book.md) t.append(a('sec-ov', '책 전체 정리'));
+    t.append(el('div', {class:'grp'}, '장별 정리'));
+    P.chapters.forEach((ch, k) => t.append(a('ch-' + ch.start, ch.title, (ch.excluded ? 'ex ' : '') + (ch.level ? 'lv1' : ''), k + 1, u.read && u.read[ch.start] ? el('span', {class:'rd'}, '✓') : null)));
+    t.append(el('div', {class:'grp'}, '모음'), a('sec-memo', '내 메모'));
+    return;
+  }
   t.append(el('div', {class:'grp'}, '정리'));
   t.append(a('sec-top', '책 정보'), a('sec-ov', '한눈에 보기'));
   if (P.bookKw.length) t.append(a('sec-kw', '핵심 키워드'));
@@ -1557,6 +1611,16 @@ $('notein').addEventListener('click', async e => {
   const tx = e.target.closest('.tx, .pg');
   if (tx){ const host = tx.closest('[data-i]'); if (host){ showSrc(+host.dataset.i); return; } }
   const kw = e.target.closest('[data-kw]'); if (kw){ findDialog(kw.dataset.kw); return; }
+  const pl = e.target.closest('[data-page]'); if (pl){ e.preventDefault(); showSrcPage(+pl.dataset.page); return; }
+  if (e.target.closest('[data-aigo]')){ aiDialog(); return; }
+  const a1 = e.target.closest('[data-aione]'); if (a1){ if (aiRun) return Moa.toast('AI 정리를 만드는 중입니다'); if (!aiKey()) return aiDialog(); aiGenerate(cur.rec, cur.P, cur.rec.ai.model || aiCfg().model, cur.rec.ai.level || u.level || 2, [a1.dataset.aione]); return; }
+  const ar = e.target.closest('[data-aire]'); if (ar){
+    if (aiRun) return Moa.toast('AI 정리를 만드는 중입니다'); if (!aiKey()) return aiDialog();
+    const keys = ar.dataset.aire.split('|');
+    if (!(await Moa.confirm('이 장의 AI 정리를 다시 만들까요? (이 장만큼 비용이 다시 듭니다)\n책 전체 정리는 그대로 둡니다.'))) return;
+    keys.forEach(k => delete cur.rec.ai.chapters[k]);
+    aiGenerate(cur.rec, cur.P, cur.rec.ai.model || aiCfg().model, cur.rec.ai.level || u.level || 2, keys); return;
+  }
   const cm = e.target.closest('[data-chmenu]'); if (cm){ const r = cm.getBoundingClientRect(); chapterMenu(+cm.dataset.chmenu, r.left - 160, r.bottom + 4); return; }
   const ci = e.target.closest('[data-chinc]'); if (ci){ const ch = cur.P.chapters[+ci.dataset.chinc]; u.excl[ch.start] = false; reanalyze(); return; }
   const cs = e.target.closest('[data-chsrc]'); if (cs){ showSrcChapter(+cs.dataset.chsrc); return; }
@@ -1606,7 +1670,7 @@ function showSrcChapter(k, hi){
   let lastP = -1;
   ch.paras.forEach(pi => {
     const pa = P.paras[pi];
-    if (pa.p !== lastP){ body.append(el('span', {class:'pno'}, (pa.p + 1) + '쪽')); lastP = pa.p; }
+    if (pa.p !== lastP){ body.append(el('span', {class:'pno', 'data-p':pa.p}, (pa.p + 1) + '쪽')); lastP = pa.p; }
     const p = el('p');
     for (let i = pa.s0; i < pa.s1; i++){
       const s = P.sents[i];
@@ -1619,6 +1683,16 @@ function showSrcChapter(k, hi){
   $('src').classList.remove('hidden');
   const t = hi != null ? body.querySelector('.hi') : null;
   if (t) t.scrollIntoView({block:'center'}); else body.scrollTop = 0;
+}
+function showSrcPage(p){
+  const {P} = cur;
+  let k = P.chapters.findIndex(c => !c.excluded && c.p0 <= p && p <= c.p1);
+  if (k < 0) k = P.chapters.findIndex(c => c.p0 <= p && p <= c.p1);
+  if (k < 0) k = 0;
+  showSrcChapter(k);
+  const body = $('srcBody'); let t = body.querySelector(`.pno[data-p="${p}"]`);
+  if (!t){ const all = [...body.querySelectorAll('.pno')]; t = all.filter(x => +x.dataset.p <= p).pop(); }
+  if (t){ t.scrollIntoView({block:'start'}); t.classList.add('b-pnohi'); setTimeout(() => t.classList.remove('b-pnohi'), 1600); }
 }
 $('srcBody').addEventListener('click', e => {
   const s = e.target.closest('span.s'); if (!s || !cur) return;
@@ -1703,6 +1777,7 @@ function noteData(){
   return {rec, P, S, u, T, pg};
 }
 function toMarkdown(){
+  if (cur.view === 'ai' && cur.rec.ai) return aiMarkdown();
   const {rec, P, S, u, T, pg} = noteData();
   const L = [];
   L.push('# ' + rec.title, '');
@@ -1728,21 +1803,7 @@ function toText(){
   return toMarkdown().replace(/^#{1,3} (.*)$/gm, (m, t) => '\n■ ' + t).replace(/\*\*(.+?)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1').replace(/^\*(.+)\*$/gm, '$1').replace(/^> ?/gm, '  ').replace(/\n{3,}/g, '\n\n').trim() + '\n';
 }
 function toHtml(){
-  const md = toMarkdown().split('\n');
-  const out = []; let inList = false;
-  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/^\*(.+)\*$/, '<i>$1</i>');
-  for (const ln of md){
-    const isLi = /^(- |\d+\. )/.test(ln);
-    if (!isLi && inList){ out.push('</ul>'); inList = false; }
-    if (/^### /.test(ln)) out.push('<h3>' + inline(ln.slice(4)) + '</h3>');
-    else if (/^## /.test(ln)) out.push('<h2>' + inline(ln.slice(3)) + '</h2>');
-    else if (/^# /.test(ln)) out.push('<h1>' + inline(ln.slice(2)) + '</h1>');
-    else if (isLi){ if (!inList){ out.push('<ul>'); inList = true; } out.push('<li>' + inline(ln.replace(/^(- |\d+\. )/, '')) + '</li>'); }
-    else if (/^> /.test(ln)) out.push('<blockquote>' + inline(ln.slice(2)) + '</blockquote>');
-    else if (ln.trim()) out.push('<p>' + inline(ln) + '</p>');
-  }
-  if (inList) out.push('</ul>');
-  return '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(cur.rec.title) + ' — 정리</title><style>body{max-width:820px;margin:0 auto;padding:28px 20px;font:15px/1.8 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#1d2233}h1{font-size:26px}h2{margin-top:34px;border-bottom:2px solid #1f8fe0;padding-bottom:4px;font-size:19px}h3{margin-top:24px;font-size:16px}blockquote{border-left:3px solid #6a5cff;margin:8px 0;padding:4px 12px;background:#f3f5fa}code{background:#eef1f6;padding:1px 6px;border-radius:5px}li{margin:4px 0}</style></head><body>' + out.join('\n') + '<p style="color:#888;font-size:12px;margin-top:40px">HANAI Books로 정리함</p></body></html>';
+  return '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(cur.rec.title) + ' — 정리</title><style>body{max-width:820px;margin:0 auto;padding:28px 20px;font:15px/1.8 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#1d2233}h1{font-size:26px}h2{margin-top:34px;border-bottom:2px solid #1f8fe0;padding-bottom:4px;font-size:19px}h3{margin-top:24px;font-size:16px}h4{margin:18px 0 6px;font-size:15px;color:#1f6fb0}blockquote{border-left:3px solid #6a5cff;margin:8px 0;padding:4px 12px;background:#f3f5fa}code{background:#eef1f6;padding:1px 6px;border-radius:5px}li{margin:4px 0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid #dde2ea;padding:6px 9px;text-align:left;vertical-align:top}th{background:#f3f5fa}</style></head><body>' + mdToHtml(toMarkdown()) + '\n<p style="color:#888;font-size:12px;margin-top:40px">HANAI Books로 정리함</p></body></html>';
 }
 function exportMenu(e){
   const r = (e.currentTarget || e.target).getBoundingClientRect();
@@ -1758,14 +1819,344 @@ function exportMenu(e){
   ]);
 }
 
-/* AI 정리 자리 (Plus판에서 추가 예정) */
-const AI = { /* Plus판에서 채울 자리: summarize(rec, P, onProgress) → {chapters:[{k, text}], overview, terms} 를 rec.ai 에 저장 */ engine:null };
+/* ───────── AI 정리 (Plus판: Claude API로 장마다 새로 써서 정리) ─────────
+   - 키는 이 기기 브라우저(localStorage)에만 저장하고 api.anthropic.com 말고는 보내지 않음
+   - 결과는 책 기록(rec.ai)에 저장 → 이 기기 책장·GitHub·폴더 저장에 함께 들어감 (기본판에서도 볼 수 있음, 만들기는 Plus판만) */
+const AIKEY = 'hanai.books.claude.key', AICFG = 'hanai.books.claude';
+const AI_MODELS = {
+  'claude-sonnet-5-5': {name:'Sonnet 5.5 (추천)', inp:2, out:10},
+  'claude-haiku-5-5': {name:'Haiku 5.5 (가장 쌈)', inp:0.10, out:0.50, longAt:100000, inpLong:0.50, outLong:2.50},
+  'claude-opus-5-5': {name:'Opus 5.5 (가장 깊게)', inp:4, out:20},
+};
+const aiCfg = () => { const c = Object.assign({model:'claude-sonnet-5-5', krw:1400, conc:2}, Moa.store.get(AICFG, {})); if (!AI_MODELS[c.model]) c.model = 'claude-sonnet-5-5'; return c; };
+const aiKey = () => { try { return localStorage.getItem(AIKEY) || ''; } catch(e){ return ''; } };
+const AI = {engine:'claude'};
 window.HanaiBooksAI = AI;
-function aiDialog(){
-  const txt = PLUS
-    ? 'AI 정리는 준비 중입니다.\n\n다음 업데이트에서 Claude AI가 각 장을 읽고 문장을 새로 써서 정리하는 기능이 이 단추로 들어옵니다. (API 키 설정, 인터넷 필요)\n\n지금은 기본 자동 추출 정리를 쓸 수 있습니다.'
-    : 'AI 정리는 HANAI Tools Plus판에서 추가될 예정인 기능입니다.\n\nClaude AI가 각 장을 읽고 문장을 새로 써서 정리합니다. (API 키 설정, 인터넷 필요)\n\n지금 기본판은 원문에서 핵심 문장을 골라 모아 정리합니다.';
-  Moa.alert(txt, 'AI 정리' + (PLUS ? ' (준비 중)' : ' — Plus판'));
+function aiPrice(model, inTok, outTok){
+  const m = AI_MODELS[model] || AI_MODELS['claude-sonnet-5-5'];
+  const long = m.longAt && inTok > m.longAt;
+  return (inTok * (long ? m.inpLong : m.inp) + outTok * (long ? m.outLong : m.out)) / 1e6;
+}
+const fmtUsd = d => '$' + (d < 0.01 ? d.toFixed(4) : d.toFixed(2));
+const fmtKrw = d => '약 ' + Math.max(1, Math.round(d * aiCfg().krw / 10) * 10).toLocaleString('ko-KR') + '원';
+class AIError extends Error { constructor(msg, kind){ super(msg); this.kind = kind; } }
+async function claudeCall(path, body, signal, ctl){
+  const key = aiKey();
+  if (!key) throw new AIError('Claude API 키가 없습니다. 「저장 위치」에서 키를 넣어 주세요.', 'key');
+  let wait = 4000;
+  for (let attempt = 0; ; attempt++){
+    let r;
+    try {
+      r = await fetch('https://api.anthropic.com' + path, {method:'POST', signal, headers:{'content-type':'application/json', 'x-api-key':key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'}, body:JSON.stringify(body)});
+    } catch(e){
+      if (e.name === 'AbortError') throw e;
+      if (attempt < 3 && !(ctl && ctl.fatal)){ await sleep(wait, signal); wait *= 2; continue; }
+      throw new AIError('Claude API에 연결하지 못했습니다. 인터넷 연결을 확인하세요.', 'net');
+    }
+    if (r.ok) return await r.json();
+    let msg = '', type = '';
+    try { const j = await r.json(); msg = (j.error && j.error.message) || ''; type = (j.error && j.error.type) || ''; } catch(e){}
+    if ((r.status === 429 || r.status === 529 || r.status >= 500) && attempt < 5 && !(ctl && ctl.fatal)){
+      const ra = +r.headers.get('retry-after');
+      await sleepUntil(ra > 0 ? Math.min(ra * 1000, 90000) : wait, signal, ctl); if (ctl && ctl.fatal) throw new AIError('다른 장에서 오류가 나서 멈췄습니다.', 'stopped'); wait = Math.min(wait * 2, 60000); continue;
+    }
+    if (r.status === 401) throw new AIError(/CORS|browser/i.test(msg) ? '이 API 조직은 브라우저에서 부르는 것을 막아 두었습니다(조직 설정). Console의 조직 설정을 확인하세요.\n' + msg : 'API 키가 틀렸거나 지워졌습니다. Console에서 키를 확인하고 「저장 위치」에 다시 넣어 주세요.', 'key');
+    if (/credit balance/i.test(msg)) throw new AIError('API 크레딧이 모자랍니다. platform.claude.com의 결제(Billing)에서 충전한 뒤 「이어서 만들기」를 누르세요.', 'credit');
+    if (r.status === 403) throw new AIError('이 키로는 할 수 없는 요청입니다(권한). ' + msg, 'perm');
+    if (r.status === 404) throw new AIError('모델을 찾을 수 없습니다: ' + body.model + '. 「저장 위치」에서 다른 모델을 고르세요.', 'model');
+    if (r.status === 413) throw new AIError('보낸 글이 너무 깁니다.', 'big');
+    if (r.status === 429) throw new AIError('요청이 너무 많아 잠시 막혔습니다(사용량 한도). 잠시 뒤 「이어서 만들기」를 누르세요. ' + msg, 'rate');
+    throw new AIError('Claude API 오류 ' + r.status + (msg ? ': ' + msg : ''), type || 'api');
+  }
+}
+function sleepUntil(ms, signal, ctl){ return new Promise((res, rej) => { const t0 = Date.now(); const iv = setInterval(() => { if (Date.now() - t0 >= ms || (ctl && ctl.fatal)){ clearInterval(iv); res(); } }, 200); if (signal) signal.addEventListener('abort', () => { clearInterval(iv); rej(new DOMException('취소', 'AbortError')); }, {once:true}); }); }
+function sleep(ms, signal){ return new Promise((res, rej) => { const t = setTimeout(res, ms); if (signal) signal.addEventListener('abort', () => { clearTimeout(t); rej(new DOMException('취소', 'AbortError')); }, {once:true}); }); }
+
+/* 장 본문 만들기 ([p.N] 쪽 표시 포함). 너무 긴 장(책 전체가 한 장 등)은 나눔 */
+const AI_PART = 60000;
+function aiUnits(P){
+  const units = [];
+  P.chapters.forEach((ch, k) => {
+    if (ch.excluded) return;
+    let txt = '', lastP = -1;
+    ch.paras.forEach(pi => { const pa = P.paras[pi]; if (pa.p !== lastP){ txt += (txt ? '\n\n' : '') + '[p.' + (pa.p + 1) + ']\n'; lastP = pa.p; } else txt += '\n\n'; txt += pa.text; });
+    if (txt.replace(/\[p\.\d+\]/g, '').trim().length < 200) return;          // 본문이 거의 없는 장
+    if (txt.length <= AI_PART * 1.4){ units.push({key:String(ch.start), k, title:ch.title, p0:ch.p0, p1:ch.p1, text:txt}); return; }
+    const n = Math.ceil(txt.length / AI_PART);
+    for (let i = 0; i < n; i++){
+      let a = Math.floor(txt.length * i / n), b = Math.floor(txt.length * (i + 1) / n);
+      if (i) { const c = txt.lastIndexOf('\n\n', a + 2000); if (c > a - 4000 && c > 0) a = c; }
+      if (i < n - 1){ const c = txt.lastIndexOf('\n\n', b + 2000); if (c > b - 4000) b = c; }
+      const seg = txt.slice(a, b), pm = seg.match(/\[p\.(\d+)\]/g) || [];
+      units.push({key:ch.start + ':' + i, k, part:i, parts:n, title:ch.title + ` (${i + 1}/${n})`, p0:pm.length ? +pm[0].slice(3, -1) - 1 : ch.p0, p1:pm.length ? +pm[pm.length - 1].slice(3, -1) - 1 : ch.p1, text:seg});
+    }
+  });
+  return units;
+}
+const AI_SYS = '당신은 책을 깊이 읽고 한국어로 정리하는 편집자입니다. 독자가 책을 읽지 않아도 내용을 정확히 알 수 있게 정리합니다.\n규칙: 본문에 없는 내용은 지어내지 않습니다. 원문을 길게 옮기지 말고 자기 말로 풀어 씁니다(인용은 한 문장 이하로, 꼭 필요한 것만). 사례·숫자·인물은 무엇을 보여 주려는 것인지 함께 씁니다. [p.N]은 쪽 번호이니 항목 끝에 (p.N)으로 밝힙니다. 책이 외국어여도 정리는 한국어로 씁니다. 지시한 Markdown 형식만 출력하고 앞뒤 인사말은 쓰지 않습니다.';
+const AI_DETAIL = {1:{items:'4~6', ex:'2~3', out:1600}, 2:{items:'6~10', ex:'3~5', out:2600}, 3:{items:'10~16', ex:'5~8', out:4200}};
+function aiChapterPrompt(rec, u, total, level){
+  const d = AI_DETAIL[level] || AI_DETAIL[2];
+  return `책: ${rec.title}${rec.author ? ' / 지은이: ' + rec.author : ''}
+이 부분: ${u.k + 1}장 「${u.title}」 (p.${u.p0 + 1}–${u.p1 + 1}) — 전체 ${total}개 부분 중 하나
+${u.parts > 1 ? '이 장은 길어서 ' + u.parts + '부분으로 나눠 보냅니다. 이 부분만 정리하세요.\n' : ''}
+<본문>
+${u.text}
+</본문>
+
+아래 형식의 Markdown으로 정리하세요. 제목 줄은 그대로 쓰고, 해당 내용이 없으면 그 절은 빼세요.
+### 핵심
+(이 부분의 핵심 주장·내용을 2~4문장으로)
+### 주요 내용
+- (논지가 흘러가는 순서대로 ${d.items}개. 각 1~2문장, 끝에 (p.N))
+### 사례와 근거
+- (책에 나온 사례·연구·숫자·인물 ${d.ex}개. 무엇을 보여 주는지까지, 끝에 (p.N))
+### 기억할 문장
+> (원문에서 짧게 1~3개 그대로. 끝에 (p.N))
+### 용어
+- **용어**: 이 책에서의 뜻 (새로 나오거나 중요한 개념만)`;
+}
+function aiBookPrompt(rec, P, chMds){
+  return `책: ${rec.title}${rec.author ? ' / 지은이: ' + rec.author : ''} (${P.pages}쪽)
+아래는 이 책을 장마다 정리한 내용입니다.
+
+${chMds}
+
+이 장별 정리를 바탕으로 책 전체를 정리하세요. 아래 형식의 Markdown만 쓰세요(제목 줄 그대로).
+## 한 문장으로
+> (이 책이 말하는 것을 한 문장으로)
+## 세 줄 요약
+1. 
+2. 
+3. 
+## 핵심 개념
+| 개념 | 뜻 |
+|---|---|
+| (책의 핵심 개념·용어 6~15개. 책에서의 뜻으로) | |
+## 전체 흐름
+(장들이 어떻게 이어지며 주장을 쌓아 가는지 1~2단락)
+## 나에게 던져 볼 질문
+1. (책을 내 삶·일에 적용해 볼 질문 5~8개)
+## 비판적으로 읽을 점
+- (근거의 성격, 저자가 인정한 한계, 다른 관점 3~5개)`;
+}
+
+/* 예상 비용: 글자→토큰 비율은 Claude 토큰 세기(무료)로 표본을 재서 정함 */
+async function aiEstimate(rec, P, units, level, model){
+  let ratio = 1.0;
+  try {
+    const sample = units.map(u => u.text).join('\n').slice(0, 6000);
+    if (sample.length > 500){ const j = await claudeCall('/v1/messages/count_tokens', {model, messages:[{role:'user', content:sample}]}); if (j && j.input_tokens) ratio = j.input_tokens / sample.length; }
+  } catch(e){ if (e.kind === 'key' || e.kind === 'credit' || e.kind === 'model') throw e; }
+  const d = AI_DETAIL[level] || AI_DETAIL[2];
+  let inTok = 0, outTok = 0, cost = 0;
+  units.forEach(u => { const i = Math.round(u.text.length * ratio) + 900, o = Math.round(d.out * 0.6); inTok += i; outTok += o; cost += aiPrice(model, i, o); });
+  const bi = outTok + 800, bo = 2500; inTok += bi; outTok += bo; cost += aiPrice(model, bi, bo);
+  return {ratio, inTok, outTok, cost};
+}
+
+let aiRun = null;   // 진행 중인 작업 {abort}
+function aiNeeded(rec, P){
+  const units = aiUnits(P), done = (rec.ai && rec.ai.chapters) || {};
+  const todo = units.filter(u => !(done[u.key] && done[u.key].md));
+  const bookDone = !!(rec.ai && rec.ai.book && rec.ai.book.md && !todo.length && rec.ai.bookFor === units.map(u => u.key).join(','));
+  return {units, todo, bookDone};
+}
+async function aiDialog(){
+  if (!cur) return;
+  const rec = cur.rec, P = cur.P;
+  if (!PLUS){
+    Moa.alert(rec.ai ? '이 책의 AI 정리는 위쪽 「AI 정리 / 자동 정리」 단추로 볼 수 있습니다.\n\nAI 정리를 새로 만들거나 고치는 것은 HANAI Tools Plus판에서 합니다.' : 'AI 정리(Claude AI가 장마다 읽고 새로 써서 정리)는 HANAI Tools Plus판에서 만들 수 있습니다.\n\nPlus판에서 만든 AI 정리를 GitHub·폴더에 저장하면 기본판에서도 볼 수 있습니다.', 'AI 정리');
+    return;
+  }
+  if (aiRun){ Moa.toast('AI 정리를 만드는 중입니다'); return; }
+  if (!aiKey()){
+    const v = await Moa.modal({title:'AI 정리 — API 키가 필요합니다', body:el('div', {html:'Claude AI가 책을 장마다 읽고 새로 써서 정리합니다. 쓰려면 <b>Claude API 키</b>가 필요합니다.<br><br>1. <b>platform.claude.com</b>에 로그인 → Billing에서 크레딧 충전<br>2. API Keys → Create Key → 키 복사<br>3. 여기 「저장 위치」 창의 <b>Claude AI</b> 칸에 붙여 넣기<br><br><span class="dim">키는 이 기기 브라우저에만 저장되고 api.anthropic.com 말고는 보내지 않습니다.</span>'}), buttons:[{label:'닫기', value:null}, {label:'키 넣기', primary:true, value:'set'}]});
+    if (v === 'set') settingsDialog('ai');
+    return;
+  }
+  const cfg = aiCfg(), {units, todo, bookDone} = aiNeeded(rec, P);
+  if (!units.length){ Moa.alert('정리할 본문이 없습니다.'); return; }
+  const has = rec.ai && Object.keys(rec.ai.chapters || {}).length;
+  const level = rec.user.level || 2;
+  let model = (has && rec.ai.model) || cfg.model;
+  // 이미 다 만들었으면 다시 만들지 물어봄
+  let redo = false;
+  if (has && !todo.length && bookDone){
+    const v = await Moa.modal({title:'AI 정리', body:el('div', null, `이 책은 이미 AI 정리가 있습니다 (${(AI_MODELS[rec.ai.model] || {}).name || rec.ai.model}, ${Moa.fmtDate(rec.ai.updated).slice(0, 16)}, 쓴 비용 ${fmtUsd(rec.ai.cost || 0)}).`), buttons:[{label:'닫기', value:null}, {label:'AI 정리 지우기', value:'del'}, {label:'처음부터 다시 만들기', value:'redo'}, {label:'AI 정리 보기', primary:true, value:'view'}]});
+    if (v === 'view'){ setView('ai'); return; }
+    if (v === 'del'){ if (await Moa.confirm('이 책의 AI 정리를 지울까요? (다시 만들면 비용이 다시 듭니다)')){ delete rec.ai; changed(); setView('auto'); Moa.toast('AI 정리를 지웠습니다'); } return; }
+    if (v !== 'redo') return;
+    redo = true; model = cfg.model;
+  }
+  const work = redo ? units : todo;
+  // 예상 비용
+  const modelSel = el('select', null, Object.entries(AI_MODELS).map(([id, m]) => el('option', {value:id}, m.name)));
+  modelSel.value = model;
+  if (has && !redo) modelSel.disabled = true;
+  const lvSel = el('select', null, [1, 2, 3].map(l => el('option', {value:l}, C.LEVELS[l].name)));
+  lvSel.value = level;
+  const est = el('div', {class:'b-aiest'}, '예상 비용을 계산하는 중…');
+  let estV = null;
+  const calc = async () => {
+    est.textContent = '예상 비용을 계산하는 중…';
+    try { estV = await aiEstimate(rec, P, work, +lvSel.value, modelSel.value);
+      est.innerHTML = `보낼 분량 <b>${work.length}개 부분</b> (${work.reduce((a, u) => a + u.text.length, 0).toLocaleString('ko-KR')}자) + 책 전체 정리<br>예상 토큰: 입력 약 ${Math.round(estV.inTok / 1000).toLocaleString('ko-KR')}천, 출력 약 ${Math.round(estV.outTok / 1000).toLocaleString('ko-KR')}천<br>예상 비용: <b>${fmtUsd(estV.cost)} (${fmtKrw(estV.cost)})</b> <span class="dim">— 실제는 절반~1.5배 사이일 수 있음</span>`;
+    } catch(e){ est.textContent = e.message; estV = null; }
+  };
+  modelSel.onchange = calc; lvSel.onchange = calc;
+  const body = el('div', {class:'b-form'},
+    el('p', null, has && !redo ? `이어서 만들기: 아직 정리하지 않은 ${work.length}개 부분과 책 전체 정리를 만듭니다.` : 'Claude AI가 장마다 본문을 읽고 새로 써서 정리합니다. 장별 정리(핵심·주요 내용·사례·기억할 문장·용어)와 책 전체 정리(한 문장·세 줄 요약·핵심 개념·흐름·질문·비판적으로 읽을 점)가 만들어집니다.'),
+    el('label', {class:'field'}, el('span', null, '모델'), modelSel),
+    el('label', {class:'field'}, el('span', null, '자세한 정도'), lvSel),
+    est,
+    el('p', {class:'dim', style:{fontSize:'12px', lineHeight:'1.7'}}, '· 책 본문이 Anthropic(Claude) 서버로 전송됩니다. 다른 곳으로는 보내지 않습니다.\n· 비용은 충전한 API 크레딧에서 빠집니다. 중간에 멈추거나 오류가 나도 끝난 장까지는 저장되고, 나중에 「이어서 만들기」로 계속할 수 있습니다.\n· 장 나누기를 먼저 확인하세요(차례·찾아보기 같은 장은 「정리에서 빼기」하면 비용이 줄어듭니다).'));
+  calc();
+  const v = await Moa.modal({title:'AI 정리 만들기', body, width:600, buttons:[{label:'취소', value:null}, {label:'시작', primary:true, value:'go'}]});
+  if (v !== 'go') return;
+  if (redo) delete rec.ai;
+  await aiGenerate(rec, P, modelSel.value, +lvSel.value);
+}
+async function aiGenerate(rec, P, model, level, only){
+  const ctl = new AbortController(); aiRun = ctl;
+  rec.ai = rec.ai || {v:1, model, level, created:Date.now(), chapters:{}, cost:0, inTok:0, outTok:0};
+  rec.ai.model = rec.ai.model || model; model = rec.ai.model;
+  const units = aiUnits(P);
+  const done = rec.ai.chapters;
+  const todo = (only ? units.filter(u => only.includes(u.key)) : units.filter(u => !(done[u.key] && done[u.key].md)));
+  const total = todo.length + (only ? 0 : 1);
+  let n = 0, failed = null;
+  const bar = el('i'), msg = el('div', {class:'dim'}, '시작하는 중…'), costEl = el('div', {class:'dim', style:{fontSize:'12px', marginTop:'4px'}});
+  const showCost = () => costEl.textContent = `지금까지 쓴 비용: ${fmtUsd(rec.ai.cost || 0)} (${fmtKrw(rec.ai.cost || 0)}) · 입력 ${(rec.ai.inTok || 0).toLocaleString('ko-KR')} / 출력 ${(rec.ai.outTok || 0).toLocaleString('ko-KR')} 토큰`;
+  showCost();
+  Moa.modal({title:'AI 정리 만드는 중 — ' + (AI_MODELS[model] || {}).name, body:el('div', {class:'b-prog'}, msg, el('div', {class:'progress'}, bar), costEl), buttons:[{label:'멈추기', value:'stop'}], closeOnBg:false}).then(v => { if (v !== 'done') ctl.abort(); });
+  const pm = Moa._lastModal;
+  const setP = () => { bar.style.width = Math.round(n / Math.max(1, total) * 100) + '%'; };
+  const useResult = (j) => { const u = j.usage || {}; const it = (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0), ot = u.output_tokens || 0; rec.ai.inTok = (rec.ai.inTok || 0) + it; rec.ai.outTok = (rec.ai.outTok || 0) + ot; rec.ai.cost = (rec.ai.cost || 0) + aiPrice(model, it, ot); showCost(); return (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('').trim(); };
+  try {
+    // 장별 (동시에 몇 개씩)
+    const queue = todo.slice(); const conc = Math.max(1, Math.min(4, aiCfg().conc || 2));
+    const working = new Set();
+    msg.textContent = `장별 정리 중… 0 / ${todo.length}`;
+    await Promise.all(Array.from({length:Math.min(conc, queue.length)}, async () => {
+      while (queue.length && !failed){
+        const u = queue.shift(); working.add(u.title);
+        msg.textContent = `장별 정리 중… ${n} / ${todo.length} — ${[...working].join(', ')}`;
+        try {
+          const j = await claudeCall('/v1/messages', {model, max_tokens:(AI_DETAIL[level] || AI_DETAIL[2]).out, system:AI_SYS, messages:[{role:'user', content:aiChapterPrompt(rec, u, units.length, level)}]}, ctl.signal, ctl);
+          const md = useResult(j);
+          if (j.stop_reason === 'max_tokens' && !md) throw new AIError('정리가 너무 길어 잘렸습니다.', 'api');
+          done[u.key] = {title:u.title, k:u.k, p0:u.p0, p1:u.p1, md, at:Date.now()};
+          rec.ai.updated = Date.now(); rec.ai.level = level;
+          await saveRec(rec, {quiet:true});
+        } catch(e){ if (!failed || failed.kind === 'stopped') failed = e.kind === 'stopped' && failed ? failed : e; ctl.fatal = true; }   // 크레딧·키 오류 등: 다시 시도하려고 기다리던 요청은 그만둠 (이미 받는 중인 결과는 살림)
+        working.delete(u.title); n++; setP();
+        msg.textContent = `장별 정리 중… ${n} / ${todo.length}`;
+      }
+    }));
+    if (failed) throw failed;
+    // 책 전체
+    if (!only){
+      msg.textContent = '책 전체 정리 중…';
+      const keys = units.map(u => u.key);
+      const chMds = units.map(u => `## ${u.title} (p.${u.p0 + 1}–${u.p1 + 1})\n${(done[u.key] || {}).md || '(정리 없음)'}`).join('\n\n');
+      const j = await claudeCall('/v1/messages', {model, max_tokens:5000, system:AI_SYS, messages:[{role:'user', content:aiBookPrompt(rec, P, chMds)}]}, ctl.signal);
+      rec.ai.book = {md:useResult(j), at:Date.now()}; rec.ai.bookFor = keys.join(',');
+      n++; setP();
+    }
+    rec.ai.updated = Date.now();
+    await saveRec(rec);
+    pm.close('done'); aiRun = null;
+    if (cur && cur.rec === rec){ setView('ai'); }
+    Moa.toast(`AI 정리를 만들었습니다 — 쓴 비용 ${fmtUsd(rec.ai.cost)} (${fmtKrw(rec.ai.cost)})`);
+    status(`AI 정리 완료 · 누적 비용 ${fmtUsd(rec.ai.cost)}`);
+  } catch(e){
+    rec.ai.updated = Date.now(); await saveRec(rec);
+    pm.close('done'); aiRun = null;
+    if (cur && cur.rec === rec){ if (cur.view !== 'ai' && Object.keys(done).length) cur.view = 'ai'; buildToolbar(); keepScroll(render); }
+    const got = Object.values(done).filter(c => c.md).length;
+    if (e.name === 'AbortError') Moa.toast(`멈췄습니다. 끝난 ${got}개 부분은 저장했습니다 (「AI 정리」 → 이어서 만들기)`);
+    else Moa.alert(e.message + `\n\n끝난 ${got}개 부분은 저장했습니다. 나중에 「AI 정리」 단추로 이어서 만들 수 있습니다.`, 'AI 정리를 마치지 못했습니다');
+  }
+}
+
+/* 보기 전환: AI 정리 / 자동 정리 */
+function setView(v){
+  if (!cur) return;
+  cur.view = v === 'ai' && cur.rec.ai ? 'ai' : 'auto';
+  cur.rec.user.view = cur.view; changed();
+  buildToolbar(); render(); $('note').scrollTop = 0;
+}
+function aiHtml(md){
+  // (p.12) → 눌러서 원문 보기
+  return mdToHtml(md || '').replace(/\(p\.\s?(\d+)(?:\s?[–\-~]\s?(\d+))?\)/g, (m, a) => `<a class="b-pgl" data-page="${+a - 1}" title="원문 ${a}쪽 보기">${m}</a>`);
+}
+function renderAI(){
+  const {rec, P} = cur, u = rec.user, ai = rec.ai;
+  const box = $('notein'); box.innerHTML = '';
+  const units = aiUnits(P);
+  const missing = units.filter(x => !(ai.chapters[x.key] && ai.chapters[x.key].md)).length;
+  const aiChars = Object.values(ai.chapters).reduce((a, c) => a + (c.md || '').length, 0) + ((ai.book && ai.book.md) || '').length;
+  box.append(el('div', {class:'b-head b-sec', id:'sec-top'},
+    el('h1', null, rec.title), el('div', {class:'by'}, [rec.author, rec.file].filter(Boolean).join(' · ')),
+    el('div', {class:'b-stats'},
+      el('div', {class:'b-stat'}, el('b', null, P.pages + '쪽'), '원문'),
+      el('div', {class:'b-stat'}, el('b', null, C.fmtMin(C.minutes(P.chars))), '원문 읽는 시간'),
+      el('div', {class:'b-stat'}, el('b', null, C.fmtMin(C.minutes(aiChars))), '정리 읽는 시간'),
+      el('div', {class:'b-stat'}, el('b', null, (AI_MODELS[ai.model] || {name:ai.model}).name.replace(/ \(.*\)/, '')), 'AI 모델'),
+      el('div', {class:'b-stat'}, el('b', null, fmtUsd(ai.cost || 0)), '쓴 비용')),
+    el('p', {class:'b-auto'}, 'Claude AI가 장마다 본문을 읽고 새로 써서 정리한 것입니다 (' + Moa.fmtDate(ai.updated || ai.created).slice(0, 16) + '). (p.N)을 누르면 원문의 그 쪽을 보여 줍니다. AI가 틀릴 수도 있으니 중요한 내용은 원문으로 확인하세요.'),
+    missing ? el('div', {class:'b-ex b-noprint'}, `아직 AI 정리가 없는 부분이 ${missing}개 있습니다. `, PLUS ? el('button', {class:'btn sm primary', 'data-aigo':'1'}, '이어서 만들기') : '(Plus판에서 이어서 만들 수 있습니다)') : null));
+  if (ai.book && ai.book.md){
+    const s = el('section', {class:'b-sec b-ai', id:'sec-ov'}); s.innerHTML = aiHtml(ai.book.md);
+    box.append(s);
+  }
+  box.append(el('div', {class:'b-sec', id:'sec-chs'}, el('h2', null, '장별 정리', el('small', null, P.chapters.filter(c => !c.excluded).length + '개 장'))));
+  P.chapters.forEach((ch, k) => {
+    const sec = el('section', {class:'b-sec b-ch', id:'ch-' + ch.start, 'data-k':k});
+    const menuBtn = el('button', {class:'btn sm b-noprint', 'data-chmenu':k, title:'장 메뉴'}, '⋯');
+    sec.append(el('h2', null, el('span', {class:'no'}, k + 1), el('span', null, ch.title), el('small', null, chMeta(ch)), el('span', {class:'sp'}), menuBtn));
+    if (ch.excluded){ sec.append(el('div', {class:'b-ex'}, '정리에서 뺀 장입니다. ', el('button', {class:'btn sm', 'data-chinc':k}, '정리에 넣기'))); }
+    else {
+      const parts = units.filter(x => x.k === k);
+      if (!parts.length) sec.append(el('div', {class:'dim'}, '본문이 거의 없는 장입니다.'));
+      parts.forEach(x => {
+        const c = ai.chapters[x.key];
+        if (x.parts > 1) sec.append(el('h3', {class:'b-part'}, `${x.part + 1}/${x.parts} 부분 (p.${x.p0 + 1}–${x.p1 + 1})`));
+        if (c && c.md){ const d = el('div', {class:'b-ai'}); d.innerHTML = aiHtml(c.md); sec.append(d); }
+        else sec.append(el('div', {class:'b-ex'}, '아직 AI 정리가 없습니다. ', PLUS ? el('button', {class:'btn sm', 'data-aione':x.key}, '이 부분만 만들기') : null));
+      });
+      if (PLUS && parts.some(x => ai.chapters[x.key] && ai.chapters[x.key].md)) sec.append(el('div', {class:'b-noprint', style:{textAlign:'right'}}, el('button', {class:'btn sm', 'data-aire':parts.map(x => x.key).join('|')}, '이 장 다시 만들기')));
+    }
+    const memo = el('textarea', {class:'b-memo', placeholder:'이 장에 대한 내 메모', 'data-memo':ch.start});
+    memo.value = (u.memos && u.memos[ch.start]) || '';
+    const rd = el('input', {type:'checkbox', 'data-read':ch.start}); rd.checked = !!(u.read && u.read[ch.start]);
+    sec.append(el('div', {class:'b-chfoot'}, el('label', {class:'chk'}, rd, '다 봄'), el('button', {class:'btn sm', 'data-chsrc':k}, '원문 읽기'), (u.memos && u.memos[ch.start]) ? null : el('button', {class:'btn sm', 'data-memoopen':ch.start}, '메모 쓰기')));
+    if (!(u.memos && u.memos[ch.start])) memo.classList.add('hidden');
+    sec.append(memo);
+    box.append(sec);
+  });
+  const bm = el('textarea', {class:'b-memo', placeholder:'이 책 전체에 대한 내 생각·메모', 'data-memo':'book', style:{minHeight:'110px'}});
+  bm.value = u.note || '';
+  box.append(el('section', {class:'b-sec', id:'sec-memo'}, el('h2', null, '내 메모'), bm));
+  renderToc(); observe();
+  $('status2').textContent = `AI 정리 · ${(AI_MODELS[ai.model] || {name:ai.model}).name.replace(/ \(.*\)/, '')} · 쓴 비용 ${fmtUsd(ai.cost || 0)}`;
+}
+function aiMarkdown(){
+  const {rec, P} = cur, u = rec.user, ai = rec.ai, units = aiUnits(P);
+  const L = ['# ' + rec.title, ''];
+  if (rec.author) L.push('- 지은이: ' + rec.author);
+  L.push(`- 원문: ${P.pages}쪽`, `- 정리: HANAI Books AI 정리 (Claude ${(AI_MODELS[ai.model] || {name:ai.model}).name.replace(/ \(.*\)/, '')}, ${Moa.fmtDate(ai.updated || ai.created).slice(0, 10)})`, '');
+  if (ai.book && ai.book.md) L.push(ai.book.md, '');
+  L.push('## 장별 정리', '');
+  P.chapters.forEach((ch, k) => {
+    if (ch.excluded) return;
+    L.push(`### ${k + 1}. ${ch.title} (p.${ch.p0 + 1}–${ch.p1 + 1})`, '');
+    units.filter(x => x.k === k).forEach(x => { const c = ai.chapters[x.key]; if (x.parts > 1) L.push(`**${x.part + 1}/${x.parts} 부분**`, ''); L.push(c && c.md ? c.md.replace(/^### /gm, '#### ') : '(AI 정리 없음)', ''); });
+    if (u.memos[ch.start]) L.push('> 메모: ' + u.memos[ch.start].replace(/\n/g, '\n> '), '');
+  });
+  if (u.note) L.push('## 내 메모', '', u.note, '');
+  return L.join('\n');
 }
 
 /* 도움말 */
@@ -1774,7 +2165,12 @@ function helpDialog(){
 <p><b>HANAI Books</b>는 글자가 들어 있는 PDF 책(또는 TXT)을 열어, 읽지 않고도 내용을 알 수 있게 정리해 주는 프로그램입니다. 파일은 인터넷으로 보내지 않고 이 기기 안에서 정리합니다.</p>
 <h3>정리 노트에 들어가는 것</h3>
 <ul><li><b>세 줄 요약 · 한눈에 보기</b>: 책 전체에서 가장 중심이 되는 문장</li><li><b>핵심 키워드</b>: 책에 자주, 고르게 나오는 낱말 (누르면 찾기)</li><li><b>장별 정리</b>: 장마다 핵심 문장·키워드, 내 메모, 「다 봄」 표시</li><li><b>용어 정리</b>: 책에서 「~란 ~이다」처럼 뜻을 풀어 쓴 문장</li><li><b>기억할 문장 · 숫자로 보는 책</b></li></ul>
-<p class="dim">자동 추출 정리는 원문 문장을 골라 모은 것입니다. 문장을 새로 써서 정리하는 <b>AI 정리</b>는 Plus판에 추가될 예정입니다.</p>
+<p class="dim">자동 추출 정리는 원문 문장을 골라 모은 것입니다(인터넷 없이 이 기기에서).</p>
+<h3>AI 정리 (Plus판)</h3>
+<ul><li>「AI 정리 만들기」를 누르면 <b>Claude AI</b>가 장마다 본문을 읽고 새로 써서 정리합니다: 장별 <b>핵심·주요 내용·사례와 근거·기억할 문장·용어</b>, 책 전체 <b>한 문장·세 줄 요약·핵심 개념·전체 흐름·나에게 던질 질문·비판적으로 읽을 점</b>. (p.N)을 누르면 원문의 그 쪽이 열립니다.</li>
+<li>처음 한 번 <b>Claude API 키</b>가 필요합니다: platform.claude.com → Billing(충전) → API Keys → Create Key → 여기 「설정」에 붙여 넣기. 시작 전에 <b>예상 비용</b>을 보여 줍니다(Sonnet 기준 300쪽 책 한 권 대략 1,000원 안팎).</li>
+<li>책 본문이 Anthropic 서버로 전송됩니다. 중간에 멈추거나 오류가 나도 끝난 장은 저장되고 「이어서 만들기」로 계속합니다. 장마다 「이 장 다시 만들기」도 됩니다.</li>
+<li>위쪽 「AI 정리 / 자동 정리」(키 A)로 두 정리를 오가며 볼 수 있습니다. AI 정리는 책과 함께 GitHub·폴더에 저장되어 <b>기본판·다른 기기에서도 볼 수 있습니다</b>(새로 만들기는 Plus판).</li></ul>
 <h3>고치기</h3>
 <ul><li>요약 길이: <b>짧게 / 보통 / 자세히</b> (키 1·2·3)</li><li>문장 옆 <b>★</b>: 꼭 넣기, <b>✕</b>: 빼기. 문장을 누르면 원문에서 앞뒤를 보여 줍니다. 원문에서 문장을 누르면 ★가 붙습니다.</li><li><b>장 나누기</b>: 목차(책갈피)·장 제목 글자·큰 글씨·쪽 수 중에서 고르기. 장 메뉴(⋯)에서 제목 바꾸기·앞 장과 합치기·정리에서 빼기</li></ul>
 <h3>다른 기기에서 보기 (GitHub 책장)</h3>
@@ -1786,7 +2182,7 @@ function helpDialog(){
 <p class="dim">공개 저장소에 저장하면 누구나 정리 내용을 볼 수 있습니다. PDF 원본은 올리지 않고, 정리에 쓴 본문 글자와 내 메모만 올라갑니다. 토큰은 이 기기 브라우저에만 저장됩니다.</p>
 <h3>폴더 책장 (Google Drive 등)</h3>
 <p>「저장 위치」에서 Google Drive·OneDrive처럼 여러 기기에 함께 보이는 폴더를 고르면, 「저장」 때 그 폴더에도 정리 파일이 저장되고 「폴더 책장」 탭에서 열 수 있습니다. (PC Chrome·Edge)</p>
-<h3>단축키</h3>${Moa.shortcutTable([['Ctrl+O', '책 열기'], ['1 / 2 / 3', '요약 길이 짧게·보통·자세히'], ['[ / ]', '원문: 앞 장 / 다음 장'], ['Ctrl+F', '책에서 찾기'], ['Ctrl+S', 'GitHub·폴더에 저장'], ['Ctrl+P', '인쇄·PDF로 저장'], ['Alt+←', '책장으로'], ['/', '책장에서 찾기'], ['Esc', '원문·창 닫기'], ['F1', '도움말']])}
+<h3>단축키</h3>${Moa.shortcutTable([['Ctrl+O', '책 열기'], ['1 / 2 / 3', '요약 길이 짧게·보통·자세히'], ['A', 'AI 정리 ↔ 자동 정리'], ['[ / ]', '원문: 앞 장 / 다음 장'], ['Ctrl+F', '책에서 찾기'], ['Ctrl+S', 'GitHub·폴더에 저장'], ['Ctrl+P', '인쇄·PDF로 저장'], ['Alt+←', '책장으로'], ['/', '책장에서 찾기'], ['Esc', '원문·창 닫기'], ['F1', '도움말']])}
 <h3>알아 둘 점</h3>
 <ul><li>스캔한 이미지 PDF는 글자가 없어 정리할 수 없습니다 → HANAI PDF Plus의 문자 인식(OCR)을 먼저 하세요.</li><li>두 단으로 된 책, 표·그림이 많은 책은 문장이 섞일 수 있습니다.</li><li>정리 결과는 이 기기 브라우저에 저장됩니다. 브라우저 기록을 지우면 사라질 수 있으니 GitHub·폴더에 저장해 두세요.</li></ul>`})});
 }
@@ -1813,12 +2209,13 @@ document.addEventListener('keydown', e => {
   if (typing) return;
   if (e.key === 'Escape'){ if (!$('src').classList.contains('hidden')) $('src').classList.add('hidden'); else $('rmain').classList.remove('tocopen'); return; }
   if (['1', '2', '3'].includes(e.key)){ setLevel(+e.key); return; }
+  if ((e.key === 'a' || e.key === 'A') && cur.rec.ai){ setView(cur.view === 'ai' ? 'auto' : 'ai'); return; }
   if (e.key === '[' && !$('src').classList.contains('hidden')) $('srcPrev').click();
   if (e.key === ']' && !$('src').classList.contains('hidden')) $('srcNext').click();
 });
 window.addEventListener('beforeunload', () => { if (cur){ clearTimeout(saveT); saveRec(cur.rec, {touch:false, quiet:true}); } });
 
-$('homeHint').innerHTML = '· 정리는 이 기기 브라우저에 자동 저장됩니다. 다른 기기에서도 보려면 위쪽 <b>「저장 위치」</b>에서 GitHub나 동기화 폴더를 설정하고, 책을 연 뒤 <b>「저장」</b>을 누르세요.<br>· 지금은 <b>자동 추출 정리</b>(원문 핵심 문장 고르기)입니다. AI가 새로 써 주는 정리는 Plus판에 추가될 예정입니다.<br><span style="opacity:.7">· 버전 ' + APP_VER + '</span>';
+$('homeHint').innerHTML = '· 정리는 이 기기 브라우저에 자동 저장됩니다. 다른 기기에서도 보려면 위쪽 <b>「저장 위치」</b>에서 GitHub나 동기화 폴더를 설정하고, 책을 연 뒤 <b>「저장」</b>을 누르세요.<br>· ' + (PLUS ? '<b>AI 정리</b>: 책을 연 뒤 「AI 정리 만들기」 — Claude AI가 장마다 새로 써서 정리합니다(위쪽 「설정」에 API 키 필요). 키가 없으면 <b>자동 추출 정리</b>(원문 핵심 문장 고르기)를 씁니다.' : '기본판은 <b>자동 추출 정리</b>(원문 핵심 문장 고르기)입니다. Claude AI가 새로 써 주는 <b>AI 정리</b>는 Plus판에서 만들고, 만든 것은 여기서도 볼 수 있습니다.') + '<br><span style="opacity:.7">· 버전 ' + APP_VER + '</span>';
 (async () => {
   try { const h = await db.get('kv', 'dir'); if (h){ dirHandle = h; await FD.perm(false); } } catch(e){}
   updateSyncBadge();
