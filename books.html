@@ -25,6 +25,18 @@
 .b-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:14px}
 .b-card{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;cursor:pointer;transition:transform .12s,border-color .12s}
 .b-card:hover{transform:translateY(-2px);border-color:var(--accent)}
+/* 목록 보기: 한 줄에 한 권 */
+.b-grid.list{display:flex;flex-direction:column;gap:6px}
+.b-grid.list .b-card{flex-direction:row;align-items:center;gap:10px;padding:7px 8px 7px 10px;border-radius:10px}
+.b-grid.list .b-card:hover{transform:none}
+.b-grid.list .b-cover{width:30px;height:40px;flex:none;border:1px solid var(--line);border-radius:4px}
+.b-grid.list .b-cover .ph{display:none}
+.b-grid.list .b-doccover .ic svg{width:18px;height:18px}
+.b-grid.list .b-cinfo{flex:1;min-width:0;padding:0;flex-direction:row;align-items:center;flex-wrap:wrap;gap:2px 12px}
+.b-grid.list .b-cinfo b{flex:1 1 220px;min-width:0;-webkit-line-clamp:1;font-size:14px}
+.b-grid.list .b-cinfo span{white-space:nowrap}
+.b-grid.list .b-more{position:static;flex:none;background:transparent}
+.b-grid.list .b-more:hover{background:var(--panel2)}
 .b-cover{height:150px;background:var(--panel2);display:grid;place-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
 .b-cover img{width:100%;height:100%;object-fit:cover;object-position:top}
 .b-cover .ph{font-size:15px;font-weight:700;padding:14px;text-align:center;color:var(--dim);line-height:1.5}
@@ -147,6 +159,7 @@ mark{background:color-mix(in srgb,var(--warn) 45%,transparent);color:inherit;bor
   .b-notein{padding:14px 14px 70px;font-size:15px}
   .b-grid{grid-template-columns:repeat(2,1fr);gap:10px}
   .b-cover{height:130px}
+  .b-grid.list .b-cinfo b{flex-basis:100%}
   .moa-title .lbl{display:none}
   .moa-title .sub{display:none}
   .b-sync{display:none}
@@ -184,6 +197,7 @@ mark{background:color-mix(in srgb,var(--warn) 45%,transparent);color:inherit;bor
         <button class="btn" id="hImport" title=".hanaibook 정리 파일 가져오기"><span class="b-ic" data-ic="down"></span>정리 파일 가져오기</button>
         <input type="search" id="hSearch" placeholder="책 제목·지은이·정리 내용에서 찾기 ( / )">
         <select id="hSort" title="정렬"><option value="opened">최근에 본 순</option><option value="added">추가한 순</option><option value="title">제목 순</option></select>
+        <button class="btn" id="hView" title="목록으로 보기 / 표지로 보기"></button>
       </div>
       <div class="b-tabs" id="hTabs"></div>
       <div class="b-grid" id="shelf"></div>
@@ -754,7 +768,7 @@ root.BooksCore = C;
 'use strict';
 const $ = id => document.getElementById(id);
 const el = Moa.el, esc = Moa.esc, C = window.BooksCore;
-const APP_VER = '2026-12-05b';
+const APP_VER = '2026-12-05c';
 const PLUS = (document.querySelector('meta[name="hanai-edition"]') || {}).content === 'plus' || /\/plus\//.test(location.pathname);
 Moa.icons.sparkle = '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>';
 Moa.icons.book = '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M8 7h8M8 11h6"/>';
@@ -2265,6 +2279,9 @@ $('hImport').onclick = async () => { const fs = await Moa.pickFiles({accept:'.ha
 $('hSearch').oninput = () => renderHome();
 $('hSort').onchange = () => { Moa.store.set('hanai.books.sort', $('hSort').value); renderHome(); };
 $('hSort').value = Moa.store.get('hanai.books.sort', 'opened');
+const setShelfView = v => { $('shelf').classList.toggle('list', v === 'list'); $('hView').textContent = v === 'list' ? '▦ 표지로' : '☰ 목록으로'; };
+setShelfView(Moa.store.get('hanai.books.view', 'list'));
+$('hView').onclick = () => { const v = $('shelf').classList.contains('list') ? 'grid' : 'list'; Moa.store.set('hanai.books.view', v); setShelfView(v); };
 $('bSet').onclick = settingsDialog;
 $('bSkin').onclick = e => Moa.themeMenu('books', Math.max(6, e.clientX - 120), e.clientY + 14);
 $('bHelp').onclick = helpDialog;
