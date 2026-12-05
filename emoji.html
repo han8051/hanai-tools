@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%237c8cff%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2219%22 font-family=%22Arial%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22white%22%3EH%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12151f">
+<title>HANAI Emoji - HANAI Tools 캐릭터 이모티콘 만들기</title>
+<link rel="stylesheet" href="lib/moa.css">
+<style>
+/* HANAI Emoji — 종이에 그린 캐릭터를 배경 없는 그림과 움직이는 이모티콘(GIF)으로 */
+html,body{height:auto;min-height:100%}
+body{overflow:auto;-webkit-text-size-adjust:100%}
+.moa-title{position:sticky;top:0;z-index:50;flex-wrap:wrap;row-gap:4px}
+.moa-title .sp{flex:1}
+.moa-title .btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.e-app{max-width:900px;margin:0 auto;padding:16px 14px 56px;font-size:14.5px;line-height:1.5}
+.e-steps{display:flex;gap:10px;margin:0 0 14px}
+.e-step{flex:1;padding:12px 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);font-size:15px;font-weight:600}
+.e-step.on{background:var(--accent);border-color:var(--accent);color:var(--accentText)}
+.e-step .n{display:inline-block;min-width:20px;margin-left:4px;padding:0 6px;border-radius:10px;background:color-mix(in srgb,currentColor 18%,transparent);font-size:12px}
+.e-panel{padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);margin-bottom:12px}
+.e-panel h2{margin:0 0 10px;font-size:15px}
+.e-note{margin:6px 0 0;color:var(--dim);font-size:12.5px;line-height:1.6}
+.e-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.e-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font-size:14px;font-weight:600}
+.e-btn:hover{border-color:var(--accent)}
+.e-btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accentText)}
+.e-btn.sel{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel2))}
+.e-btn:disabled{opacity:.4;cursor:default}
+.e-btn.big{flex:1;min-height:56px;font-size:15px}
+.e-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.e-add{display:flex;gap:10px}
+.e-add input{display:none}
+.e-sl{display:grid;grid-template-columns:8.2em 1fr 3em;gap:8px;align-items:center;margin:8px 0}
+.e-sl output{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+.e-sl input[type=range]{width:100%}
+.e-ck{display:flex;gap:8px;align-items:center;min-height:34px;cursor:pointer}
+.e-ck input{width:18px;height:18px}
+.e-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.e-grid2 label{display:flex;flex-direction:column;gap:4px;color:var(--dim);font-size:12.5px}
+.e-app select,.e-app input[type=number],.e-app input[type=text]{min-height:42px;font-size:16px;border-radius:9px;width:100%}
+.e-app input[type=color]{width:48px;height:42px;padding:2px;border:1px solid var(--line);border-radius:9px;background:var(--bg2)}
+.checker{background-color:#fff;background-image:linear-gradient(45deg,#e2e2e2 25%,transparent 25%),linear-gradient(-45deg,#e2e2e2 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e2e2e2 75%),linear-gradient(-45deg,transparent 75%,#e2e2e2 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0}
+.chat-l{background:#bcd3e6}.chat-d{background:#2a2c31}
+.e-stage{border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;justify-content:center;touch-action:auto}
+.e-stage canvas{display:block;max-width:100%;height:auto;max-height:68vh}
+.e-stage.brush{touch-action:none}.e-stage.brush canvas{cursor:crosshair}
+.e-items{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.e-item{flex:none;width:76px;border:2px solid var(--line);border-radius:10px;padding:3px;background:var(--bg2);position:relative}
+.e-item.on{border-color:var(--accent)}
+.e-item canvas{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:6px}
+.e-item .ck{border-radius:6px}
+.e-item .x{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--danger);color:#fff;font-size:12px;line-height:1}
+.e-frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.e-fr{border:2px solid var(--line);border-radius:12px;padding:5px;background:var(--bg2)}
+.e-fr.on{border-color:var(--accent)}
+.e-fr .th{position:relative;aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.e-fr .no{position:absolute;left:4px;top:4px;min-width:20px;padding:0 5px;border-radius:9px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700;text-align:center}
+.e-fr .th canvas{max-width:100%;max-height:100%}
+.e-fr .meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:4px;gap:3px}
+.e-fr .meta button{border:0;background:var(--panel2);color:var(--text);border-radius:7px;height:30px;font-size:12px;padding:0}
+.e-empty{grid-column:1/-1;padding:18px;text-align:center;color:var(--dim)}
+.e-prev{max-width:360px;margin:0 auto}
+.e-out{text-align:center}
+.e-out img{max-width:100%;max-height:300px;margin-top:10px;border-radius:10px}
+.e-status{min-height:20px;margin-top:8px;color:var(--dim);font-size:13px}
+.e-rp{display:flex;gap:12px;align-items:center}
+.e-rp .box{width:110px;height:110px;flex:none;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.e-rp canvas{max-width:100%;max-height:100%}
+.e-plus{border-color:color-mix(in srgb,var(--accent2) 60%,var(--line))}
+.e-help h3{font-size:14px;margin:14px 0 6px}.e-help h3:first-child{margin-top:0}
+.e-help ul{margin:0;padding-left:18px;line-height:1.8}
+@media (max-width:520px){
+  .e-app{padding:12px 10px 40px}
+  .e-panel{padding:13px}
+  .moa-title .lbl,.moa-title .sub{display:none}
+  .e-sl{grid-template-columns:6.6em 1fr 2.6em}
+  .e-grid2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="moa-title">
+  <div class="moa-logo">H</div>
+  <h1>HANAI Emoji</h1><span class="sub">캐릭터 이모티콘 만들기</span>
+  <span class="sp"></span>
+  <button class="btn sm" id="bSkin" title="스킨"><span id="icSkin"></span><span class="lbl">스킨</span></button>
+  <button class="btn sm" id="bHelp" title="도움말 (F1)"><span id="icHelp"></span><span class="lbl">도움말</span></button>
+</div>
+
+<div class="e-app">
+  <div class="e-steps">
+    <button class="e-step on" data-s="s1">① 캐릭터 따기<span class="n" id="n1">0</span></button>
+    <button class="e-step" data-s="s2">② 움직이게 만들기<span class="n" id="n2">0</span></button>
+  </div>
+
+  <!-- ===== ① 캐릭터 따기 ===== -->
+  <section id="s1">
+    <div class="e-panel">
+      <div class="e-add">
+        <label class="e-btn pri big"><span id="icCam"></span>카메라로 찍기<input type="file" id="fCam" accept="image/*" capture="environment"></label>
+        <label class="e-btn big"><span id="icOpen"></span>그림 열기<input type="file" id="fOpen" accept="image/*" multiple></label>
+      </div>
+      <p class="e-note">흰 종이에 그린 그림을 그림자 없이 밝은 곳에서 찍으세요. 여러 장을 한 번에 열 수 있고, 캐릭터 테두리 선이 끊기지 않아야 안쪽이 지워지지 않습니다.</p>
+      <div class="e-items" id="items" style="margin-top:10px"></div>
+    </div>
+
+    <div id="edit1" class="hidden">
+      <div class="e-panel">
+        <h2>배경 지우기</h2>
+        <label class="e-sl">지우는 강도<input type="range" id="thr" min="4" max="60" value="18"><output id="thrV"></output></label>
+        <label class="e-sl">부드럽게<input type="range" id="soft" min="1" max="20" value="7"><output id="softV"></output></label>
+        <label class="e-ck"><input type="checkbox" id="outside" checked>캐릭터 바깥 배경만 지우기 (눈·얼굴 속 흰색은 남김)</label>
+        <label class="e-ck"><input type="checkbox" id="light" checked>조명·그림자 자동 보정</label>
+        <label class="e-ck"><input type="checkbox" id="speck" checked>작은 얼룩 점 지우기</label>
+        <div class="e-row" style="margin-top:6px">
+          <button class="e-btn" id="applyAll">이 설정을 모든 그림에</button>
+          <button class="e-btn e-plus hidden" id="aiBtn" title="사진 속 사람·물건·인형처럼 종이 그림이 아닐 때">✨ AI 배경 지우기 (Plus)</button>
+        </div>
+        <p class="e-note">설정을 바꾸면 그 그림을 손으로 고친 내용은 처음으로 돌아갑니다. 설정을 먼저 맞춘 뒤 붓으로 다듬으세요.</p>
+      </div>
+
+      <div class="e-panel">
+        <h2>손으로 다듬기 <span class="dim" style="font-weight:400;font-size:12.5px">(체크무늬 = 투명)</span></h2>
+        <div class="e-row" style="margin-bottom:8px">
+          <button class="e-btn sel" data-m="view">✋ 보기</button>
+          <button class="e-btn" data-m="erase">지우개</button>
+          <button class="e-btn" data-m="restore">되살리기</button>
+          <button class="e-btn" id="undo" title="Ctrl+Z">↶ 되돌리기</button>
+        </div>
+        <label class="e-sl">붓 크기<input type="range" id="brush" min="4" max="90" value="26"><output id="brushV"></output></label>
+        <div class="e-stage checker" id="stage"></div>
+      </div>
+
+      <div class="e-panel">
+        <h2>완성·저장</h2>
+        <label class="e-sl">스티커 테두리<input type="range" id="olW" min="0" max="40" value="0"><output id="olWV"></output></label>
+        <div class="e-row" style="margin-bottom:6px"><span class="dim">테두리 색</span><input type="color" id="olC" value="#ffffff">
+          <label class="e-ck" style="margin-left:8px"><input type="checkbox" id="trim" checked>빈 여백 자르기</label></div>
+        <div class="e-rp"><div class="box checker"><canvas id="rprev" width="1" height="1"></canvas></div>
+          <div style="flex:1">
+            <label class="dim" style="font-size:12.5px">저장 형식</label>
+            <select id="fmt1"><option value="png">PNG (투명 배경)</option><option value="webp">WebP (투명, 용량 작음)</option><option value="jpg">JPG (흰 배경, 투명 아님)</option></select>
+          </div></div>
+        <div class="e-row" style="margin-top:10px">
+          <button class="e-btn pri" id="save1">이 그림 저장</button>
+          <button class="e-btn" id="saveAll1">모두 저장 (ZIP)</button>
+        </div>
+        <div class="e-row" style="margin-top:8px">
+          <button class="e-btn" id="send1">② 프레임으로 보내기</button>
+          <button class="e-btn" id="sendAll">모두 ②로 보내기</button>
+        </div>
+        <div class="e-status" id="st1"></div>
+        <div class="e-out" id="out1"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ② 움직이게 만들기 ===== -->
+  <section id="s2" class="hidden">
+    <div class="e-panel">
+      <h2>프레임 (순서대로 움직여요)</h2>
+      <div class="e-row" style="margin-bottom:10px">
+        <label class="e-btn"><span id="icAdd"></span>그림 추가<input type="file" id="fFr" accept="image/*" multiple style="display:none"></label>
+        <button class="e-btn" id="clrFr">모두 지우기</button>
+      </div>
+      <div class="e-frames" id="frames"></div>
+      <p class="e-note">프레임을 누르면 선택됩니다. ◀ ▶ 순서 바꾸기 · ⧉ 복제(오래 보이게) · ✕ 빼기</p>
+    </div>
+
+    <div class="e-panel">
+      <h2>그림 한 장으로 움직임 만들기</h2>
+      <div class="e-row">
+        <select id="fx" style="flex:1;width:auto">
+          <option value="bounce">통통 뛰기</option><option value="wiggle">흔들흔들</option><option value="shake">덜덜 떨기</option>
+          <option value="pulse">두근두근</option><option value="float">둥실둥실</option><option value="turn">빙글 돌아보기</option>
+          <option value="spin">뱅글뱅글 회전</option><option value="pop">짠! 등장</option>
+        </select>
+        <button class="e-btn pri" id="fxGo">선택한 그림에 적용</button>
+      </div>
+      <p class="e-note">선택한 프레임이 움직이는 여러 장으로 바뀝니다. 여러 장을 그리기 어려울 때 좋아요.</p>
+    </div>
+
+    <div class="e-panel">
+      <h2>글자 넣기</h2>
+      <div class="e-row">
+        <input type="text" id="txt" maxlength="20" placeholder="예: 고마워! · 최고 · 화이팅" style="flex:1;width:auto">
+        <input type="color" id="txtC" value="#ff4d6d">
+      </div>
+      <div class="e-grid2" style="margin-top:8px">
+        <label>위치<select id="txtP"><option value="b">아래</option><option value="t">위</option></select></label>
+        <label>크기<select id="txtS"><option value="0.13">작게</option><option value="0.17" selected>보통</option><option value="0.22">크게</option></select></label>
+      </div>
+    </div>
+
+    <div class="e-panel">
+      <h2>설정</h2>
+      <div class="e-grid2">
+        <label>크기<select id="size"><option value="360" selected>360 × 360 (메신저 이모티콘)</option><option value="240">240 × 240</option><option value="480">480 × 480</option><option value="0">첫 그림 크기 그대로</option></select></label>
+        <label>한 장당 시간 (ms)<input type="number" id="delay" value="200" min="20" max="5000" step="10"></label>
+        <label>배경<select id="bg"><option value="t">투명</option><option value="w">흰색</option><option value="c">색 고르기</option></select></label>
+        <label id="bgCw" class="hidden">배경 색<input type="color" id="bgC" value="#fff3b0"></label>
+        <label>정렬<select id="align"><option value="c">가운데</option><option value="b">아래 맞춤 (서 있는 캐릭터)</option></select></label>
+        <label>여백<select id="pad"><option value="0">없음</option><option value="0.05" selected>조금</option><option value="0.12">넉넉히</option></select></label>
+        <label>반복<select id="loop"><option value="0">계속 반복</option><option value="-1">한 번만</option></select></label>
+      </div>
+      <label class="e-ck" style="margin-top:6px"><input type="checkbox" id="pp">왕복 재생 (1→2→3→2→1…)</label>
+      <label class="e-ck"><input type="checkbox" id="same" checked>모든 프레임 같은 비율 (크기가 들쭉날쭉하지 않게)</label>
+    </div>
+
+    <div class="e-panel">
+      <h2>미리보기</h2>
+      <div class="e-row" style="justify-content:center;margin-bottom:8px">
+        <button class="e-btn sel" data-pv="checker">투명</button><button class="e-btn" data-pv="chat-l">밝은 대화방</button><button class="e-btn" data-pv="chat-d">어두운 대화방</button>
+      </div>
+      <div class="e-prev"><div class="e-stage checker" id="pvBox"><canvas id="prev" width="360" height="360"></canvas></div></div>
+      <div class="e-row" style="margin-top:12px;justify-content:center">
+        <select id="fmt2" style="width:auto;flex:1;max-width:330px">
+          <option value="gif">GIF (움직이는 이모티콘)</option>
+          <option value="zip">프레임 PNG 묶음 (ZIP)</option>
+          <option value="png">선택한 프레임만 PNG (멈춘 이모티콘)</option>
+        </select>
+        <button class="e-btn pri" id="save2">만들어 저장</button>
+      </div>
+      <div class="e-status" id="st2" style="text-align:center"></div>
+      <div class="e-out" id="out2"></div>
+    </div>
+  </section>
+</div>
+
+<script src="lib/moa-common.js"></script>
+<script src="lib/gifenc.js"></script>
+<script src="lib/pako.min.js"></script>
+<script src="lib/moa-zip.js"></script>
+<script>
+/* HANAI Emoji — 그림은 이 기기 안에서만 처리합니다 (인터넷 전송 없음) */
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const PLUS = !!window.MoaOnline;
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; };
+const cx = c => c.getContext('2d', {willReadFrequently:true});
+const clone = c => { const d = mk(c.width, c.height); cx(d).drawImage(c, 0, 0); return d; };
+const toast = Moa.toast;
+Moa.icons.camera2 = '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>';
+Moa.applyTheme('emoji');
+$('icSkin').innerHTML = Moa.icon('palette'); $('icHelp').innerHTML = Moa.icon('help');
+$('icCam').innerHTML = Moa.icon('camera2'); $('icOpen').innerHTML = Moa.icon('open'); $('icAdd').innerHTML = Moa.icon('plus');
+
+/* ── 설정 기억 ── */
+const SKEY = 'hanai.emoji.settings';
+const SAVED = ['thr','soft','outside','light','speck','brush','olW','olC','trim','fmt1','size','delay','bg','bgC','align','pad','loop','pp','same','fmt2','txtC','txtP','txtS'];
+function loadSettings(){ const s = Moa.store.get(SKEY, {}) || {}; SAVED.forEach(k => { if (!(k in s)) return; const e = $(k); if (e.type === 'checkbox') e.checked = !!s[k]; else e.value = s[k]; }); }
+function saveSettings(){ const s = {}; SAVED.forEach(k => { const e = $(k); s[k] = e.type === 'checkbox' ? e.checked : e.value; }); Moa.store.set(SKEY, s); }
+loadSettings();
+SAVED.forEach(k => $(k).addEventListener('change', saveSettings));
+['thr','soft','brush','olW'].forEach(k => { const o = $(k + 'V'), f = () => o.textContent = $(k).value; $(k).addEventListener('input', f); f(); });
+
+/* ── 단계 ── */
+function showStep(s){
+  document.querySelectorAll('.e-step').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+  $('s1').classList.toggle('hidden', s !== 's1'); $('s2').classList.toggle('hidden', s !== 's2');
+  scrollTo({top:0});
+}
+document.querySelectorAll('.e-step').forEach(b => b.onclick = () => showStep(b.dataset.s));
+
+function showResult(box, blob, name, label){
+  const url = URL.createObjectURL(blob);
+  box.innerHTML = '';
+  const img = Moa.el('img', {src:url, class:'checker', alt:label});
+  const a = Moa.el('button', {class:'e-btn pri', style:{marginTop:'10px'}, onclick:() => Moa.saveAs(blob, name)}, '다시 저장');
+  box.append(img, Moa.el('br'), a, Moa.el('p', {class:'e-note'}, '폰에서 저장이 안 되면 위 그림을 길게 눌러 「이미지 저장」을 고르세요.'));
+}
+
+/* ===================== ① 캐릭터 따기 ===================== */
+const MAX = 1600;
+const items = [];   // {name, src, full, out, undo:[]}
+let cur = null, mode = 'view';
+const stage = $('stage'), st1 = $('st1');
+
+async function addFiles(files){
+  const list = [...files].filter(f => /^image\//.test(f.type) || /\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name));
+  if (!list.length) return;
+  st1.textContent = '';
+  for (const f of list){
+    try {
+      const img = await Moa.loadImage(f);
+      const s = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+      const src = mk(Math.round(img.naturalWidth * s), Math.round(img.naturalHeight * s));
+      cx(src).drawImage(img, 0, 0, src.width, src.height);
+      const it = {name:(f.name || '캐릭터').replace(/\.[^.]+$/, '') || '캐릭터', src, undo:[]};
+      if (!f.name || /^image\.\w+$/i.test(f.name)) it.name = '캐릭터' + (items.length + 1);
+      process(it); items.push(it); cur = it;
+    } catch(e){ toast('그림을 열 수 없습니다: ' + f.name); }
+  }
+  renderItems(); selectItem(cur); showStep('s1');
+}
+$('fCam').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+$('fOpen').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+
+/* 종이 색(조명) 추정: 테두리와 이어진 밝고 색이 옅은 부분을 종이로 보고, 나머지는 주변 종이 색으로 채움 */
+function estimateBg(src, lightFix){
+  const W = src.width, H = src.height;
+  const sw = Math.max(8, Math.round(W / 8)), sh = Math.max(8, Math.round(H / 8));
+  const sm = mk(sw, sh), sx = cx(sm); sx.imageSmoothingQuality = 'high'; sx.drawImage(src, 0, 0, sw, sh);
+  const d = sx.getImageData(0, 0, sw, sh).data, n = sw * sh, mx = new Float32Array(n * 3);
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++){   // 얇은 선을 지우는 최대값 필터
+    let r = 0, g = 0, b = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){
+      const j = (Math.min(sh-1, Math.max(0, y+dy)) * sw + Math.min(sw-1, Math.max(0, x+dx))) * 4;
+      if (d[j] + d[j+1] + d[j+2] > r + g + b){ r = d[j]; g = d[j+1]; b = d[j+2]; }
+    }
+    const i = (y * sw + x) * 3; mx[i] = r; mx[i+1] = g; mx[i+2] = b;
+  }
+  const L = new Float32Array(n); for (let i = 0; i < n; i++) L[i] = Math.max(mx[i*3], mx[i*3+1], mx[i*3+2]);
+  const p90 = Float32Array.from(L).sort()[Math.floor(n * .9)] || 255;
+  let known = new Uint8Array(n);
+  for (let i = 0; i < n; i++){ const M = L[i], m = Math.min(mx[i*3], mx[i*3+1], mx[i*3+2]); if (M > p90 * .72 && (M - m) / Math.max(1, M) < .2) known[i] = 1; }
+  // 테두리와 이어진 종이만 (캐릭터 안의 흰색 제외)
+  const keep = new Uint8Array(n), q = [];
+  for (let i = 0; i < n; i++){ const x = i % sw, y = (i / sw) | 0; if (known[i] && (x === 0 || y === 0 || x === sw-1 || y === sh-1)){ keep[i] = 1; q.push(i); } }
+  while (q.length){ const i = q.pop(), x = i % sw; for (const m of [x > 0 ? i-1 : -1, x < sw-1 ? i+1 : -1, i-sw, i+sw]) if (m >= 0 && m < n && known[m] && !keep[m]){ keep[m] = 1; q.push(m); } }
+  if (keep.some(v => v)) known = keep;
+  let cnt = 0, ar = 0, ag = 0, ab = 0;
+  for (let i = 0; i < n; i++) if (known[i]){ cnt++; ar += mx[i*3]; ag += mx[i*3+1]; ab += mx[i*3+2]; }
+  if (!cnt){ ar = ag = ab = 255; cnt = 1; }
+  if (!lightFix || cnt < 4){ for (let i = 0; i < n; i++){ mx[i*3] = ar/cnt; mx[i*3+1] = ag/cnt; mx[i*3+2] = ab/cnt; } }
+  else {
+    for (let guard = 0; guard < 4000; guard++){
+      const add = [];
+      for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++){
+        const i = y * sw + x; if (known[i]) continue;
+        let r = 0, g = 0, b = 0, c = 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){
+          const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= sw || yy >= sh) continue;
+          const k = yy * sw + xx; if (known[k]){ r += mx[k*3]; g += mx[k*3+1]; b += mx[k*3+2]; c++; }
+        }
+        if (c) add.push(i, r/c, g/c, b/c);
+      }
+      if (!add.length) break;
+      for (let a = 0; a < add.length; a += 4){ const i = add[a]; mx[i*3] = add[a+1]; mx[i*3+1] = add[a+2]; mx[i*3+2] = add[a+3]; known[i] = 1; }
+    }
+    for (let pass = 0; pass < 12; pass++){
+      const t = Float32Array.from(mx);
+      for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++){
+        let r = 0, g = 0, b = 0, c = 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){
+          const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= sw || yy >= sh) continue;
+          const k = (yy * sw + xx) * 3; r += t[k]; g += t[k+1]; b += t[k+2]; c++;
+        }
+        const i = (y * sw + x) * 3; mx[i] = r/c; mx[i+1] = g/c; mx[i+2] = b/c;
+      }
+    }
+  }
+  const o = sx.createImageData(sw, sh);
+  for (let i = 0; i < n; i++){ o.data[i*4] = mx[i*3]; o.data[i*4+1] = mx[i*3+1]; o.data[i*4+2] = mx[i*3+2]; o.data[i*4+3] = 255; }
+  sx.putImageData(o, 0, 0);
+  const big = mk(W, H), bx = cx(big); bx.imageSmoothingQuality = 'high'; bx.drawImage(sm, 0, 0, W, H);
+  return bx.getImageData(0, 0, W, H).data;
+}
+
+function process(it){
+  const W = it.src.width, H = it.src.height, N = W * H;
+  const sd = cx(it.src).getImageData(0, 0, W, H).data;
+  const bg = estimateBg(it.src, $('light').checked);
+  const t = +$('thr').value / 100, soft = Math.max(.005, +$('soft').value / 100);
+  const k = new Float32Array(N);
+  it.full = mk(W, H); const fx = cx(it.full), fd = fx.createImageData(W, H), f = fd.data;
+  for (let i = 0, j = 0; i < N; i++, j += 4){
+    const r = Math.min(1, sd[j] / Math.max(1, bg[j])), g = Math.min(1, sd[j+1] / Math.max(1, bg[j+1])), b = Math.min(1, sd[j+2] / Math.max(1, bg[j+2]));
+    f[j] = r * 255; f[j+1] = g * 255; f[j+2] = b * 255; f[j+3] = 255;
+    k[i] = 1 - Math.min(r, g, b);
+  }
+  fx.putImageData(fd, 0, 0);
+  const outside = new Uint8Array(N);
+  if ($('outside').checked){
+    const q = new Int32Array(N); let h = 0, tl = 0;
+    const push = i => { if (!outside[i] && k[i] < t){ outside[i] = 1; q[tl++] = i; } };
+    for (let x = 0; x < W; x++){ push(x); push((H-1) * W + x); }
+    for (let y = 0; y < H; y++){ push(y * W); push(y * W + W - 1); }
+    while (h < tl){ const i = q[h++], x = i % W; if (x > 0) push(i-1); if (x < W-1) push(i+1); if (i >= W) push(i-W); if (i < N-W) push(i+W); }
+  } else for (let i = 0; i < N; i++) if (k[i] < t) outside[i] = 1;
+  const A = new Float32Array(N);
+  for (let i = 0; i < N; i++) A[i] = outside[i] ? Math.max(0, Math.min(1, (k[i] - (t - soft)) / soft)) : 1;
+  if ($('speck').checked){
+    const minSize = Math.max(12, Math.round(N * .00004)), seen = new Uint8Array(N), q = new Int32Array(N);
+    for (let s = 0; s < N; s++){
+      if (seen[s] || A[s] < .5) continue;
+      let h = 0, tl = 0; q[tl++] = s; seen[s] = 1;
+      while (h < tl){ const i = q[h++], x = i % W;
+        for (const m of [x > 0 ? i-1 : -1, x < W-1 ? i+1 : -1, i >= W ? i-W : -1, i < N-W ? i+W : -1]) if (m >= 0 && !seen[m] && A[m] >= .5){ seen[m] = 1; q[tl++] = m; } }
+      if (tl < minSize) for (let z = 0; z < tl; z++) A[q[z]] = 0;
+    }
+  }
+  if (!it.out) it.out = mk(W, H);
+  const ox = cx(it.out), od = ox.createImageData(W, H);
+  for (let i = 0, j = 0; i < N; i++, j += 4){ od.data[j] = f[j]; od.data[j+1] = f[j+1]; od.data[j+2] = f[j+2]; od.data[j+3] = A[i] * 255; }
+  ox.putImageData(od, 0, 0);
+  it.undo = []; it.ai = false;
+}
+
+function thumb(c, size){ const s = Math.min(1, size / Math.max(c.width, c.height)), t = mk(Math.round(c.width * s), Math.round(c.height * s)); cx(t).drawImage(c, 0, 0, t.width, t.height); return t; }
+function renderItems(){
+  const box = $('items'); box.innerHTML = '';
+  items.forEach(it => {
+    const t = thumb(it.out, 140); t.className = 'checker';
+    const d = Moa.el('div', {class:'e-item' + (it === cur ? ' on' : ''), title:it.name, onclick:() => selectItem(it)}, t);
+    d.append(Moa.el('button', {class:'x', title:'빼기', onclick:e => { e.stopPropagation(); const i = items.indexOf(it); items.splice(i, 1); if (cur === it) cur = items[Math.min(i, items.length - 1)] || null; renderItems(); selectItem(cur); }}, '✕'));
+    box.append(d);
+  });
+  $('n1').textContent = items.length;
+}
+function selectItem(it){
+  cur = it;
+  $('edit1').classList.toggle('hidden', !it);
+  document.querySelectorAll('.e-item').forEach((d, i) => d.classList.toggle('on', items[i] === it));
+  if (!it) return;
+  stage.replaceChildren(it.out);
+  $('out1').innerHTML = ''; st1.textContent = `${it.name} · ${it.src.width}×${it.src.height}px`;
+  refreshPreview();
+}
+function refreshItemThumb(){ const i = items.indexOf(cur), d = $('items').children[i]; if (d){ const t = thumb(cur.out, 140); t.className = 'checker'; d.querySelector('canvas').replaceWith(t); } }
+
+let rt = 0;
+function refreshPreview(){ clearTimeout(rt); rt = setTimeout(() => { if (!cur) return; const r = finish(cur), p = $('rprev'); const s = Math.min(1, 220 / Math.max(r.width, r.height)); p.width = Math.round(r.width * s); p.height = Math.round(r.height * s); cx(p).drawImage(r, 0, 0, p.width, p.height); }, 60); }
+
+function reprocessCur(){ if (!cur) return; st1.textContent = '처리 중…'; setTimeout(() => { process(cur); selectItem(cur); refreshItemThumb(); }, 10); }
+['thr','soft','outside','light','speck'].forEach(k => $(k).addEventListener('change', reprocessCur));
+['olW','olC','trim'].forEach(k => $(k).addEventListener('input', refreshPreview));
+$('applyAll').onclick = () => { if (!items.length) return; st1.textContent = '모든 그림 처리 중…'; setTimeout(() => { items.forEach(process); renderItems(); selectItem(cur); toast('모든 그림에 같은 설정을 적용했습니다'); }, 10); };
+
+/* 붓 (지우개·되살리기) */
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+  mode = b.dataset.m; document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('sel', x === b));
+  stage.classList.toggle('brush', mode !== 'view');
+});
+let drawing = false, last = null;
+const toPt = e => { const c = cur.out, r = c.getBoundingClientRect(); return {x:(e.clientX - r.left) * c.width / r.width, y:(e.clientY - r.top) * c.height / r.height}; };
+function dab(a, b){
+  const c = cur.out, r = c.getBoundingClientRect(), rad = +$('brush').value / 2 * c.width / r.width, x = cx(c);
+  const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / (rad / 3)));
+  x.save(); x.beginPath();
+  for (let s = 0; s <= steps; s++){ const px = a.x + (b.x - a.x) * s / steps, py = a.y + (b.y - a.y) * s / steps; x.moveTo(px + rad, py); x.arc(px, py, rad, 0, Math.PI * 2); }
+  if (mode === 'erase'){ x.globalCompositeOperation = 'destination-out'; x.fill(); } else { x.clip(); x.drawImage(cur.full, 0, 0); }
+  x.restore();
+}
+stage.addEventListener('pointerdown', e => {
+  if (mode === 'view' || !cur) return; e.preventDefault();
+  cur.undo.push(cx(cur.out).getImageData(0, 0, cur.out.width, cur.out.height)); if (cur.undo.length > 15) cur.undo.shift();
+  drawing = true; stage.setPointerCapture(e.pointerId); last = toPt(e); dab(last, last);
+});
+stage.addEventListener('pointermove', e => { if (!drawing) return; const p = toPt(e); dab(last, p); last = p; });
+['pointerup','pointercancel'].forEach(ev => stage.addEventListener(ev, () => { if (drawing){ drawing = false; refreshPreview(); refreshItemThumb(); } }));
+function undo(){ const d = cur && cur.undo.pop(); if (d){ cx(cur.out).putImageData(d, 0, 0); refreshPreview(); refreshItemThumb(); } else toast('되돌릴 것이 없습니다'); }
+$('undo').onclick = undo;
+
+/* 완성 그림: 여백 자르기 + 스티커 테두리 */
+function trimCanvas(c, pad){
+  const W = c.width, H = c.height, d = cx(c).getImageData(0, 0, W, H).data;
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 8){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return null;
+  const t = mk(x1 - x0 + 1 + pad * 2, y1 - y0 + 1 + pad * 2); cx(t).drawImage(c, -x0 + pad, -y0 + pad); return t;
+}
+function finish(it){
+  const c = it.out, base = Math.max(c.width, c.height), ow = Math.round(+$('olW').value / 1000 * base * 1.2);
+  let r = $('trim').checked ? trimCanvas(c, Math.round(base * .01) + ow) : null;
+  if (!r){ r = mk(c.width + ow * 2, c.height + ow * 2); cx(r).drawImage(c, ow, ow); }
+  if (ow > 0){
+    const sil = mk(r.width, r.height), s = cx(sil);
+    for (let a = 0; a < 32; a++){ const ang = a / 32 * Math.PI * 2; s.drawImage(r, Math.cos(ang) * ow, Math.sin(ang) * ow); }
+    for (let a = 0; a < 16; a++){ const ang = a / 16 * Math.PI * 2; s.drawImage(r, Math.cos(ang) * ow * .5, Math.sin(ang) * ow * .5); }
+    s.globalCompositeOperation = 'source-in'; s.fillStyle = $('olC').value; s.fillRect(0, 0, r.width, r.height);
+    s.globalCompositeOperation = 'source-over'; s.drawImage(r, 0, 0);
+    r = sil;
+  }
+  return r;
+}
+async function encodeStill(c, fmt){
+  if (fmt === 'jpg'){ const w = mk(c.width, c.height), x = cx(w); x.fillStyle = '#fff'; x.fillRect(0, 0, w.width, w.height); x.drawImage(c, 0, 0); return {blob:await Moa.canvasToBlob(w, 'image/jpeg', .92), ext:'jpg'}; }
+  if (fmt === 'webp'){ const b = await Moa.canvasToBlob(c, 'image/webp', .9); if (b && b.type === 'image/webp') return {blob:b, ext:'webp'}; toast('이 브라우저는 WebP 저장을 못 해서 PNG로 저장합니다'); }
+  return {blob:await Moa.canvasToBlob(c, 'image/png'), ext:'png'};
+}
+$('save1').onclick = async () => {
+  if (!cur) return;
+  const r = finish(cur), {blob, ext} = await encodeStill(r, $('fmt1').value), name = cur.name + '_이모티콘.' + ext;
+  st1.textContent = `${r.width}×${r.height}px · ${Moa.fmtBytes(blob.size)}`;
+  showResult($('out1'), blob, name, '완성 그림'); Moa.saveAs(blob, name);
+};
+$('saveAll1').onclick = async () => {
+  if (!items.length) return;
+  st1.textContent = 'ZIP 만드는 중…';
+  const z = [], used = {};
+  for (const it of items){ const {blob, ext} = await encodeStill(finish(it), $('fmt1').value); let n = it.name; used[n] = (used[n] || 0) + 1; if (used[n] > 1) n += '_' + used[n]; z.push({name:n + '.' + ext, data:blob, mtime:new Date()}); }
+  const zip = await MoaZip.writeZip(z, {level:0});
+  st1.textContent = `${items.length}장 · ${Moa.fmtBytes(zip.size)}`; Moa.saveAs(zip, '이모티콘 그림.zip');
+};
+$('send1').onclick = () => { if (!cur) return; addFrame(finish(cur), cur.name); st1.textContent = `②의 ${frames.length}번째 프레임으로 보냈습니다.`; toast('②로 보냈습니다'); };
+$('sendAll').onclick = () => { if (!items.length) return; items.forEach(it => addFrame(finish(it), it.name)); showStep('s2'); toast(items.length + '장을 ②로 보냈습니다'); };
+
+/* Plus: AI 배경 지우기 (종이 그림이 아닌 사진용) */
+if (PLUS) $('aiBtn').classList.remove('hidden');
+$('aiBtn').onclick = async () => {
+  if (!cur) return;
+  if (!(await Moa.confirm('AI로 배경을 지웁니다. 종이 그림보다 인형·찰흙·사람 사진에 알맞습니다.\n처음에는 인식 모델(약 40~80MB)을 인터넷에서 받아 시간이 걸립니다. 사진은 전송하지 않고 이 기기에서 처리합니다.\n계속할까요?', 'AI 배경 지우기'))) return;
+  const it = cur;
+  try {
+    st1.textContent = '부품 불러오는 중…';
+    const mod = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');
+    const out = await mod.removeBackground(await Moa.canvasToBlob(it.src, 'image/png'), {progress:(k, a, t) => { st1.textContent = (/fetch/.test(k) ? '모델 받는 중… ' : '배경 찾는 중… ') + (t ? Math.round(a / t * 100) + '%' : ''); }});
+    const bm = await createImageBitmap(out);
+    it.full = clone(it.src); const x = cx(it.out); x.clearRect(0, 0, it.out.width, it.out.height); x.drawImage(bm, 0, 0, it.out.width, it.out.height);
+    it.undo = []; it.ai = true; selectItem(it); refreshItemThumb(); toast('배경을 지웠습니다');
+  } catch(e){ st1.textContent = ''; Moa.alert((e && e.message) || String(e), 'AI 배경 지우기를 할 수 없습니다 (인터넷 연결을 확인하세요)'); }
+};
+
+/* ===================== ② 움직이게 만들기 ===================== */
+const frames = [];   // {canvas, name}
+let sel = 0;
+const prev = $('prev'), st2 = $('st2');
+function addFrame(canvas, name){ frames.push({canvas, name}); sel = frames.length - 1; renderFrames(); }
+async function addFrameFiles(files){
+  for (const f of files){ try { const img = await Moa.loadImage(f); const c = mk(img.naturalWidth, img.naturalHeight); cx(c).drawImage(img, 0, 0); frames.push({canvas:c, name:f.name.replace(/\.[^.]+$/, '')}); } catch(err){ toast('그림을 열 수 없습니다: ' + f.name); } }
+  sel = Math.max(0, frames.length - 1); renderFrames();
+}
+$('fFr').onchange = e => { addFrameFiles([...e.target.files]); e.target.value = ''; };
+$('clrFr').onclick = async () => { if (frames.length && await Moa.confirm('프레임을 모두 뺄까요?', '모두 지우기')){ frames.length = 0; sel = 0; renderFrames(); $('out2').innerHTML = ''; st2.textContent = ''; } };
+function renderFrames(){
+  const fl = $('frames'); fl.innerHTML = '';
+  if (!frames.length) fl.append(Moa.el('div', {class:'e-empty'}, '아직 프레임이 없어요. ①에서 보내거나 「그림 추가」를 누르세요.'));
+  frames.forEach((f, i) => {
+    const mv = (fn) => e => { e.stopPropagation(); fn(); renderFrames(); };
+    fl.append(Moa.el('div', {class:'e-fr' + (i === sel ? ' on' : ''), onclick:() => { sel = i; renderFrames(); }},
+      Moa.el('div', {class:'th checker'}, thumb(f.canvas, 200), Moa.el('span', {class:'no'}, String(i + 1))),
+      Moa.el('div', {class:'meta'},
+          Moa.el('button', {title:'앞으로', onclick:mv(() => { if (i > 0){ [frames[i-1], frames[i]] = [frames[i], frames[i-1]]; sel = i - 1; } })}, '◀'),
+          Moa.el('button', {title:'뒤로', onclick:mv(() => { if (i < frames.length - 1){ [frames[i+1], frames[i]] = [frames[i], frames[i+1]]; sel = i + 1; } })}, '▶'),
+          Moa.el('button', {title:'복제', onclick:mv(() => { frames.splice(i + 1, 0, {canvas:frames[i].canvas, name:frames[i].name}); sel = i + 1; })}, '⧉'),
+          Moa.el('button', {title:'빼기', onclick:mv(() => { frames.splice(i, 1); sel = Math.max(0, Math.min(sel, frames.length - 1)); })}, '✕'))));
+  });
+  $('n2').textContent = frames.length;
+}
+
+/* 한 장으로 움직임 만들기 */
+function makeFx(src, kind){
+  const w = src.width, h = src.height, M = Math.max(w, h);
+  let P = Math.round(M * .16), W = w + P * 2, H = h + P * 2;
+  if (kind === 'spin'){ const D = Math.ceil(Math.hypot(w, h)); W = H = D; }
+  const n = {spin:12, pop:12}[kind] || 8, out = [];
+  for (let i = 0; i < n; i++){
+    const t = i / n, c = mk(W, H), x = cx(c); x.imageSmoothingQuality = 'high';
+    const center = () => x.translate(W / 2, H / 2), bottom = () => x.translate(W / 2, (H + h) / 2);
+    let ox = -w / 2, oy = -h / 2;
+    switch (kind){
+      case 'bounce': { const up = Math.abs(Math.sin(Math.PI * t)), sq = Math.pow(1 - up, 4) * .09; x.translate(W / 2, (H + h) / 2 - up * P * .95); x.scale(1 + sq, 1 - sq); oy = -h; break; }
+      case 'wiggle': bottom(); x.rotate(Math.sin(2 * Math.PI * t) * .17); oy = -h; break;
+      case 'shake': center(); x.translate(Math.sin(4 * Math.PI * t) * P * .22, Math.cos(6 * Math.PI * t) * P * .07); break;
+      case 'pulse': { center(); const s = 1 + .13 * Math.pow(Math.max(0, Math.sin(2 * Math.PI * t)), 2); x.scale(s, s); break; }
+      case 'float': center(); x.translate(0, Math.sin(2 * Math.PI * t) * P * .45); x.rotate(Math.sin(2 * Math.PI * t + 1) * .04); break;
+      case 'turn': center(); x.scale(Math.cos(2 * Math.PI * t) || .01, 1); break;
+      case 'spin': center(); x.rotate(2 * Math.PI * t); break;
+      case 'pop': { center(); const s = [.05, .35, .75, 1.12, .96, 1.02, 1, 1, 1, 1, 1, 1][i]; x.scale(s, s); break; }
+    }
+    x.drawImage(src, ox, oy); out.push(c);
+  }
+  return out;
+}
+$('fxGo').onclick = () => {
+  if (!frames.length) return toast('먼저 프레임을 넣으세요');
+  const f = frames[sel], made = makeFx(f.canvas, $('fx').value);
+  frames.splice(sel, 1, ...made.map((c, i) => ({canvas:c, name:f.name + '_' + (i + 1)})));
+  if (+$('delay').value > 150){ $('delay').value = $('fx').value === 'pop' ? 90 : 100; saveSettings(); }
+  renderFrames(); toast(`${made.length}장으로 바꿨습니다 (한 장당 ${$('delay').value}ms)`);
+};
+
+/* 합성 */
+function outSize(){ const v = +$('size').value; if (v) return [v, v]; const f = frames[0].canvas, s = Math.min(1, 800 / Math.max(f.width, f.height)); return [Math.round(f.width * s), Math.round(f.height * s)]; }
+function bgMode(){ const v = $('bg').value; return v === 't' ? null : v === 'w' ? '#ffffff' : $('bgC').value; }
+function compose(i, W, H){
+  const c = mk(W, H), x = cx(c), bg = bgMode();
+  if (bg){ x.fillStyle = bg; x.fillRect(0, 0, W, H); }
+  const f = frames[i].canvas, pad = +$('pad').value, text = $('txt').value.trim(), tsz = Math.round(H * +$('txtS').value), tTop = $('txtP').value === 't';
+  const room = text ? tsz * 1.15 : 0;
+  const aw = W * (1 - pad * 2), ah = H * (1 - pad * 2) - room;
+  let s;
+  if ($('same').checked){ const mw = Math.max(...frames.map(q => q.canvas.width)), mh = Math.max(...frames.map(q => q.canvas.height)); s = Math.min(aw / mw, ah / mh); }
+  else s = Math.min(aw / f.width, ah / f.height);
+  const w = f.width * s, h = f.height * s, top = H * pad + (text && tTop ? room : 0);
+  const dy = $('align').value === 'b' ? top + ah - h : top + (ah - h) / 2;
+  x.imageSmoothingQuality = 'high'; x.drawImage(f, (W - w) / 2, dy, w, h);
+  if (text){
+    let fs = tsz; x.font = `900 ${fs}px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif`;
+    while (x.measureText(text).width > W * .94 && fs > 10){ fs -= 2; x.font = `900 ${fs}px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif`; }
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+    const ty = tTop ? H * pad + room / 2 : H - H * pad - room / 2;
+    x.lineWidth = Math.max(3, fs * .2); x.strokeStyle = '#fff'; x.strokeText(text, W / 2, ty);
+    x.fillStyle = $('txtC').value; x.fillText(text, W / 2, ty);
+  }
+  return c;
+}
+function order(){ const n = frames.length, o = [...Array(n).keys()]; if ($('pp').checked && n > 2) for (let i = n - 2; i > 0; i--) o.push(i); return o; }
+
+/* 미리보기 */
+document.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-pv]').forEach(x => x.classList.toggle('sel', x === b));
+  $('pvBox').className = 'e-stage ' + b.dataset.pv;
+});
+$('bg').addEventListener('change', () => $('bgCw').classList.toggle('hidden', $('bg').value !== 'c'));
+$('bgCw').classList.toggle('hidden', $('bg').value !== 'c');
+let pi = 0;
+(function tick(){
+  if (frames.length && !$('s2').classList.contains('hidden')){
+    const [W, H] = outSize(); if (prev.width !== W || prev.height !== H){ prev.width = W; prev.height = H; }
+    const o = order(); pi = (pi + 1) % o.length;
+    const x = cx(prev); x.clearRect(0, 0, W, H); x.drawImage(compose(o[pi], W, H), 0, 0);
+  } else if (!frames.length) cx(prev).clearRect(0, 0, prev.width, prev.height);
+  setTimeout(tick, Math.max(20, +$('delay').value || 200));
+})();
+
+/* 저장 */
+function makeGIF(){
+  const {GIFEncoder, quantize, applyPalette} = window.GIFENC;
+  const [W, H] = outSize(), solid = !!bgMode(), delay = Math.max(20, +$('delay').value || 200), repeat = +$('loop').value;
+  const gif = GIFEncoder(), o = order(), cache = {};
+  o.forEach(i => {
+    if (!cache[i]){
+      const data = cx(compose(i, W, H)).getImageData(0, 0, W, H).data;
+      if (solid){ const palette = quantize(data, 256, {format:'rgb565'}); cache[i] = {index:applyPalette(data, palette, 'rgb565'), palette}; }
+      else {
+        for (let j = 0; j < data.length; j += 4){ if (data[j+3] < 128){ data[j] = data[j+1] = data[j+2] = data[j+3] = 0; } else data[j+3] = 255; }
+        const palette = quantize(data, 256, {format:'rgba4444', oneBitAlpha:true}), ti = palette.findIndex(p => p[3] === 0);
+        cache[i] = {index:applyPalette(data, palette, 'rgba4444'), palette, ti};
+      }
+    }
+    const e = cache[i];
+    if (solid) gif.writeFrame(e.index, W, H, {palette:e.palette, delay, repeat});
+    else gif.writeFrame(e.index, W, H, {palette:e.palette, delay, repeat, transparent:e.ti >= 0, transparentIndex:Math.max(0, e.ti), dispose:2});
+  });
+  gif.finish();
+  return new Blob([gif.bytes()], {type:'image/gif'});
+}
+$('save2').onclick = async () => {
+  if (!frames.length) return toast('먼저 프레임을 넣으세요');
+  const fmt = $('fmt2').value, [W, H] = outSize(), btn = $('save2');
+  btn.disabled = true; st2.textContent = '만드는 중…';
+  await new Promise(r => setTimeout(r, 30));
+  try {
+    let blob, name;
+    if (fmt === 'gif'){ blob = makeGIF(); name = '이모티콘.gif'; st2.textContent = `${W}×${H}px · ${order().length}장 · ${Moa.fmtBytes(blob.size)}`; }
+    else if (fmt === 'png'){ blob = await Moa.canvasToBlob(compose(sel, W, H), 'image/png'); name = '이모티콘.png'; st2.textContent = `${W}×${H}px · ${Moa.fmtBytes(blob.size)}`; }
+    else {
+      const z = []; for (let i = 0; i < frames.length; i++) z.push({name:`프레임_${String(i + 1).padStart(2, '0')}.png`, data:await Moa.canvasToBlob(compose(i, W, H), 'image/png'), mtime:new Date()});
+      blob = await MoaZip.writeZip(z, {level:0}); name = '이모티콘 프레임.zip'; st2.textContent = `${frames.length}장 · ${Moa.fmtBytes(blob.size)}`;
+    }
+    if (fmt === 'zip') $('out2').innerHTML = ''; else showResult($('out2'), blob, name, '완성 이모티콘');
+    Moa.saveAs(blob, name);
+  } catch(e){ st2.textContent = '만들지 못했습니다: ' + (e.message || e); }
+  btn.disabled = false;
+};
+
+/* ===================== 도움말 · 시작 ===================== */
+function helpDialog(){
+  Moa.modal({title:'HANAI Emoji 도움말', width:620, body:`<div class="e-help">
+<h3>무엇인가요?</h3>
+<ul><li>종이에 그린 캐릭터를 사진으로 찍어 <b>배경이 투명한 그림</b>으로 만들고, 여러 장을 모아 <b>움직이는 이모티콘(GIF)</b>으로 만듭니다.</li>
+<li>그림은 <b>이 기기 안에서만</b> 처리되며 인터넷으로 보내지 않습니다.</li></ul>
+<h3>① 캐릭터 따기</h3>
+<ul><li><b>카메라로 찍기</b>(폰) 또는 <b>그림 열기</b>. 여러 장을 한 번에 열 수 있습니다.</li>
+<li>종이 부분이 체크무늬(투명)가 되면 성공. 덜 지워지면 「지우는 강도」를 올리고, 연한 색칠이 사라지면 내리세요.</li>
+<li>「캐릭터 바깥 배경만 지우기」는 테두리 선 안쪽의 흰색(눈·이빨)을 남깁니다. 선이 끊겨 있으면 안쪽까지 지워지니 「되살리기」 붓으로 칠하세요.</li>
+<li><b>지우개</b>로 남은 얼룩을 지우고, <b>되살리기</b>로 잘못 지워진 곳을 다시 칠합니다. 되돌리기는 Ctrl+Z.</li>
+<li><b>스티커 테두리</b>를 주면 캐릭터 둘레에 흰 테두리가 생겨 어두운 대화방에서도 잘 보입니다.</li>
+<li>저장 형식: PNG(투명), WebP(투명·작은 용량), JPG(흰 배경). 「② 프레임으로 보내기」로 애니메이션에 씁니다.</li>
+${PLUS ? '<li><b>AI 배경 지우기(Plus)</b>: 인형·찰흙·사람처럼 종이 그림이 아닌 사진에 씁니다. 처음에 인식 모델을 인터넷에서 받습니다.</li>' : ''}</ul>
+<h3>② 움직이게 만들기</h3>
+<ul><li>프레임이 순서대로 바뀌며 움직입니다. 같은 종이 위치에 조금씩 다르게 그리면 자연스럽습니다. 이때는 ①에서 「빈 여백 자르기」를 끄면 위치가 흔들리지 않습니다.</li>
+<li><b>그림 한 장으로 움직임 만들기</b>: 통통 뛰기·흔들흔들·두근두근 등 8가지.</li>
+<li><b>글자 넣기</b>, 왕복 재생, 배경(투명·흰색·색), 크기(360×360 등)를 고를 수 있습니다.</li>
+<li>저장: GIF(움직이는 이모티콘), 프레임 PNG 묶음(ZIP), 선택한 프레임 PNG(멈춘 이모티콘).</li>
+<li>GIF는 반투명을 표현할 수 없어 가장자리가 조금 거칠 수 있습니다. 스티커 테두리를 주면 깔끔해 보입니다.</li></ul>
+<h3>단축키 (PC)</h3>
+${Moa.shortcutTable([['Ctrl+Z', '붓질 되돌리기'], ['1 / 2', '① / ② 단계'], ['F1', '도움말']])}
+</div>`});
+}
+$('bSkin').onclick = e => Moa.themeMenu('emoji', Math.max(6, e.clientX - 120), e.clientY + 14);
+$('bHelp').onclick = helpDialog;
+document.addEventListener('keydown', e => {
+  if (e.key === 'F1'){ e.preventDefault(); helpDialog(); return; }
+  if (document.querySelector('.moa-modal-bg') || document.querySelector('.moa-menu')) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && tag !== 'input'){ e.preventDefault(); undo(); return; }
+  if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === '1') showStep('s1'); else if (e.key === '2') showStep('s2');
+});
+Moa.enableDrop(fs => { if (!$('s2').classList.contains('hidden')) addFrameFiles(fs); else addFiles(fs); }, '그림을 놓으면 추가합니다');
+renderItems(); renderFrames();
+window.HanaiEmoji = {items, frames, addFiles, addFrame, makeFx, showStep};
+})();
+</script>
+<script>/* 웹판: 처음 화면 · 기본판 ↔ Plus판 전환 */
+(function(){
+  var plus = /\/plus\//.test(location.pathname), f = location.pathname.split('/').pop() || 'index.html';
+  var t = document.querySelector('.moa-title'); if (!t) return;
+  function b(txt, href, title, ask){ var a = document.createElement('a'); a.className = 'btn sm'; a.textContent = txt; a.href = href; a.title = title; a.style.marginLeft = '6px'; a.style.textDecoration = 'none';
+    if (ask) a.onclick = function(e){ if (!confirm('지금 열려 있는 파일과 작업은 닫힙니다.\n' + (plus ? '기본판' : 'Plus판') + '으로 바꿀까요?')) e.preventDefault(); };
+    t.appendChild(a); }
+  b('처음 화면', './', 'HANAI Tools 처음 화면', true);
+  b(plus ? '기본판으로' : 'Plus판으로', (plus ? '../' : 'plus/') + f, plus ? '같은 프로그램의 기본판을 엽니다' : '같은 프로그램의 Plus판을 엽니다 (7Z·음정·MP3·글자 추출·AI 배경 지우기 등)', true);
+})();
+</script>
+</body>
+</html>
