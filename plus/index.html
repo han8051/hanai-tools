@@ -44,6 +44,7 @@ Moa.applyTheme('home');
 Moa.icons.code = '<path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/>';
 Moa.icons.books = '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M8 7h8M8 11h6"/>';
 Moa.icons.todo = '<path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9"/>';
+Moa.icons.emoji = '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/>';
 const APPS = [
   {file:'song.html', name:'HANAI Song', color:'linear-gradient(135deg,#3fc1c9,#7c8cff)', icon:'music', desc:'음악 플레이어', feats:['싱크 가사·인터넷 가사 찾기·데스크톱 가사창','라이브러리·즐겨찾기·태그 일괄 편집','<b>음정(키) 조절</b>·<b>MP3 저장</b>·EQ·음장 효과·녹음']},
   {file:'zip.html', name:'HANAI Zip', color:'linear-gradient(135deg,#f2b134,#e0743a)', icon:'zip', desc:'압축 프로그램', feats:['ZIP·TAR·TGZ 압축/풀기, <b>7Z 풀기</b>, 한글 파일명','AES-256·ZipCrypto 암호','미리 보기·편집·형식 변환·압축 테스트']},
@@ -55,12 +56,13 @@ const APPS = [
   {file:'code.html', name:'HANAI Code', color:'linear-gradient(135deg,#2f74c0,#14b8a6)', icon:'code', desc:'코드·텍스트 편집기', feats:['문법 강조 36가지 언어·Markdown/HTML 미리 보기','여러 곳 동시 편집·열(블록) 편집·정규식 찾기/바꾸기','UTF-8·EUC-KR·CRLF/LF·두 파일 비교·JSON/CSV 도구']},
   {file:'todo.html', name:'HANAI ToDo', color:'linear-gradient(135deg,#22b07d,#3fa9f5)', icon:'todo', desc:'할 일·일정 관리', feats:['날짜별 할 일·글자 색 6가지·완료 체크','매일·매주·매월 반복 등록, 달력·검색','폰·PC 브라우저에 저장, 백업·구글 시트 CSV 가져오기']},
   {file:'books.html', name:'HANAI Books', color:'linear-gradient(135deg,#8b5cf6,#f59e0b)', icon:'books', desc:'책 정리 (PDF 요약)', feats:['PDF·TXT 책을 장별 핵심 문장·키워드·용어로 정리','요약 길이 3단계, 원문 보기, ★·✕로 고치기, 메모','GitHub·폴더에 저장해 다른 기기에서 보기, <b>AI 정리(준비 중)</b>']},
+  {file:'emoji.html', name:'HANAI Emoji', color:'linear-gradient(135deg,#ffb020,#ff5fa2)', icon:'emoji', desc:'캐릭터 이모티콘 만들기', feats:['종이에 그린 캐릭터 사진 → 배경 투명 PNG·WebP·JPG','지우개·되살리기 붓, 스티커 테두리, <b>AI 배경 지우기</b>','움직이는 GIF: 프레임 모으기·움직임 효과 8가지·글자 넣기']},
 ];
 const g = document.getElementById('grid');
 APPS.forEach(a => g.append(Moa.el('a',{class:'app', href:encodeURI(a.file)},
   Moa.el('div',{class:'ic', style:{background:a.color}, html:Moa.icon(a.icon)}),
   Moa.el('div',null, Moa.el('h2',null,a.name), Moa.el('p',null,a.desc), Moa.el('ul',null, ...a.feats.map(f => Moa.el('li',{html:f})))))));
-document.getElementById('skin').onclick = e => Moa.themeMenu('home', e.clientX - 120, e.clientY + 14, k => { ['song','zip','see','pdf','cap','player','photo','code','todo','books'].forEach(x => Moa.store.set('moa.theme.' + x, k)); Moa.store.set('moa.theme', k); });
+document.getElementById('skin').onclick = e => Moa.themeMenu('home', e.clientX - 120, e.clientY + 14, k => { ['song','zip','see','pdf','cap','player','photo','code','todo','books','emoji'].forEach(x => Moa.store.set('moa.theme.' + x, k)); Moa.store.set('moa.theme', k); });
 </script>
 </body>
 </html>
