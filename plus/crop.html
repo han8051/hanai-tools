@@ -241,7 +241,7 @@ function refineQuad(Q, H){
 
 /* ---------- 종이 찾기 ----------
    사진 가장자리(책상·게시판)의 색을 배경으로 보고, 배경과 색이 다른 큰 덩어리를 종이로 봄 */
-C.detect = function(src){
+C.detectColor = function(src){
   const sc = Math.min(1, 640 / Math.max(src.width, src.height));
   const W = Math.max(8, Math.round(src.width * sc)), H = Math.max(8, Math.round(src.height * sc));
   const c = canvas(W, H), g = c.getContext('2d', {willReadFrequently:true});
@@ -336,6 +336,266 @@ C.detect = function(src){
   const inside = (p, Q) => { let c2 = false; for (let i = 0, j = 3; i < 4; j = i++){ const a = Q[i], b = Q[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c2 = !c2; } return c2; };
   const keep = quads.filter(q => !quads.some(o => o !== q && o.area > q.area && q.pts.every(p => inside(p, o.pts))));
   return C.readingOrder(keep).map(q => ({pts:q.pts}));
+};
+/* ---------- 타공판(점 구멍 판) 위 작품 찾기 ----------
+   판의 규칙적인 점(구멍)을 찾고, 점이 없는 큰 영역을 종이로 봄.
+   종이의 각 변은 바로 옆 점 줄에 맞춘 직선에서 점 간격의 절반만큼 안쪽. */
+C.detectBoard = function(src){
+  const sc = Math.min(1, 1280 / Math.max(src.width, src.height));
+  const W = Math.max(8, Math.round(src.width * sc)), H = Math.max(8, Math.round(src.height * sc)), N = W * H;
+  const c = canvas(W, H), g0 = c.getContext('2d', {willReadFrequently:true});
+  g0.imageSmoothingQuality = 'high'; g0.drawImage(src, 0, 0, W, H);
+  const d = g0.getImageData(0, 0, W, H).data;
+  const gray = new Float32Array(N);
+  for (let i = 0, j = 0; i < N; i++, j += 4) gray[i] = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
+
+  /* 주변보다 어두운 작은 덩어리 = 점 후보 */
+  function cands(win, thr, ratio){
+    const bg = boxBlur(gray, W, H, win >> 1);
+    const dark = new Uint8Array(N);
+    for (let i = 0; i < N; i++){ const b = bg[i]; if (b - gray[i] > Math.max(thr, b * ratio)) dark[i] = 1; }
+    const lab = new Int32Array(N), st = new Int32Array(N), out = [];
+    let nl = 0;
+    for (let s = 0; s < N; s++){
+      if (!dark[s] || lab[s]) continue;
+      nl++; let sp = 0; st[sp++] = s; lab[s] = nl;
+      let a = 0, x0 = W, x1 = -1, y0 = H, y1 = -1;
+      while (sp){
+        const i = st[--sp], x = i % W, y = (i / W) | 0; a++;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        if (a > 1200) continue;
+        if (x > 0 && dark[i - 1] && !lab[i - 1]){ lab[i - 1] = nl; st[sp++] = i - 1; }
+        if (x < W - 1 && dark[i + 1] && !lab[i + 1]){ lab[i + 1] = nl; st[sp++] = i + 1; }
+        if (y > 0 && dark[i - W] && !lab[i - W]){ lab[i - W] = nl; st[sp++] = i - W; }
+        if (y < H - 1 && dark[i + W] && !lab[i + W]){ lab[i + W] = nl; st[sp++] = i + W; }
+      }
+      const w = x1 - x0 + 1, h = y1 - y0 + 1, fill = a / (w * h);
+      const border = x0 === 0 || y0 === 0 || x1 === W - 1 || y1 === H - 1;
+      if (a >= 4 && a <= 900 && ((w / h > 0.55 && w / h < 1.8 && fill > 0.5) || (border && w / h > 0.25 && w / h < 4 && fill > 0.45)))
+        out.push({x:(x0 + x1 + 1) / 2, y:(y0 + y1 + 1) / 2, a});
+    }
+    return out;
+  }
+  /* 점들 사이 거리 찾기용 격자 */
+  function grid(P, cell){
+    const m = new Map();
+    P.forEach((p, i) => { const k = Math.floor(p.x / cell) + ',' + Math.floor(p.y / cell); if (!m.has(k)) m.set(k, []); m.get(k).push(i); });
+    return {near(x, y, r){ const out = [], cx = Math.floor(x / cell), cy = Math.floor(y / cell), n = Math.ceil(r / cell);
+      for (let gx = cx - n; gx <= cx + n; gx++) for (let gy = cy - n; gy <= cy + n; gy++){ const l = m.get(gx + ',' + gy); if (l) for (const i of l) out.push(i); }
+      return out; }};
+  }
+  const nn1 = (P, gr, i, r) => { let best = Infinity; for (const j of gr.near(P[i].x, P[i].y, r)) if (j !== i){ const dd = Math.hypot(P[j].x - P[i].x, P[j].y - P[i].y); if (dd < best) best = dd; } return best; };
+  const med = a => { const s = a.slice().sort((p, q) => p - q); return s[s.length >> 1]; };
+  /* 크기가 비슷한 점들 중 가장 규칙적인 무리 */
+  function lattice(cs){
+    let best = null;
+    for (let la = Math.log(4); la < Math.log(900); la += 0.25){
+      const a0 = Math.exp(la), P = cs.filter(p => p.a > a0 * 0.6 && p.a < a0 * 1.7);
+      if (P.length < 30) continue;
+      const gr = grid(P, 24), d1 = P.map((p, i) => nn1(P, gr, i, 60)).filter(isFinite);
+      if (d1.length < 30) continue;
+      const sp = med(d1); if (!(sp > 3)) continue;
+      const gr2 = grid(P, sp); let good = 0;
+      P.forEach((p, i) => { let k = 0; for (const j of gr2.near(p.x, p.y, sp * 1.3)) if (j !== i && Math.abs(Math.hypot(P[j].x - p.x, P[j].y - p.y) - sp) < sp * 0.2) k++; if (k >= 2) good++; });
+      if (!best || good > best.good) best = {good, a0, sp};
+    }
+    return best;
+  }
+  const c1 = cands(15, 20, 0.22); if (c1.length < 30) return null;
+  const b1 = lattice(c1); if (!b1 || b1.good < 40) return null;
+  const cs = cands((Math.round(b1.sp * 1.5)) | 1, 15, 0.22);
+  const b2 = lattice(cs); if (!b2 || b2.good < 40) return null;
+  const sp = b2.sp;
+  const P0 = cs.filter(p => p.a > b2.a0 * 0.3 && p.a < b2.a0 * 3);
+  const g1 = grid(P0, sp);
+  const dots = [];
+  P0.forEach((p, i) => {
+    const d1 = nn1(P0, g1, i, sp * 2);
+    if (!(d1 > sp * 0.6 && d1 < sp * 1.6)) return;
+    let k = 0; for (const j of g1.near(p.x, p.y, sp * 2)) if (j !== i && Math.abs(Math.hypot(P0[j].x - p.x, P0[j].y - p.y) - d1) < d1 * 0.25) k++;
+    if (k >= 2) dots.push({x:p.x, y:p.y, d:d1});
+  });
+  if (dots.length < 40) return null;
+  /* 비닐 코팅 밑에 비치는 흐린 점(종이 가장자리 안쪽으로 들어온 판)도 따로 찾아 둠 */
+  const weak = cands((Math.round(sp * 1.5)) | 1, 7, 0.08).filter(p => p.a > b2.a0 * 0.3 && p.a < b2.a0 * 3);
+
+  /* 판 영역: 점마다 반지름 = 점 간격인 원 + 사진 끝 가까운 점 줄은 끝까지 */
+  const board = new Uint8Array(N);
+  const disk = (x, y, r) => { const y0 = Math.max(0, Math.floor(y - r)), y1 = Math.min(H - 1, Math.ceil(y + r)); for (let yy = y0; yy <= y1; yy++){ const dx = Math.sqrt(Math.max(0, r * r - (yy - y) * (yy - y))); const x0 = Math.max(0, Math.ceil(x - dx)), x1 = Math.min(W - 1, Math.floor(x + dx)); board.fill(1, yy * W + x0, yy * W + x1 + 1); } };
+  const rect = (x0, y0, x1, y1) => { x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W - 1, Math.ceil(x1)); y1 = Math.min(H - 1, Math.ceil(y1)); for (let yy = y0; yy <= y1; yy++) board.fill(1, yy * W + x0, yy * W + x1 + 1); };
+  for (const p of dots){
+    const r = Math.min(p.d, sp * 1.3); disk(p.x, p.y, r);
+    if (p.x < 4 * sp) rect(0, p.y - r, p.x, p.y + r);
+    if (W - p.x < 4 * sp) rect(p.x, p.y - r, W - 1, p.y + r);
+    if (p.y < 4 * sp) rect(p.x - r, 0, p.x + r, p.y);
+    if (H - p.y < 4 * sp) rect(p.x - r, p.y, p.x + r, H - 1);
+  }
+  /* 종이 후보 = 판이 아닌 곳, 가는 연결은 끊기(열기) */
+  let M = new Uint8Array(N); for (let i = 0; i < N; i++) M[i] = board[i] ? 0 : 1;
+  const k = Math.max(1, Math.round(sp * 0.8));
+  M = boxMorph(M, W, H, k, false); M = boxMorph(M, W, H, k, true);
+  /* 덩어리 */
+  const lab = new Int32Array(N), st = new Int32Array(N); let nl = 0; const quads = [];
+  const D = dots;
+  for (let s = 0; s < N; s++){
+    if (!M[s] || lab[s]) continue;
+    nl++; let spn = 0; st[spn++] = s; lab[s] = nl; const pix = [];
+    while (spn){
+      const i = st[--spn], x = i % W, y = (i / W) | 0; pix.push(i);
+      if (x > 0 && M[i - 1] && !lab[i - 1]){ lab[i - 1] = nl; st[spn++] = i - 1; }
+      if (x < W - 1 && M[i + 1] && !lab[i + 1]){ lab[i + 1] = nl; st[spn++] = i + 1; }
+      if (y > 0 && M[i - W] && !lab[i - W]){ lab[i - W] = nl; st[spn++] = i - W; }
+      if (y < H - 1 && M[i + W] && !lab[i + W]){ lab[i + W] = nl; st[spn++] = i + W; }
+    }
+    if (pix.length < N * 0.012) continue;
+    const rowMin = new Map(), rowMax = new Map(), B = [];
+    for (const i of pix){
+      const x = i % W, y = (i / W) | 0;
+      if (!rowMin.has(y) || x < rowMin.get(y)) rowMin.set(y, x);
+      if (!rowMax.has(y) || x > rowMax.get(y)) rowMax.set(y, x);
+      if (x === 0 || y === 0 || x === W - 1 || y === H - 1 || lab[i - 1] !== nl || lab[i + 1] !== nl || lab[i - W] !== nl || lab[i + W] !== nl) B.push([x + 0.5, y + 0.5]);
+    }
+    const hp = []; rowMin.forEach((x, y) => hp.push([x, y], [x, y + 1])); rowMax.forEach((x, y) => hp.push([x + 1, y], [x + 1, y + 1]));
+    const Hl = hull(hp); if (Hl.length < 4) continue;
+    let Q = C.orderQuad(reduceTo4(Hl));
+    for (let it = 0; it < 2; it++) Q = C.orderQuad(refineQuad(Q, B));
+    /* 모서리가 잘려 있으면(판 원이 모서리를 먹은 경우) 가장 작은 둘레 직사각형에서 시작 */
+    const R0 = minRect(Hl); if (C.polyArea(Q) < C.polyArea(R0) * 0.94) Q = C.orderQuad(R0);
+    for (let it = 0; it < 3; it++) Q = C.orderQuad(dotLines(Q, D, sp, it));
+    for (let it = 0; it < 2; it++) Q = C.orderQuad(shaveWeak(Q, weak, sp));
+    const qa = C.polyArea(Q);
+    if (!(qa > N * 0.012) || qa > N * 1.05 || !convex(Q)) continue;
+    quads.push({pts:Q.map(p => [Math.min(1, Math.max(0, p[0] / W)), Math.min(1, Math.max(0, p[1] / H))]), area:qa / N});
+  }
+  if (!quads.length) return null;
+  return C.readingOrder(quads).map(q => ({pts:q.pts}));
+};
+/* 변 하나하나를 바로 바깥의 점 줄(직선)에 맞춤 — 두 점을 골라 직선을 세우고 가장 많은 점이 지나는 줄 중 가장 가까운 것 */
+function dotLines(Q, D, sp, it){
+  const cx = Q.reduce((s, p) => s + p[0], 0) / 4, cy = Q.reduce((s, p) => s + p[1], 0) / 4;
+  const lines = [];
+  for (let i = 0; i < 4; i++){
+    const a = Q[i], b = Q[(i + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L; let nx = -uy, ny = ux;
+    if (nx * ((a[0] + b[0]) / 2 - cx) + ny * ((a[1] + b[1]) / 2 - cy) < 0){ nx = -nx; ny = -ny; }
+    const P = [];
+    for (const p of D){
+      const t = ((p.x - a[0]) * ux + (p.y - a[1]) * uy) / L, sd = (p.x - a[0]) * nx + (p.y - a[1]) * ny;
+      if (t > 0.1 && t < 0.9 && (it === 0 ? sd > 0.2 * sp && sd < 1.8 * sp : sd > 0 && sd < 1.0 * sp)) P.push({x:p.x, y:p.y, d:p.d, sd});
+    }
+    let pick = null;
+    if (P.length >= 3){
+      const cand = [];
+      for (let i1 = 0; i1 < P.length; i1++) for (let i2 = i1 + 1; i2 < P.length; i2++){
+        let dx = P[i2].x - P[i1].x, dy = P[i2].y - P[i1].y; const ln = Math.hypot(dx, dy);
+        if (ln < sp * 1.5) continue; dx /= ln; dy /= ln;
+        if (Math.abs(dx * ux + dy * uy) < 0.985) continue;
+        const qx = -dy, qy = dx; const inl = [];
+        for (let k = 0; k < P.length; k++) if (Math.abs((P[k].x - P[i1].x) * qx + (P[k].y - P[i1].y) * qy) < 0.22 * sp) inl.push(k);
+        cand.push({n:inl.length, sd:P[i1].sd, inl});
+      }
+      if (cand.length){
+        const mx = Math.max(...cand.map(c => c.n));
+        const ok = cand.filter(c => c.n >= Math.max(3, 0.4 * mx));
+        ok.sort((p, q) => Math.round(p.sd / (0.3 * sp)) - Math.round(q.sd / (0.3 * sp)) || q.n - p.n);
+        if (ok.length) pick = ok[0].inl.map(k => P[k]);
+      }
+    }
+    if (pick && pick.length >= 3){
+      let mx = 0, my = 0; pick.forEach(p => { mx += p.x; my += p.y; }); mx /= pick.length; my /= pick.length;
+      let sxx = 0, sxy = 0, syy = 0; pick.forEach(p => { const dx = p.x - mx, dy = p.y - my; sxx += dx * dx; sxy += dx * dy; syy += dy * dy; });
+      const th = 0.5 * Math.atan2(2 * sxy, sxx - syy); const dx = Math.cos(th), dy = Math.sin(th);
+      let qx = -dy, qy = dx; if (qx * nx + qy * ny < 0){ qx = -qx; qy = -qy; }
+      const off = 0.62 * pick.map(p => p.d).sort((p, q) => p - q)[pick.length >> 1];
+      lines.push({p:[mx - qx * off, my - qy * off], d:[dx, dy]});
+    } else lines.push({p:a, d:[ux, uy]});
+  }
+  const out = [];
+  for (let i = 0; i < 4; i++){
+    const l1 = lines[(i + 3) % 4], l2 = lines[i];
+    const den = l1.d[0] * l2.d[1] - l1.d[1] * l2.d[0];
+    if (Math.abs(den) < 0.2){ out.push(Q[i]); continue; }
+    const t = ((l2.p[0] - l1.p[0]) * l2.d[1] - (l2.p[1] - l1.p[1]) * l2.d[0]) / den;
+    out.push([l1.p[0] + t * l1.d[0], l1.p[1] + t * l1.d[1]]);
+  }
+  return out;
+}
+/* 변 바로 안쪽에 흐린 점이 한 줄로 늘어서 있으면(코팅 비닐 밑 판) 그 줄 안쪽으로 변을 옮김 */
+function shaveWeak(Q, P0, sp){
+  const cx = Q.reduce((s, p) => s + p[0], 0) / 4, cy = Q.reduce((s, p) => s + p[1], 0) / 4;
+  const lines = []; let moved = false;
+  for (let i = 0; i < 4; i++){
+    const a = Q[i], b = Q[(i + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L; let nx = -uy, ny = ux;
+    if (nx * ((a[0] + b[0]) / 2 - cx) + ny * ((a[1] + b[1]) / 2 - cy) < 0){ nx = -nx; ny = -ny; }
+    const P = [];
+    for (const p of P0){ const t = ((p.x - a[0]) * ux + (p.y - a[1]) * uy) / L, sd = (p.x - a[0]) * nx + (p.y - a[1]) * ny; if (t > 0.03 && t < 0.97 && sd < 0.2 * sp && sd > -1.3 * sp) P.push({x:p.x, y:p.y, sd}); }
+    let pick = null;
+    const need = Math.max(5, Math.round(0.35 * L / sp));
+    for (let i1 = 0; i1 < P.length && P.length >= need; i1++) for (let i2 = i1 + 1; i2 < P.length; i2++){
+      let dx = P[i2].x - P[i1].x, dy = P[i2].y - P[i1].y; const ln = Math.hypot(dx, dy);
+      if (ln < sp * 2) continue; dx /= ln; dy /= ln;
+      if (Math.abs(dx * ux + dy * uy) < 0.995) continue;
+      const qx = -dy, qy = dx; const inl = P.filter(p => Math.abs((p.x - P[i1].x) * qx + (p.y - P[i1].y) * qy) < 0.18 * sp);
+      if (inl.length < need) continue;
+      /* 점 간격이 판 간격과 같은지 */
+      const ts = inl.map(p => p.x * dx + p.y * dy).sort((p, q) => p - q); let reg = 0;
+      for (let k = 1; k < ts.length; k++){ const g = ts[k] - ts[k - 1], m = Math.round(g / sp); if (m >= 1 && m <= 3 && Math.abs(g - m * sp) < sp * 0.25) reg++; }
+      if (reg < need - 1) continue;
+      const sdm = Math.min(...inl.map(p => p.sd));
+      if (!pick || inl.length > pick.inl.length || (inl.length === pick.inl.length && sdm < pick.sdm)) pick = {inl, sdm};
+    }
+    if (pick){
+      const q = pick.inl; let mx = 0, my = 0; q.forEach(p => { mx += p.x; my += p.y; }); mx /= q.length; my /= q.length;
+      let sxx = 0, sxy = 0, syy = 0; q.forEach(p => { const dx = p.x - mx, dy = p.y - my; sxx += dx * dx; sxy += dx * dy; syy += dy * dy; });
+      const th = 0.5 * Math.atan2(2 * sxy, sxx - syy), dx = Math.cos(th), dy = Math.sin(th);
+      let qx = -dy, qy = dx; if (qx * nx + qy * ny < 0){ qx = -qx; qy = -qy; }
+      const off = 0.62 * sp; lines.push({p:[mx - qx * off, my - qy * off], d:[dx, dy]}); moved = true;
+    } else lines.push({p:a, d:[ux, uy]});
+  }
+  if (!moved) return Q;
+  const out = [];
+  for (let i = 0; i < 4; i++){
+    const l1 = lines[(i + 3) % 4], l2 = lines[i], den = l1.d[0] * l2.d[1] - l1.d[1] * l2.d[0];
+    if (Math.abs(den) < 0.2){ out.push(Q[i]); continue; }
+    const t = ((l2.p[0] - l1.p[0]) * l2.d[1] - (l2.p[1] - l1.p[1]) * l2.d[0]) / den;
+    out.push([l1.p[0] + t * l1.d[0], l1.p[1] + t * l1.d[1]]);
+  }
+  return out;
+}
+function minRect(Hl){
+  let best = null;
+  for (let i = 0; i < Hl.length; i++){
+    const a = Hl[i], b = Hl[(i + 1) % Hl.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1e-6) continue;
+    const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+    let t0 = Infinity, t1 = -Infinity, s0 = Infinity, s1 = -Infinity;
+    for (const p of Hl){ const t = p[0] * ux + p[1] * uy, s2 = -p[0] * uy + p[1] * ux; if (t < t0) t0 = t; if (t > t1) t1 = t; if (s2 < s0) s0 = s2; if (s2 > s1) s1 = s2; }
+    const ar = (t1 - t0) * (s1 - s0);
+    if (!best || ar < best.ar) best = {ar, ux, uy, t0, t1, s0, s1};
+  }
+  const P = (t, s2) => [t * best.ux - s2 * best.uy, t * best.uy + s2 * best.ux];
+  return [P(best.t0, best.s0), P(best.t1, best.s0), P(best.t1, best.s1), P(best.t0, best.s1)];
+}
+function convex(Q){ let s = 0; for (let i = 0; i < 4; i++){ const a = Q[i], b = Q[(i + 1) % 4], c = Q[(i + 2) % 4]; const z = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); if (z === 0) return false; if (!s) s = Math.sign(z); else if (Math.sign(z) !== s) return false; } return true; }
+/* 정사각형 창으로 깎기·불리기 (누적합) */
+function boxMorph(M, W, H, r, dilate){
+  const I = new Int32Array((W + 1) * (H + 1));
+  for (let y = 0; y < H; y++){ let row = 0; for (let x = 0; x < W; x++){ row += M[y * W + x]; I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + row; } }
+  const O = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++){
+    const y0 = Math.max(0, y - r), y1 = Math.min(H, y + r + 1);
+    for (let x = 0; x < W; x++){
+      const x0 = Math.max(0, x - r), x1 = Math.min(W, x + r + 1);
+      const s = I[y1 * (W + 1) + x1] - I[y0 * (W + 1) + x1] - I[y1 * (W + 1) + x0] + I[y0 * (W + 1) + x0];
+      O[y * W + x] = dilate ? (s > 0 ? 1 : 0) : (s === (x1 - x0) * (y1 - y0) ? 1 : 0);
+    }
+  }
+  return O;
+}
+/* 찾기: 타공판이면 점으로, 아니면 배경색으로 */
+C.detect = function(src){
+  try { const q = C.detectBoard(src); if (q && q.length) return q; } catch(e){ console.warn(e); }
+  return C.detectColor(src);
 };
 /* 위→아래, 왼쪽→오른쪽 */
 C.readingOrder = function(qs){
@@ -962,7 +1222,7 @@ $('bHelp').onclick = help;
 function help(){
   Moa.modal({title:'HANAI Crop 도움말', width:640, body:el('div', {class:'c-help', html:`
 <p>책상 위에 놓고 찍은 학생 작품 사진에서 <b>종이를 찾아 반듯하게 펴고</b>, 정한 비율로 잘라 파일로 저장합니다. 사진은 이 기기 안에서만 처리합니다.</p>
-<h4>1. 사진 넣기</h4><ul><li>「사진 열기」(여러 장 한 번에), 창에 끌어다 놓기, 「카메라」(폰에서는 카메라가 바로 열림)</li><li>사진을 넣으면 종이 테두리를 자동으로 찾아 번호를 붙입니다. 한 사진에 여러 장이면 위→아래, 왼쪽→오른쪽 순서입니다.</li></ul>
+<h4>1. 사진 넣기</h4><ul><li>「사진 열기」(여러 장 한 번에), 창에 끌어다 놓기, 「카메라」(폰에서는 카메라가 바로 열림)</li><li>사진을 넣으면 종이 테두리를 자동으로 찾아 번호를 붙입니다. 한 사진에 여러 장이면 위→아래, 왼쪽→오른쪽 순서입니다.</li><li>게시판이 구멍 뚫린 판(타공판)이면 구멍 줄을 보고 작품 사이를 나눕니다. 코팅 비닐 때문에 가장자리에 구멍이 조금 보이면 「가장자리 더 자르기」를 올리세요.</li></ul>
 <h4>2. 고치기</h4><ul><li>모서리 점을 끌어 종이 모서리에 맞추세요(끄는 동안 돋보기가 나옵니다). 칸 안쪽을 끌면 칸이 움직입니다.</li><li>사진의 빈 곳을 끌면 새 그림 칸이 생깁니다. 고른 칸은 Delete로 지웁니다.</li><li>「다시 찾기」 자동으로 다시 찾기 · 「사진 전체」 사진 전체를 한 장으로 · 「되돌리기」(Ctrl+Z)</li><li>오른쪽 목록에서 ⟲ ⟳ 90° 돌리기, ↑ ↓ 순서 바꾸기, 이름 바꾸기</li></ul>
 <h4>3. 자르기 설정</h4><ul><li><b>자를 비율</b>: 원본 · 1:1 · A4 가로 · A4 세로</li><li><b>남는 여백</b>: 비율이 안 맞을 때 투명 · 흰색 여백을 넣거나, 긴 쪽 양 끝을 잘라냅니다.</li><li><b>종이를 하얗게</b>: 누런 종이와 그림자를 밝게 보정 · <b>가장자리 더 자르기</b>: 종이 테두리·책상이 남지 않게(0~5%)</li><li><b>계속 적용</b>(켜 둠): 고른 설정을 다음 사진에도 그대로 씁니다. 끄면 그때 바꾼 설정은 지금 사진에만 적용됩니다.</li></ul>
 <h4>4. 저장</h4><ul><li>형식 JPG·PNG, JPG 품질. 투명 여백이 생기는 그림은 자동으로 PNG가 됩니다.</li><li><b>모두 같은 크기로</b>: 긴 변을 같은 픽셀로 맞춥니다(A4 비율 + 3508px = A4 300dpi 2480×3508).</li><li>파일 이름은 「원본이름-번호」. 「이름 목록」에 학생 이름을 붙여 넣으면 차례대로 이름이 붙습니다.</li><li>「모두 저장 (ZIP)」 · 「이 사진만 저장」 · 「폴더에 저장」(PC Chrome·Edge, 고른 폴더에 바로) · 그림마다 「저장」</li><li>문집 PDF는 저장한 그림을 <b>HANAI PDF</b>의 「이미지→PDF」로 묶으세요.</li></ul>
