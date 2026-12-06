@@ -27,7 +27,9 @@
 .c-center{flex:1;display:flex;flex-direction:column;min-width:0}
 .c-edbar{display:flex;align-items:center;gap:4px;padding:5px 8px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .c-edbar .btn{padding:4px 9px;font-size:12px}
-.c-edbar .nav{display:flex;align-items:center;gap:4px;margin-left:auto}
+.c-edbar .zoom{display:flex;align-items:center;gap:4px;margin-left:auto}
+.c-edbar .zoom span{min-width:44px;text-align:center;color:var(--dim);font-size:12px}
+.c-edbar .nav{display:flex;align-items:center;gap:4px;margin-left:6px}
 .c-edbar .nav span{min-width:46px;text-align:center;color:var(--dim);font-size:12px}
 .c-stage{flex:1;position:relative;min-height:0;background:var(--bg2);overflow:hidden}
 .c-stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
@@ -120,11 +122,12 @@
       <button class="btn" id="eWhole" title="사진 전체를 그림 한 장으로">사진 전체</button>
       <button class="btn" id="eDel" title="고른 그림 칸 지우기 (Delete)">지우기</button>
       <button class="btn" id="eUndo" title="되돌리기 (Ctrl+Z)">↶ 되돌리기</button>
+      <div class="zoom"><button class="btn" id="eZoomIn" title="확대 (휠 · + 키)">＋ 확대</button><button class="btn" id="eFit" title="전체 보기 (0 키 · 빈 곳 두 번 누르기)">전체 보기</button><span id="eZoom"></span></div>
       <div class="nav"><button class="btn" id="ePrev" title="이전 사진 (←)">‹</button><span id="eNo">0 / 0</span><button class="btn" id="eNext" title="다음 사진 (→)">›</button></div>
     </div>
     <div class="c-stage" id="stage">
       <canvas id="cv"></canvas>
-      <div class="c-hint" id="hint">모서리 점을 끌어 종이 테두리에 맞추세요 · 빈 곳을 끌면 그림 칸 추가</div>
+      <div class="c-hint" id="hint"></div>
       <div class="c-empty" id="empty">
         <svg viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg>
         <div class="big">작품 사진을 열거나 여기에 끌어다 놓으세요</div>
@@ -887,9 +890,10 @@ function renderPhotos(){
   $('empty').hidden = photos.length > 0;
   $('hint').hidden = !photos.length;
   $('eNo').textContent = photos.length ? (cur + 1) + ' / ' + photos.length : '0 / 0';
-  ['eFind', 'eAdd', 'eWhole', 'eDel', 'eUndo', 'ePrev', 'eNext', 'sThis', 'sAll', 'sDir'].forEach(k => $(k).disabled = !photos.length);
+  ['eFind', 'eAdd', 'eWhole', 'eDel', 'eUndo', 'ePrev', 'eNext', 'eZoomIn', 'eFit', 'sThis', 'sAll', 'sDir'].forEach(k => $(k).disabled = !photos.length);
   $('sDir').hidden = !window.showDirectoryPicker;
   if (photos.length){ $('eDel').disabled = sel < 0; $('eUndo').disabled = !P() || !P().hist.length; }
+  updZoomUI();
   status();
 }
 function status(){
@@ -900,6 +904,8 @@ function status(){
 function select(i){
   if (i < 0 || i >= photos.length) return;
   cur = i; sel = P().quads.length ? 0 : -1;
+  photos.forEach((ph, k) => { if (k !== i) ph.hi = null; });
+  zoom = {z:1, cx:0.5, cy:0.5};
   renderPhotos(); renderOpts(); draw(); renderPieces();
   const on = $('photos').children[i]; if (on && on.scrollIntoView) on.scrollIntoView({block:'nearest', inline:'nearest'});
 }
@@ -909,81 +915,202 @@ async function removePhoto(i){
   if (photos.length) select(Math.max(0, cur)); else { cur = -1; sel = -1; renderPhotos(); renderOpts(); draw(); renderPieces(); }
 }
 
-/* ---------------- 편집 화면 ---------------- */
+/* ---------------- 편집 화면 ----------------
+   확대: 휠·두 손가락·＋ 단추·번호 두 번 누르기(그 그림만 크게, 바깥도 조금). 전체보다 작게는 안 함.
+   고치기: 모서리 점 · 변(가운데 막대 또는 변 위) · 칸 안쪽(옮기기). 확대 중 빈 곳 끌기 = 화면 이동 */
 const cv = $('cv'), stage = $('stage');
-let view = {s:1, ox:0, oy:0}, drag = null, loupe = null;
+let view = {s:1, ox:0, oy:0, s0:1}, zoom = {z:1, cx:0.5, cy:0.5}, drag = null, loupe = null, spaceDown = false;
+const ZMAX = 16, BAR = 26;
 function fitView(){
   const p = P(); if (!p) return;
-  const W = stage.clientWidth, H = stage.clientHeight, m = 22;
-  const s = Math.min((W - m * 2) / p.prev.width, (H - m * 2 - 26) / p.prev.height);
-  view = {s, ox:(W - p.prev.width * s) / 2, oy:(H - 26 - p.prev.height * s) / 2};
+  const W = stage.clientWidth, H = stage.clientHeight - BAR, m = 22, pw = p.prev.width, ph = p.prev.height;
+  const s0 = Math.min((W - m * 2) / pw, (H - m * 2) / ph);
+  if (zoom.z <= 1.0001){ view = {s0, s:s0, ox:(W - pw * s0) / 2, oy:(H - ph * s0) / 2}; return; }
+  const s = s0 * zoom.z;
+  /* 사진 밖으로 너무 나가지 않게 (가장자리 여백 40px까지) */
+  const hw = W / 2 / (pw * s), hh = H / 2 / (ph * s), mx = 40 / (pw * s), my = 40 / (ph * s);
+  zoom.cx = pw * s + 80 <= W ? 0.5 : Math.min(Math.max(zoom.cx, hw - mx), 1 - hw + mx);
+  zoom.cy = ph * s + 80 <= H ? 0.5 : Math.min(Math.max(zoom.cy, hh - my), 1 - hh + my);
+  view = {s0, s, ox:W / 2 - zoom.cx * pw * s, oy:H / 2 - zoom.cy * ph * s};
 }
 const toScr = pt => [view.ox + pt[0] * P().prev.width * view.s, view.oy + pt[1] * P().prev.height * view.s];
-const toImg = (x, y) => [Math.min(1, Math.max(0, (x - view.ox) / (P().prev.width * view.s))), Math.min(1, Math.max(0, (y - view.oy) / (P().prev.height * view.s)))];
+const toImgRaw = (x, y) => [(x - view.ox) / (P().prev.width * view.s), (y - view.oy) / (P().prev.height * view.s)];
+const toImg = (x, y) => toImgRaw(x, y).map(v => Math.min(1, Math.max(0, v)));
+const clamp01 = v => Math.min(1, Math.max(0, v));
+/* (x,y) 화면점을 고정한 채 배율 z로 */
+function zoomAt(z, x, y){
+  const p = P(); if (!p) return;
+  fitView(); const ip = toImgRaw(x, y);
+  zoom.z = Math.min(ZMAX, Math.max(1, z));
+  const W = stage.clientWidth, H = stage.clientHeight - BAR, s = view.s0 * zoom.z;
+  zoom.cx = ip[0] - (x - W / 2) / (p.prev.width * s);
+  zoom.cy = ip[1] - (y - H / 2) / (p.prev.height * s);
+  draw(); needHi();
+}
+function zoomToQuad(i){
+  const p = P(); if (!p || !p.quads[i]) return;
+  sel = i;
+  const xs = p.quads[i].pts.map(a => a[0]), ys = p.quads[i].pts.map(a => a[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const pad = 0.12;                                     /* 바깥을 조금 더 */
+  const bw = (x1 - x0) * (1 + 2 * pad) * p.prev.width, bh = (y1 - y0) * (1 + 2 * pad) * p.prev.height;
+  fitView();
+  const W = stage.clientWidth, H = stage.clientHeight - BAR;
+  zoom = {z:Math.min(ZMAX, Math.max(1, Math.min(W / bw, H / bh) / view.s0)), cx:(x0 + x1) / 2, cy:(y0 + y1) / 2};
+  draw(); renderPieces(true); needHi();
+  const card = $('pieces').children[i]; if (card && card.scrollIntoView) card.scrollIntoView({block:'nearest'});
+}
+function zoomFit(){ zoom = {z:1, cx:0.5, cy:0.5}; draw(); }
+/* 크게 볼 때는 원본을 더 크게 읽어서 그림 (지금 사진만) */
+function needHi(){
+  const p = P(); if (!p || p.hi || p.hiLoading || view.s <= 1.15) return;
+  if (Math.max(p.w, p.h) <= Math.max(p.prev.width, p.prev.height) * 1.05) return;
+  p.hiLoading = true;
+  decode(p.file).then(bmp => {
+    p.hiLoading = false; if (!bmp) return;
+    const w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight, k = Math.min(1, 4000 / Math.max(w, h));
+    const c = C.canvas(w * k, h * k), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, c.width, c.height);
+    if (bmp.close) bmp.close();
+    if (P() === p) { p.hi = c; draw(); }
+  });
+}
 function draw(){
   const dpr = window.devicePixelRatio || 1, W = stage.clientWidth, H = stage.clientHeight;
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  const p = P(); if (!p) return;
+  const p = P(); updZoomUI(); if (!p) return;
   fitView();
+  const pw = p.prev.width, ph = p.prev.height;
   g.imageSmoothingQuality = 'high';
-  g.drawImage(p.prev, view.ox, view.oy, p.prev.width * view.s, p.prev.height * view.s);
+  g.drawImage(view.s > 1.15 && p.hi ? p.hi : p.prev, view.ox, view.oy, pw * view.s, ph * view.s);
   const css = getComputedStyle(document.documentElement), acc = css.getPropertyValue('--accent').trim() || '#3fc1c9', acc2 = css.getPropertyValue('--warn').trim() || '#ffc65c';
-  /* 고른 칸 밖은 살짝 어둡게 */
-  g.save(); g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.rect(view.ox, view.oy, p.prev.width * view.s, p.prev.height * view.s);
-  p.quads.forEach(q => { const s = q.pts.map(toScr); g.moveTo(s[0][0], s[0][1]); for (let k = 3; k >= 1; k--) g.lineTo(s[k][0], s[k][1]); g.closePath(); });
+  /* 칸 밖은 살짝 어둡게 */
+  g.save(); g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.rect(view.ox, view.oy, pw * view.s, ph * view.s);
+  p.quads.forEach(q => { const t = q.pts.map(toScr); g.moveTo(t[0][0], t[0][1]); for (let k = 3; k >= 1; k--) g.lineTo(t[k][0], t[k][1]); g.closePath(); });
   g.fill('evenodd'); g.restore();
+  const thin = zoom.z > 2;                            /* 크게 볼 때는 선을 가늘게 */
   p.quads.forEach((q, i) => {
-    const s = q.pts.map(toScr), on = i === sel;
-    g.beginPath(); s.forEach((pt, k) => k ? g.lineTo(pt[0], pt[1]) : g.moveTo(pt[0], pt[1])); g.closePath();
-    g.lineWidth = on ? 3 : 2; g.strokeStyle = on ? acc2 : acc; g.stroke();
-    if (on){ g.fillStyle = 'rgba(255,198,92,.08)'; g.fill(); }
-    /* 위쪽 표시(회전) */
-    s.forEach(pt => { g.beginPath(); g.arc(pt[0], pt[1], on ? 8 : 6, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = on ? acc2 : acc; g.stroke(); });
-    const cx = s.reduce((a, b) => a + b[0], 0) / 4, cy = s.reduce((a, b) => a + b[1], 0) / 4;
-    g.beginPath(); g.arc(cx, cy, 15, 0, Math.PI * 2); g.fillStyle = on ? acc2 : acc; g.fill();
-    g.fillStyle = '#111'; g.font = 'bold 14px "Malgun Gothic",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i + 1), cx, cy + 1);
+    const t = q.pts.map(toScr), on = i === sel, col = on ? acc2 : acc;
+    g.beginPath(); t.forEach((pt, k) => k ? g.lineTo(pt[0], pt[1]) : g.moveTo(pt[0], pt[1])); g.closePath();
+    g.lineWidth = thin ? (on ? 1.5 : 1.2) : (on ? 3 : 2); g.strokeStyle = col; g.stroke();
+    if (on && !thin){ g.fillStyle = 'rgba(255,198,92,.08)'; g.fill(); }
+    /* 변 가운데 막대 */
+    for (let k = 0; k < 4; k++){
+      const a = t[k], b = t[(k + 1) % 4], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      g.save(); g.translate(mx, my); g.rotate(ang); g.beginPath(); g.roundRect ? g.roundRect(-9, -3.5, 18, 7, 3.5) : g.rect(-9, -3.5, 18, 7);
+      g.fillStyle = '#fff'; g.fill(); g.lineWidth = 1.6; g.strokeStyle = col; g.stroke(); g.restore();
+    }
+    t.forEach(pt => { g.beginPath(); g.arc(pt[0], pt[1], thin ? 5 : (on ? 8 : 6), 0, Math.PI * 2); g.fillStyle = thin ? 'rgba(255,255,255,.35)' : '#fff'; g.fill(); g.lineWidth = thin ? 1.5 : 2.5; g.strokeStyle = col; g.stroke(); });
+    const c = badgeAt(t);
+    g.beginPath(); g.arc(c[0], c[1], 15, 0, Math.PI * 2); g.fillStyle = col; g.fill();
+    g.fillStyle = '#111'; g.font = 'bold 14px "Malgun Gothic",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i + 1), c[0], c[1] + 1);
   });
   if (loupe) drawLoupe(g, loupe);
 }
+/* 번호 자리: 가운데 (화면 밖이면 화면 안쪽으로) */
+function badgeAt(t){
+  let cx = t.reduce((a, b) => a + b[0], 0) / 4, cy = t.reduce((a, b) => a + b[1], 0) / 4;
+  const W = stage.clientWidth, H = stage.clientHeight - BAR;
+  return [Math.min(Math.max(cx, 20), W - 20), Math.min(Math.max(cy, 20), H - 20)];
+}
 function drawLoupe(g, L){
+  if (zoom.z >= 4) return;                            /* 충분히 크면 돋보기 없이 */
   const p = P(), R = 58, z = 3, sx = L.x, sy = L.y;
   let lx = sx - R - 30, ly = sy - R - 30; if (lx < R + 4) lx = sx + R + 30; if (ly < R + 4) ly = sy + R + 30;
   g.save(); g.beginPath(); g.arc(lx, ly, R, 0, Math.PI * 2); g.clip();
   g.fillStyle = '#000'; g.fillRect(lx - R, ly - R, R * 2, R * 2);
   const ix = (sx - view.ox) / view.s, iy = (sy - view.oy) / view.s, k = view.s * z;
-  g.imageSmoothingEnabled = true; g.drawImage(p.prev, lx - ix * k, ly - iy * k, p.prev.width * k, p.prev.height * k);
+  g.imageSmoothingEnabled = true; g.drawImage(p.hi || p.prev, lx - ix * k, ly - iy * k, p.prev.width * k, p.prev.height * k);
   g.strokeStyle = '#ff3b5c'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(lx - 12, ly); g.lineTo(lx + 12, ly); g.moveTo(lx, ly - 12); g.lineTo(lx, ly + 12); g.stroke();
   g.restore(); g.beginPath(); g.arc(lx, ly, R, 0, Math.PI * 2); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke();
 }
-function inQuad(pt, s){ let c = false; for (let i = 0, j = 3; i < 4; j = i++){ const a = s[i], b = s[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+function updZoomUI(){
+  const z = zoom.z;
+  $('eZoom').textContent = P() ? (z > 1.001 ? '×' + (z < 10 ? z.toFixed(1) : Math.round(z)) : '전체') : '';
+  $('eFit').disabled = !P() || z <= 1.001;
+  $('eZoomIn').disabled = !P() || z >= ZMAX;
+  $('hint').textContent = !P() ? '' : z > 1.001
+    ? '빈 곳을 끌면 화면 이동 · 휠로 확대/축소 · 빈 곳 두 번 누르기 또는 0 키 = 전체 보기'
+    : '모서리 점·변을 끌어 맞추세요 · 번호를 두 번 누르면 그 그림만 크게 · 휠로 확대 · 빈 곳을 끌면 그림 칸 추가';
+}
+function inQuad(pt, t){ let c = false; for (let i = 0, j = 3; i < 4; j = i++){ const a = t[i], b = t[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+function segDist(p, a, b){ const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1; let t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2; t = Math.max(0, Math.min(1, t)); return {d:Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy), t}; }
 function pushHist(){ const p = P(); p.hist.push(JSON.stringify(p.quads)); if (p.hist.length > 40) p.hist.shift(); $('eUndo').disabled = false; }
 function changed(){ dirty = true; renderPhotos(); draw(); clearTimeout(pcTimer); renderPieces(); }
+/* 무엇을 잡았는지: 모서리 > 변 > 안쪽 */
+function hitTest(x, y, touch){
+  const p = P(), tol = touch ? 22 : 11;
+  const order = p.quads.map((q, i) => i).sort((a, b) => (b === sel) - (a === sel));
+  for (const i of order){ const t = p.quads[i].pts.map(toScr); for (let k = 0; k < 4; k++) if (Math.hypot(t[k][0] - x, t[k][1] - y) < tol) return {type:'corner', i, k, t}; }
+  for (const i of order){
+    const t = p.quads[i].pts.map(toScr);
+    for (let k = 0; k < 4; k++){ const r = segDist([x, y], t[k], t[(k + 1) % 4]); if (r.d < tol * 0.8 && r.t > 0.04 && r.t < 0.96) return {type:'edge', i, k, t}; }
+  }
+  for (const i of order){ const t = p.quads[i].pts.map(toScr); if (inQuad([x, y], t)) return {type:'inside', i, t}; }
+  return null;
+}
+const pointers = new Map(); let pinch = null;
+cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
   const p = P(); if (!p) return;
-  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, tol = e.pointerType === 'touch' ? 24 : 13;
-  /* 모서리 먼저 (고른 칸 우선) */
-  const order = p.quads.map((q, i) => i).sort((a, b) => (b === sel) - (a === sel));
-  for (const i of order){
-    const s = p.quads[i].pts.map(toScr);
-    for (let k = 0; k < 4; k++) if (Math.hypot(s[k][0] - x, s[k][1] - y) < tol){
-      pushHist(); sel = i; drag = {type:'corner', i, k, id:e.pointerId}; loupe = {x:s[k][0], y:s[k][1]}; cv.setPointerCapture(e.pointerId); draw(); renderPieces(true); return;
-    }
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  pointers.set(e.pointerId, {x, y});
+  /* 두 손가락: 하던 끌기는 취소하고 확대/이동 */
+  if (pointers.size === 2){
+    if (drag){ if (drag.made || drag.type === 'corner' || drag.type === 'edge' || drag.type === 'move'){ const h = p.hist.pop(); if (h) p.quads = JSON.parse(h); } drag = null; loupe = null; }
+    const [a, b] = [...pointers.values()]; fitView();
+    pinch = {d0:Math.hypot(a.x - b.x, a.y - b.y) || 1, z0:zoom.z, ip:toImgRaw((a.x + b.x) / 2, (a.y + b.y) / 2)};
+    draw(); return;
   }
-  for (const i of order){
-    if (inQuad([x, y], p.quads[i].pts.map(toScr))){
-      pushHist(); sel = i; drag = {type:'move', i, x, y, start:p.quads[i].pts.map(a => a.slice()), id:e.pointerId, moved:false}; cv.setPointerCapture(e.pointerId); draw(); renderPieces(true); renderPhotos(); return;
-    }
+  if (pointers.size > 2) return;
+  cv.setPointerCapture(e.pointerId);
+  /* 가운데·오른쪽 단추, 스페이스: 화면 이동 */
+  if (e.button === 1 || e.button === 2 || spaceDown){ drag = {type:'pan', x, y, cx:zoom.cx, cy:zoom.cy, id:e.pointerId}; cv.style.cursor = 'grabbing'; return; }
+  const h = hitTest(x, y, e.pointerType === 'touch');
+  if (h && h.type === 'corner'){ pushHist(); sel = h.i; drag = {type:'corner', i:h.i, k:h.k, id:e.pointerId}; loupe = {x:h.t[h.k][0], y:h.t[h.k][1]}; draw(); renderPieces(true); return; }
+  if (h && h.type === 'edge'){
+    pushHist(); sel = h.i;
+    const a = h.t[h.k], b = h.t[(h.k + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    drag = {type:'edge', i:h.i, k:h.k, x, y, n:[-(b[1] - a[1]) / L, (b[0] - a[0]) / L], start:p.quads[h.i].pts.map(v => v.slice()), id:e.pointerId};
+    loupe = {x, y}; draw(); renderPieces(true); return;
   }
-  /* 빈 곳: 끌어서 새 칸 */
-  drag = {type:'new', x, y, id:e.pointerId, made:false}; cv.setPointerCapture(e.pointerId);
+  if (h){ pushHist(); sel = h.i; drag = {type:'move', i:h.i, x, y, start:p.quads[h.i].pts.map(a => a.slice()), id:e.pointerId, moved:false}; draw(); renderPieces(true); renderPhotos(); return; }
+  /* 빈 곳: 크게 보는 중이면 화면 이동, 아니면 끌어서 새 칸 */
+  if (zoom.z > 1.001) drag = {type:'pan', x, y, cx:zoom.cx, cy:zoom.cy, id:e.pointerId, click:true};
+  else drag = {type:'new', x, y, id:e.pointerId, made:false};
 });
 cv.addEventListener('pointermove', e => {
-  if (!drag || e.pointerId !== drag.id) return;
-  const p = P(), r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  if (drag.type === 'corner'){ p.quads[drag.i].pts[drag.k] = toImg(x, y); loupe = {x:Math.min(Math.max(x, view.ox), view.ox + p.prev.width * view.s), y:Math.min(Math.max(y, view.oy), view.oy + p.prev.height * view.s)}; draw(); }
-  else if (drag.type === 'move'){
-    const dx = (x - drag.x) / (p.prev.width * view.s), dy = (y - drag.y) / (p.prev.height * view.s);
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, {x, y});
+  const p = P(); if (!p) return;
+  if (pinch && pointers.size >= 2){
+    const [a, b] = [...pointers.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    zoom.z = Math.min(ZMAX, Math.max(1, pinch.z0 * d / pinch.d0));
+    const W = stage.clientWidth, H = stage.clientHeight - BAR, s = view.s0 * zoom.z;
+    zoom.cx = pinch.ip[0] - (mx - W / 2) / (p.prev.width * s); zoom.cy = pinch.ip[1] - (my - H / 2) / (p.prev.height * s);
+    draw(); return;
+  }
+  if (!drag){ hoverCursor(x, y); return; }
+  if (e.pointerId !== drag.id) return;
+  const pw = p.prev.width * view.s, ph = p.prev.height * view.s;
+  if (drag.type === 'pan'){
+    if (Math.abs(x - drag.x) + Math.abs(y - drag.y) > 3) drag.click = false;
+    zoom.cx = drag.cx - (x - drag.x) / pw; zoom.cy = drag.cy - (y - drag.y) / ph; draw();
+  } else if (drag.type === 'corner'){
+    p.quads[drag.i].pts[drag.k] = toImg(x, y);
+    loupe = {x:Math.min(Math.max(x, view.ox), view.ox + pw), y:Math.min(Math.max(y, view.oy), view.oy + ph)}; draw();
+  } else if (drag.type === 'edge'){
+    const d = (x - drag.x) * drag.n[0] + (y - drag.y) * drag.n[1];
+    const dx = drag.n[0] * d / pw, dy = drag.n[1] * d / ph, k1 = drag.k, k2 = (drag.k + 1) % 4;
+    const q = p.quads[drag.i];
+    q.pts = drag.start.map(v => v.slice());
+    q.pts[k1] = [clamp01(drag.start[k1][0] + dx), clamp01(drag.start[k1][1] + dy)];
+    q.pts[k2] = [clamp01(drag.start[k2][0] + dx), clamp01(drag.start[k2][1] + dy)];
+    /* 돋보기: 손가락 자리에서 가장 가까운 변 위 점 */
+    const t = q.pts.map(toScr), a = t[k1], b = t[k2], sd = segDist([x, y], a, b);
+    loupe = {x:a[0] + (b[0] - a[0]) * sd.t, y:a[1] + (b[1] - a[1]) * sd.t}; draw();
+  } else if (drag.type === 'move'){
+    const dx = (x - drag.x) / pw, dy = (y - drag.y) / ph;
     if (Math.abs(x - drag.x) + Math.abs(y - drag.y) > 3) drag.moved = true;
     const xs = drag.start.map(a => a[0]), ys = drag.start.map(a => a[1]);
     const cdx = Math.min(Math.max(dx, -Math.min(...xs)), 1 - Math.max(...xs)), cdy = Math.min(Math.max(dy, -Math.min(...ys)), 1 - Math.max(...ys));
@@ -996,26 +1123,49 @@ cv.addEventListener('pointermove', e => {
     p.quads[sel].pts = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; draw();
   }
 });
+function hoverCursor(x, y){
+  if (spaceDown){ cv.style.cursor = 'grab'; return; }
+  const h = hitTest(x, y, false);
+  if (!h){ cv.style.cursor = zoom.z > 1.001 ? 'grab' : 'crosshair'; return; }
+  if (h.type === 'corner'){ cv.style.cursor = 'grab'; return; }
+  if (h.type === 'edge'){ const a = h.t[h.k], b = h.t[(h.k + 1) % 4]; cv.style.cursor = Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1]) ? 'ns-resize' : 'ew-resize'; return; }
+  cv.style.cursor = 'move';
+}
 function endDrag(e){
+  if (e) pointers.delete(e.pointerId);
+  if (pinch){ if (pointers.size < 2){ pinch = null; needHi(); } return; }
   if (!drag || (e && e.pointerId !== drag.id)) return;
   const p = P(), d = drag; drag = null; loupe = null;
+  if (d.type === 'pan'){ if (d.click){ sel = -1; renderPieces(true); renderPhotos(); } draw(); needHi(); return; }
   if (d.type === 'new'){
     if (d.made){ const q = p.quads[sel]; if (C.polyArea(q.pts.map(pt => [pt[0] * p.prev.width, pt[1] * p.prev.height])) < 400){ p.quads.splice(sel, 1); p.hist.pop(); sel = p.quads.length - 1; } changed(); }
     else { sel = -1; draw(); renderPieces(true); renderPhotos(); }
     return;
   }
-  if (d.type === 'corner') p.quads[d.i].pts = C.orderQuad(p.quads[d.i].pts);
+  if (d.type === 'corner' || d.type === 'edge') p.quads[d.i].pts = C.orderQuad(p.quads[d.i].pts);
   if (d.type === 'move' && !d.moved){ p.hist.pop(); $('eUndo').disabled = !p.hist.length; draw(); return; }
   changed();
 }
 cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
-cv.addEventListener('pointermove', e => {
-  if (drag || !P()) return;
+/* 두 번 누르기: 번호(또는 칸 안쪽) → 그 그림만 크게, 빈 곳 → 전체 보기 */
+cv.addEventListener('dblclick', e => {
+  const p = P(); if (!p) return;
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  let c = 'crosshair';
-  for (const q of P().quads){ const s = q.pts.map(toScr); if (s.some(pt => Math.hypot(pt[0] - x, pt[1] - y) < 13)){ c = 'grab'; break; } if (inQuad([x, y], s)) c = 'move'; }
-  cv.style.cursor = c;
+  let hit = -1;
+  p.quads.forEach((q, i) => { const c = badgeAt(q.pts.map(toScr)); if (Math.hypot(c[0] - x, c[1] - y) < 20) hit = i; });
+  if (hit < 0){ const h = hitTest(x, y, false); if (h && h.type === 'inside') hit = h.i; }
+  if (hit >= 0){ if (zoom.z > 1.001 && sel === hit && Math.abs(zoom.cx - (p.quads[hit].pts.reduce((s, a) => s + a[0], 0) / 4)) < 0.02) zoomFit(); else zoomToQuad(hit); }
+  else zoomFit();
 });
+cv.addEventListener('wheel', e => {
+  if (!P()) return; e.preventDefault();
+  const r = cv.getBoundingClientRect(), f = Math.pow(1.0015, -e.deltaY * (e.deltaMode === 1 ? 30 : 1));
+  zoomAt(zoom.z * f, e.clientX - r.left, e.clientY - r.top);
+}, {passive:false});
+document.addEventListener('keydown', e => { if (e.code === 'Space' && !/input|textarea|select/i.test(e.target.tagName)){ if (!spaceDown){ spaceDown = true; cv.style.cursor = 'grab'; } if (P()) e.preventDefault(); } });
+document.addEventListener('keyup', e => { if (e.code === 'Space'){ spaceDown = false; cv.style.cursor = ''; if (P() && !/input|textarea|select/i.test(e.target.tagName)) e.preventDefault(); } });
+$('eZoomIn').onclick = () => { const W = stage.clientWidth, H = stage.clientHeight - BAR; zoomAt(zoom.z * 1.6, W / 2, H / 2); };
+$('eFit').onclick = zoomFit;
 new ResizeObserver(() => draw()).observe(stage);
 
 /* 편집 막대 */
@@ -1215,7 +1365,7 @@ $('bNames').onclick = namesDialog;
 $('bClear').onclick = async () => {
   if (!photos.length) return;
   if (dirty && !await Moa.confirm('열린 사진을 모두 닫고 처음 화면으로 갈까요?\n저장하지 않은 그림은 사라집니다.')) return;
-  photos.length = 0; cur = -1; sel = -1; dirty = false; renderPhotos(); renderOpts(); draw(); renderPieces();
+  photos.length = 0; cur = -1; sel = -1; dirty = false; zoom = {z:1, cx:0.5, cy:0.5}; renderPhotos(); renderOpts(); draw(); renderPieces();
 };
 $('bSkin').onclick = e => Moa.themeMenu('crop', Math.max(6, e.clientX - 120), e.clientY + 14, () => draw());
 $('bHelp').onclick = help;
@@ -1223,11 +1373,11 @@ function help(){
   Moa.modal({title:'HANAI Crop 도움말', width:640, body:el('div', {class:'c-help', html:`
 <p>책상 위에 놓고 찍은 학생 작품 사진에서 <b>종이를 찾아 반듯하게 펴고</b>, 정한 비율로 잘라 파일로 저장합니다. 사진은 이 기기 안에서만 처리합니다.</p>
 <h4>1. 사진 넣기</h4><ul><li>「사진 열기」(여러 장 한 번에), 창에 끌어다 놓기, 「카메라」(폰에서는 카메라가 바로 열림)</li><li>사진을 넣으면 종이 테두리를 자동으로 찾아 번호를 붙입니다. 한 사진에 여러 장이면 위→아래, 왼쪽→오른쪽 순서입니다.</li><li>게시판이 구멍 뚫린 판(타공판)이면 구멍 줄을 보고 작품 사이를 나눕니다. 코팅 비닐 때문에 가장자리에 구멍이 조금 보이면 「가장자리 더 자르기」를 올리세요.</li></ul>
-<h4>2. 고치기</h4><ul><li>모서리 점을 끌어 종이 모서리에 맞추세요(끄는 동안 돋보기가 나옵니다). 칸 안쪽을 끌면 칸이 움직입니다.</li><li>사진의 빈 곳을 끌면 새 그림 칸이 생깁니다. 고른 칸은 Delete로 지웁니다.</li><li>「다시 찾기」 자동으로 다시 찾기 · 「사진 전체」 사진 전체를 한 장으로 · 「되돌리기」(Ctrl+Z)</li><li>오른쪽 목록에서 ⟲ ⟳ 90° 돌리기, ↑ ↓ 순서 바꾸기, 이름 바꾸기</li></ul>
+<h4>2. 고치기</h4><ul><li>모서리 점을 끌어 종이 모서리에 맞추세요(끄는 동안 돋보기가 나옵니다). <b>변</b>(가운데 막대나 선 위)을 끌면 그 변이 통째로 움직입니다. 칸 안쪽을 끌면 칸이 움직입니다.</li><li><b>확대</b>: 마우스 휠 · 「＋ 확대」 · 두 손가락(폰). 그림의 <b>번호를 두 번 누르면 그 그림만 크게</b>(바깥도 조금 함께) 보입니다. 크게 볼 때 빈 곳을 끌면(또는 스페이스·오른쪽 단추를 누른 채 끌면) 화면이 움직이고, 빈 곳을 두 번 누르거나 「전체 보기」(0 키)로 돌아갑니다.</li><li>사진의 빈 곳을 끌면 새 그림 칸이 생깁니다. 고른 칸은 Delete로 지웁니다.</li><li>「다시 찾기」 자동으로 다시 찾기 · 「사진 전체」 사진 전체를 한 장으로 · 「되돌리기」(Ctrl+Z)</li><li>오른쪽 목록에서 ⟲ ⟳ 90° 돌리기, ↑ ↓ 순서 바꾸기, 이름 바꾸기</li></ul>
 <h4>3. 자르기 설정</h4><ul><li><b>자를 비율</b>: 원본 · 1:1 · A4 가로 · A4 세로</li><li><b>남는 여백</b>: 비율이 안 맞을 때 투명 · 흰색 여백을 넣거나, 긴 쪽 양 끝을 잘라냅니다.</li><li><b>종이를 하얗게</b>: 누런 종이와 그림자를 밝게 보정 · <b>가장자리 더 자르기</b>: 종이 테두리·책상이 남지 않게(0~5%)</li><li><b>계속 적용</b>(켜 둠): 고른 설정을 다음 사진에도 그대로 씁니다. 끄면 그때 바꾼 설정은 지금 사진에만 적용됩니다.</li></ul>
 <h4>4. 저장</h4><ul><li>형식 JPG·PNG, JPG 품질. 투명 여백이 생기는 그림은 자동으로 PNG가 됩니다.</li><li><b>모두 같은 크기로</b>: 긴 변을 같은 픽셀로 맞춥니다(A4 비율 + 3508px = A4 300dpi 2480×3508).</li><li>파일 이름은 「원본이름-번호」. 「이름 목록」에 학생 이름을 붙여 넣으면 차례대로 이름이 붙습니다.</li><li>「모두 저장 (ZIP)」 · 「이 사진만 저장」 · 「폴더에 저장」(PC Chrome·Edge, 고른 폴더에 바로) · 그림마다 「저장」</li><li>문집 PDF는 저장한 그림을 <b>HANAI PDF</b>의 「이미지→PDF」로 묶으세요.</li></ul>
 <h4>찍는 요령</h4><ul><li>작품을 책상에 놓고 위에서 찍으세요. 비스듬해도 펴지지만 똑바로 찍을수록 선명합니다.</li><li>책상 색이 종이와 다를수록 잘 찾습니다. 흰 책상이면 색지를 깔아 주세요.</li><li>그림자가 지지 않게 밝은 곳에서, 종이가 화면을 넉넉히 채우게 찍으세요.</li></ul>
-<h4>단축키</h4>${Moa.shortcutTable([['Ctrl+O', '사진 열기'], ['← / →', '이전 / 다음 사진'], ['Delete', '고른 그림 칸 지우기'], ['Ctrl+Z', '되돌리기'], ['Ctrl+S', '모두 저장 (ZIP)'], ['F1', '도움말']])}`})});
+<h4>단축키</h4>${Moa.shortcutTable([['Ctrl+O', '사진 열기'], ['← / →', '이전 / 다음 사진'], ['휠 / + / -', '확대 / 축소'], ['0', '전체 보기'], ['Space+끌기', '화면 이동'], ['Delete', '고른 그림 칸 지우기'], ['Ctrl+Z', '되돌리기'], ['Ctrl+S', '모두 저장 (ZIP)'], ['F1', '도움말']])}`})});
 }
 document.addEventListener('keydown', e => {
   if (e.key === 'F1'){ e.preventDefault(); help(); return; }
@@ -1238,6 +1388,9 @@ document.addEventListener('keydown', e => {
   const tag = (e.target.tagName || '').toLowerCase(); if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
   if (ctrl && k === 'z'){ e.preventDefault(); undo(); return; }
   if (e.key === 'Delete' || e.key === 'Backspace'){ if (sel >= 0){ e.preventDefault(); delQuad(sel); } }
+  else if ((e.key === '+' || e.key === '=') && !ctrl){ e.preventDefault(); $('eZoomIn').click(); }
+  else if (e.key === '-' && !ctrl){ e.preventDefault(); const W = stage.clientWidth, H = stage.clientHeight - BAR; zoomAt(zoom.z / 1.6, W / 2, H / 2); }
+  else if (e.key === '0' && !ctrl){ e.preventDefault(); zoomFit(); }
   else if (e.key === 'ArrowLeft' && !ctrl){ e.preventDefault(); select(cur - 1); }
   else if (e.key === 'ArrowRight' && !ctrl){ e.preventDefault(); select(cur + 1); }
 });
@@ -1246,7 +1399,7 @@ document.addEventListener('paste', e => { const fs = [...(e.clipboardData?.files
 window.addEventListener('beforeunload', e => { if (dirty && photos.length){ e.preventDefault(); e.returnValue = ''; } });
 
 renderPhotos(); renderOpts(); renderPieces();
-window.HanaiCrop = {photos, S, addFiles, select, buildAll, buildOne, setCut, get cur(){ return cur; }, get sel(){ return sel; }, render:() => { renderPhotos(); renderOpts(); draw(); renderPieces(); }};
+window.HanaiCrop = {photos, S, get zoom(){ return zoom; }, get view(){ return view; }, zoomToQuad, zoomFit, addFiles, select, buildAll, buildOne, setCut, get cur(){ return cur; }, get sel(){ return sel; }, render:() => { renderPhotos(); renderOpts(); draw(); renderPieces(); }};
 })();
 </script>
 <script>/* 웹판: 처음 화면 · 기본판 ↔ Plus판 전환 */
