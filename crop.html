@@ -34,6 +34,11 @@
 .c-stage{flex:1;position:relative;min-height:0;background:var(--bg2);overflow:hidden}
 .c-stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .c-hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12px;color:var(--dim);pointer-events:none;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.c-tip{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:6px 8px 6px 12px;font-size:12.5px;box-shadow:var(--shadow);z-index:5;max-width:94%}
+.c-tip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-grid canvas{display:block;max-width:100%;max-height:52vh;margin:0 auto 10px;border:1px solid var(--line)}
+.c-grid label{display:flex;align-items:center;gap:6px;margin:6px 0;font-size:13px}
+.c-grid input[type=number]{width:56px}
 .c-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--dim);text-align:center;padding:20px}
 .c-empty svg{width:72px;height:72px;stroke:var(--line);fill:none;stroke-width:1.4}
 .c-empty .big{font-size:17px;color:var(--text);font-weight:700}
@@ -119,6 +124,7 @@
     <div class="c-edbar" id="edbar">
       <button class="btn" id="eFind" title="이 사진에서 종이를 다시 찾습니다">다시 찾기</button>
       <button class="btn" id="eAdd" title="그림 칸을 하나 더합니다 (빈 곳을 끌어도 됩니다)">＋ 그림 추가</button>
+      <button class="btn" id="eGrid" title="고른 그림을 표의 칸대로 여러 장으로 나눕니다">⊞ 칸 나누기</button>
       <button class="btn" id="eWhole" title="사진 전체를 그림 한 장으로">사진 전체</button>
       <button class="btn" id="eDel" title="고른 그림 칸 지우기 (Delete)">지우기</button>
       <button class="btn" id="eUndo" title="되돌리기 (Ctrl+Z)">↶ 되돌리기</button>
@@ -128,6 +134,7 @@
     <div class="c-stage" id="stage">
       <canvas id="cv"></canvas>
       <div class="c-hint" id="hint"></div>
+      <div class="c-tip" id="gridTip" hidden><span id="gridTipT"></span><button class="btn primary sm" id="gridTipGo">칸 나누기</button><button class="btn sm" id="gridTipNo">그대로 두기</button></div>
       <div class="c-empty" id="empty">
         <svg viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg>
         <div class="big">작품 사진을 열거나 여기에 끌어다 놓으세요</div>
@@ -792,6 +799,100 @@ C.makePiece = function(src, q, o, save, maxOut){
   return {cv, padded:f.padded, transparent:f.padded && o.pad === 'transparent'};
 };
 /* 저장될 크기 미리 계산 (픽셀 계산 없이) */
+/* ---------- 한 장 안의 표 칸 나누기 ----------
+   종이를 펴서(긴 변 1000px) 가로·세로로 길게 이어진 어두운 선을 찾고, 선 사이를 칸으로.
+   띠(가로선 사이)마다 세로선을 따로 찾으므로 제목 줄처럼 칸이 다른 줄도 처리. 작은 칸(제목 등)은 뺌. */
+C.findGrid = function(src, q){
+  const P = q.pts.map(p => [p[0] * src.w, p[1] * src.h]);
+  const rs = C.rectSize(P, src.w, src.h), k = 1000 / Math.max(rs.w, rs.h);
+  const W = Math.max(40, Math.round(rs.w * k)), H = Math.max(40, Math.round(rs.h * k)), N = W * H;
+  const im = C.warp(src.data, src.w, src.h, P, W, H, 0).data;
+  let g = new Float32Array(N);
+  for (let i = 0, j = 0; i < N; i++, j += 4) g[i] = 0.299 * im[j] + 0.587 * im[j + 1] + 0.114 * im[j + 2];
+  g = boxBlur(g, W, H, 1);
+  /* 가는 선 = 양쪽(t px 떨어진 곳)보다 어두운 골짜기. 머리카락처럼 두꺼운 색칠은 안 걸림 */
+  const t = Math.max(3, Math.round(Math.max(W, H) * 0.008));
+  const hv = new Uint8Array(N), vv = new Uint8Array(N);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+    const i = y * W + x, v = g[i];
+    const a = g[Math.max(0, y - t) * W + x], b = g[Math.min(H - 1, y + t) * W + x], m1 = Math.min(a, b);
+    if (m1 - v > Math.max(10, 0.07 * m1)) hv[i] = 1;
+    const c = g[y * W + Math.max(0, x - t)], d = g[y * W + Math.min(W - 1, x + t)], m2 = Math.min(c, d);
+    if (m2 - v > Math.max(10, 0.07 * m2)) vv[i] = 1;
+  }
+  const ry = Math.max(2, Math.round(H * 0.004)), rx = Math.max(2, Math.round(W * 0.004));
+  /* 손으로 그은 선은 조금 기울어 있으니 ±r 안에 있으면 같은 줄로 */
+  const cs = new Int32Array((H + 1) * W), rsum = new Int32Array(H * (W + 1));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ cs[(y + 1) * W + x] = cs[y * W + x] + hv[y * W + x]; rsum[y * (W + 1) + x + 1] = rsum[y * (W + 1) + x] + vv[y * W + x]; }
+  const hOn = (y, x) => cs[Math.min(H, y + ry + 1) * W + x] - cs[Math.max(0, y - ry) * W + x] > 0;
+  const vOn = (y, x) => rsum[y * (W + 1) + Math.min(W, x + rx + 1)] - rsum[y * (W + 1) + Math.max(0, x - rx)] > 0;
+  /* 긴 줄(작은 틈은 이어 붙임)만 센 비율 */
+  const runFrac = (len, on, minLen, gap) => {
+    let tot = 0, s0 = -1, last = -1;
+    for (let i = 0; i <= len; i++){
+      const o = i < len && on(i);
+      if (o){ if (s0 < 0) s0 = i; last = i; }
+      else if (s0 >= 0 && (i === len || i - last > gap)){ const L = last - s0 + 1; if (L >= minLen) tot += L; s0 = -1; }
+    }
+    return tot / len;
+  };
+  const peaks = (F, len, thr, gapMin) => {
+    const out = []; let s0 = -1;
+    for (let i = 0; i <= len; i++){
+      const on = i < len && F[i] >= thr;
+      if (on && s0 < 0) s0 = i;
+      if (!on && s0 >= 0){ let bi = s0; for (let j = s0; j < i; j++) if (F[j] > F[bi]) bi = j; out.push({at:bi, v:F[bi]}); s0 = -1; }
+    }
+    const m = []; for (const p of out){ const l = m[m.length - 1]; if (l && p.at - l.at < gapMin){ if (p.v > l.v) m[m.length - 1] = p; } else m.push(p); }
+    return m.map(p => p.at);
+  };
+  /* 1) 표 전체를 세로로 지나는 선 → 칸 열 경계 */
+  const colAll = new Float32Array(W);
+  for (let x = 0; x < W; x++) colAll[x] = runFrac(H, y => vOn(y, x), H * 0.1, 6);
+  const V = peaks(colAll, W, 0.5, W * 0.03);
+  const segB = (V.length && V[0] < W * 0.1 ? [] : [0]).concat(V, V.length && V[V.length - 1] > W * 0.9 ? [] : [W - 1]);
+  const segs = []; for (let i = 0; i + 1 < segB.length; i++) if (segB[i + 1] - segB[i] > W * 0.06) segs.push([segB[i] + rx + 2, segB[i + 1] - rx - 2]);
+  /* 2) 가로선: 모든 열에서 (조금 기울어도) 길게 이어져야 선 — 머리카락·글씨 줄은 어느 한 칸에서 끊김 */
+  const K = Math.max(3, Math.round(H * 0.012));
+  const cov = segs.map(([a0, b0]) => { const F = new Float32Array(H); for (let y = 0; y < H; y++) F[y] = runFrac(b0 - a0, i => hOn(y, a0 + i), (b0 - a0) * 0.5, 6); return F; });
+  const rowF = new Float32Array(H);
+  for (let y = 0; y < H; y++){
+    let mn = 1;
+    for (const F of cov){ let mx = 0; for (let j = Math.max(0, y - K); j <= Math.min(H - 1, y + K); j++) if (F[j] > mx) mx = F[j]; if (mx < mn) mn = mx; }
+    rowF[y] = segs.length ? mn : 0;
+  }
+  const hb = peaks(rowF, H, 0.45, H * 0.04);
+  if (!hb.length || hb[0] > H * 0.04) hb.unshift(0);
+  if (hb[hb.length - 1] < H * 0.96) hb.push(H - 1);
+  const cells = [];
+  for (let bI = 0; bI + 1 < hb.length; bI++){
+    const y0 = hb[bI], y1 = hb[bI + 1], bh = y1 - y0; if (bh < H * 0.04) continue;
+    const a = Math.round(y0 + bh * 0.08), b = Math.round(y1 - bh * 0.08);
+    /* 이 띠를 지나는 세로선만 (표 전체 세로선 중에서) — 제목 줄처럼 안쪽 선이 없는 띠는 한 칸 */
+    const vb = V.filter(x0 => { let best = 0; for (let x = Math.max(0, x0 - 2 * rx); x <= Math.min(W - 1, x0 + 2 * rx); x++){ const f = runFrac(b - a, i => vOn(a + i, x), (b - a) * 0.15, 6); if (f > best) best = f; } return best >= 0.5; });
+    if (!vb.length || vb[0] > W * 0.04) vb.unshift(0);
+    if (vb[vb.length - 1] < W * 0.96) vb.push(W - 1);
+    for (let vI = 0; vI + 1 < vb.length; vI++){
+      const x0 = vb[vI], x1 = vb[vI + 1]; if (x1 - x0 < W * 0.04) continue;
+      const ix = rx + 3 + W * 0.003, iy = ry + 3 + H * 0.003;          /* 선 두께만큼 안쪽 */
+      cells.push({u0:(x0 + (x0 > 0 ? ix : 0)) / W, v0:(y0 + (y0 > 0 ? iy : 0)) / H, u1:(x1 - (x1 < W - 1 ? ix : 0)) / W, v1:(y1 - (y1 < H - 1 ? iy : 0)) / H, row:bI});
+    }
+  }
+  if (cells.length < 2) return [];
+  const ar = cells.map(c => (c.u1 - c.u0) * (c.v1 - c.v0)).sort((p, q2) => p - q2), med = ar[ar.length >> 1];
+  const keep = cells.filter(c => (c.u1 - c.u0) * (c.v1 - c.v0) >= med * 0.4 && c.u1 - c.u0 > 0.05 && c.v1 - c.v0 > 0.05);
+  return keep.length >= 2 ? keep : [];
+};
+/* 칸(종이 펴진 좌표 0~1) → 사진 위 사각형(0~1) */
+C.cellQuad = function(pts, c){
+  const M = sq2quad(pts);
+  const f = (u, v) => { const d = M.g * u + M.h * v + 1; return [(M.a * u + M.b * v + M.c) / d, (M.d * u + M.e * v + M.f) / d]; };
+  return [f(c.u0, c.v0), f(c.u1, c.v0), f(c.u1, c.v1), f(c.u0, c.v1)];
+};
+C.evenCells = function(rows, cols){
+  const out = []; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) out.push({u0:c / cols, v0:r / rows, u1:(c + 1) / cols, v1:(r + 1) / rows, row:r});
+  return out;
+};
 C.planSize = function(pw, ph, q, o, save){
   const P = q.pts.map(p => [p[0] * pw, p[1] * ph]);
   const t = Math.max(0, Math.min(0.2, (o.trim || 0) / 100));
@@ -854,12 +955,21 @@ async function addFiles(files){
     const p = {id:++uid, file:f, name:f.name, base:C.safeName(f.name.replace(/\.[^.]+$/, '')), w, h, prev,
       prevSrc:{data:g.getImageData(0, 0, prev.width, prev.height).data, w:prev.width, h:prev.height}, quads:[], opts:null, hist:[]};
     p.quads = findQuads(p);
+    p.gridHint = gridHint(p);
     photos.push(p);
   }
   prog.close();
   if (bad.length) Moa.alert('열 수 없는 사진이 있습니다:\n' + bad.join('\n') + '\n\n아이폰 HEIC 사진은 JPG로 바꾸거나, 카메라 설정에서 「호환성 우선」으로 찍어 주세요.');
   if (photos.length > first){ dirty = true; select(first); }
   renderPhotos();
+}
+/* 그림 칸이 1~2개일 때, 그 안에 표 칸이 4개 이상 보이면 알려 주기 */
+function gridHint(p){
+  if (p.quads.length > 2) return null;
+  for (let i = 0; i < p.quads.length; i++){
+    try { const c = C.findGrid(p.prevSrc, p.quads[i]); if (c.length >= 4) return {i, n:c.length}; } catch(e){ console.warn(e); }
+  }
+  return null;
 }
 function findQuads(p){
   let qs = C.detect(p.prev);
@@ -890,10 +1000,10 @@ function renderPhotos(){
   $('empty').hidden = photos.length > 0;
   $('hint').hidden = !photos.length;
   $('eNo').textContent = photos.length ? (cur + 1) + ' / ' + photos.length : '0 / 0';
-  ['eFind', 'eAdd', 'eWhole', 'eDel', 'eUndo', 'ePrev', 'eNext', 'eZoomIn', 'eFit', 'sThis', 'sAll', 'sDir'].forEach(k => $(k).disabled = !photos.length);
+  ['eFind', 'eAdd', 'eGrid', 'eWhole', 'eDel', 'eUndo', 'ePrev', 'eNext', 'eZoomIn', 'eFit', 'sThis', 'sAll', 'sDir'].forEach(k => $(k).disabled = !photos.length);
   $('sDir').hidden = !window.showDirectoryPicker;
   if (photos.length){ $('eDel').disabled = sel < 0; $('eUndo').disabled = !P() || !P().hist.length; }
-  updZoomUI();
+  updZoomUI(); renderTip();
   status();
 }
 function status(){
@@ -906,7 +1016,7 @@ function select(i){
   cur = i; sel = P().quads.length ? 0 : -1;
   photos.forEach((ph, k) => { if (k !== i) ph.hi = null; });
   zoom = {z:1, cx:0.5, cy:0.5};
-  renderPhotos(); renderOpts(); draw(); renderPieces();
+  renderPhotos(); renderOpts(); draw(); renderPieces(); renderTip();
   const on = $('photos').children[i]; if (on && on.scrollIntoView) on.scrollIntoView({block:'nearest', inline:'nearest'});
 }
 async function removePhoto(i){
@@ -1171,6 +1281,54 @@ new ResizeObserver(() => draw()).observe(stage);
 /* 편집 막대 */
 $('eFind').onclick = () => { const p = P(); if (!p) return; pushHist(); p.quads = findQuads(p); sel = p.quads.length ? 0 : -1; changed(); Moa.toast(`종이 ${p.quads.length}장을 찾았습니다`); };
 $('eAdd').onclick = () => { const p = P(); if (!p) return; pushHist(); p.quads.push({pts:[[0.25, 0.2], [0.75, 0.2], [0.75, 0.8], [0.25, 0.8]], rot:0, name:null}); sel = p.quads.length - 1; changed(); };
+$('eGrid').onclick = () => gridDialog();
+$('gridTipGo').onclick = () => { const p = P(); if (p && p.gridHint){ sel = p.gridHint.i; gridDialog(); } };
+$('gridTipNo').onclick = () => { const p = P(); if (p) p.gridHint = null; renderTip(); };
+function renderTip(){
+  const p = P(), h = p && p.gridHint && p.quads[p.gridHint.i];
+  $('gridTip').hidden = !h;
+  if (h) $('gridTipT').textContent = (p.quads.length > 1 ? `${p.gridHint.i + 1}번 그림` : '이 그림') + ` 안에 표 칸 ${p.gridHint.n}개가 보입니다.`;
+}
+/* 칸 나누기 창: 자동으로 찾은 칸 / 똑같이 나누기(행×열) */
+async function gridDialog(){
+  const p = P(); if (!p) return;
+  if (sel < 0 && p.quads.length === 1) sel = 0;
+  if (sel < 0){ Moa.toast('나눌 그림 칸을 먼저 누르세요'); return; }
+  const q = p.quads[sel];
+  const auto = C.findGrid(p.prevSrc, q);
+  const rows0 = auto.length ? new Set(auto.map(c => c.row)).size : 3;
+  const cols0 = auto.length ? Math.max(...[...new Set(auto.map(c => c.row))].map(r => auto.filter(c => c.row === r).length)) : 3;
+  /* 미리 보기: 편 종이 위에 칸 */
+  const pv = C.makePiece(p.prevSrc, {pts:q.pts, rot:0}, {ratio:'orig', pad:'white', whiten:false, trim:0}, null, 520).cv;
+  const cvs = C.canvas(pv.width, pv.height);
+  const rIn = el('input', {type:'number', min:1, max:12, value:rows0}), cIn = el('input', {type:'number', min:1, max:12, value:cols0});
+  const mAuto = el('input', {type:'radio', name:'gm', checked:auto.length > 0, disabled:!auto.length}), mEven = el('input', {type:'radio', name:'gm', checked:!auto.length});
+  const info = el('div', {class:'dim', style:{fontSize:'12px', margin:'4px 0 0'}});
+  const cellsNow = () => mAuto.checked && auto.length ? auto : C.evenCells(Math.max(1, Math.min(12, +rIn.value || 1)), Math.max(1, Math.min(12, +cIn.value || 1)));
+  const paint = () => {
+    const g = cvs.getContext('2d'); g.drawImage(pv, 0, 0);
+    const cs = cellsNow(); g.lineWidth = 2; g.font = 'bold 15px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    cs.forEach((c, k) => { const x = c.u0 * cvs.width, y = c.v0 * cvs.height, w = (c.u1 - c.u0) * cvs.width, h = (c.v1 - c.v0) * cvs.height;
+      g.fillStyle = 'rgba(63,193,201,.12)'; g.fillRect(x, y, w, h); g.strokeStyle = '#e0457b'; g.strokeRect(x, y, w, h);
+      g.beginPath(); g.arc(x + w / 2, y + h / 2, 13, 0, Math.PI * 2); g.fillStyle = '#e0457b'; g.fill(); g.fillStyle = '#fff'; g.fillText(String(k + 1), x + w / 2, y + h / 2 + 1); });
+    info.textContent = `${cs.length}장으로 나눕니다` + (mAuto.checked && auto.length ? ' (선을 따라 찾은 칸 · 작은 제목 칸은 뺌)' : ' (똑같은 크기로)');
+  };
+  [rIn, cIn].forEach(x => x.oninput = () => { mEven.checked = true; paint(); });
+  mAuto.onchange = paint; mEven.onchange = paint;
+  paint();
+  const body = el('div', {class:'c-grid'}, cvs,
+    el('label', null, mAuto, auto.length ? `표 선을 따라 찾은 칸 (${auto.length}칸)` : '표 선을 찾지 못했습니다'),
+    el('label', null, mEven, '똑같이 나누기: 세로 ', rIn, ' 줄 × 가로 ', cIn, ' 칸'), info);
+  const ok = await Moa.modal({title:`${sel + 1}번 그림 칸 나누기`, width:600, body, buttons:[{label:'취소', value:false}, {label:'나누기', primary:true, value:true}]});
+  if (!ok) return;
+  const cs = cellsNow(); if (cs.length < 2){ Moa.toast('2칸 이상이어야 나눌 수 있습니다'); return; }
+  pushHist();
+  const nq = cs.map(c => ({pts:C.cellQuad(q.pts, c), rot:q.rot, name:null}));
+  p.quads.splice(sel, 1, ...nq);
+  if (p.gridHint) p.gridHint = null;
+  changed(); renderTip();
+  Moa.toast(`그림 ${cs.length}장으로 나눴습니다 (되돌리기 Ctrl+Z)`, 2600);
+}
 $('eWhole').onclick = () => { const p = P(); if (!p) return; pushHist(); p.quads = [{pts:[[0, 0], [1, 0], [1, 1], [0, 1]], rot:0, name:null}]; sel = 0; changed(); };
 $('eDel').onclick = () => delQuad(sel);
 $('eUndo').onclick = undo;
@@ -1373,7 +1531,7 @@ function help(){
   Moa.modal({title:'HANAI Crop 도움말', width:640, body:el('div', {class:'c-help', html:`
 <p>책상 위에 놓고 찍은 학생 작품 사진에서 <b>종이를 찾아 반듯하게 펴고</b>, 정한 비율로 잘라 파일로 저장합니다. 사진은 이 기기 안에서만 처리합니다.</p>
 <h4>1. 사진 넣기</h4><ul><li>「사진 열기」(여러 장 한 번에), 창에 끌어다 놓기, 「카메라」(폰에서는 카메라가 바로 열림)</li><li>사진을 넣으면 종이 테두리를 자동으로 찾아 번호를 붙입니다. 한 사진에 여러 장이면 위→아래, 왼쪽→오른쪽 순서입니다.</li><li>게시판이 구멍 뚫린 판(타공판)이면 구멍 줄을 보고 작품 사이를 나눕니다. 코팅 비닐 때문에 가장자리에 구멍이 조금 보이면 「가장자리 더 자르기」를 올리세요.</li></ul>
-<h4>2. 고치기</h4><ul><li>모서리 점을 끌어 종이 모서리에 맞추세요(끄는 동안 돋보기가 나옵니다). <b>변</b>(가운데 막대나 선 위)을 끌면 그 변이 통째로 움직입니다. 칸 안쪽을 끌면 칸이 움직입니다.</li><li><b>확대</b>: 마우스 휠 · 「＋ 확대」 · 두 손가락(폰). 그림의 <b>번호를 두 번 누르면 그 그림만 크게</b>(바깥도 조금 함께) 보입니다. 크게 볼 때 빈 곳을 끌면(또는 스페이스·오른쪽 단추를 누른 채 끌면) 화면이 움직이고, 빈 곳을 두 번 누르거나 「전체 보기」(0 키)로 돌아갑니다.</li><li>사진의 빈 곳을 끌면 새 그림 칸이 생깁니다. 고른 칸은 Delete로 지웁니다.</li><li>「다시 찾기」 자동으로 다시 찾기 · 「사진 전체」 사진 전체를 한 장으로 · 「되돌리기」(Ctrl+Z)</li><li>오른쪽 목록에서 ⟲ ⟳ 90° 돌리기, ↑ ↓ 순서 바꾸기, 이름 바꾸기</li></ul>
+<h4>2. 고치기</h4><ul><li>모서리 점을 끌어 종이 모서리에 맞추세요(끄는 동안 돋보기가 나옵니다). <b>변</b>(가운데 막대나 선 위)을 끌면 그 변이 통째로 움직입니다. 칸 안쪽을 끌면 칸이 움직입니다.</li><li><b>확대</b>: 마우스 휠 · 「＋ 확대」 · 두 손가락(폰). 그림의 <b>번호를 두 번 누르면 그 그림만 크게</b>(바깥도 조금 함께) 보입니다. 크게 볼 때 빈 곳을 끌면(또는 스페이스·오른쪽 단추를 누른 채 끌면) 화면이 움직이고, 빈 곳을 두 번 누르거나 「전체 보기」(0 키)로 돌아갑니다.</li><li>사진의 빈 곳을 끌면 새 그림 칸이 생깁니다. 고른 칸은 Delete로 지웁니다.</li><li>「다시 찾기」 자동으로 다시 찾기 · 「사진 전체」 사진 전체를 한 장으로 · 「되돌리기」(Ctrl+Z)</li><li>오른쪽 목록에서 ⟲ ⟳ 90° 돌리기, ↑ ↓ 순서 바꾸기, 이름 바꾸기</li><li><b>칸 나누기</b>: 한 장 안에 표처럼 칸이 그려진 그림(예: 이모티콘 9칸)은 「⊞ 칸 나누기」로 칸마다 따로 저장합니다. 선을 따라 자동으로 찾거나, 세로×가로로 똑같이 나눌 수 있습니다. 사진을 열 때 칸이 보이면 위쪽에 알림이 뜹니다.</li></ul>
 <h4>3. 자르기 설정</h4><ul><li><b>자를 비율</b>: 원본 · 1:1 · A4 가로 · A4 세로</li><li><b>남는 여백</b>: 비율이 안 맞을 때 투명 · 흰색 여백을 넣거나, 긴 쪽 양 끝을 잘라냅니다.</li><li><b>종이를 하얗게</b>: 누런 종이와 그림자를 밝게 보정 · <b>가장자리 더 자르기</b>: 종이 테두리·책상이 남지 않게(0~5%)</li><li><b>계속 적용</b>(켜 둠): 고른 설정을 다음 사진에도 그대로 씁니다. 끄면 그때 바꾼 설정은 지금 사진에만 적용됩니다.</li></ul>
 <h4>4. 저장</h4><ul><li>형식 JPG·PNG, JPG 품질. 투명 여백이 생기는 그림은 자동으로 PNG가 됩니다.</li><li><b>모두 같은 크기로</b>: 긴 변을 같은 픽셀로 맞춥니다(A4 비율 + 3508px = A4 300dpi 2480×3508).</li><li>파일 이름은 「원본이름-번호」. 「이름 목록」에 학생 이름을 붙여 넣으면 차례대로 이름이 붙습니다.</li><li>「모두 저장 (ZIP)」 · 「이 사진만 저장」 · 「폴더에 저장」(PC Chrome·Edge, 고른 폴더에 바로) · 그림마다 「저장」</li><li>문집 PDF는 저장한 그림을 <b>HANAI PDF</b>의 「이미지→PDF」로 묶으세요.</li></ul>
 <h4>찍는 요령</h4><ul><li>작품을 책상에 놓고 위에서 찍으세요. 비스듬해도 펴지지만 똑바로 찍을수록 선명합니다.</li><li>책상 색이 종이와 다를수록 잘 찾습니다. 흰 책상이면 색지를 깔아 주세요.</li><li>그림자가 지지 않게 밝은 곳에서, 종이가 화면을 넉넉히 채우게 찍으세요.</li></ul>
@@ -1399,7 +1557,7 @@ document.addEventListener('paste', e => { const fs = [...(e.clipboardData?.files
 window.addEventListener('beforeunload', e => { if (dirty && photos.length){ e.preventDefault(); e.returnValue = ''; } });
 
 renderPhotos(); renderOpts(); renderPieces();
-window.HanaiCrop = {photos, S, get zoom(){ return zoom; }, get view(){ return view; }, zoomToQuad, zoomFit, addFiles, select, buildAll, buildOne, setCut, get cur(){ return cur; }, get sel(){ return sel; }, render:() => { renderPhotos(); renderOpts(); draw(); renderPieces(); }};
+window.HanaiCrop = {photos, S, gridDialog, get zoom(){ return zoom; }, get view(){ return view; }, zoomToQuad, zoomFit, addFiles, select, buildAll, buildOne, setCut, get cur(){ return cur; }, get sel(){ return sel; }, render:() => { renderPhotos(); renderOpts(); draw(); renderPieces(); }};
 })();
 </script>
 <script>/* 웹판: 처음 화면 · 기본판 ↔ Plus판 전환 */
