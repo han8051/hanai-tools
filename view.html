@@ -26,6 +26,11 @@
 .thumb .im img{max-width:100%;max-height:100%;object-fit:contain}
 .thumb .nm{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .thumb .sz{font-size:10.5px;color:var(--dim);text-align:center}
+.thumb.nav .im{position:relative;font-size:46px;line-height:1}
+.thumb.nav .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
+.thumb.nav .badge{position:absolute;right:5px;bottom:5px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;line-height:1.5}
+.thumb.nav .lock{position:absolute;left:5px;top:5px;font-size:15px}
+.thumb.up .im{font-size:34px;color:var(--dim)}
 .info{border-left:1px solid var(--line);overflow:auto;padding:10px;background:var(--panel)}
 .info img{width:100%;max-height:200px;object-fit:contain;background:var(--bg2);border-radius:8px}
 .kv{display:grid;grid-template-columns:76px 1fr;gap:4px 8px;font-size:12px;margin-top:8px}
@@ -107,10 +112,16 @@ Moa.applyTheme('see');
 const S = Object.assign({sort:'name', sortD:1, th:150, slideSec:3, slideFx:'fade', slideLoop:true, viewerBg:'dark', fitMode:'fit', quality:0.92}, Moa.store.get('moasee.settings', {}));
 const saveS = () => Moa.store.set('moasee.settings', S);
 const IMG_RE = /\.(jpe?g|png|gif|webp|bmp|avif|svg|ico|jfif|apng)$/i;
+const ARC_RE = window.Moa7z ? /\.(zip|cbz|7z|cb7)$/i : /\.(zip|cbz)$/i;   // 풀지 않고 폴더처럼 열어 보는 압축 파일
+const ARC_ACCEPT = window.Moa7z ? '.zip,.cbz,.7z,.cb7' : '.zip,.cbz';
+const MIME = {jpg:'image/jpeg',jpeg:'image/jpeg',jfif:'image/jpeg',png:'image/png',apng:'image/apng',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',avif:'image/avif',svg:'image/svg+xml',ico:'image/x-icon'};
+const mimeOf = n => MIME[(n.split('.').pop() || '').toLowerCase()] || '';
 
 /* 상태 */
 let all = [];          // {id, name, path, dir, file, handle, dirHandle, size, mtime, w, h, thumb, url, exif}
-let dirs = new Map();  // path -> {name, handle}
+let dirs = new Map();  // path -> {name, handle, arc}
+let arcs = [];         // 압축 파일 {id, name, path, dir, file, zsrc, size, mtime, A(열린 압축), opened}
+let navSel = null;     // 그리드에서 고른 폴더·압축 파일 ('dir:경로' | 'arc:id' | 'up')
 let curDir = null;     // null = 전체
 let shown = [];
 let selected = new Set(), lastSel = null, focusId = null;
@@ -152,15 +163,16 @@ async function openFolder(){
   }
   const fs = await Moa.pickFiles({directory:true}); if (fs.length){ rootHandle = null; addFiles(fs, true); }
 }
-async function openFiles(){ const fs = await Moa.pickFiles({accept:'image/*'}); if (fs.length) addFiles(fs, false); }
+async function openFiles(){ const fs = await Moa.pickFiles({accept:'image/*,' + ARC_ACCEPT}); if (fs.length) addFiles(fs, false); }
 async function loadFromHandle(root){
-  all = []; dirs = new Map(); selected.clear(); setStatus('폴더를 읽는 중…');
+  all = []; arcs = []; dirs = new Map(); selected.clear(); navSel = null; focusId = null; setStatus('폴더를 읽는 중…');
   $('#rootName').textContent = root.name;
   const walk = async (h, path, depth) => {
     dirs.set(path, {name: h.name, handle: h});
     const subs = [];
     for await (const [name, e] of h.entries()){
       if (e.kind === 'file' && IMG_RE.test(name)){ const f = await e.getFile(); all.push(mkItem(f, path, e, h)); }
+      else if (e.kind === 'file' && ARC_RE.test(name)){ const f = await e.getFile(); arcs.push(mkArc(f, path)); }
       else if (e.kind === 'directory' && depth < 6 && !name.startsWith('.')) subs.push([e, path + name + '/']);
     }
     for (const [e, p] of subs) await walk(e, p, depth + 1);
@@ -171,22 +183,148 @@ async function loadFromHandle(root){
 }
 function mkItem(f, dir, handle, dirHandle){ return {id: ++uid, name: f.name, path: dir + f.name, dir, file: f, handle, dirHandle, size: f.size, mtime: f.lastModified, w:0, h:0}; }
 function addFiles(files, asFolder){
-  const imgs = files.filter(f => IMG_RE.test(f.name) || (f.type || '').startsWith('image/'));
-  if (!imgs.length) return toast('그림 파일이 없습니다');
-  if (asFolder){ all = []; dirs = new Map(); selected.clear(); }
-  for (const f of imgs){
+  const imgs = files.filter(f => !ARC_RE.test(f.name) && (IMG_RE.test(f.name) || (f.type || '').startsWith('image/')));
+  const arcF = files.filter(f => ARC_RE.test(f.name));
+  if (!imgs.length && !arcF.length) return toast('그림 파일이나 압축 파일(ZIP)이 없습니다');
+  if (asFolder){ all = []; arcs = []; dirs = new Map(); selected.clear(); navSel = null; focusId = null; }
+  const place = f => {
     const rel = (f.relPath || f.webkitRelativePath || f.name).replace(/\\/g, '/');
     const dir = rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/') + 1) : '열린 파일/';
     let p = ''; dir.split('/').filter(Boolean).forEach(part => { p += part + '/'; if (!dirs.has(p)) dirs.set(p, {name: part}); });
-    if (!all.some(x => x.path === dir + f.name && x.size === f.size)) all.push(mkItem(f, dir, null, null));
-  }
-  const firstDir = all[all.length - 1].dir;
+    return dir;
+  };
+  for (const f of imgs){ const dir = place(f); if (!all.some(x => x.path === dir + f.name && x.size === f.size)) all.push(mkItem(f, dir, null, null)); }
+  const newArcs = [];
+  for (const f of arcF){ const dir = place(f); let a = arcs.find(x => x.path === dir + f.name && x.size === f.size); if (!a){ a = mkArc(f, dir); arcs.push(a); } newArcs.push(a); }
   if (asFolder) $('#rootName').textContent = [...dirs.keys()][0]?.replace(/\/$/, '') || '';
-  curDir = asFolder ? [...dirs.keys()][0] : firstDir;
+  curDir = asFolder ? [...dirs.keys()][0] : (imgs.length ? all[all.length - 1].dir : newArcs[0].dir);
   afterLoad();
-  if (!asFolder && imgs.length === 1){ const it = all.find(x => x.file === imgs[0]); if (it) openViewer(it); }
+  if (!asFolder && imgs.length === 1 && !arcF.length){ const it = all.find(x => x.file === imgs[0]); if (it) openViewer(it); }
+  else if (!asFolder && !imgs.length && newArcs.length === 1) enterArchive(newArcs[0]);
 }
-function afterLoad(){ renderTree(); renderGrid(); setStatus(`사진 ${all.length}장`); }
+function mkArc(f, dir){ return {id: ++uid, name: f.name, path: dir + f.name, dir, file: f, size: f.size, mtime: f.lastModified}; }
+
+/* ================= 압축 파일을 폴더처럼 보기 (풀지 않음) ================= */
+// 압축 안 사진·압축 파일은 file 대신 zsrc:{A, e}를 갖고, 필요할 때만 꺼냄
+const zcache = [];
+async function F(it){
+  if (it.file) return it.file;
+  if (!it.zsrc) throw new Error('파일을 찾을 수 없습니다');
+  if (!it.loading) it.loading = (async () => {
+    const data = await arcData(it.zsrc.A, it.zsrc.e);
+    it.file = new File([data], it.name, {type: mimeOf(it.name), lastModified: it.mtime});
+    if (IMG_RE.test(it.name)){ zcache.push(it); while (zcache.length > 24){ const o = zcache.shift(); if (!(V && V.list[V.i] === o)) o.file = null; } }
+    return it.file;
+  })().finally(() => { it.loading = null; });
+  return it.loading;
+}
+let pwLock = Promise.resolve();
+function getPw(A, failed){
+  const run = pwLock.then(async () => {
+    if (A.pw != null && A.pw !== failed) return A.pw;
+    if (A.pwCancel) return null;
+    const p = await Moa.prompt((failed != null ? '암호가 틀렸습니다. 다시 입력하세요' : '암호가 걸린 압축 파일입니다. 암호를 입력하세요') + ' - ' + (A.label || ''), '', {type:'password'});
+    if (p == null){ A.pwCancel = true; return null; }
+    A.pw = p; return p;
+  });
+  pwLock = run.catch(() => {}); return run;
+}
+async function arcData(A, e){
+  let pw = A.pw, failed;
+  for (;;){
+    if (e.encrypted && pw == null){ pw = await getPw(A, failed); if (pw == null) throw new Error('암호를 입력하지 않았습니다'); }
+    try { return await MoaZip.extract(A, e, e.encrypted ? pw : null); }
+    catch(err){ if (err instanceof MoaZip.PasswordError){ failed = pw; pw = null; continue; } throw err; }
+  }
+}
+async function openArc(a){
+  const A = a.A || (a.A = Object.assign(await MoaZip.open(await F(a), S.nameEnc || 'auto'), {label: a.name}));
+  if (A.headerEncrypted && window.Moa7z){   // 파일 이름까지 암호로 숨긴 7Z
+    let failed;
+    for (;;){ const pw = await getPw(A, failed); if (pw == null) throw new Error('암호를 입력하지 않았습니다');
+      try { await Moa7z.unlockHeader(A, pw); break; } catch(err){ if (!(err instanceof MoaZip.PasswordError)) throw err; failed = pw; } }
+  }
+  return A;
+}
+async function enterArchive(a){
+  const base = a.path + '/';
+  if (!a.opened){
+    setStatus('압축 파일을 여는 중: ' + a.name + ' …');
+    let A; try { if (a.A) a.A.pwCancel = false; A = await openArc(a); } catch(err){ setStatus(''); if (a.A) a.A.pwCancel = false; if (!/암호를 입력하지/.test(err.message)) Moa.alert(err.message || String(err), '압축 파일을 열 수 없습니다'); return; }
+    A.pwCancel = false;
+    dirs.set(base, {name: a.name, arc: a});
+    let nImg = 0;
+    for (const e of A.entries){
+      if (e.isDir) continue;
+      const p = e.name.replace(/\\/g, '/').replace(/^\.?\/+/, ''); if (!p || p.startsWith('__MACOSX/')) continue;
+      const isImg = IMG_RE.test(p), isArc = ARC_RE.test(p); if (!isImg && !isArc) continue;
+      const k = p.lastIndexOf('/'), sub = k >= 0 ? p.slice(0, k + 1) : '', nm = p.slice(k + 1); if (nm.startsWith('._')) continue;
+      const dir = base + sub;
+      let q = base; sub.split('/').filter(Boolean).forEach(part => { q += part + '/'; if (!dirs.has(q)) dirs.set(q, {name: part, inArc: a}); });
+      const it = {id: ++uid, name: nm, path: dir + nm, dir, file: null, zsrc: {A, e}, size: e.usize || 0, mtime: e.mtime ? +e.mtime : a.mtime, w: 0, h: 0};
+      if (isImg){ all.push(it); nImg++; } else arcs.push(it);
+    }
+    a.opened = true; a.nImg = nImg;
+  } else if (a.A) a.A.pwCancel = false;
+  // 압축 안 맨 위에 폴더 하나만 있으면 그 안으로 바로 들어감
+  let target = base;
+  for (;;){ if (direct(target)) break; const kids = childDirs(target); if (kids.length === 1) target = kids[0]; else break; }
+  curDir = target; selected.clear(); focusId = null; navSel = null;
+  renderTree(); renderGrid(); renderInfo();
+  const n = all.filter(x => x.dir.startsWith(base)).length, m = arcs.filter(x => x.dir.startsWith(base)).length;
+  setStatus(`${a.name} · 풀지 않고 보는 중 · 사진 ${n}장` + (m ? ` · 압축 파일 ${m}개` : '') + ' · Backspace: 위로');
+  if (!n && !m) toast('이 압축 파일 안에는 사진이 없습니다');
+  $('#grid').scrollTop = 0;
+}
+const cntIn = p => all.filter(x => x.dir.startsWith(p)).length + arcs.filter(x => x.dir.startsWith(p)).length;
+const direct = p => all.some(x => x.dir === p) || arcs.some(x => x.dir === p);
+const childDirs = p => [...dirs.keys()].filter(k => k !== p && k.startsWith(p) && !k.slice(p.length, -1).includes('/') && cntIn(k) > 0);
+function parentDir(p){ const t = p.replace(/\/$/, ''); const k = t.lastIndexOf('/'); return k < 0 ? null : t.slice(0, k + 1); }
+function upTarget(){
+  if (curDir === null) return null;
+  let p = parentDir(curDir);
+  while (p && (!dirs.has(p) || (!direct(p) && childDirs(p).length === 1 && (dirs.get(p).arc || dirs.get(p).inArc)))) p = parentDir(p);
+  return p && dirs.has(p) ? p : null;
+}
+function goUp(){
+  const p = upTarget(); if (!p) return;
+  const from = curDir; curDir = p; selected.clear(); focusId = null;
+  const a = arcs.find(x => x.dir === p && from.startsWith(x.path + '/'));
+  const d = !a && childDirs(p).find(k => from.startsWith(k));
+  navSel = a ? 'arc:' + a.id : d ? 'dir:' + d : null;
+  renderTree(); renderGrid(); renderInfo();
+  if (navSel) $('#grid').querySelector('.thumb.nav.sel')?.scrollIntoView({block:'nearest'});
+  setStatus(`사진 ${all.length}장` + (arcs.length ? ` · 압축 파일 ${arcs.length}개` : ''));
+}
+function goDir(p){ curDir = p; selected.clear(); focusId = null; navSel = null; renderTree(); renderGrid(); renderInfo(); $('#grid').scrollTop = 0; }
+function openNav(key){
+  if (key === 'up') return goUp();
+  if (key.startsWith('dir:')) return goDir(key.slice(4));
+  const a = arcs.find(x => x.id === +key.slice(4)); if (a) enterArchive(a);
+}
+let coverChain = Promise.resolve();
+function queueCover(a){
+  if (a.coverTried || !a.file) return; a.coverTried = true;
+  coverChain = coverChain.then(() => makeCover(a)).catch(() => {}).then(() => {
+    const d = $('#grid').querySelector(`.thumb.nav[data-key="arc:${a.id}"]`); if (d) d.querySelector('.im').innerHTML = arcIm(a);
+  });
+}
+async function makeCover(a){
+  const A = a.A || (a.A = Object.assign(await MoaZip.open(a.file, S.nameEnc || 'auto'), {label: a.name}));
+  if (A.headerEncrypted){ a.locked = true; return; }
+  const imgs = A.entries.filter(e => !e.isDir && IMG_RE.test(e.name) && !/(^|\/)(__MACOSX\/|\._)/.test(e.name)).sort((x, y) => x.name.localeCompare(y.name, 'ko', {numeric:true}));
+  a.nImg = imgs.length; const e = imgs[0];
+  if (!e) return; if (e.encrypted){ a.locked = true; return; }
+  if (A.type === '7z' && A.solid && a.size > 64 * 1024 * 1024) return;   // 큰 솔리드 7Z는 표지 생략 (열 때만 풂)
+  const url = URL.createObjectURL(new Blob([await MoaZip.extract(A, e, null)], {type: mimeOf(e.name)}));
+  try {
+    const img = await Moa.loadImage(url); const w = img.naturalWidth, h = img.naturalHeight, sc = Math.min(1, 320 / Math.max(w, h));
+    const c = MoaImg.resizeCanvas(MoaImg.canvasFrom(img), Math.max(1, w * sc), Math.max(1, h * sc));
+    a.thumb = URL.createObjectURL(await Moa.canvasToBlob(c, 'image/jpeg', .85));
+  } finally { URL.revokeObjectURL(url); }
+}
+const arcIm = a => (a.thumb ? `<img src="${a.thumb}" alt="">` : '🗜') + (a.locked ? '<span class="lock" title="암호가 걸려 있습니다">🔒</span>' : '') + `<span class="badge">${esc((a.name.split('.').pop() || '').toUpperCase())}</span>`;
+function afterLoad(){ renderTree(); renderGrid(); renderInfo(); setStatus(`사진 ${all.length}장` + (arcs.length ? ` · 압축 파일 ${arcs.length}개 (더블클릭하면 풀지 않고 봅니다)` : '')); }
 async function pasteClipboard(){
   try {
     const items = await navigator.clipboard.read();
@@ -199,16 +337,16 @@ document.addEventListener('paste', e => {
   const f = [...(e.clipboardData?.files || [])].filter(x => x.type.startsWith('image/'));
   if (f.length){ e.preventDefault(); addFiles(f.map(x => new File([x], x.name === 'image.png' ? '붙여넣은 그림.png' : x.name, {type:x.type})), false); }
 });
-Moa.enableDrop(fs => addFiles(fs, fs.some(f => (f.relPath||'').includes('/'))), '사진 파일이나 폴더를 놓으세요');
+Moa.enableDrop(fs => addFiles(fs, fs.some(f => (f.relPath||'').includes('/'))), '사진 파일·압축 파일(ZIP)이나 폴더를 놓으세요');
 
 /* ================= 트리 / 그리드 ================= */
 function renderTree(){
   const t = $('#tree'); t.innerHTML = '';
-  const cnt = p => all.filter(x => x.dir.startsWith(p)).length;
-  t.append(el('div',{class:'node' + (curDir === null ? ' cur' : ''), onclick:()=>{ curDir = null; renderTree(); renderGrid(); }}, '🗂 모든 사진', el('span',{class:'cnt'}, all.length)));
+  const cnt = cntIn;
+  t.append(el('div',{class:'node' + (curDir === null ? ' cur' : ''), onclick:()=>goDir(null)}, '🗂 모든 사진', el('span',{class:'cnt'}, all.length)));
   [...dirs.keys()].sort((a,b) => a.localeCompare(b, 'ko', {numeric:true})).forEach(p => {
     const depth = p.split('/').length - 2; const n = cnt(p); if (!n) return;
-    t.append(el('div',{class:'node' + (curDir === p ? ' cur' : ''), style:{paddingLeft:(10 + depth*14) + 'px'}, title:p, onclick:()=>{ curDir = p; renderTree(); renderGrid(); }}, '📁 ' + dirs.get(p).name, el('span',{class:'cnt'}, n)));
+    t.append(el('div',{class:'node' + (curDir === p ? ' cur' : ''), style:{paddingLeft:(10 + depth*14) + 'px'}, title:p, onclick:()=>goDir(p)}, (dirs.get(p).arc ? '🗜 ' : '📁 ') + dirs.get(p).name, el('span',{class:'cnt'}, n)));
   });
 }
 let filterText = '';
@@ -219,17 +357,33 @@ function computeShown(){
   const v = x => k === 'name' ? x.name : k === 'date' ? x.mtime : k === 'size' ? x.size : k === 'type' ? x.name.split('.').pop().toLowerCase() + x.name : k === 'dim' ? x.w * x.h : x.name;
   list.sort((a, b) => { const p = v(a), q = v(b); return (typeof p === 'number' ? p - q : String(p).localeCompare(String(q), 'ko', {numeric:true})) * d; });
   shown = list;
+  // 폴더·압축 파일 칸 (알씨처럼 목록 앞에)
+  navs = [];
+  if (curDir !== null){
+    const ft = filterText.toLowerCase(), ok = n => !ft || n.toLowerCase().includes(ft), byName = (a, b) => a.name.localeCompare(b.name, 'ko', {numeric:true});
+    if (upTarget()) navs.push({key:'up', name:'상위 폴더'});
+    childDirs(curDir).map(p => ({key:'dir:' + p, p, name: dirs.get(p).name, arc: dirs.get(p).arc})).filter(x => !x.arc && ok(x.name)).sort(byName).forEach(x => navs.push(x));
+    arcs.filter(a => a.dir === curDir && ok(a.name)).sort(byName).forEach(a => navs.push({key:'arc:' + a.id, a, name: a.name}));
+  }
 }
+let navs = [];
 const SORTS = {name:'이름', date:'날짜', size:'파일 크기', type:'종류', dim:'해상도'};
 function renderGrid(){
   computeShown();
   $('#bSort').textContent = `정렬: ${SORTS[S.sort]} ${S.sortD > 0 ? '↑' : '↓'} ▾`;
   const g = $('#grid'); g.innerHTML = ''; g.style.setProperty('--th', S.th + 'px'); $('#thSize').value = S.th;
-  if (!all.length){
-    g.append(el('div',{class:'empty-state', style:{gridColumn:'1/-1'}, html:`<svg viewBox="0 0 24 24">${Moa.icons.image}</svg><div>사진 폴더나 파일을 이 창에 끌어다 놓거나<br><b>폴더 열기</b>를 누르세요.<br><span style="font-size:11px">JPG · PNG · GIF · WEBP · BMP · AVIF · SVG 지원 · 폴더를 열면 편집 후 바로 저장할 수 있습니다</span></div>`},
+  if (!all.length && !arcs.length){
+    g.append(el('div',{class:'empty-state', style:{gridColumn:'1/-1'}, html:`<svg viewBox="0 0 24 24">${Moa.icons.image}</svg><div>사진 폴더나 파일을 이 창에 끌어다 놓거나<br><b>폴더 열기</b>를 누르세요.<br><span style="font-size:11px">JPG · PNG · GIF · WEBP · BMP · AVIF · SVG 지원 · ZIP 압축 파일은 풀지 않고 바로 봅니다 · 폴더를 열면 편집 후 바로 저장할 수 있습니다</span></div>`},
       el('div',{class:'row'}, el('button',{class:'btn primary', onclick:openFolder}, '폴더 열기'), el('button',{class:'btn', onclick:openFiles}, '파일 열기'))));
   }
   const frag = document.createDocumentFragment();
+  for (const n of navs){
+    const d = el('div',{class:'thumb nav' + (n.key === 'up' ? ' up' : '') + (navSel === n.key ? ' sel' : ''), title: n.key === 'up' ? '상위 폴더로 (Backspace)' : n.a ? n.a.path + '\n더블클릭: 풀지 않고 보기' : n.p});
+    d.dataset.key = n.key;
+    const sub = n.key === 'up' ? '' : n.a ? (n.a.nImg != null ? `사진 ${n.a.nImg}장 · ` : '') + Moa.fmtBytes(n.a.size) : `${cntIn(n.p)}개`;
+    d.innerHTML = `<div class="im">${n.key === 'up' ? '⬆' : n.a ? arcIm(n.a) : '📁'}</div><div class="nm">${esc(n.key === 'up' ? '..' : n.name)}</div><div class="sz">${n.key === 'up' ? '상위 폴더' : esc(sub)}</div>`;
+    frag.append(d);
+  }
   for (const it of shown){
     const d = el('div',{class:'thumb' + (selected.has(it.id) ? ' sel' : ''), title:it.path});
     d.dataset.id = it.id;
@@ -237,14 +391,16 @@ function renderGrid(){
     frag.append(d);
   }
   g.append(frag);
-  $('#stCount').textContent = `${shown.length}장` + (curDir ? ' · ' + curDir.replace(/\/$/, '') : '');
+  const na = navs.filter(x => x.a).length;
+  $('#stCount').textContent = `${shown.length}장` + (na ? ` · 압축 ${na}개` : '') + (curDir ? ' · ' + curDir.replace(/\/$/, '') : '');
   observeThumbs(); updateSel();
 }
 let io;
 function observeThumbs(){
   if (io) io.disconnect();
-  io = new IntersectionObserver(ents => ents.forEach(en => { if (en.isIntersecting){ const it = byId(+en.target.dataset.id); if (it && !it.thumb && !it.thumbing) queueThumb(it); io.unobserve(en.target); } }), {root:$('#grid'), rootMargin:'300px'});
+  io = new IntersectionObserver(ents => ents.forEach(en => { if (en.isIntersecting && en.target.dataset.id){ const it = byId(+en.target.dataset.id); if (it && !it.thumb && !it.thumbing) queueThumb(it); io.unobserve(en.target); } }), {root:$('#grid'), rootMargin:'300px'});
   $('#grid').querySelectorAll('.thumb').forEach(t => io.observe(t));
+  for (const n of navs) if (n.a && !n.a.coverTried && n.a.file) queueCover(n.a);
 }
 const byId = id => all.find(x => x.id === id);
 const tq = []; let tActive = 0;
@@ -257,11 +413,12 @@ function pumpThumb(){
   }
 }
 async function makeThumb(it){
-  const img = await Moa.loadImage(URL.createObjectURL(it.file));
+  const img = await Moa.loadImage(URL.createObjectURL(await F(it)));
   it.w = img.naturalWidth; it.h = img.naturalHeight;
   const s = Math.min(1, 320 / Math.max(it.w, it.h));
   const c = MoaImg.resizeCanvas(MoaImg.canvasFrom(img), Math.max(1, it.w * s), Math.max(1, it.h * s));
   URL.revokeObjectURL(img.src);
+  if (it.zsrc && !(V && V.list[V.i] === it)){ it.file = null; const k = zcache.indexOf(it); if (k >= 0) zcache.splice(k, 1); }   // 압축 안 사진은 썸네일만 남기고 메모리 비움
   it.thumbCanvas = c;
   it.thumb = URL.createObjectURL(await Moa.canvasToBlob(c, 'image/jpeg', .85));
 }
@@ -269,27 +426,37 @@ $('#thSize').oninput = e => { S.th = +e.target.value; $('#grid').style.setProper
 $('#search').oninput = e => { filterText = e.target.value.trim(); renderGrid(); };
 $('#bSort').onclick = e => Moa.menu(e.clientX, e.clientY + 10, Object.entries(SORTS).map(([k, v]) => ({label:(S.sort === k ? '● ' : '') + v, onClick:()=>{ S.sortD = S.sort === k ? -S.sortD : 1; S.sort = k; saveS(); renderGrid(); }})).concat(['-', {label:'오름/내림 바꾸기', onClick:()=>{ S.sortD = -S.sortD; saveS(); renderGrid(); }}]));
 $('#grid').addEventListener('click', e => {
-  const d = e.target.closest('.thumb'); if (!d){ selected.clear(); updateSel(); return; }
+  const d = e.target.closest('.thumb'); if (!d){ selected.clear(); navSel = null; updateSel(); return; }
+  if (d.dataset.key){ navSel = d.dataset.key; selected.clear(); focusId = null; updateSel(); renderInfo(); return; }
+  navSel = null;
   const id = +d.dataset.id, ids = shown.map(x => x.id);
   if (e.shiftKey && lastSel){ const a = ids.indexOf(lastSel), b = ids.indexOf(id); if (!e.ctrlKey) selected.clear(); for (let i = Math.min(a,b); i <= Math.max(a,b); i++) selected.add(ids[i]); }
   else if (e.ctrlKey || e.metaKey){ selected.has(id) ? selected.delete(id) : selected.add(id); lastSel = id; }
   else { selected.clear(); selected.add(id); lastSel = id; }
   focusId = id; updateSel(); renderInfo();
 });
-$('#grid').addEventListener('dblclick', e => { const d = e.target.closest('.thumb'); if (d) openViewer(byId(+d.dataset.id)); });
+$('#grid').addEventListener('dblclick', e => { const d = e.target.closest('.thumb'); if (!d) return; if (d.dataset.key) openNav(d.dataset.key); else openViewer(byId(+d.dataset.id)); });
 $('#grid').addEventListener('contextmenu', e => {
   const d = e.target.closest('.thumb'); if (!d) return; e.preventDefault();
+  if (d.dataset.key){
+    const key = d.dataset.key; navSel = key; selected.clear(); focusId = null; updateSel(); renderInfo();
+    const a = key.startsWith('arc:') && arcs.find(x => x.id === +key.slice(4));
+    Moa.menu(e.clientX, e.clientY, [{label: key === 'up' ? '상위 폴더로' : a ? '풀지 않고 보기' : '열기', hint: key === 'up' ? 'Backspace' : 'Enter', onClick:()=>openNav(key)}]
+      .concat(a ? ['-', {label:'슬라이드 쇼', onClick:async()=>{ await enterArchive(a); if (shown.length) openViewer(shown[0], true); }}, {label:'압축 파일 저장…', onClick:async()=>Moa.saveAs(await F(a), a.name)}] : []));
+    return;
+  }
+  navSel = null;
   const id = +d.dataset.id; if (!selected.has(id)){ selected.clear(); selected.add(id); lastSel = id; focusId = id; updateSel(); renderInfo(); }
   Moa.menu(e.clientX, e.clientY, [
     {label:'크게 보기', hint:'Enter', onClick:()=>openViewer(byId(id))}, {label:'편집', hint:'E', onClick:()=>openEditor(byId(id))},
     {label:'슬라이드 쇼', hint:'F5', onClick:()=>openViewer(byId(id), true)},
     '-', {label:'왼쪽으로 회전', onClick:()=>quickRotate(-90)}, {label:'오른쪽으로 회전', onClick:()=>quickRotate(90)},
     '-', {label:'일괄 변환…', onClick:batchDialog}, {label:'사진 합치기…', onClick:combineDialog}, {label:'GIF 만들기…', onClick:gifDialog},
-    '-', {label:'클립보드로 복사', hint:'Ctrl+C', onClick:copySel}, {label:'다른 이름으로 저장…', onClick:()=>Moa.saveAs(byId(id).file, byId(id).name)},
+    '-', {label:'클립보드로 복사', hint:'Ctrl+C', onClick:copySel}, {label:'다른 이름으로 저장…', onClick:async()=>Moa.saveAs(await F(byId(id)), byId(id).name)},
     {label:'이름 바꾸기', hint:'F2', onClick:renameSel}, {label:'삭제', hint:'Del', onClick:deleteSel}, '-', {label:'속성', onClick:()=>propsDialog(byId(id))}]);
 });
 function updateSel(){
-  $('#grid').querySelectorAll('.thumb').forEach(t => t.classList.toggle('sel', selected.has(+t.dataset.id)));
+  $('#grid').querySelectorAll('.thumb').forEach(t => t.classList.toggle('sel', t.dataset.key ? navSel === t.dataset.key : selected.has(+t.dataset.id)));
   const sel = all.filter(x => selected.has(x.id));
   $('#stSel').textContent = sel.length ? `선택 ${sel.length}장 (${Moa.fmtBytes(sel.reduce((a,x) => a + x.size, 0))})` : '';
 }
@@ -299,9 +466,16 @@ function setStatus(s){ $('#status').textContent = s; }
 /* 정보 패널 */
 async function renderInfo(){
   const box = $('#info'); const it = byId(focusId);
+  const na = !it && navSel && navSel.startsWith('arc:') && arcs.find(x => x.id === +navSel.slice(4));
+  if (na){
+    const rows = [['파일 이름', na.name], ['종류', (na.name.split('.').pop() || '').toUpperCase() + ' 압축 파일'], ['파일 크기', Moa.fmtBytes(na.size)], ['사진', na.nImg != null ? na.nImg + '장' : '-'], ['수정한 날짜', Moa.fmtDate(na.mtime)], ['위치', na.dir]];
+    box.innerHTML = ''; box.append(na.thumb ? el('img',{src:na.thumb}) : el('div'), el('dl',{class:'kv', html: rows.map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}), el('div',{class:'dim', style:{marginTop:'10px', fontSize:'12px'}}, '더블클릭하면 압축을 풀지 않고 안의 사진을 봅니다.'), el('button',{class:'btn primary', style:{marginTop:'8px'}, onclick:()=>enterArchive(na)}, '풀지 않고 보기'));
+    return;
+  }
   if (!it){ box.innerHTML = '<div class="dim">사진을 선택하면 정보가 표시됩니다.</div>'; return; }
-  if (it.exif === undefined){ it.exif = await MoaImg.readExif(it.file); }
-  const rows = [['파일 이름', it.name], ['크기', it.w ? `${it.w} × ${it.h} 픽셀` + (it.w ? ` (${(it.w*it.h/1e6).toFixed(1)}MP)` : '') : '-'], ['파일 크기', Moa.fmtBytes(it.size)], ['형식', (it.file.type || it.name.split('.').pop()).replace('image/','').toUpperCase()], ['수정한 날짜', Moa.fmtDate(it.mtime)], ['위치', it.dir]].concat(MoaImg.exifRows(it.exif));
+  if (it.exif === undefined){ try { it.exif = await MoaImg.readExif(await F(it)); } catch(e){ it.exif = null; } }
+  if (byId(focusId) !== it) return;
+  const rows = [['파일 이름', it.name], ['크기', it.w ? `${it.w} × ${it.h} 픽셀` + (it.w ? ` (${(it.w*it.h/1e6).toFixed(1)}MP)` : '') : '-'], ['파일 크기', Moa.fmtBytes(it.size)], ['형식', (mimeOf(it.name) || it.file?.type || it.name.split('.').pop()).replace('image/','').toUpperCase()], ['수정한 날짜', Moa.fmtDate(it.mtime)], ['위치', it.dir]].concat(MoaImg.exifRows(it.exif));
   box.innerHTML = '';
   box.append(it.thumb ? el('img',{src:it.thumb}) : el('div'), el('canvas',{id:'hist', width:256, height:80}), el('dl',{class:'kv', html: rows.map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}));
   if (it.exif?.gps) box.append(el('a',{href:`https://www.openstreetmap.org/?mlat=${it.exif.gps.lat}&mlon=${it.exif.gps.lon}#map=16/${it.exif.gps.lat}/${it.exif.gps.lon}`, target:'_blank', style:{display:'block', marginTop:'8px', color:'var(--accent)'}}, '🗺 지도에서 촬영 위치 보기'));
@@ -349,16 +523,20 @@ function openViewer(it, slideshow){
   list.forEach((x, k) => { const t = el('img',{src: x.thumb || '', title:x.name, loading:'lazy'}); t.onclick = () => { V.i = k; show(); }; film.append(t); if (!x.thumb && !x.thumbing) queueThumb(x); });
   function show(){
     const cur = V.list[V.i]; if (!cur) return;
-    if (V.url) URL.revokeObjectURL(V.url);
-    V.url = URL.createObjectURL(cur.file);
+    const tok = V.tok = (V.tok || 0) + 1;
     img.classList.add('fade'); img.style.opacity = 0;
-    const tmp = new Image(); tmp.onload = () => { img.src = V.url; cur.w = tmp.naturalWidth; cur.h = tmp.naturalHeight; V.rot = 0; V.flip = false; fit(); requestAnimationFrame(() => { img.style.opacity = 1; }); renderVInfo(); }; tmp.onerror = () => { ttl.textContent = cur.name + ' (열 수 없음)'; }; tmp.src = V.url;
+    F(cur).then(file => {
+    if (!V || V.tok !== tok) return;
+    if (V.url) URL.revokeObjectURL(V.url);
+    V.url = URL.createObjectURL(file);
+    const tmp = new Image(); tmp.onload = () => { if (!V || V.tok !== tok) return; img.src = V.url; cur.w = tmp.naturalWidth; cur.h = tmp.naturalHeight; V.rot = 0; V.flip = false; fit(); requestAnimationFrame(() => { img.style.opacity = 1; }); renderVInfo(); }; tmp.onerror = () => { ttl.textContent = cur.name + ' (열 수 없음)'; }; tmp.src = V.url;
+    }).catch(err => { if (V && V.tok === tok) ttl.textContent = cur.name + ' (열 수 없음: ' + (err.message || err) + ')'; });
     ttl.textContent = cur.name; idxTxt.textContent = `${V.i + 1} / ${V.list.length}`;
     film.querySelectorAll('img').forEach((t, k) => { t.classList.toggle('cur', k === V.i); if (V.list[k].thumb && !t.src.startsWith('blob')) t.src = V.list[k].thumb; });
     film.children[V.i]?.scrollIntoView({inline:'center', block:'nearest'});
     focusId = cur.id; selected.clear(); selected.add(cur.id);
     // 다음 사진 미리 읽기
-    const nx = V.list[(V.i + 1) % V.list.length]; if (nx && nx !== cur){ const pre = new Image(); const u = URL.createObjectURL(nx.file); pre.onload = () => URL.revokeObjectURL(u); pre.src = u; }
+    const nx = V.list[(V.i + 1) % V.list.length]; if (nx && nx !== cur) F(nx).then(f => { const pre = new Image(); const u = URL.createObjectURL(f); pre.onload = pre.onerror = () => URL.revokeObjectURL(u); pre.src = u; }).catch(() => {});
   }
   V.show = show;
   function dims(){ const c = V.list[V.i]; const r = V.rot % 180 !== 0; return {w: r ? c.h : c.w, h: r ? c.w : c.h}; }
@@ -380,7 +558,7 @@ function openViewer(it, slideshow){
     vinfo.classList.toggle('hidden', !V.showInfo); if (!V.showInfo) return;
     const c = V.list[V.i];
     const draw = x => { vinfo.innerHTML = `<b>${esc(c.name)}</b><dl style="margin-top:6px">` + [['크기', c.w + ' × ' + c.h], ['파일', Moa.fmtBytes(c.size)], ['날짜', Moa.fmtDate(c.mtime)]].concat(MoaImg.exifRows(x)).map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('') + '</dl>'; };
-    if (c.exif === undefined) MoaImg.readExif(c.file).then(x => { c.exif = x; draw(x); }); else draw(c.exif);
+    if (c.exif === undefined) F(c).then(f => MoaImg.readExif(f)).then(x => { c.exif = x; draw(x); }).catch(() => draw(null)); else draw(c.exif);
   }
   function toggleSlide(){
     if (V.slide){ clearInterval(V.slide); V.slide = null; root.classList.remove('slideshow'); ssBtn.classList.remove('on'); toast('슬라이드 쇼 정지'); return; }
@@ -409,7 +587,7 @@ let E = null;
 async function openEditor(it){
   it = it || byId(focusId) || selItems()[0];
   if (!it) return toast('편집할 사진을 선택하세요');
-  const img = await Moa.loadImage(URL.createObjectURL(it.file)).catch(() => null);
+  const img = await F(it).then(f => Moa.loadImage(URL.createObjectURL(f))).catch(() => null);
   if (!img) return Moa.alert('이 사진을 열 수 없습니다.');
   const base = MoaImg.canvasFrom(img); URL.revokeObjectURL(img.src);
   const root = el('div',{class:'editor'});
@@ -639,7 +817,7 @@ async function quickRotate(deg){
   const canWrite = sel.every(x => x.handle);
   if (!canWrite && !(await Moa.confirm(`선택한 ${sel.length}장을 회전한 사본을 다운로드할까요?\n('폴더 열기'로 연 사진은 원본에 바로 저장됩니다)`))) return;
   for (const it of sel){
-    const img = await Moa.loadImage(URL.createObjectURL(it.file)); const c = MoaImg.rotateCanvas(MoaImg.canvasFrom(img), deg); URL.revokeObjectURL(img.src);
+    const img = await Moa.loadImage(URL.createObjectURL(await F(it))); const c = MoaImg.rotateCanvas(MoaImg.canvasFrom(img), deg); URL.revokeObjectURL(img.src);
     const type = /\.png$/i.test(it.name) ? 'image/png' : /\.webp$/i.test(it.name) ? 'image/webp' : 'image/jpeg';
     const blob = await Moa.canvasToBlob(c, type, S.quality);
     if (it.handle){ try { const w = await it.handle.createWritable(); await w.write(blob); await w.close(); await refreshItem(it, await it.handle.getFile()); continue; } catch(e){ console.warn(e); } }
@@ -663,18 +841,19 @@ async function deleteItems(sel){
 }
 const deleteSel = () => deleteItems(selItems());
 async function copyCanvas(c){ try { const b = await Moa.canvasToBlob(c, 'image/png'); await navigator.clipboard.write([new ClipboardItem({'image/png': b})]); toast('클립보드로 복사했습니다'); } catch(e){ toast('복사할 수 없습니다: ' + e.message); } }
-async function copyItem(it){ const img = await Moa.loadImage(URL.createObjectURL(it.file)); await copyCanvas(MoaImg.canvasFrom(img)); URL.revokeObjectURL(img.src); }
+async function copyItem(it){ const img = await Moa.loadImage(URL.createObjectURL(await F(it))); await copyCanvas(MoaImg.canvasFrom(img)); URL.revokeObjectURL(img.src); }
 const copySel = () => { const it = selItems()[0]; if (it) copyItem(it); else toast('사진을 선택하세요'); };
-function printSel(){
+async function printSel(){
   const sel = selItems(); if (!sel.length) return toast('인쇄할 사진을 선택하세요');
+  const files = []; for (const x of sel){ try { files.push(await F(x)); } catch(e){} }
   const fr = el('iframe',{style:{position:'fixed', width:0, height:0, border:0}}); document.body.append(fr);
-  const d = fr.contentDocument; d.open(); d.write('<!doctype html><title>인쇄</title><style>@page{margin:10mm}body{margin:0}img{display:block;max-width:100%;max-height:96vh;margin:auto;page-break-after:always}</style>' + sel.map(x => `<img src="${URL.createObjectURL(x.file)}">`).join('')); d.close();
+  const d = fr.contentDocument; d.open(); d.write('<!doctype html><title>인쇄</title><style>@page{margin:10mm}body{margin:0}img{display:block;max-width:100%;max-height:96vh;margin:auto;page-break-after:always}</style>' + files.map(f => `<img src="${URL.createObjectURL(f)}">`).join('')); d.close();
   const imgs = [...d.images]; Promise.all(imgs.map(i => i.complete ? 1 : new Promise(r => { i.onload = i.onerror = r; }))).then(() => { try { fr.contentWindow.print(); } catch(e){ toast('인쇄할 수 없습니다'); } setTimeout(() => fr.remove(), 60000); });
 }
 function propsDialog(it){
-  MoaImg.readExif(it.file).then(x => {
+  F(it).then(f => MoaImg.readExif(f)).then(x => {
     it.exif = x;
-    const rows = [['이름', it.name], ['위치', it.dir], ['크기', it.w + ' × ' + it.h], ['파일 크기', Moa.fmtBytes(it.size) + ` (${it.size.toLocaleString()} 바이트)`], ['형식', it.file.type || '-'], ['수정한 날짜', Moa.fmtDate(it.mtime)]].concat(MoaImg.exifRows(x));
+    const rows = [['이름', it.name], ['위치', it.dir], ['크기', it.w + ' × ' + it.h], ['파일 크기', Moa.fmtBytes(it.size) + ` (${it.size.toLocaleString()} 바이트)`], ['형식', mimeOf(it.name) || it.file?.type || '-'], ['수정한 날짜', Moa.fmtDate(it.mtime)]].concat(MoaImg.exifRows(x));
     Moa.modal({title:'속성', body:`<dl style="display:grid;grid-template-columns:96px 1fr;gap:6px 12px;margin:0;width:min(440px,80vw)">${rows.map(([k,v]) => `<dt class="dim">${esc(k)}</dt><dd style="margin:0;word-break:break-all">${esc(v)}</dd>`).join('')}</dl>`});
   });
 }
@@ -714,7 +893,7 @@ async function batchDialog(){
     if (prog.cancelled) break;
     const it = sel[i]; prog.set(i / sel.length, it.name);
     try {
-      const img = await Moa.loadImage(URL.createObjectURL(it.file)); let c = MoaImg.canvasFrom(img); URL.revokeObjectURL(img.src);
+      const img = await Moa.loadImage(URL.createObjectURL(await F(it))); let c = MoaImg.canvasFrom(img); URL.revokeObjectURL(img.src);
       if (o.rot) c = MoaImg.rotateCanvas(c, o.rot);
       if (o.rmode !== 'none' && o.rv > 0){
         let s = o.rmode === 'long' ? o.rv / Math.max(c.width, c.height) : o.rmode === 'width' ? o.rv / c.width : o.rmode === 'height' ? o.rv / c.height : o.rv / 100;
@@ -725,7 +904,7 @@ async function batchDialog(){
         const pos = {br:[c.width - m, c.height - m, 'right'], bl:[m, c.height - m, 'left'], c:[c.width/2, c.height/2, 'center'], tr:[c.width - m, m + fs, 'right']}[o.wp]; gg.textAlign = pos[2]; gg.textBaseline = 'alphabetic'; gg.strokeText(o.wm, pos[0], pos[1]); gg.fillText(o.wm, pos[0], pos[1]); }
       const type = o.fmt === 'keep' ? (/\.png$/i.test(it.name) ? 'image/png' : /\.webp$/i.test(it.name) ? 'image/webp' : 'image/jpeg') : o.fmt;
       const blob = await Moa.canvasToBlob(c, type, o.q);
-      const exif = it.exif === undefined ? (it.exif = await MoaImg.readExif(it.file)) : it.exif;
+      const exif = it.exif === undefined ? (it.exif = await MoaImg.readExif(await F(it))) : it.exif;
       const date = (exif?.dateTaken || '').slice(0, 10).replace(/:/g, '-') || new Date(it.mtime).toISOString().slice(0, 10);
       let name = o.name.replace(/\{이름\}/g, it.name.replace(/\.[^.]+$/, '')).replace(/\{번호(\d)?\}/g, (_, d) => String(i + 1).padStart(+d || 0, '0')).replace(/\{날짜\}/g, date).replace(/\{가로\}/g, c.width).replace(/\{세로\}/g, c.height).replace(/[\\/:*?"<>|]/g, '_');
       name += {'image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp'}[type];
@@ -750,7 +929,7 @@ function progress(title){
 /* ================= 사진 합치기 ================= */
 async function combineDialog(){
   const sel = selItems(); if (sel.length < 2) return toast('합칠 사진을 2장 이상 선택하세요 (Ctrl/Shift+클릭)');
-  const imgs = []; for (const it of sel){ imgs.push(await Moa.loadImage(URL.createObjectURL(it.file))); }
+  const imgs = []; for (const it of sel){ imgs.push(await Moa.loadImage(URL.createObjectURL(await F(it)))); }
   const o = {dir:'h', cols:2, gap:10, bg:'#ffffff', size:1200, fit:'match'};
   const pv = el('canvas',{style:{maxWidth:'100%', maxHeight:'50vh', display:'block', margin:'10px auto', background:'repeating-conic-gradient(#8883 0% 25%,transparent 0% 50%) 0 0/16px 16px'}});
   const build = () => {
@@ -794,7 +973,7 @@ async function combineDialog(){
 /* ================= GIF 만들기 ================= */
 async function gifDialog(){
   const sel = selItems(); if (sel.length < 2) return toast('GIF로 만들 사진을 2장 이상 선택하세요');
-  const imgs = []; for (const it of sel) imgs.push(await Moa.loadImage(URL.createObjectURL(it.file)));
+  const imgs = []; for (const it of sel) imgs.push(await Moa.loadImage(URL.createObjectURL(await F(it))));
   const o = {w:480, delay:500, loop:true, dither:true, fit:'contain', bg:'#ffffff'};
   const body = el('div',{style:{width:'min(520px,88vw)'}});
   const prevImg = el('img',{style:{maxWidth:'100%', maxHeight:'40vh', display:'block', margin:'10px auto', borderRadius:'6px'}});
@@ -839,8 +1018,9 @@ function settings(){
 function help(){
   Moa.modal({title:'HANAI View 도움말', width:600, body:`<p style="margin-top:0"><b>폴더 열기</b>로 사진 폴더를 열면 하위 폴더까지 모두 보이고, 편집·회전·이름 바꾸기 결과를 원본 폴더에 바로 저장할 수 있습니다(Chrome·Edge). 사진을 끌어다 놓거나 Ctrl+V로 붙여넣어도 됩니다.</p>
   <p><b>보기</b>: 더블클릭하면 크게 봅니다. 휠로 확대/축소, 끌어서 이동, 더블클릭으로 원본 크기/맞춤 전환. <b>편집</b>: 자르기·크기·회전·색 보정·효과·모자이크·글자·그리기·도형·테두리를 지원하고 실행 취소가 됩니다.</p>
+  <p><b>압축 파일 보기</b>: 폴더를 열면 ZIP 압축 파일도 목록 앞에 보이고, <b>더블클릭하면 압축을 풀지 않고</b> 안의 사진을 바로 봅니다(만화책 CBZ 포함, 압축 안의 압축·암호 걸린 압축도 열림). 압축 파일을 끌어다 놓거나 파일 열기로 열어도 됩니다. ⬆ 칸이나 Backspace로 위로 나옵니다.</p>
   <p><b>일괄 변환</b>은 여러 장의 형식·크기·이름·워터마크를 한 번에 바꾸고, <b>사진 합치기</b>와 <b>GIF 만들기</b>는 선택한 여러 장으로 새 사진을 만듭니다.</p>` +
-  Moa.shortcutTable([['Enter / 더블클릭','크게 보기'],['← → / Space','이전 / 다음 (보기 중)'],['+ / -','확대 / 축소'],['* / 0','화면에 맞춤'],['/ / 1','원본 크기'],['F / F11','전체 화면'],['F5','슬라이드 쇼'],['I','사진 정보'],['L / R','보기 회전'],['E','편집'],['Ctrl+Z / Ctrl+Y','실행 취소 / 다시 실행 (편집)'],['Ctrl+S','저장 (편집)'],['Ctrl+C','클립보드로 복사'],['Ctrl+V','붙여넣기'],['F2','이름 바꾸기'],['Delete','삭제'],['Ctrl+A','전체 선택'],['Esc','닫기']])});
+  Moa.shortcutTable([['Enter / 더블클릭','크게 보기 · 폴더/압축 파일 열기'],['Backspace','상위 폴더로 (압축 파일에서 나오기)'],['← → / Space','이전 / 다음 (보기 중)'],['+ / -','확대 / 축소'],['* / 0','화면에 맞춤'],['/ / 1','원본 크기'],['F / F11','전체 화면'],['F5','슬라이드 쇼'],['I','사진 정보'],['L / R','보기 회전'],['E','편집'],['Ctrl+Z / Ctrl+Y','실행 취소 / 다시 실행 (편집)'],['Ctrl+S','저장 (편집)'],['Ctrl+C','클립보드로 복사'],['Ctrl+V','붙여넣기'],['F2','이름 바꾸기'],['Delete','삭제'],['Ctrl+A','전체 선택'],['Esc','닫기']])});
 }
 
 /* ================= 단축키 ================= */
@@ -884,7 +1064,8 @@ document.addEventListener('keydown', e => {
   else if (c && (k === 'p' || k === 'P')){ e.preventDefault(); printSel(); }
   else if (c && (k === 'l' || k === 'L')){ e.preventDefault(); quickRotate(-90); }
   else if (c && (k === 'r' || k === 'R')){ e.preventDefault(); quickRotate(90); }
-  else if (k === 'Enter'){ openViewer(); }
+  else if (k === 'Enter'){ if (navSel && !selected.size) openNav(navSel); else openViewer(); }
+  else if (k === 'Backspace'){ e.preventDefault(); goUp(); }
   else if (k === 'F5'){ e.preventDefault(); openViewer(null, true); }
   else if (k === 'e' || k === 'E'){ openEditor(); }
   else if (k === 'F2'){ e.preventDefault(); renameSel(); }
@@ -902,7 +1083,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('fullscreenchange', () => { if (V && V.fitted) setTimeout(() => V && V.fit(), 100); });
 
 renderTree(); renderGrid(); renderInfo();
-window.MoaSee = {addFiles, openViewer, openEditor, get all(){ return all; }, selectTool:k=>selectTool(k), get E(){ return E; }, batchDialog, gifDialog, combineDialog, sel:(ids)=>{ selected = new Set(ids); updateSel(); }};
+window.MoaSee = {addFiles, enterArchive, goUp, get arcs(){ return arcs; }, get curDir(){ return curDir; }, get shown(){ return shown; }, get navs(){ return navs; }, openViewer, openEditor, get all(){ return all; }, selectTool:k=>selectTool(k), get E(){ return E; }, batchDialog, gifDialog, combineDialog, sel:(ids)=>{ selected = new Set(ids); updateSel(); }};
 })();
 </script>
 <script>/* 웹판: 처음 화면 · 기본판 ↔ Plus판 전환 */
