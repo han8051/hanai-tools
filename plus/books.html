@@ -794,7 +794,7 @@ root.BooksCore = C;
 'use strict';
 const $ = id => document.getElementById(id);
 const el = Moa.el, esc = Moa.esc, C = window.BooksCore;
-const APP_VER = '2026-12-07c';
+const APP_VER = '2026-12-07d';
 const PLUS = (document.querySelector('meta[name="hanai-edition"]') || {}).content === 'plus' || /\/plus\//.test(location.pathname);
 Moa.icons.sparkle = '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>';
 Moa.icons.book = '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M8 7h8M8 11h6"/>';
@@ -1079,11 +1079,29 @@ async function coverOf(R, m){
   if (loc) return loc.u ? {src:loc.u} : {color:true};                    // 이 기기에서 자동으로 찾은 것 / 못 찾음
   return {search:true};
 }
+const CKEYK = 'hanai.books.coverkeys';   // {kakao, google} — 이 기기에만 저장
+const coverKeys = () => Object.assign({kakao:'', google:''}, Moa.store.get(CKEYK, {}) || {});
 async function gbSearch(q, n){
-  const r = await fetch('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(q) + '&maxResults=' + (n || 10) + '&printType=books');
+  const k = coverKeys();
+  if (k.kakao){
+    try { return await kakaoSearch(q.replace(/^intitle:/, ''), n); }
+    catch(e){ if (!k.google) throw e; }
+  }
+  const r = await fetch('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(q) + '&maxResults=' + Math.min(n || 10, 40) + '&printType=books' + (k.google ? '&key=' + encodeURIComponent(k.google) : ''));
+  if (r.status === 429) throw new Error('구글 도서의 무료 사용량이 다 찼습니다. 「저장 위치」(톱니) → 「책 표지 찾기」에 카카오나 구글 키를 넣으면 계속 찾을 수 있습니다.');
   if (!r.ok) throw new Error('구글 도서 검색 오류 ' + r.status);
   const j = await r.json();
   return (j.items || []).map(it => { const v = it.volumeInfo || {}, im = v.imageLinks || {}; const u = im.thumbnail || im.smallThumbnail; return u ? {url:u.replace(/^http:/, 'https:').replace(/&edge=curl/, ''), title:v.title + (v.subtitle ? ': ' + v.subtitle : ''), authors:(v.authors || []).join(', '), year:(v.publishedDate || '').slice(0, 4), lang:v.language} : null; }).filter(Boolean);
+}
+async function kakaoSearch(q, n){
+  const r = await fetch('https://dapi.kakao.com/v3/search/book?target=title&size=' + Math.min(n || 10, 50) + '&query=' + encodeURIComponent(q), {headers:{Authorization:'KakaoAK ' + coverKeys().kakao}});
+  if (r.status === 401 || r.status === 403) throw new Error('카카오 키가 틀렸습니다. 「저장 위치」 → 「책 표지 찾기」에서 REST API 키를 확인하세요.');
+  if (!r.ok) throw new Error('카카오 책 검색 오류 ' + r.status);
+  const j = await r.json();
+  return (j.documents || []).filter(d => d.thumbnail).map(d => {
+    let u = d.thumbnail; const f = /[?&]fname=([^&]+)/.exec(u); if (f){ try { u = decodeURIComponent(f[1]); } catch(e){} }
+    return {url:u.replace(/^http:/, 'https:'), title:d.title, authors:(d.authors || []).join(', '), year:(d.datetime || '').slice(0, 4), lang:'ko'};
+  });
 }
 async function autoCover(m){
   const t = bookTitle(m), nt = normT(t), head = normT(t.split(/\s*[-–:]\s*/)[0]);
@@ -1669,6 +1687,13 @@ function settingsDialog(focus){
   const viewSet = el('fieldset', null, el('legend', null, '화면'),
       el('label', {class:'row', style:{gap:'8px', cursor:'pointer'}}, simple, el('span', null, '읽기 전용 책장 — GitHub에 올린 정리 문서만 바로 보기')),
       el('div', {class:'dim', style:{fontSize:'12px', marginTop:'6px'}}, '끄면 「책 열기」·「정리 파일 가져오기」와 이 기기·GitHub·폴더 책장 탭이 다시 보입니다(PDF를 직접 정리할 때).'));
+  const ck = coverKeys();
+  const kk = el('input', {type:'password', value:ck.kakao, placeholder:'카카오 REST API 키 (선택)', autocomplete:'off'});
+  const gk = el('input', {type:'password', value:ck.google, placeholder:'구글 Books API 키 (선택)', autocomplete:'off'});
+  const coverSet = el('fieldset', null, el('legend', null, '책 표지 찾기'),
+      el('label', {class:'field'}, el('span', null, '카카오 키'), kk),
+      el('label', {class:'field'}, el('span', null, '구글 키'), gk),
+      el('div', {class:'dim', style:{fontSize:'12px', lineHeight:'1.7'}, html:'· 키 없이도 구글 도서에서 찾지만, 무료 사용량을 전 세계가 나눠 써서 자주 막힙니다.<br>· <b>카카오 키</b>(국내 책에 가장 잘 맞음): developers.kakao.com → 앱 만들기 → 「앱 키」의 <b>REST API 키</b>. 무료.<br>· 구글 키: console.cloud.google.com → Books API 사용 → 사용자 인증 정보 → API 키. 무료.<br>· 키는 <b>이 기기 브라우저에만</b> 저장되고 저장소에는 올라가지 않습니다. 토큰이 있는 PC에서 찾은 표지는 저장소(_covers.json)에 기록되어 휴대폰은 키 없이도 같은 표지를 봅니다.'}));
   const body = el('div', {class:'b-form'}, aiSet,
     el('fieldset', null, el('legend', null, 'GitHub 책장'),
       el('div', {class:'dim', style:{fontSize:'12px', marginBottom:'6px'}}, '지금 보는 곳: ' + (GH.readable() ? c.repo + '/' + c.dir + (c.auto ? ' (이 웹판 저장소, 자동)' : ' (직접 넣은 값)') : '없음') + (ghTok() ? ' · 토큰 있음' : ' · 토큰 없음'), ' ',
@@ -1687,7 +1712,7 @@ function settingsDialog(focus){
       el('div', {class:'row'}, fdInfo, el('span', {class:'sp grow'}),
         el('button', {class:'btn sm', onclick:async () => { await connectFolder(); fdInfo.textContent = dirHandle ? dirHandle.name + ' (연결됨)' : '연결 안 됨'; }}, dirHandle ? '다른 폴더' : '폴더 고르기'),
         dirHandle ? el('button', {class:'btn sm', onclick:async () => { dirHandle = null; FD.ok = false; await db.del('kv', 'dir'); fdInfo.textContent = '연결 안 됨'; remoteList.folder = null; updateSyncBadge(); }}, '연결 끊기') : null),
-      el('div', {class:'dim', style:{fontSize:'12px', marginTop:'6px'}}, 'PC의 Chrome·Edge에서만 됩니다. 브라우저를 다시 열면 처음 한 번 「다시 연결」 허락이 필요합니다.')), viewSet);
+      el('div', {class:'dim', style:{fontSize:'12px', marginTop:'6px'}}, 'PC의 Chrome·Edge에서만 됩니다. 브라우저를 다시 열면 처음 한 번 「다시 연결」 허락이 필요합니다.')), coverSet, viewSet);
   function saveAI(){
     if (!PLUS) return;
     Moa.store.set(AICFG, Object.assign(aiCfg(), {model:amodel.value}));
@@ -1695,6 +1720,9 @@ function settingsDialog(focus){
   }
   function save(){
     saveAI();
+    { const nk = {kakao:kk.value.trim(), google:gk.value.trim()}; const ok0 = coverKeys(); Moa.store.set(CKEYK, nk);
+      if ((nk.kakao && nk.kakao !== ok0.kakao) || (nk.google && nk.google !== ok0.google)){   // 새 키 → 못 찾았던 책 다시 찾기
+        const all = Moa.store.get(COVK, {}) || {}; for (const w in all) for (const f in all[w]) if (all[w][f] && !all[w][f].m && !all[w][f].u) delete all[w][f]; Moa.store.set(COVK, all); } }
     if (simple.checked !== SIMPLE){ SIMPLE = simple.checked; Moa.store.set('hanai.books.simple', SIMPLE); tab = SIMPLE ? 'github' : 'local'; setHomeHint(); }
     const cfg = {dir:dir.value.trim().replace(/^\/+|\/+$/g, '')}; const rv = normRepo(repo.value, cfg);
     if (repo.value.trim() && !rv){ Moa.toast('저장소는 「아이디/저장소」 모양으로 넣어 주세요 (예: han8051/hanai-tools)'); }
