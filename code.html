@@ -2124,6 +2124,8 @@ Object.assign(Moa.icons, {
 
 /* ---------- 설정 ---------- */
 const IS_WIN = /Win/.test(navigator.platform || navigator.userAgent);
+/* 폰·태블릿: 브라우저 저장 창이 확장자(.json 등)를 덧붙여서 쓰지 않고, 이름 칸 + 내려받기로 저장 */
+const IS_MOBILE = !!((navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)));
 const DEF = {
   fontSize:14, lineHeight:1.5, fontFamily:'"D2Coding", "Cascadia Mono", Consolas, "SF Mono", Menlo, "Courier New", monospace',
   tabSize:4, insertSpaces:true, detectIndent:true, wrap:false, lineNumbers:true, minimap:true, whitespace:false, curLine:true,
@@ -2544,7 +2546,7 @@ A.save = async function(t, as, quiet){
   }
   if (quiet) return false;
   const name = suggestName(t);
-  if (window.showSaveFilePicker){
+  if (window.showSaveFilePicker && !IS_MOBILE){
     try {
       let h = await showSaveFilePicker(saveOpts(name));
       h = await fixDoubleExt(h, name);
