@@ -111,7 +111,7 @@
 <div class="moa-title">
   <div class="moa-logo">H</div><h1>HANAI Crop</h1><span class="sub">작품 사진을 반듯하게 오려 저장</span>
   <span class="sp"></span>
-  <button class="btn sm" id="bOpen" title="사진 열기 (Ctrl+O)"><span class="ic" data-i="open"></span><span class="lbl">사진 열기</span></button>
+  <button class="btn sm" id="bOpen" title="파일 열기: 그림·사진, PDF (Ctrl+O)"><span class="ic" data-i="open"></span><span class="lbl">파일 열기</span></button>
   <button class="btn sm" id="bCam" title="카메라로 찍기"><span class="ic" data-i="camera"></span><span class="lbl">카메라</span></button>
   <button class="btn sm" id="bNames" title="학생 이름 목록 붙여 넣기"><span class="ic" data-i="list"></span><span class="lbl">이름 목록</span></button>
   <button class="btn sm" id="bClear" title="열린 사진을 모두 닫기"><span class="ic" data-i="home"></span><span class="lbl">처음으로</span></button>
@@ -137,9 +137,9 @@
       <div class="c-tip" id="gridTip" hidden><span id="gridTipT"></span><button class="btn primary sm" id="gridTipGo">칸 나누기</button><button class="btn sm" id="gridTipNo">그대로 두기</button></div>
       <div class="c-empty" id="empty">
         <svg viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg>
-        <div class="big">작품 사진을 열거나 여기에 끌어다 놓으세요</div>
-        <div class="row" style="gap:8px"><button class="btn primary" id="xOpen">사진 열기</button><button class="btn" id="xCam">카메라로 찍기</button></div>
-        <div class="tips">책상 위에 작품을 놓고 위에서 찍은 사진을 넣으면 종이를 자동으로 찾아 반듯하게 폅니다.<br>여러 장을 한꺼번에 열 수 있고, 한 사진에 작품이 여러 장이면 각각 저장합니다.<br>사진은 이 기기 안에서만 처리하며 인터넷으로 보내지 않습니다.</div>
+        <div class="big">작품 사진·그림 파일·PDF를 열거나 여기에 끌어다 놓으세요</div>
+        <div class="row" style="gap:8px"><button class="btn primary" id="xOpen">파일 열기</button><button class="btn" id="xCam">카메라로 찍기</button></div>
+        <div class="tips">책상 위에 작품을 놓고 위에서 찍은 사진을 넣으면 종이를 자동으로 찾아 반듯하게 폅니다.<br>여러 파일을 한꺼번에 열 수 있고(PDF는 쪽마다 한 장), 한 사진에 작품이 여러 장이면 각각 저장합니다.<br>사진은 이 기기 안에서만 처리하며 인터넷으로 보내지 않습니다.</div>
       </div>
     </div>
   </div>
@@ -182,8 +182,12 @@
 </div>
 <div class="moa-status"><span class="grow" id="status">사진을 열어 주세요</span><span id="status2"></span></div>
 </div>
+<script src="../lib/pdfjs.js"></script>
+<script src="../lib/pdfjs-worker.js"></script>
+<script src="../lib/pdfjs-data.js"></script>
 <script src="../lib/moa-common.js"></script>
 <script src="../lib/moa-zip.js"></script>
+<script src="../lib/moa-pdf.js"></script>
 <script>/* crop-core.js — 종이 찾기·펴기·비율·보정 (화면과 무관) */
 (function(){
 const A4 = 210 / 297;
@@ -938,28 +942,63 @@ async function decode(file){
   try { return await createImageBitmap(file, {imageOrientation:'from-image'}); }
   catch(e){ try { const img = await Moa.loadImage(file); return img; } catch(e2){ return null; } }
 }
+const isPdf = f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
+const PDF_LONG = 3508;                                  /* PDF 쪽은 긴 변 3508px(A4 300dpi)로 그려서 저장 */
+/* 사진 한 장을 원래 크기로: 그림 파일은 그대로, PDF는 그 쪽을 그려서 */
+async function sourceImage(p){
+  if (p.pdf){
+    const page = await p.pdf.doc.getPage(p.pdf.page);
+    const vp = page.getViewport({scale:1});
+    const r = await MoaPDF.renderPage(page, PDF_LONG / Math.max(vp.width, vp.height));
+    return r.canvas;
+  }
+  return decode(p.file);
+}
+async function addPhoto(src, info){
+  const w = src.width || src.naturalWidth, h = src.height || src.naturalHeight;
+  const s = Math.min(1, PREV / Math.max(w, h));
+  const prev = C.canvas(w * s, h * s), g = prev.getContext('2d', {willReadFrequently:true}); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, prev.width, prev.height);
+  const p = Object.assign({id:++uid, w, h, prev, prevSrc:{data:g.getImageData(0, 0, prev.width, prev.height).data, w:prev.width, h:prev.height}, quads:[], opts:null, hist:[]}, info);
+  p.quads = findQuads(p);
+  p.gridHint = gridHint(p);
+  photos.push(p);
+}
 async function addFiles(files){
-  files = [...files].filter(f => (f.type && f.type.startsWith('image/')) || IMG_RE.test(f.name));
-  if (!files.length){ Moa.toast('사진 파일이 없습니다'); return; }
-  const prog = progress('사진 여는 중', files.length); const bad = [];
+  files = [...files].filter(f => (f.type && f.type.startsWith('image/')) || IMG_RE.test(f.name) || isPdf(f));
+  if (!files.length){ Moa.toast('그림·사진 파일이나 PDF가 없습니다'); return; }
+  const prog = progress('파일 여는 중', files.length); const bad = [];
   let first = photos.length;
   for (let i = 0; i < files.length; i++){
     const f = files[i]; prog.set(i, f.name);
     await new Promise(r => setTimeout(r, 0));
+    if (isPdf(f)){
+      let doc = null;
+      try {
+        doc = await MoaPDF.load(new Uint8Array(await f.arrayBuffer()), async again => { prog.hide && prog.hide(); return Moa.prompt((again ? '암호가 틀렸습니다. ' : '') + `「${f.name}」 PDF 암호`, '', {type:'password'}); });
+      } catch(e){ console.warn(e); }
+      if (!doc){ bad.push(f.name + ' (PDF를 열 수 없음)'); continue; }
+      const stem = C.safeName(f.name.replace(/\.[^.]+$/, '')), n = doc.numPages;
+      for (let k = 1; k <= n; k++){
+        prog.set(i + (k - 1) / n, `${f.name} — ${k} / ${n}쪽`); await new Promise(r => setTimeout(r, 0));
+        try {
+          const page = await doc.getPage(k), vp = page.getViewport({scale:1});
+          const full = PDF_LONG / Math.max(vp.width, vp.height);
+          const r = await MoaPDF.renderPage(page, Math.min(full, PREV / Math.max(vp.width, vp.height)));
+          const W = Math.round(vp.width * full), H = Math.round(vp.height * full);
+          /* 미리 보기는 작게 그렸지만 크기는 저장할 크기로 */
+          await addPhoto(r.canvas, {file:f, pdf:{doc, page:k}, name:n > 1 ? `${f.name} (${k}쪽)` : f.name, base:n > 1 ? `${stem}-p${k}` : stem});
+          const p = photos[photos.length - 1]; if (Math.abs(r.canvas.width - W) > 2){ p.w = W; p.h = H; }
+        } catch(e){ console.warn(e); bad.push(`${f.name} ${k}쪽`); }
+      }
+      continue;
+    }
     const bmp = await decode(f);
     if (!bmp || !(bmp.width || bmp.naturalWidth)){ bad.push(f.name); continue; }
-    const w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight;
-    const s = Math.min(1, PREV / Math.max(w, h));
-    const prev = C.canvas(w * s, h * s), g = prev.getContext('2d', {willReadFrequently:true}); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, prev.width, prev.height);
+    await addPhoto(bmp, {file:f, name:f.name, base:C.safeName(f.name.replace(/\.[^.]+$/, ''))});
     if (bmp.close) bmp.close();
-    const p = {id:++uid, file:f, name:f.name, base:C.safeName(f.name.replace(/\.[^.]+$/, '')), w, h, prev,
-      prevSrc:{data:g.getImageData(0, 0, prev.width, prev.height).data, w:prev.width, h:prev.height}, quads:[], opts:null, hist:[]};
-    p.quads = findQuads(p);
-    p.gridHint = gridHint(p);
-    photos.push(p);
   }
   prog.close();
-  if (bad.length) Moa.alert('열 수 없는 사진이 있습니다:\n' + bad.join('\n') + '\n\n아이폰 HEIC 사진은 JPG로 바꾸거나, 카메라 설정에서 「호환성 우선」으로 찍어 주세요.');
+  if (bad.length) Moa.alert('열 수 없는 파일이 있습니다:\n' + bad.join('\n') + '\n\n아이폰 HEIC 사진은 JPG로 바꾸거나, 카메라 설정에서 「호환성 우선」으로 찍어 주세요.');
   if (photos.length > first){ dirty = true; select(first); }
   renderPhotos();
 }
@@ -981,7 +1020,7 @@ function findQuads(p){
 function progress(title, total){
   const bar = el('i'), sub = el('div', {class:'s'}), box = el('div', {class:'c-prog'}, el('div', null, el('div', {class:'t'}, title), el('div', {class:'progress'}, bar), sub));
   let shown = false; const tm = setTimeout(() => { document.body.append(box); shown = true; }, 250);
-  return {set(i, s){ bar.style.width = (total ? i / total * 100 : 0) + '%'; sub.textContent = s || ''; }, close(){ clearTimeout(tm); if (shown) box.remove(); }};
+  return {set(i, s){ if (shown && !box.isConnected) document.body.append(box); bar.style.width = (total ? i / total * 100 : 0) + '%'; sub.textContent = s || ''; }, hide(){ box.remove(); }, close(){ clearTimeout(tm); box.remove(); }};
 }
 
 /* ---------------- 사진 목록 ---------------- */
@@ -996,7 +1035,7 @@ function renderPhotos(){
       el('button', {class:'del', title:'이 사진 닫기', onclick:e => { e.stopPropagation(); removePhoto(i); }}, '✕'));
     box.append(d);
   });
-  box.append(el('button', {class:'c-addph', onclick:openFiles}, '＋ 사진 더 열기'));
+  box.append(el('button', {class:'c-addph', onclick:openFiles}, '＋ 파일 더 열기'));
   $('empty').hidden = photos.length > 0;
   $('hint').hidden = !photos.length;
   $('eNo').textContent = photos.length ? (cur + 1) + ' / ' + photos.length : '0 / 0';
@@ -1076,7 +1115,7 @@ function needHi(){
   const p = P(); if (!p || p.hi || p.hiLoading || view.s <= 1.15) return;
   if (Math.max(p.w, p.h) <= Math.max(p.prev.width, p.prev.height) * 1.05) return;
   p.hiLoading = true;
-  decode(p.file).then(bmp => {
+  sourceImage(p).then(bmp => {
     p.hiLoading = false; if (!bmp) return;
     const w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight, k = Math.min(1, 4000 / Math.max(w, h));
     const c = C.canvas(w * k, h * k), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, c.width, c.height);
@@ -1422,7 +1461,7 @@ async function bigPreview(p, i){
 
 /* ---------------- 만들기·저장 ---------------- */
 async function fullSrc(p){
-  const bmp = await decode(p.file); if (!bmp) throw new Error(p.name + ' 을(를) 다시 읽지 못했습니다');
+  const bmp = await sourceImage(p); if (!bmp) throw new Error(p.name + ' 을(를) 다시 읽지 못했습니다');
   const w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight, s = Math.min(1, MAXSRC / Math.max(w, h));
   const c = C.canvas(w * s, h * s), g = c.getContext('2d', {willReadFrequently:true}); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, c.width, c.height);
   if (bmp.close) bmp.close();
@@ -1511,7 +1550,7 @@ function namesDialog(){
 }
 
 /* ---------------- 열기·카메라·기타 ---------------- */
-async function openFiles(){ const fs = await Moa.pickFiles({accept:'image/*', multiple:true}); if (fs.length) addFiles(fs); }
+async function openFiles(){ const fs = await Moa.pickFiles({accept:'image/*,.pdf,application/pdf', multiple:true}); if (fs.length) addFiles(fs); }
 function openCamera(){
   const inp = el('input', {type:'file', accept:'image/*', capture:'environment', style:{display:'none'}});
   inp.onchange = () => { const fs = [...inp.files]; inp.remove(); if (fs.length) addFiles(fs); };
@@ -1530,12 +1569,12 @@ $('bHelp').onclick = help;
 function help(){
   Moa.modal({title:'HANAI Crop 도움말', width:640, body:el('div', {class:'c-help', html:`
 <p>책상 위에 놓고 찍은 학생 작품 사진에서 <b>종이를 찾아 반듯하게 펴고</b>, 정한 비율로 잘라 파일로 저장합니다. 사진은 이 기기 안에서만 처리합니다.</p>
-<h4>1. 사진 넣기</h4><ul><li>「사진 열기」(여러 장 한 번에), 창에 끌어다 놓기, 「카메라」(폰에서는 카메라가 바로 열림)</li><li>사진을 넣으면 종이 테두리를 자동으로 찾아 번호를 붙입니다. 한 사진에 여러 장이면 위→아래, 왼쪽→오른쪽 순서입니다.</li><li>게시판이 구멍 뚫린 판(타공판)이면 구멍 줄을 보고 작품 사이를 나눕니다. 코팅 비닐 때문에 가장자리에 구멍이 조금 보이면 「가장자리 더 자르기」를 올리세요.</li></ul>
+<h4>1. 파일 넣기</h4><ul><li>「파일 열기」: 그림·사진 파일(JPG·PNG·WEBP·BMP·GIF 등)과 <b>PDF</b>(쪽마다 한 장씩, 스캔한 작품 등). 여러 개를 한 번에, 창에 끌어다 놓기, 「카메라」(폰에서는 카메라가 바로 열림)</li><li>사진을 넣으면 종이 테두리를 자동으로 찾아 번호를 붙입니다. 한 사진에 여러 장이면 위→아래, 왼쪽→오른쪽 순서입니다.</li><li>게시판이 구멍 뚫린 판(타공판)이면 구멍 줄을 보고 작품 사이를 나눕니다. 코팅 비닐 때문에 가장자리에 구멍이 조금 보이면 「가장자리 더 자르기」를 올리세요.</li></ul>
 <h4>2. 고치기</h4><ul><li>모서리 점을 끌어 종이 모서리에 맞추세요(끄는 동안 돋보기가 나옵니다). <b>변</b>(가운데 막대나 선 위)을 끌면 그 변이 통째로 움직입니다. 칸 안쪽을 끌면 칸이 움직입니다.</li><li><b>확대</b>: 마우스 휠 · 「＋ 확대」 · 두 손가락(폰). 그림의 <b>번호를 두 번 누르면 그 그림만 크게</b>(바깥도 조금 함께) 보입니다. 크게 볼 때 빈 곳을 끌면(또는 스페이스·오른쪽 단추를 누른 채 끌면) 화면이 움직이고, 빈 곳을 두 번 누르거나 「전체 보기」(0 키)로 돌아갑니다.</li><li>사진의 빈 곳을 끌면 새 그림 칸이 생깁니다. 고른 칸은 Delete로 지웁니다.</li><li>「다시 찾기」 자동으로 다시 찾기 · 「사진 전체」 사진 전체를 한 장으로 · 「되돌리기」(Ctrl+Z)</li><li>오른쪽 목록에서 ⟲ ⟳ 90° 돌리기, ↑ ↓ 순서 바꾸기, 이름 바꾸기</li><li><b>칸 나누기</b>: 한 장 안에 표처럼 칸이 그려진 그림(예: 이모티콘 9칸)은 「⊞ 칸 나누기」로 칸마다 따로 저장합니다. 선을 따라 자동으로 찾거나, 세로×가로로 똑같이 나눌 수 있습니다. 사진을 열 때 칸이 보이면 위쪽에 알림이 뜹니다.</li></ul>
 <h4>3. 자르기 설정</h4><ul><li><b>자를 비율</b>: 원본 · 1:1 · A4 가로 · A4 세로</li><li><b>남는 여백</b>: 비율이 안 맞을 때 투명 · 흰색 여백을 넣거나, 긴 쪽 양 끝을 잘라냅니다.</li><li><b>종이를 하얗게</b>: 누런 종이와 그림자를 밝게 보정 · <b>가장자리 더 자르기</b>: 종이 테두리·책상이 남지 않게(0~5%)</li><li><b>계속 적용</b>(켜 둠): 고른 설정을 다음 사진에도 그대로 씁니다. 끄면 그때 바꾼 설정은 지금 사진에만 적용됩니다.</li></ul>
 <h4>4. 저장</h4><ul><li>형식 JPG·PNG, JPG 품질. 투명 여백이 생기는 그림은 자동으로 PNG가 됩니다.</li><li><b>모두 같은 크기로</b>: 긴 변을 같은 픽셀로 맞춥니다(A4 비율 + 3508px = A4 300dpi 2480×3508).</li><li>파일 이름은 「원본이름-번호」. 「이름 목록」에 학생 이름을 붙여 넣으면 차례대로 이름이 붙습니다.</li><li>「모두 저장 (ZIP)」 · 「이 사진만 저장」 · 「폴더에 저장」(PC Chrome·Edge, 고른 폴더에 바로) · 그림마다 「저장」</li><li>문집 PDF는 저장한 그림을 <b>HANAI PDF</b>의 「이미지→PDF」로 묶으세요.</li></ul>
 <h4>찍는 요령</h4><ul><li>작품을 책상에 놓고 위에서 찍으세요. 비스듬해도 펴지지만 똑바로 찍을수록 선명합니다.</li><li>책상 색이 종이와 다를수록 잘 찾습니다. 흰 책상이면 색지를 깔아 주세요.</li><li>그림자가 지지 않게 밝은 곳에서, 종이가 화면을 넉넉히 채우게 찍으세요.</li></ul>
-<h4>단축키</h4>${Moa.shortcutTable([['Ctrl+O', '사진 열기'], ['← / →', '이전 / 다음 사진'], ['휠 / + / -', '확대 / 축소'], ['0', '전체 보기'], ['Space+끌기', '화면 이동'], ['Delete', '고른 그림 칸 지우기'], ['Ctrl+Z', '되돌리기'], ['Ctrl+S', '모두 저장 (ZIP)'], ['F1', '도움말']])}`})});
+<h4>단축키</h4>${Moa.shortcutTable([['Ctrl+O', '파일 열기'], ['← / →', '이전 / 다음 사진'], ['휠 / + / -', '확대 / 축소'], ['0', '전체 보기'], ['Space+끌기', '화면 이동'], ['Delete', '고른 그림 칸 지우기'], ['Ctrl+Z', '되돌리기'], ['Ctrl+S', '모두 저장 (ZIP)'], ['F1', '도움말']])}`})});
 }
 document.addEventListener('keydown', e => {
   if (e.key === 'F1'){ e.preventDefault(); help(); return; }
@@ -1552,7 +1591,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft' && !ctrl){ e.preventDefault(); select(cur - 1); }
   else if (e.key === 'ArrowRight' && !ctrl){ e.preventDefault(); select(cur + 1); }
 });
-Moa.enableDrop(fs => addFiles(fs), '작품 사진을 놓으세요');
+Moa.enableDrop(fs => addFiles(fs), '작품 사진·그림·PDF를 놓으세요');
 document.addEventListener('paste', e => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length){ e.preventDefault(); addFiles(fs.map((f, i) => f.name && f.name !== 'image.png' ? f : new File([f], `붙여넣은 사진 ${photos.length + i + 1}.png`, {type:f.type}))); } });
 window.addEventListener('beforeunload', e => { if (dirty && photos.length){ e.preventDefault(); e.returnValue = ''; } });
 
