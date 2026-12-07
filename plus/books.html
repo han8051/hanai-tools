@@ -49,7 +49,17 @@
 .b-doccover .ic svg{width:34px;height:34px;fill:none;stroke:var(--accent);stroke-width:1.6}
 .b-doccover .ph{padding:4px 12px;font-size:14px}
 .b-docbody{padding:0!important}
-.b-docframe{display:block;width:100%;height:76vh;border:0;background:#fff}
+.b-docframe{display:block;width:100%;height:calc(76vh - 46px);border:0;background:#fff}
+.b-docbar{display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.b-docbar select{max-width:48vw;padding:5px 8px}
+.b-docbar .btn.on{background:var(--accent);border-color:var(--accent);color:var(--accentText)}
+.b-docbar .b-zl{min-width:40px;text-align:center;font-size:12px}
+.b-tagrow{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.b-tagrow .b-tab{padding:4px 11px;font-size:12.5px}
+.b-tagchips{display:flex;gap:6px;flex-wrap:wrap}
+.b-tagchips .b-tab{padding:4px 11px;font-size:12.5px}
+.b-badge.tag{color:var(--text);border-style:dashed}
+.b-card.b-off{opacity:.45}
 .b-ai h3{font-size:15.5px;margin:16px 0 6px;color:var(--accent)}
 .b-ai h2{font-size:18px;margin:22px 0 10px}
 .b-ai ul,.b-ai ol{padding-left:22px;margin:4px 0}
@@ -185,6 +195,7 @@ mark{background:color-mix(in srgb,var(--warn) 45%,transparent);color:inherit;bor
     <h1>HANAI Books</h1><span class="sub">책 정리</span><span class="ed hidden" id="edBadge">Plus</span>
     <span class="sp"></span>
     <span class="b-sync" id="syncInfo"></span>
+    <button class="btn sm hidden" id="bInstall" title="이 기기 홈 화면에 앱으로 설치">앱 설치</button>
     <button class="btn sm" id="bSet" title="저장 위치(GitHub·폴더) 설정"><span class="b-ic" data-ic="gear"></span><span class="lbl" id="bSetLbl">저장 위치</span></button>
     <button class="btn sm" id="bSkin" title="스킨"><span class="b-ic" data-ic="palette"></span><span class="lbl">스킨</span></button>
     <button class="btn sm" id="bHelp" title="도움말 (F1)"><span class="b-ic" data-ic="help"></span><span class="lbl">도움말</span></button>
@@ -768,7 +779,7 @@ root.BooksCore = C;
 'use strict';
 const $ = id => document.getElementById(id);
 const el = Moa.el, esc = Moa.esc, C = window.BooksCore;
-const APP_VER = '2026-12-07a';
+const APP_VER = '2026-12-07b';
 const PLUS = (document.querySelector('meta[name="hanai-edition"]') || {}).content === 'plus' || /\/plus\//.test(location.pathname);
 Moa.icons.sparkle = '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>';
 Moa.icons.book = '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M8 7h8M8 11h6"/>';
@@ -973,6 +984,62 @@ if (SIMPLE) tab = 'github';
 /* 정리 문서 읽은 기록: {파일이름: {t:마지막으로 연 때, p:읽은 위치 0~1}} */
 const DOCST = 'hanai.books.docstate';
 const docState = f => (Moa.store.get(DOCST, {}) || {})[f] || null;
+/* 오프라인 보관: 연 문서는 이 기기(IndexedDB)에 보관해 인터넷 없이도 읽음 */
+const OFFK = 'hanai.books.offline';
+const offIdx = () => Moa.store.get(OFFK, {}) || {};
+const offKey = (R, file) => R.kind + ':' + R.where() + ':' + file;
+const remoteOffline = {};        // kind → 인터넷이 안 돼 보관한 목록을 보여 주는 중
+async function keepDoc(R, m, text){
+  try { await db.set('kv', 'off:' + offKey(R, m.file), {text, t:Date.now()}); const ix = offIdx(); ix[offKey(R, m.file)] = {size:text.length, t:Date.now()}; Moa.store.set(OFFK, ix); } catch(e){}
+}
+async function dropDoc(R, m){
+  try { await db.del('kv', 'off:' + offKey(R, m.file)); } catch(e){}
+  const ix = offIdx(); delete ix[offKey(R, m.file)]; Moa.store.set(OFFK, ix);
+}
+async function keepAll(R){
+  const docs = (remoteList[R.kind] || []).filter(m => m.doc && !offIdx()[offKey(R, m.file)]);
+  if (!docs.length){ Moa.toast('모두 이미 보관되어 있습니다'); return; }
+  let ok = 0;
+  for (const m of docs){ status(`보관하는 중… ${ok + 1}/${docs.length} ${m.title}`); try { await loadDoc(R, m); ok++; } catch(e){} }
+  status(`보관: ${ok}권`); Moa.toast(`${ok}권을 이 기기에 보관했습니다. 인터넷 없이도 읽을 수 있습니다.`); renderHome();
+}
+/* 분류(태그): 저장소의 _tags.json(모든 기기) + 토큰 없는 기기에서 정한 것(이 기기만) */
+const TAGK = 'hanai.books.tags', TAGF = '_tags.json';
+const remoteTags = {};
+let tagFilter = '';
+function tagsOf(R, file){
+  const loc = (Moa.store.get(TAGK, {}) || {})[R.where()] || {};
+  return (Object.prototype.hasOwnProperty.call(loc, file) ? loc[file] : (remoteTags[R.kind] || {})[file]) || [];
+}
+async function saveTags(R, file, tags){
+  const all = Moa.store.get(TAGK, {}) || {}; const loc = all[R.where()] || {};
+  if (R.ready()){
+    try {
+      let cur = {}; try { const t = await R.read(TAGF); if (t) cur = JSON.parse(t) || {}; } catch(e){}
+      if (tags.length) cur[file] = tags; else delete cur[file];
+      await R.write(TAGF, JSON.stringify(cur, null, 1));
+      remoteTags[R.kind] = cur; delete loc[file]; all[R.where()] = loc; Moa.store.set(TAGK, all);
+      try { await db.set('kv', 'tags:' + R.kind + ':' + R.where(), cur); } catch(e){}
+      Moa.toast('분류를 저장했습니다 (모든 기기에서 보입니다)'); return;
+    } catch(e){ Moa.toast('GitHub에 저장하지 못해 이 기기에만 저장합니다: ' + e.message); }
+  }
+  loc[file] = tags; all[R.where()] = loc; Moa.store.set(TAGK, all);
+  if (!R.ready()) Moa.toast('이 기기에만 저장했습니다');
+}
+async function tagDialog(R, m){
+  const all = new Set(); (remoteList[R.kind] || []).forEach(x => tagsOf(R, x.file).forEach(t => all.add(t)));
+  const inp = el('input', {type:'text', value:tagsOf(R, m.file).join(', '), placeholder:'예: 트렌드, 경제'});
+  const parts = () => inp.value.split(/[,，]/).map(x => x.trim()).filter(Boolean);
+  const chips = el('div', {class:'b-tagchips'}, [...all].sort((a, b) => a.localeCompare(b, 'ko')).map(t => el('button', {class:'b-tab', onclick:() => { const c = parts(); const i = c.indexOf(t); if (i < 0) c.push(t); else c.splice(i, 1); inp.value = c.join(', '); }}, t)));
+  const body = el('div', {class:'b-form'}, el('label', {class:'field'}, el('span', null, '분류'), inp),
+    all.size ? el('div', {class:'dim', style:{fontSize:'12px', margin:'8px 0 4px'}}, '있는 분류 (눌러서 넣기·빼기)') : null, all.size ? chips : null,
+    el('div', {class:'dim', style:{fontSize:'12px', marginTop:'8px', lineHeight:'1.6'}}, '쉼표로 여러 개를 넣을 수 있습니다. ' + (R.ready() ? 'GitHub에 저장되어 모든 기기에서 보입니다.' : '토큰이 없어 이 기기에만 저장됩니다. (토큰이 있는 기기에서 정하면 모든 기기에서 보입니다)')));
+  setTimeout(() => inp.focus(), 50);
+  const v = await Moa.modal({title:'분류 — ' + m.title, body, buttons:[{label:'취소', value:null}, {label:'저장', primary:true, value:'ok'}]});
+  if (v !== 'ok') return;
+  await saveTags(R, m.file, [...new Set(parts())]);
+  renderHome();
+}
 function setDocState(f, v){ const all = Moa.store.get(DOCST, {}) || {}; all[f] = Object.assign(all[f] || {}, v); Moa.store.set(DOCST, all); }
 let remoteList = {github:null, folder:null};
 let cur = null;                // 열린 책 {rec, P, S}
@@ -1194,14 +1261,30 @@ async function renderHome(){
     }
     if (!remoteList[R.kind]){ $('shelfEmpty').append(el('div', {class:'dim'}, '목록을 불러오는 중…')); refreshRemote(R); return; }
     remoteList[R.kind].forEach(m => { if (m.doc){ const st = docState(m.file); m.opened = st ? st.t || 0 : 0; m.readPos = st ? st.p || 0 : 0; } });
-    const list = remoteList[R.kind].filter(match).sort((a, b) => (SIMPLE ? 0 : (a.doc ? 1 : 0) - (b.doc ? 1 : 0)) || sortFn(a, b));
+    const tagCount = {}; let untagged = 0;
+    remoteList[R.kind].forEach(m => { const t = tagsOf(R, m.file); if (!t.length) untagged++; t.forEach(x => tagCount[x] = (tagCount[x] || 0) + 1); });
+    if (tagFilter && tagFilter !== '\u0000' && !tagCount[tagFilter]) tagFilter = '';
+    const tagOk = m => !tagFilter || (tagFilter === '\u0000' ? !tagsOf(R, m.file).length : tagsOf(R, m.file).includes(tagFilter));
+    const list = remoteList[R.kind].filter(m => (match(m) || tagsOf(R, m.file).some(t => t.toLowerCase().includes(q))) && tagOk(m)).sort((a, b) => (SIMPLE ? 0 : (a.doc ? 1 : 0) - (b.doc ? 1 : 0)) || sortFn(a, b));
+    const offIx = offIdx(), isOff = !!remoteOffline[R.kind];
     const nb = remoteList[R.kind].filter(m => !m.doc).length, nd = remoteList[R.kind].length - nb;
-    const head = el('div', {class:'b-hbar'}, el('span', {class:'dim'}, SIMPLE ? '책 ' + (nb + nd) + '권' + (list.length !== nb + nd ? ' 중 ' + list.length + '권' : '') : (R === GH ? 'GitHub ' : '폴더 ') + R.where() + ' — 책 ' + nb + '권' + (nd ? ', 정리 문서 ' + nd + '개' : '') + (R === GH && !GH.ready() ? ' (토큰이 없어 보기만 가능)' : '')), el('span', {style:{flex:'1'}}), R === GH && !(SIMPLE && !GH.ready()) ? el('button', {class:'btn sm', title:'PC에서 만든 정리 문서(HTML·Markdown·TXT)를 이 책장에 올립니다', onclick:() => pickUploadDocs()}, '문서 올리기') : null, el('button', {class:'btn sm', onclick:() => { remoteList[R.kind] = null; renderHome(); }}, '새로 고침'));
+    const head = el('div', {class:'b-hbar'}, el('span', {class:'dim'}, SIMPLE ? '책 ' + (nb + nd) + '권' + (list.length !== nb + nd ? ' 중 ' + list.length + '권' : '') : (R === GH ? 'GitHub ' : '폴더 ') + R.where() + ' — 책 ' + nb + '권' + (nd ? ', 정리 문서 ' + nd + '개' : '') + (R === GH && !GH.ready() ? ' (토큰이 없어 보기만 가능)' : '')), el('span', {style:{flex:'1'}}), R === GH && !(SIMPLE && !GH.ready()) ? el('button', {class:'btn sm', title:'PC에서 만든 정리 문서(HTML·Markdown·TXT)를 이 책장에 올립니다', onclick:() => pickUploadDocs()}, '문서 올리기') : null, R === GH && nd ? el('button', {class:'btn sm', title:'모든 정리 문서를 이 기기에 받아 두어 인터넷 없이도 읽습니다', onclick:() => keepAll(R)}, '모두 보관') : null, el('button', {class:'btn sm', onclick:() => { remoteList[R.kind] = null; renderHome(); }}, '새로 고침'));
     $('shelf').before(head); head.id = 'remoteHead';
+    const tnames = Object.keys(tagCount).sort((a, b) => a.localeCompare(b, 'ko'));
+    if (tnames.length){
+      const row = el('div', {class:'b-tagrow'});
+      const chip = (k, label, n) => { const b = el('button', {class:'b-tab' + (tagFilter === k ? ' on' : '')}, label, n != null ? el('span', {class:'n'}, n) : null); b.onclick = () => { tagFilter = tagFilter === k ? '' : k; renderHome(); }; row.append(b); };
+      chip('', '전체', remoteList[R.kind].length);
+      tnames.forEach(t => chip(t, t, tagCount[t]));
+      if (untagged) chip('\u0000', '분류 없음', untagged);
+      head.append(row); head.style.flexWrap = 'wrap'; row.style.flexBasis = '100%';
+    }
+    if (isOff) head.prepend(el('span', {class:'b-badge warn', style:{flexBasis:'100%', width:'max-content'}}, '인터넷 연결 없음 — 보관한 책만 열 수 있습니다'));
     list.forEach(m => {
       if (m.doc){
         const more = el('button', {class:'b-more', title:'메뉴'}, '⋯');
-        const card = el('div', {class:'b-card', title:m.file}, el('div', {class:'b-cover b-doccover'}, el('div', {class:'ic', html:Moa.icon('file')}), el('div', {class:'ph'}, m.title)), el('div', {class:'b-cinfo'}, el('b', null, m.title), el('span', null, (m.ext === 'md' || m.ext === 'markdown' ? 'Markdown' : m.ext === 'txt' ? '텍스트' : 'HTML') + ' · ' + (m.size ? Moa.fmtBytes(m.size) : '') + (m.opened ? ' · ' + ago(m.opened) + '에 읽음' : '')), el('span', null, m.readPos >= 0.97 ? el('span', {class:'b-badge ok'}, '다 읽음') : m.readPos > 0.02 ? el('span', {class:'b-badge warn'}, Math.round(m.readPos * 100) + '% 읽음') : el('span', {class:'b-badge acc'}, m.opened ? '정리 문서' : '안 읽음'))), more);
+        const card = el('div', {class:'b-card', title:m.file}, el('div', {class:'b-cover b-doccover'}, el('div', {class:'ic', html:Moa.icon('file')}), el('div', {class:'ph'}, m.title)), el('div', {class:'b-cinfo'}, el('b', null, m.title), el('span', null, (m.ext === 'md' || m.ext === 'markdown' ? 'Markdown' : m.ext === 'txt' ? '텍스트' : 'HTML') + ' · ' + (m.size ? Moa.fmtBytes(m.size) : '') + (m.opened ? ' · ' + ago(m.opened) + '에 읽음' : '')), el('span', null, tagsOf(R, m.file).map(t => el('span', {class:'b-badge tag'}, t)), offIx[offKey(R, m.file)] ? el('span', {class:'b-badge ok', title:'이 기기에 보관됨 — 인터넷 없이 읽을 수 있음'}, '보관') : (isOff ? el('span', {class:'b-badge warn'}, '인터넷 필요') : null), m.readPos >= 0.97 ? el('span', {class:'b-badge ok'}, '다 읽음') : m.readPos > 0.02 ? el('span', {class:'b-badge warn'}, Math.round(m.readPos * 100) + '% 읽음') : el('span', {class:'b-badge acc'}, m.opened ? '정리 문서' : '안 읽음'))), more);
+        if (isOff && !offIx[offKey(R, m.file)]) card.classList.add('b-off');
         card.onclick = e => { if (e.target === more) return; openDoc(R, m); };
         card.oncontextmenu = e => { e.preventDefault(); docMenu(R, m, e.clientX, e.clientY); };
         more.onclick = e => { e.stopPropagation(); const r = more.getBoundingClientRect(); docMenu(R, m, r.left - 150, r.bottom + 4); };
@@ -1231,9 +1314,16 @@ async function refreshRemote(R){
     for (const f of files) if (/\.hanaibook$/i.test(f.name) && !known.has(f.name)) list.push({id:'?' + f.name, file:f.name, title:f.name.replace(/ \[[0-9a-f]+\]\.hanaibook$|\.hanaibook$/i, ''), pages:null, updated:0, unknown:true});
     // 직접 올린 정리 문서 (HTML·Markdown·TXT)
     for (const f of files) if (DOC_RE.test(f.name) && f.name !== INDEX) list.push({id:'doc:' + f.name, doc:true, file:f.name, title:f.name.replace(DOC_RE, ''), ext:(f.name.match(DOC_RE) || ['', ''])[1].toLowerCase(), size:f.size, updated:0});
-    remoteList[R.kind] = list;
+    let tg = {};
+    if (names.has(TAGF)){ try { const t = await R.read(TAGF); if (t) tg = JSON.parse(t) || {}; } catch(e){} }
+    remoteTags[R.kind] = tg; remoteList[R.kind] = list; remoteOffline[R.kind] = false;
+    try { await db.set('kv', 'list:' + R.kind + ':' + R.where(), list); await db.set('kv', 'tags:' + R.kind + ':' + R.where(), tg); } catch(e){}
     status(R.label + ' 책장: ' + list.length + '권');
-  } catch(e){ remoteList[R.kind] = []; status(R.label + ' 목록 오류'); Moa.alert(e.message); }
+  } catch(e){
+    let cached = null; try { cached = await db.get('kv', 'list:' + R.kind + ':' + R.where()); remoteTags[R.kind] = (await db.get('kv', 'tags:' + R.kind + ':' + R.where())) || {}; } catch(e2){}
+    if (cached && cached.length){ remoteList[R.kind] = cached; remoteOffline[R.kind] = true; status('인터넷에 연결되지 않아 마지막으로 받은 목록을 보여 줍니다'); }
+    else { remoteList[R.kind] = []; status(R.label + ' 목록 오류'); Moa.alert(e.message); }
+  }
   renderHome();
 }
 function localMenu(m, x, y){
@@ -1251,6 +1341,7 @@ function localMenu(m, x, y){
 function remoteMenu(R, m, x, y){
   Moa.menu(x, y, [
     {label:'열기 (이 기기로 받기)', onClick:() => openRemote(R, m)},
+    {label:'분류 정하기…', onClick:() => tagDialog(R, m)},
     '-',
     {label:R.label + '에서 지우기', onClick:async () => {
       if (!(await Moa.confirm(`「${m.title}」을(를) ${R.label} 책장(${R.where()})에서 지울까요?\n다른 기기에서도 더 이상 보이지 않습니다. 이 기기 책장에 받아 둔 것은 남습니다.`, R.label + '에서 지우기'))) return;
@@ -1299,9 +1390,16 @@ async function loadDoc(R, m){
   const key = R.kind + ':' + R.where() + ':' + m.file;
   if (docCache.has(key)) return docCache.get(key);
   status(m.title + ' 받는 중…');
-  const t = await R.read(m.file);
-  if (t == null) throw new Error('문서를 찾지 못했습니다: ' + m.file);
+  let t = null, err = null;
+  try { t = await R.read(m.file); } catch(e){ err = e; }
+  if (t == null){
+    let o = null; try { o = await db.get('kv', 'off:' + key); } catch(e){}
+    if (o && o.text){ docCache.set(key, o.text); status(m.title + ' (이 기기에 보관한 것)'); return o.text; }
+    if (err) throw new Error(err.message + (/연결/.test(err.message) ? '\n이 책은 아직 이 기기에 보관되지 않았습니다. 인터넷이 될 때 한 번 열거나 「모두 보관」을 누르세요.' : ''));
+    throw new Error('문서를 찾지 못했습니다: ' + m.file);
+  }
   docCache.set(key, t); status(m.title);
+  if (R === GH) keepDoc(R, m, t);   // 연 문서는 자동으로 이 기기에 보관
   return t;
 }
 async function openDoc(R, m){
@@ -1312,21 +1410,44 @@ async function openDoc(R, m){
   const fr = el('iframe', {class:'b-docframe', sandbox:'allow-scripts allow-popups allow-popups-to-escape-sandbox', title:m.title});
   const st = docState(m.file) || {}; const pos0 = st.p > 0.02 && st.p < 0.97 ? st.p : 0;
   setDocState(m.file, {t:Date.now()});
-  const resume = '<script>(function(){var P=' + pos0 + ',T=0;function H(){var d=document.documentElement;return Math.max(1,d.scrollHeight-innerHeight);}var U=0;function G(){if(P&&!U)scrollTo(0,P*H());}window.addEventListener("load",function(){G();setTimeout(G,250);setTimeout(G,800);setTimeout(function(){U=1;},1200);});["wheel","touchstart","keydown"].forEach(function(t){addEventListener(t,function(){U=1;},{passive:true});});addEventListener("scroll",function(){if(!U)return;clearTimeout(T);T=setTimeout(function(){parent.postMessage({hanaiBooksPos:scrollY/H()},"*");},300);},{passive:true});})();<\/script>';
+  const VWK = 'hanai.books.viewer';
+  const prefs = Object.assign({zoom:1, dark:false}, Moa.store.get(VWK, {}) || {});
+  const styleCss = p => (p.dark ? 'html{filter:invert(.9) hue-rotate(180deg);background:#fff}img,video,picture,canvas,iframe{filter:invert(1) hue-rotate(180deg)}' : '') + 'body{zoom:' + p.zoom + '}';
+  const resume = '<script>(function(){var P=' + pos0 + ',T=0;function A(s){var e=document.getElementById("hbS");if(!e){e=document.createElement("style");e.id="hbS";(document.head||document.documentElement).appendChild(e);}e.textContent=s;}function HS(){return document.querySelectorAll("h1,h2,h3");}addEventListener("message",function(e){var d=e.data||{};if(typeof d.hbStyle==="string")A(d.hbStyle);if(d.hbToc){parent.postMessage({hbTocList:[].map.call(HS(),function(h){return [+h.tagName[1],(h.textContent||"").trim().slice(0,60)];})},"*");}if(typeof d.hbGo==="number"){var h=HS()[d.hbGo];if(h){U=1;h.scrollIntoView();}}});function H(){var d=document.documentElement;return Math.max(1,d.scrollHeight-innerHeight);}var U=0;function G(){if(P&&!U)scrollTo(0,P*H());}window.addEventListener("load",function(){G();setTimeout(G,250);setTimeout(G,800);setTimeout(function(){U=1;},1200);});["wheel","touchstart","keydown"].forEach(function(t){addEventListener(t,function(){U=1;},{passive:true});});addEventListener("scroll",function(){if(!U)return;clearTimeout(T);T=setTimeout(function(){parent.postMessage({hanaiBooksPos:scrollY/H()},"*");},300);},{passive:true});})();<\/script>';
   const jump = resume + '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href^=\'#\']");if(!a)return;e.preventDefault();var t=document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1)));if(t)t.scrollIntoView({behavior:"smooth"});});document.addEventListener("keydown",function(e){if(e.key==="Escape")parent.postMessage("hanai-books-doc-close","*");});<\/script>';
-  fr.srcdoc = /<\/body>/i.test(page) ? page.replace(/<\/body>(?![\s\S]*<\/body>)/i, jump + '</body>') : page + jump;
-  Moa.modal({title:m.title, body:fr, width:'min(1000px,98vw)', onClose:() => { if (!cur) renderHome(); }, buttons:[
+  const st0 = '<style id="hbS">' + styleCss(prefs) + '</style>';
+  const page2 = /<head[^>]*>/i.test(page) ? page.replace(/<head[^>]*>/i, h => h + st0) : st0 + page;
+  fr.srcdoc = /<\/body>/i.test(page2) ? page2.replace(/<\/body>(?![\s\S]*<\/body>)/i, jump + '</body>') : page2 + jump;
+  fr.style.background = prefs.dark ? '#161616' : '#fff';
+  const send = d => { try { fr.contentWindow.postMessage(d, '*'); } catch(e){} };
+  const zl = el('span', {class:'dim b-zl'});
+  const dk = el('button', {class:'btn sm', title:'어둡게 보기 (밤에)'}, '◐ 어둡게');
+  const setP = () => { Moa.store.set(VWK, prefs); send({hbStyle:styleCss(prefs)}); fr.style.background = prefs.dark ? '#161616' : '#fff'; zl.textContent = Math.round(prefs.zoom * 100) + '%'; dk.classList.toggle('on', prefs.dark); };
+  dk.onclick = () => { prefs.dark = !prefs.dark; setP(); };
+  const zoom = d => { prefs.zoom = Math.min(2, Math.max(0.7, Math.round((prefs.zoom + d) * 10) / 10)); setP(); };
+  const tocSel = el('select', {title:'목차 — 장으로 바로 가기', class:'hidden'}, el('option', {value:''}, '목차'));
+  tocSel.onchange = () => { if (tocSel.value !== '') send({hbGo:+tocSel.value}); tocSel.value = ''; };
+  const bar = el('div', {class:'b-docbar'}, tocSel, el('span', {style:{flex:'1'}}), el('button', {class:'btn sm', title:'글자 작게', onclick:() => zoom(-0.1)}, '가−'), zl, el('button', {class:'btn sm', title:'글자 크게', onclick:() => zoom(0.1)}, '가+'), dk);
+  zl.textContent = Math.round(prefs.zoom * 100) + '%'; dk.classList.toggle('on', prefs.dark);
+  fr.addEventListener('load', () => send({hbToc:1}));
+  const wrap = el('div', null, bar, fr);
+  Moa.modal({title:m.title, body:wrap, width:'min(1000px,98vw)', onClose:() => { if (!cur) renderHome(); }, buttons:[
     {label:location.protocol === 'file:' ? '파일로 저장' : '새 창으로', onClick:() => { openDocWindow(m, page); return false; }},
     {label:'닫기', primary:true, value:null}]});
   const dm = Moa._lastModal;
   const onMsg = e => {
     if (e.source !== fr.contentWindow) return;
+    if (e.data && Array.isArray(e.data.hbTocList)){
+      tocSel.length = 1;
+      e.data.hbTocList.forEach(([lv, t], i) => { if (t) tocSel.append(el('option', {value:i}, '\u3000'.repeat(Math.max(0, lv - 2)) + t)); });
+      tocSel.classList.toggle('hidden', tocSel.length < 3); return;
+    }
     if (e.data && typeof e.data.hanaiBooksPos === 'number'){ setDocState(m.file, {p:Math.max(0, Math.min(1, e.data.hanaiBooksPos)), t:Date.now()}); return; }
     if (e.data === 'hanai-books-doc-close'){ window.removeEventListener('message', onMsg); dm.close(null); }
   };
   if (pos0) Moa.toast('읽던 곳(' + Math.round(pos0 * 100) + '%)부터 이어서 엽니다');
   window.addEventListener('message', onMsg);
-  const bodyEl = fr.parentElement; if (bodyEl) bodyEl.classList.add('b-docbody');
+  const bodyEl = wrap.parentElement; if (bodyEl) bodyEl.classList.add('b-docbody');
 }
 function openDocWindow(m, page){
   if (location.protocol === 'file:'){ Moa.saveAs(new Blob([page], {type:'text/html'}), m.title + '.html'); return; }   // 파일로 연 앱에서는 새 창(blob)이 막혀 있음
@@ -1335,6 +1456,8 @@ function openDocWindow(m, page){
 function docMenu(R, m, x, y){
   const items = [
     {label:'열기', onClick:() => openDoc(R, m)},
+    {label:'분류 정하기…', onClick:() => tagDialog(R, m)},
+    R === GH ? (offIdx()[offKey(R, m.file)] ? {label:'보관에서 지우기 (이 기기)', onClick:async () => { await dropDoc(R, m); Moa.toast('이 기기 보관에서 지웠습니다'); renderHome(); }} : {label:'오프라인 보관 (인터넷 없이 읽기)', onClick:async () => { try { await loadDoc(R, m); Moa.toast('이 기기에 보관했습니다'); renderHome(); } catch(e){ Moa.alert(e.message); } }}) : null,
     location.protocol === 'file:' ? null : {label:'새 창으로 열기 (인쇄할 때)', onClick:async () => { try { openDocWindow(m, docPage(m, await loadDoc(R, m))); } catch(e){ Moa.alert(e.message); } }},
     {label:'이 기기에 내려받기', onClick:async () => { try { const t = await loadDoc(R, m); Moa.saveAs(new Blob([t], {type:m.ext === 'txt' ? 'text/plain' : m.ext === 'md' || m.ext === 'markdown' ? 'text/markdown' : 'text/html'}), m.file); } catch(e){ Moa.alert(e.message); } }},
   ];
@@ -2287,7 +2410,7 @@ function helpDialog(){
 <li>위쪽 「AI 정리 / 자동 정리」(키 A)로 두 정리를 오가며 볼 수 있습니다. AI 정리는 책과 함께 GitHub·폴더에 저장되어 <b>기본판·다른 기기에서도 볼 수 있습니다</b>(새로 만들기는 Plus판).</li></ul>
 <h3>고치기</h3>
 <ul><li>요약 길이: <b>짧게 / 보통 / 자세히</b> (키 1·2·3)</li><li>문장 옆 <b>★</b>: 꼭 넣기, <b>✕</b>: 빼기. 문장을 누르면 원문에서 앞뒤를 보여 줍니다. 원문에서 문장을 누르면 ★가 붙습니다.</li><li><b>장 나누기</b>: 목차(책갈피)·장 제목 글자·큰 글씨·쪽 수 중에서 고르기. 장 메뉴(⋯)에서 제목 바꾸기·앞 장과 합치기·정리에서 빼기</li></ul>
-<h3>읽기 전용 책장</h3><p>기본판은 처음부터 <b>GitHub 책장에 올린 정리 문서 목록</b>만 보여 줍니다. 문서를 열면 <b>읽던 곳부터 이어서</b> 열리고, 목록에 「몇 % 읽음」·「다 읽음」과 마지막으로 읽은 날이 표시됩니다. PDF를 직접 정리하려면 「저장 위치」(톱니) 맨 아래 <b>「읽기 전용 책장」</b>을 끄세요.</p><h3>다른 기기에서 보기 (GitHub 책장)</h3>
+<h3>휴대폰에서 읽기</h3><ul><li><b>앱으로 설치</b>: 안드로이드 Chrome은 위쪽 「앱 설치」 단추(또는 Chrome 메뉴 → 「홈 화면에 추가」), 아이폰은 Safari 공유 단추 → 「홈 화면에 추가」. 아이콘을 누르면 주소창 없이 바로 책장이 열립니다.</li><li><b>오프라인 보관</b>: 한 번 연 책은 이 기기에 자동으로 보관되어 인터넷 없이도 읽을 수 있습니다(목록에 「보관」 표시). 「모두 보관」을 누르면 전부 받아 둡니다.</li><li><b>글자 크기·어둡게</b>: 책을 연 화면 위쪽 「가−」「가+」와 「◐ 어둡게」. 한 번 정하면 다음 책도 같게 열립니다.</li><li><b>목차</b>: 책을 연 화면 왼쪽 위 「목차」에서 장을 고르면 바로 갑니다.</li><li><b>분류</b>: 책의 ⋯ 메뉴 → 「분류 정하기」(예: 트렌드, 경제). 목록 위 분류 단추로 골라 봅니다. 토큰이 있는 기기에서 정하면 저장소(_tags.json)에 저장되어 모든 기기에서 보입니다.</li></ul><h3>읽기 전용 책장</h3><p>기본판은 처음부터 <b>GitHub 책장에 올린 정리 문서 목록</b>만 보여 줍니다. 문서를 열면 <b>읽던 곳부터 이어서</b> 열리고, 목록에 「몇 % 읽음」·「다 읽음」과 마지막으로 읽은 날이 표시됩니다. PDF를 직접 정리하려면 「저장 위치」(톱니) 맨 아래 <b>「읽기 전용 책장」</b>을 끄세요.</p><h3>다른 기기에서 보기 (GitHub 책장)</h3>
 <ol><li>GitHub에서 정리용 <b>비공개(Private)</b> 저장소를 만듭니다 (예: <code>hanai-books-data</code>, 「Add a README」 체크).</li>
 <li>GitHub → 오른쪽 위 사진 → <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>. Repository access에서 그 저장소만 고르고, Permissions → Repository permissions → <b>Contents: Read and write</b>. 만든 토큰을 복사합니다.</li>
 <li>여기 위쪽 <b>「저장 위치」</b>에 저장소(<code>아이디/저장소</code>)와 토큰을 넣고 「연결 시험」 → 「저장」. 기기마다 한 번씩 넣어야 합니다.</li>
@@ -2311,6 +2434,12 @@ const setShelfView = v => { $('shelf').classList.toggle('list', v === 'list'); $
 setShelfView(Moa.store.get('hanai.books.view', 'list'));
 $('hView').onclick = () => { const v = $('shelf').classList.contains('list') ? 'grid' : 'list'; Moa.store.set('hanai.books.view', v); setShelfView(v); };
 $('bSet').onclick = settingsDialog;
+/* 앱으로 설치(홈 화면) · 오프라인 실행 — 웹판에서만 (books.webmanifest·books-sw.js) */
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('bInstall').classList.remove('hidden'); });
+window.addEventListener('appinstalled', () => { $('bInstall').classList.add('hidden'); Moa.toast('홈 화면에 설치했습니다'); });
+$('bInstall').onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch(e){} installEvt = null; $('bInstall').classList.add('hidden'); };
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && document.querySelector('link[rel="manifest"]')) navigator.serviceWorker.register('books-sw.js', {scope:'./books'}).catch(() => {});
 $('bSkin').onclick = e => Moa.themeMenu('books', Math.max(6, e.clientX - 120), e.clientY + 14);
 $('bHelp').onclick = helpDialog;
 Moa.enableDrop(files => { if (!cur && tab === 'github' && files.length && [...files].every(f => /\.html?$/i.test(f.name))) return pickUploadDocs(files); return openFiles(files); }, 'PDF·TXT 책이나 정리 파일(.hanaibook)을 놓으세요');
