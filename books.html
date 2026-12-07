@@ -800,7 +800,7 @@ root.BooksCore = C;
 'use strict';
 const $ = id => document.getElementById(id);
 const el = Moa.el, esc = Moa.esc, C = window.BooksCore;
-const APP_VER = '2026-12-07d';
+const APP_VER = '2026-12-07e';
 const PLUS = (document.querySelector('meta[name="hanai-edition"]') || {}).content === 'plus' || /\/plus\//.test(location.pathname);
 Moa.icons.sparkle = '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>';
 Moa.icons.book = '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M8 7h8M8 11h6"/>';
@@ -1073,7 +1073,7 @@ function repoImgUrl(R, name){
   if (ghDefaultRepo && c.repo === ghDefaultRepo && c.branch === 'main' && /^https?:$/.test(location.protocol)) return location.pathname.replace(/^(\/[^/]+\/).*$/, '$1') + encPath(path);
   return 'https://raw.githubusercontent.com/' + c.repo + '/' + encodeURIComponent(c.branch) + '/' + encPath(path);
 }
-/* 이 책 표지로 쓸 것: {src} | {color:true} | {search:true} (아직 안 찾음) */
+/* 이 책 표지로 쓸 것: {src} | {color:true} */
 async function coverOf(R, m){
   if (m.coverFile){
     if (R === FD){ try { const h = await dirHandle.getFileHandle(m.coverFile); return {src:URL.createObjectURL(await h.getFile())}; } catch(e){} }
@@ -1082,44 +1082,7 @@ async function coverOf(R, m){
   const loc = localCovers(R)[m.file], rem = (remoteCovers[R.kind] || {})[m.file];
   if (loc && loc.m) return loc.u ? {src:loc.u} : {color:true};          // 이 기기에서 직접 고른 것
   if (rem !== undefined) return rem ? {src:rem} : {color:true};          // 저장소(_covers.json)
-  if (loc) return loc.u ? {src:loc.u} : {color:true};                    // 이 기기에서 자동으로 찾은 것 / 못 찾음
-  return {search:true};
-}
-const CKEYK = 'hanai.books.coverkeys';   // {kakao, google} — 이 기기에만 저장
-const coverKeys = () => Object.assign({kakao:'', google:''}, Moa.store.get(CKEYK, {}) || {});
-async function gbSearch(q, n){
-  const k = coverKeys();
-  if (k.kakao){
-    try { return await kakaoSearch(q.replace(/^intitle:/, ''), n); }
-    catch(e){ if (!k.google) throw e; }
-  }
-  const r = await fetch('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(q) + '&maxResults=' + Math.min(n || 10, 40) + '&printType=books' + (k.google ? '&key=' + encodeURIComponent(k.google) : ''));
-  if (r.status === 429) throw new Error('구글 도서의 무료 사용량이 다 찼습니다. 「저장 위치」(톱니) → 「책 표지 찾기」에 카카오나 구글 키를 넣으면 계속 찾을 수 있습니다.');
-  if (!r.ok) throw new Error('구글 도서 검색 오류 ' + r.status);
-  const j = await r.json();
-  return (j.items || []).map(it => { const v = it.volumeInfo || {}, im = v.imageLinks || {}; const u = im.thumbnail || im.smallThumbnail; return u ? {url:u.replace(/^http:/, 'https:').replace(/&edge=curl/, ''), title:v.title + (v.subtitle ? ': ' + v.subtitle : ''), authors:(v.authors || []).join(', '), year:(v.publishedDate || '').slice(0, 4), lang:v.language} : null; }).filter(Boolean);
-}
-async function kakaoSearch(q, n){
-  const r = await fetch('https://dapi.kakao.com/v3/search/book?target=title&size=' + Math.min(n || 10, 50) + '&query=' + encodeURIComponent(q), {headers:{Authorization:'KakaoAK ' + coverKeys().kakao}});
-  if (r.status === 401 || r.status === 403) throw new Error('카카오 키가 틀렸습니다. 「저장 위치」 → 「책 표지 찾기」에서 REST API 키를 확인하세요.');
-  if (!r.ok) throw new Error('카카오 책 검색 오류 ' + r.status);
-  const j = await r.json();
-  return (j.documents || []).filter(d => d.thumbnail).map(d => {
-    let u = d.thumbnail; const f = /[?&]fname=([^&]+)/.exec(u); if (f){ try { u = decodeURIComponent(f[1]); } catch(e){} }
-    return {url:u.replace(/^http:/, 'https:'), title:d.title, authors:(d.authors || []).join(', '), year:(d.datetime || '').slice(0, 4), lang:'ko'};
-  });
-}
-async function autoCover(m){
-  const t = bookTitle(m), nt = normT(t), head = normT(t.split(/\s*[-–:]\s*/)[0]);
-  const year = (t.match(/(19|20)\d\d/) || [''])[0], ko = /[가-힣]/.test(t);
-  const qs = [...new Set(['intitle:' + t, t, t.split(/\s*[-–:]\s*/)[0]])];
-  for (const q of qs){
-    let items = []; try { items = await gbSearch(q, 10); } catch(e){ return undefined; }
-    const ok = items.filter(it => { const n = normT(it.title); if (!n) return false; if (year && !it.title.includes(year)) return false; const k = head.slice(0, Math.max(2, Math.min(head.length, 6))); return n.includes(k) || nt.includes(n.slice(0, Math.max(2, Math.min(n.length, 6)))); });
-    ok.sort((a, b) => ((b.lang === 'ko') === ko) - ((a.lang === 'ko') === ko));
-    if (ok.length) return ok[0].url;
-  }
-  return null;
+  return {color:true};
 }
 function colorCover(m){
   let h = 0; for (const ch of m.title) h = (h * 31 + ch.codePointAt(0)) >>> 0;
@@ -1130,25 +1093,8 @@ function colorCover(m){
 function bookCoverEl(R, m){
   const box = el('div', {class:'b-cover b-bk'}, colorCover(m));
   box._set = src => { box.querySelectorAll('img').forEach(x => x.remove()); if (!src) return; const im = el('img', {alt:'', loading:'lazy', referrerpolicy:'no-referrer'}); im.onerror = () => im.remove(); im.src = src; box.append(im); };
-  coverOf(R, m).then(c => { if (c.src) box._set(c.src); else if (c.search) coverQueue.push([R, m, box]); runCoverQueue(); });
+  coverOf(R, m).then(c => { if (c.src) box._set(c.src); });
   return box;
-}
-const coverQueue = []; let coverBusy = false;
-async function runCoverQueue(){
-  if (coverBusy) return; coverBusy = true;
-  const found = {};
-  try {
-    while (coverQueue.length){
-      const [R, m, box] = coverQueue.shift();
-      if (remoteOffline[R.kind] || !navigator.onLine) continue;
-      const u = await autoCover(m);
-      if (u === undefined) { coverQueue.length = 0; break; }      // 검색이 막힘 — 다음에 다시
-      setLocalCover(R, m.file, {u:u || '', m:false});
-      if (u){ box._set(u); (found[R.kind] = found[R.kind] || {R, map:{}}).map[m.file] = u; }
-      await new Promise(r => setTimeout(r, 250));
-    }
-    for (const k in found){ const {R, map} = found[k]; if (R.ready()) await saveCovers(R, map, true); }
-  } finally { coverBusy = false; }
 }
 async function saveCovers(R, map, quiet){
   try {
@@ -1171,32 +1117,41 @@ async function setCover(R, m, u){      // u: 주소 | '' (색깔 표지) | null 
   renderHome();
 }
 async function coverDialog(R, m){
-  if (m.coverFile){ Moa.alert('이 책은 책장 폴더에 올린 사진(' + m.coverFile + ')을 표지로 씁니다.\n바꾸려면 GitHub에서 그 사진 파일을 바꾸거나 지우세요.'); return; }
-  const q = el('input', {type:'text', value:bookTitle(m)});
-  const grid = el('div', {class:'b-cvgrid'});
-  const msg = el('div', {class:'dim', style:{fontSize:'12px', marginTop:'6px'}});
-  const url = el('input', {type:'text', inputmode:'url', placeholder:'https://… 표지 그림 주소'});
+  const name = bookTitle(m);
+  const cur = await coverOf(R, m);
   let dm;
-  const pick = u => { dm.close(null); setCover(R, m, u); };
-  const search = async () => {
-    grid.textContent = ''; msg.textContent = '찾는 중…';
+  const done = () => { const bx = body.closest('.moa-modal'); const x = bx && [...bx.querySelectorAll('.btn')].find(b => b.textContent === '닫기'); if (x) x.click(); };
+  const prev = el('div', {class:'b-card', style:{width:'110px', cursor:'default', flex:'none'}}, bookCoverEl(R, m));
+  const fin = el('input', {type:'file', accept:'image/jpeg,image/png,image/webp', class:'hidden'});
+  fin.onchange = async () => {
+    const f = fin.files[0]; if (!f) return;
+    if (f.size > 5 * 1024 * 1024 && !(await Moa.confirm('사진이 ' + Moa.fmtBytes(f.size) + '로 큽니다. 휴대폰에서 늦게 뜰 수 있습니다. 그래도 올릴까요?'))) return;
+    const ext = (/\.(jpe?g|png|webp)$/i.exec(f.name) || ['', f.type === 'image/png' ? 'png' : f.type === 'image/webp' ? 'webp' : 'jpg'])[1].toLowerCase().replace('jpeg', 'jpg');
+    const target = name + '.' + ext;
+    status('표지 사진을 올리는 중… ' + target);
     try {
-      const items = await gbSearch(q.value.trim(), 18);
-      msg.textContent = items.length ? '맞는 표지를 누르세요 (구글 도서)' : '찾지 못했습니다. 검색어를 바꿔 보세요 (예: 지은이 이름을 함께)';
-      items.forEach(it => grid.append(el('button', {title:it.title, onclick:() => pick(it.url)}, el('img', {src:it.url, alt:'', loading:'lazy', referrerpolicy:'no-referrer'}), el('span', null, it.title), el('span', {class:'dim'}, [it.authors, it.year].filter(Boolean).join(' · ')))));
-    } catch(e){ msg.textContent = '검색하지 못했습니다: ' + e.message; }
+      await R.write(target, f);
+      if (m.coverFile && m.coverFile !== target){ try { await R.remove(m.coverFile); } catch(e){} }
+      if (remoteCovers[R.kind] && m.file in remoteCovers[R.kind]) await saveCovers(R, {[m.file]:null});
+      setLocalCover(R, m.file, null);
+      status('표지 사진을 올렸습니다: ' + target); Moa.toast('표지 사진을 올렸습니다 (모든 기기에서 보입니다)');
+      done(); remoteList[R.kind] = null; renderHome();
+    } catch(e){ Moa.alert('올리지 못했습니다: ' + e.message); }
   };
-  q.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); search(); } };
+  const url = el('input', {type:'text', inputmode:'url', placeholder:'https://… 그림 주소'});
+  const copyName = el('button', {class:'btn sm', onclick:async () => { try { await navigator.clipboard.writeText(name + '.jpg'); Moa.toast('파일 이름을 복사했습니다'); } catch(e){ Moa.toast(name + '.jpg'); } }}, '이름 복사');
   const body = el('div', {class:'b-form'},
-    el('div', {class:'row', style:{gap:'6px'}}, q, el('button', {class:'btn', onclick:search}, '찾기')), msg, grid,
-    el('div', {class:'row', style:{gap:'6px', marginTop:'14px'}}, url, el('button', {class:'btn', onclick:() => { const u = url.value.trim(); if (/^https?:\/\//.test(u)) pick(u); else Moa.toast('https:// 로 시작하는 그림 주소를 넣으세요'); }}, '이 주소로')),
-    el('div', {class:'dim', style:{fontSize:'12px', marginTop:'10px', lineHeight:'1.6'}}, (R.ready() ? '고른 표지는 GitHub(' + COVF + ')에 저장되어 모든 기기에서 보입니다. ' : '토큰이 없어 이 기기에만 저장됩니다. ') + '책장 폴더에 정리 문서와 같은 이름의 사진(예: ' + bookTitle(m) + '.jpg)을 올리면 그 사진이 가장 먼저 쓰입니다.'));
-  const p = Moa.modal({title:'표지 바꾸기 — ' + m.title, body, width:'min(720px,96vw)', buttons:[{label:'색깔 표지로', value:'color'}, {label:'자동으로 되돌리기', value:'auto'}, {label:'닫기', primary:true, value:null}]});
-  dm = {close:() => { const bx = body.closest('.moa-modal'); const x = bx && [...bx.querySelectorAll('.btn')].find(b => b.textContent === '닫기'); if (x) x.click(); }};
-  search();
-  const v = await p;
-  if (v === 'color') setCover(R, m, '');
-  else if (v === 'auto') setCover(R, m, null);
+    el('div', {class:'row', style:{gap:'14px', alignItems:'flex-start'}}, prev,
+      el('div', {style:{flex:'1', fontSize:'13px', lineHeight:'1.7'}},
+        el('div', null, m.coverFile ? '지금: 올린 사진 「' + m.coverFile + '」' : cur.src ? '지금: 그림 주소로 넣은 표지' : '지금: 색깔 표지'),
+        el('b', {style:{display:'block', marginTop:'8px'}}, '① 사진 올리기'),
+        R.ready() ? el('div', null, el('button', {class:'btn primary sm', onclick:() => fin.click()}, '사진 골라 올리기'), el('div', {class:'dim', style:{fontSize:'12px'}}, '「' + name + '.jpg」 이름으로 책장 폴더에 올라가 모든 기기에서 보입니다.'))
+          : el('div', {class:'dim', style:{fontSize:'12px'}}, 'GitHub의 책장 폴더(' + R.where() + ')에 「' + name + '.jpg」 이름으로 올리세요. (png·webp도 됩니다) ', copyName),
+        el('b', {style:{display:'block', marginTop:'10px'}}, '② 그림 주소로 넣기'),
+        el('div', {class:'row', style:{gap:'6px'}}, url, el('button', {class:'btn sm', onclick:() => { const u = url.value.trim(); if (!/^https?:\/\//.test(u)) { Moa.toast('https:// 로 시작하는 그림 주소를 넣으세요'); return; } done(); setCover(R, m, u); }}, '넣기'))))
+    , fin);
+  const v = await Moa.modal({title:'표지 — ' + m.title, body, width:'min(560px,96vw)', buttons:[!m.coverFile && cur.src ? {label:'색깔 표지로', value:'color'} : null, {label:'닫기', primary:true, value:null}].filter(Boolean)});
+  if (v === 'color') setCover(R, m, null);
 }
 function setDocState(f, v){ const all = Moa.store.get(DOCST, {}) || {}; all[f] = Object.assign(all[f] || {}, v); Moa.store.set(DOCST, all); }
 let remoteList = {github:null, folder:null};
@@ -1620,7 +1575,7 @@ function docMenu(R, m, x, y){
   const items = [
     {label:'열기', onClick:() => openDoc(R, m)},
     {label:'분류 정하기…', onClick:() => tagDialog(R, m)},
-    {label:'표지 바꾸기…', onClick:() => coverDialog(R, m)},
+    {label:'표지 정하기…', onClick:() => coverDialog(R, m)},
     R === GH ? (offIdx()[offKey(R, m.file)] ? {label:'보관에서 지우기 (이 기기)', onClick:async () => { await dropDoc(R, m); Moa.toast('이 기기 보관에서 지웠습니다'); renderHome(); }} : {label:'오프라인 보관 (인터넷 없이 읽기)', onClick:async () => { try { await loadDoc(R, m); Moa.toast('이 기기에 보관했습니다'); renderHome(); } catch(e){ Moa.alert(e.message); } }}) : null,
     location.protocol === 'file:' ? null : {label:'새 창으로 열기 (인쇄할 때)', onClick:async () => { try { openDocWindow(m, docPage(m, await loadDoc(R, m))); } catch(e){ Moa.alert(e.message); } }},
     {label:'이 기기에 내려받기', onClick:async () => { try { const t = await loadDoc(R, m); Moa.saveAs(new Blob([t], {type:m.ext === 'txt' ? 'text/plain' : m.ext === 'md' || m.ext === 'markdown' ? 'text/markdown' : 'text/html'}), m.file); } catch(e){ Moa.alert(e.message); } }},
@@ -1693,13 +1648,6 @@ function settingsDialog(focus){
   const viewSet = el('fieldset', null, el('legend', null, '화면'),
       el('label', {class:'row', style:{gap:'8px', cursor:'pointer'}}, simple, el('span', null, '읽기 전용 책장 — GitHub에 올린 정리 문서만 바로 보기')),
       el('div', {class:'dim', style:{fontSize:'12px', marginTop:'6px'}}, '끄면 「책 열기」·「정리 파일 가져오기」와 이 기기·GitHub·폴더 책장 탭이 다시 보입니다(PDF를 직접 정리할 때).'));
-  const ck = coverKeys();
-  const kk = el('input', {type:'password', value:ck.kakao, placeholder:'카카오 REST API 키 (선택)', autocomplete:'off'});
-  const gk = el('input', {type:'password', value:ck.google, placeholder:'구글 Books API 키 (선택)', autocomplete:'off'});
-  const coverSet = el('fieldset', null, el('legend', null, '책 표지 찾기'),
-      el('label', {class:'field'}, el('span', null, '카카오 키'), kk),
-      el('label', {class:'field'}, el('span', null, '구글 키'), gk),
-      el('div', {class:'dim', style:{fontSize:'12px', lineHeight:'1.7'}, html:'· 키 없이도 구글 도서에서 찾지만, 무료 사용량을 전 세계가 나눠 써서 자주 막힙니다.<br>· <b>카카오 키</b>(국내 책에 가장 잘 맞음): developers.kakao.com → 앱 만들기 → 「앱 키」의 <b>REST API 키</b>. 무료.<br>· 구글 키: console.cloud.google.com → Books API 사용 → 사용자 인증 정보 → API 키. 무료.<br>· 키는 <b>이 기기 브라우저에만</b> 저장되고 저장소에는 올라가지 않습니다. 토큰이 있는 PC에서 찾은 표지는 저장소(_covers.json)에 기록되어 휴대폰은 키 없이도 같은 표지를 봅니다.'}));
   const body = el('div', {class:'b-form'}, aiSet,
     el('fieldset', null, el('legend', null, 'GitHub 책장'),
       el('div', {class:'dim', style:{fontSize:'12px', marginBottom:'6px'}}, '지금 보는 곳: ' + (GH.readable() ? c.repo + '/' + c.dir + (c.auto ? ' (이 웹판 저장소, 자동)' : ' (직접 넣은 값)') : '없음') + (ghTok() ? ' · 토큰 있음' : ' · 토큰 없음'), ' ',
@@ -1718,7 +1666,7 @@ function settingsDialog(focus){
       el('div', {class:'row'}, fdInfo, el('span', {class:'sp grow'}),
         el('button', {class:'btn sm', onclick:async () => { await connectFolder(); fdInfo.textContent = dirHandle ? dirHandle.name + ' (연결됨)' : '연결 안 됨'; }}, dirHandle ? '다른 폴더' : '폴더 고르기'),
         dirHandle ? el('button', {class:'btn sm', onclick:async () => { dirHandle = null; FD.ok = false; await db.del('kv', 'dir'); fdInfo.textContent = '연결 안 됨'; remoteList.folder = null; updateSyncBadge(); }}, '연결 끊기') : null),
-      el('div', {class:'dim', style:{fontSize:'12px', marginTop:'6px'}}, 'PC의 Chrome·Edge에서만 됩니다. 브라우저를 다시 열면 처음 한 번 「다시 연결」 허락이 필요합니다.')), coverSet, viewSet);
+      el('div', {class:'dim', style:{fontSize:'12px', marginTop:'6px'}}, 'PC의 Chrome·Edge에서만 됩니다. 브라우저를 다시 열면 처음 한 번 「다시 연결」 허락이 필요합니다.')), viewSet);
   function saveAI(){
     if (!PLUS) return;
     Moa.store.set(AICFG, Object.assign(aiCfg(), {model:amodel.value}));
@@ -1726,9 +1674,6 @@ function settingsDialog(focus){
   }
   function save(){
     saveAI();
-    { const nk = {kakao:kk.value.trim(), google:gk.value.trim()}; const ok0 = coverKeys(); Moa.store.set(CKEYK, nk);
-      if ((nk.kakao && nk.kakao !== ok0.kakao) || (nk.google && nk.google !== ok0.google)){   // 새 키 → 못 찾았던 책 다시 찾기
-        const all = Moa.store.get(COVK, {}) || {}; for (const w in all) for (const f in all[w]) if (all[w][f] && !all[w][f].m && !all[w][f].u) delete all[w][f]; Moa.store.set(COVK, all); } }
     if (simple.checked !== SIMPLE){ SIMPLE = simple.checked; Moa.store.set('hanai.books.simple', SIMPLE); tab = SIMPLE ? 'github' : 'local'; setHomeHint(); }
     const cfg = {dir:dir.value.trim().replace(/^\/+|\/+$/g, '')}; const rv = normRepo(repo.value, cfg);
     if (repo.value.trim() && !rv){ Moa.toast('저장소는 「아이디/저장소」 모양으로 넣어 주세요 (예: han8051/hanai-tools)'); }
@@ -2584,7 +2529,7 @@ function helpDialog(){
 <li>위쪽 「AI 정리 / 자동 정리」(키 A)로 두 정리를 오가며 볼 수 있습니다. AI 정리는 책과 함께 GitHub·폴더에 저장되어 <b>기본판·다른 기기에서도 볼 수 있습니다</b>(새로 만들기는 Plus판).</li></ul>
 <h3>고치기</h3>
 <ul><li>요약 길이: <b>짧게 / 보통 / 자세히</b> (키 1·2·3)</li><li>문장 옆 <b>★</b>: 꼭 넣기, <b>✕</b>: 빼기. 문장을 누르면 원문에서 앞뒤를 보여 줍니다. 원문에서 문장을 누르면 ★가 붙습니다.</li><li><b>장 나누기</b>: 목차(책갈피)·장 제목 글자·큰 글씨·쪽 수 중에서 고르기. 장 메뉴(⋯)에서 제목 바꾸기·앞 장과 합치기·정리에서 빼기</li></ul>
-<h3>휴대폰에서 읽기</h3><ul><li><b>앱으로 설치</b>: 안드로이드 Chrome은 위쪽 「앱 설치」 단추(또는 Chrome 메뉴 → 「홈 화면에 추가」), 아이폰은 Safari 공유 단추 → 「홈 화면에 추가」. 아이콘을 누르면 주소창 없이 바로 책장이 열립니다.</li><li><b>오프라인 보관</b>: 한 번 연 책은 이 기기에 자동으로 보관되어 인터넷 없이도 읽을 수 있습니다(목록에 「보관」 표시). 「모두 보관」을 누르면 전부 받아 둡니다.</li><li><b>글자 크기·어둡게</b>: 책을 연 화면 위쪽 「가−」「가+」와 「◐ 어둡게」. 한 번 정하면 다음 책도 같게 열립니다.</li><li><b>목차</b>: 책을 연 화면 왼쪽 위 「목차」에서 장을 고르면 바로 갑니다.</li><li><b>표지</b>: 책장 폴더에 정리 문서와 같은 이름의 사진(예: 「트렌드 코리아 2027 정리.jpg」 또는 「트렌드 코리아 2027.jpg」)을 올리면 그 사진이 표지가 됩니다. 없으면 구글 도서에서 자동으로 찾고, 그래도 없으면 색깔 표지를 그립니다. 틀린 표지는 ⋯ → 「표지 바꾸기」. 토큰이 있는 기기에서 고른 표지는 저장소(_covers.json)에 저장되어 모든 기기에서 보입니다. 위쪽 「▦ 표지로」를 누르면 크게 봅니다.</li><li><b>분류</b>: 책의 ⋯ 메뉴 → 「분류 정하기」(예: 트렌드, 경제). 목록 위 분류 단추로 골라 봅니다. 토큰이 있는 기기에서 정하면 저장소(_tags.json)에 저장되어 모든 기기에서 보입니다.</li></ul><h3>읽기 전용 책장</h3><p>기본판은 처음부터 <b>GitHub 책장에 올린 정리 문서 목록</b>만 보여 줍니다. 문서를 열면 <b>읽던 곳부터 이어서</b> 열리고, 목록에 「몇 % 읽음」·「다 읽음」과 마지막으로 읽은 날이 표시됩니다. PDF를 직접 정리하려면 「저장 위치」(톱니) 맨 아래 <b>「읽기 전용 책장」</b>을 끄세요.</p><h3>다른 기기에서 보기 (GitHub 책장)</h3>
+<h3>휴대폰에서 읽기</h3><ul><li><b>앱으로 설치</b>: 안드로이드 Chrome은 위쪽 「앱 설치」 단추(또는 Chrome 메뉴 → 「홈 화면에 추가」), 아이폰은 Safari 공유 단추 → 「홈 화면에 추가」. 아이콘을 누르면 주소창 없이 바로 책장이 열립니다.</li><li><b>오프라인 보관</b>: 한 번 연 책은 이 기기에 자동으로 보관되어 인터넷 없이도 읽을 수 있습니다(목록에 「보관」 표시). 「모두 보관」을 누르면 전부 받아 둡니다.</li><li><b>글자 크기·어둡게</b>: 책을 연 화면 위쪽 「가−」「가+」와 「◐ 어둡게」. 한 번 정하면 다음 책도 같게 열립니다.</li><li><b>목차</b>: 책을 연 화면 왼쪽 위 「목차」에서 장을 고르면 바로 갑니다.</li><li><b>표지</b>: 책장 폴더에 정리 문서와 같은 이름의 사진(예: 「트렌드 코리아 2027 정리.jpg」 또는 「트렌드 코리아 2027.jpg」)을 올리면 그 사진이 표지가 됩니다. 사진이 없으면 책마다 다른 색깔 표지를 그립니다. ⋯ → 「표지 정하기」에서 토큰이 있는 기기는 사진을 골라 바로 올릴 수 있고, 그림 주소로 넣을 수도 있습니다. 위쪽 「▦ 표지로」를 누르면 크게 봅니다.</li><li><b>분류</b>: 책의 ⋯ 메뉴 → 「분류 정하기」(예: 트렌드, 경제). 목록 위 분류 단추로 골라 봅니다. 토큰이 있는 기기에서 정하면 저장소(_tags.json)에 저장되어 모든 기기에서 보입니다.</li></ul><h3>읽기 전용 책장</h3><p>기본판은 처음부터 <b>GitHub 책장에 올린 정리 문서 목록</b>만 보여 줍니다. 문서를 열면 <b>읽던 곳부터 이어서</b> 열리고, 목록에 「몇 % 읽음」·「다 읽음」과 마지막으로 읽은 날이 표시됩니다. PDF를 직접 정리하려면 「저장 위치」(톱니) 맨 아래 <b>「읽기 전용 책장」</b>을 끄세요.</p><h3>다른 기기에서 보기 (GitHub 책장)</h3>
 <ol><li>GitHub에서 정리용 <b>비공개(Private)</b> 저장소를 만듭니다 (예: <code>hanai-books-data</code>, 「Add a README」 체크).</li>
 <li>GitHub → 오른쪽 위 사진 → <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>. Repository access에서 그 저장소만 고르고, Permissions → Repository permissions → <b>Contents: Read and write</b>. 만든 토큰을 복사합니다.</li>
 <li>여기 위쪽 <b>「저장 위치」</b>에 저장소(<code>아이디/저장소</code>)와 토큰을 넣고 「연결 시험」 → 「저장」. 기기마다 한 번씩 넣어야 합니다.</li>
