@@ -2498,6 +2498,27 @@ function suggestName(t){
   const first = (t.ed.getText().split('\n').find(l => l.trim()) || '').replace(/^[#>\-*\s/]+/, '').replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 40);
   return (first || t.name) + '.' + (EXT_FOR[t.lang] || 'txt');
 }
+/* 저장 창: 입력한 확장자를 그대로 쓰도록 (Windows가 .txt를 덧붙이지 않게) */
+function knownExts(){
+  const set = new Set(['txt']);
+  for (const id in L) for (const e of L[id].exts || []) if (/^[a-z0-9+]{1,15}$/i.test(e)) set.add(e.toLowerCase());
+  return [...set];
+}
+function saveOpts(name){
+  const all = knownExts().map(e => '.' + e);
+  const m = /\.([A-Za-z0-9+]{1,15})$/.exec(name); const ext = m ? '.' + m[1].toLowerCase() : '.txt';
+  if (!all.includes(ext)) all.unshift(ext);
+  else { all.splice(all.indexOf(ext), 1); all.unshift(ext); }
+  return {suggestedName:name, types:[{description:'텍스트·코드 파일 (확장자를 입력한 대로 저장)', accept:{'text/plain':all}}], excludeAcceptAllOption:false};
+}
+/* 그래도 "index.html.txt"처럼 저장되면 "index.html"로 이름 바꾸기 */
+async function fixDoubleExt(h, suggested){
+  const m = /^(.+\.([A-Za-z0-9_+-]{1,15}))\.txt$/i.exec(h.name);
+  if (!m || /\.txt$/i.test(m[1]) || !h.move) return h;
+  if (!knownExts().includes(m[2].toLowerCase())) return h;
+  try { await h.move(m[1]); } catch(e){ return h; }
+  return h;
+}
 A.save = async function(t, as, quiet){
   t = t || cur(); if (!t) return false;
   if (t.hex && !as){ Moa.toast('HEX 보기는 저장할 수 없습니다'); return false; }
@@ -2525,7 +2546,8 @@ A.save = async function(t, as, quiet){
   const name = suggestName(t);
   if (window.showSaveFilePicker){
     try {
-      const h = await showSaveFilePicker({suggestedName:name});
+      let h = await showSaveFilePicker(saveOpts(name));
+      h = await fixDoubleExt(h, name);
       const w = await h.createWritable(); await w.write(bytes); await w.close();
       const wasUntitled = t.untitled;
       t.handle = h; t.name = h.name; t.path = h.name; t.untitled = false; t.inFolder = false; t.hex = false;
