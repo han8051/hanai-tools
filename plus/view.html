@@ -61,6 +61,24 @@
 .viewer.slideshow .vbar,.viewer.slideshow .film{opacity:0}
 .viewer.slideshow:hover .vbar{opacity:1}
 .zoomtag{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;padding:3px 10px;border-radius:12px;font-size:12px;pointer-events:none;opacity:0;transition:.3s}
+/* 웹툰 보기 */
+.webtoon{position:fixed;inset:0;z-index:520;background:#111217;color:#e8eaf2;display:flex;flex-direction:column}
+.webtoon.light{background:#f2f3f6;color:#222}
+.webtoon .wbar{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:5px 10px;background:rgba(20,22,32,.92);transition:opacity .25s,transform .25s;flex-wrap:wrap}
+.webtoon.light .wbar{background:rgba(255,255,255,.95)}
+.webtoon.hidebar .wbar{opacity:0;transform:translateY(-100%);pointer-events:none}
+.webtoon .wbar .ibtn{color:inherit}
+.webtoon .wbar .ttl{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30vw}
+.webtoon .wbar .dim{color:#9aa0b8;font-size:12px;white-space:nowrap}
+.webtoon .wbar input[type=range]{width:140px}
+.webtoon .wscroll{flex:1;overflow-y:auto;overflow-x:auto;outline:none}
+.webtoon .wcol{margin:0 auto;display:flex;flex-direction:column;align-items:stretch}
+.webtoon .wpg{position:relative;width:100%;background:rgba(127,127,127,.08)}
+.webtoon .wpg img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.webtoon .wpg .wn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:12px;color:#888}
+.webtoon .wend{text-align:center;color:#888;padding:30px 0 35vh;font-size:13px}
+.webtoon .wprog{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);z-index:2;transition:width .1s}
+.webtoon .wpos{position:absolute;right:12px;bottom:12px;z-index:2;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:3px 9px;border-radius:10px;pointer-events:none}
 /* 편집기 */
 .editor{position:fixed;inset:0;z-index:600;background:var(--bg);display:flex;flex-direction:column}
 .ebody{flex:1;display:grid;grid-template-columns:64px 1fr 270px;min-height:0}
@@ -130,6 +148,7 @@ let selected = new Set(), lastSel = null, focusId = null;
 let rootHandle = null;
 let uid = 0;
 
+Moa.icons.webtoon = '<rect x="6" y="2" width="12" height="20" rx="1.5"/><path d="M6 9h12M6 15h12M20 17l-2 3-2-3"/>';
 Moa.toolbar($('#toolbar'), [
   {icon:'folder', label:'폴더 열기', title:'사진 폴더 열기 (Ctrl+Shift+O)', onClick:()=>openFolder()},
   {icon:'open', label:'파일 열기', title:'사진 파일 열기 (Ctrl+O)', onClick:()=>openFiles()},
@@ -137,6 +156,7 @@ Moa.toolbar($('#toolbar'), [
   '|',
   {icon:'eye', label:'보기', title:'크게 보기 (Enter)', onClick:()=>openViewer()},
   {icon:'slideshow', label:'슬라이드 쇼', title:'슬라이드 쇼 (F5)', onClick:()=>openViewer(null, true)},
+  {icon:'webtoon', label:'웹툰 보기', title:'사진을 세로로 이어 붙여 웹툰처럼 보기 (W)', onClick:()=>openWebtoon()},
   {icon:'edit', label:'편집', title:'사진 편집 (E)', onClick:()=>openEditor()},
   '|',
   {icon:'rotL', label:'왼쪽 회전', title:'왼쪽으로 90° 회전해 저장 (Ctrl+L)', onClick:()=>quickRotate(-90)},
@@ -300,10 +320,10 @@ function goUp(){
   setStatus(`사진 ${all.length}장` + (arcs.length ? ` · 압축 파일 ${arcs.length}개` : ''));
 }
 function goDir(p){ curDir = p; selected.clear(); focusId = null; navSel = null; renderTree(); renderGrid(); renderInfo(); $('#grid').scrollTop = 0; }
-function openNav(key){
+async function openNav(key){
   if (key === 'up') return goUp();
   if (key.startsWith('dir:')) return goDir(key.slice(4));
-  const a = arcs.find(x => x.id === +key.slice(4)); if (a) enterArchive(a);
+  const a = arcs.find(x => x.id === +key.slice(4)); if (a) await enterArchive(a);
 }
 let coverChain = Promise.resolve();
 function queueCover(a){
@@ -336,7 +356,7 @@ async function pasteClipboard(){
   } catch(e){ toast('Ctrl+V로 붙여넣어 주세요'); }
 }
 document.addEventListener('paste', e => {
-  if (document.querySelector('.editor,.moa-modal-bg')) return;
+  if (document.querySelector('.editor,.moa-modal-bg,.webtoon')) return;
   const f = [...(e.clipboardData?.files || [])].filter(x => x.type.startsWith('image/'));
   if (f.length){ e.preventDefault(); addFiles(f.map(x => new File([x], x.name === 'image.png' ? '붙여넣은 그림.png' : x.name, {type:x.type})), false); }
 });
@@ -445,6 +465,7 @@ $('#grid').addEventListener('contextmenu', e => {
     const key = d.dataset.key; navSel = key; selected.clear(); focusId = null; updateSel(); renderInfo();
     const a = key.startsWith('arc:') && arcs.find(x => x.id === +key.slice(4));
     Moa.menu(e.clientX, e.clientY, [{label: key === 'up' ? '상위 폴더로' : a ? '풀지 않고 보기' : '열기', hint: key === 'up' ? 'Backspace' : 'Enter', onClick:()=>openNav(key)}]
+      .concat(key !== 'up' ? [{label:'웹툰 보기', hint:'W', onClick:async()=>{ await openNav(key); if (shown.length) openWebtoon(shown[0]); }}] : [])
       .concat(a ? ['-', {label:'슬라이드 쇼', onClick:async()=>{ await enterArchive(a); if (shown.length) openViewer(shown[0], true); }}, {label:'압축 파일 저장…', onClick:async()=>Moa.saveAs(await F(a), a.name)}] : []));
     return;
   }
@@ -452,7 +473,7 @@ $('#grid').addEventListener('contextmenu', e => {
   const id = +d.dataset.id; if (!selected.has(id)){ selected.clear(); selected.add(id); lastSel = id; focusId = id; updateSel(); renderInfo(); }
   Moa.menu(e.clientX, e.clientY, [
     {label:'크게 보기', hint:'Enter', onClick:()=>openViewer(byId(id))}, {label:'편집', hint:'E', onClick:()=>openEditor(byId(id))},
-    {label:'슬라이드 쇼', hint:'F5', onClick:()=>openViewer(byId(id), true)},
+    {label:'슬라이드 쇼', hint:'F5', onClick:()=>openViewer(byId(id), true)}, {label:'웹툰 보기 (여기부터)', hint:'W', onClick:()=>openWebtoon(byId(id))},
     '-', {label:'왼쪽으로 회전', onClick:()=>quickRotate(-90)}, {label:'오른쪽으로 회전', onClick:()=>quickRotate(90)},
     '-', {label:'일괄 변환…', onClick:batchDialog}, {label:'사진 합치기…', onClick:combineDialog}, {label:'GIF 만들기…', onClick:gifDialog},
     {label:'글자 추출 (OCR)…', onClick:ocrSel},
@@ -513,6 +534,7 @@ function openViewer(it, slideshow){
   bar.append(el('span',{style:{width:'10px'}}));
   B('info', '사진 정보 (I)', () => { V.showInfo = !V.showInfo; renderVInfo(); });
   const ssBtn = B('slideshow', '슬라이드 쇼 (F5)', () => toggleSlide());
+  B('webtoon', '웹툰 보기로 바꾸기 (W)', () => { const cur = V.list[V.i], l = V.list; closeViewer(); openWebtoon(cur, l); });
   B('edit', '편집 (E)', () => { const cur = V.list[V.i]; closeViewer(); openEditor(cur); });
   B('copy', '복사 (Ctrl+C)', () => copyItem(V.list[V.i]));
   B('trash', '삭제 (Delete)', () => deleteItems([V.list[V.i]]).then(ok => { if (ok){ V.list = V.list.filter(x => all.includes(x)); if (!V.list.length) closeViewer(); else { V.i = Math.min(V.i, V.list.length - 1); show(); } } }));
@@ -585,6 +607,131 @@ function openViewer(it, slideshow){
   if (slideshow) setTimeout(() => { toggleFull(); toggleSlide(); }, 100);
 }
 function closeViewer(){ if (!V) return; if (V.slide) clearInterval(V.slide); if (document.fullscreenElement) document.exitFullscreen(); window.removeEventListener('mousemove', V.mm); window.removeEventListener('mouseup', V.mu); window.removeEventListener('resize', V.rs); if (V.url) URL.revokeObjectURL(V.url); V.root.remove(); V = null; renderGrid(); renderInfo(); }
+
+/* ================= 웹툰 보기 (세로로 이어 보기) ================= */
+let W = null;
+function openWebtoon(start, list){
+  computeShown();
+  if (!list){ const sel = shown.filter(x => selected.has(x.id)); list = sel.length >= 2 ? sel : shown.slice(); }
+  if (!list.length) return toast('웹툰으로 볼 사진이 없습니다');
+  if (!start || !list.includes(start)) start = (byId(focusId) && list.includes(byId(focusId))) ? byId(focusId) : list[0];
+  const root = el('div',{class:'webtoon' + (S.viewerBg === 'light' ? ' light' : ''), tabindex:-1});
+  const bar = el('div',{class:'wbar'}), sc = el('div',{class:'wscroll', tabindex:0}), col = el('div',{class:'wcol'});
+  const prog = el('div',{class:'wprog'}), pos = el('div',{class:'wpos'});
+  const B = (ic, title, fn) => { const b = el('button',{class:'ibtn', title, html:icon(ic), onclick:fn}); bar.append(b); return b; };
+  B('x', '닫기 (Esc)', () => closeWebtoon());
+  const where = curDir ? curDir.replace(/\/$/, '').split('/').pop() : '모든 사진';
+  bar.append(el('span',{class:'ttl', title:curDir || ''}, '웹툰 보기 · ' + where), el('span',{class:'dim'}, `${list.length}장`), el('span',{class:'grow', style:{flex:1}}));
+  const fitBtn = el('button',{class:'btn sm', title:'창 폭에 맞추기 (0)'}, '폭 맞춤');
+  const wr = el('input',{type:'range', min:20, max:100, step:1, title:'폭 조절 (+ / -, Ctrl+휠)'}), wv = el('span',{class:'dim', style:{minWidth:'42px'}});
+  const gapSel = el('select',{title:'사진 사이 간격', style:{fontSize:'12px'}}, ...[['0','간격 없음'],['8','간격 좁게'],['24','간격 넓게']].map(([v, t]) => el('option',{value:v}, t)));
+  const autoBtn = el('button',{class:'btn sm', title:'자동 스크롤 (A) · 속도 [ ]'}, '자동 ▶');
+  bar.append(fitBtn, el('span',{class:'dim'}, '폭'), wr, wv, gapSel, autoBtn);
+  B('palette', '배경 밝게/어둡게', () => { S.viewerBg = S.viewerBg === 'light' ? 'dark' : 'light'; saveS(); root.classList.toggle('light', S.viewerBg === 'light'); });
+  B('full', '전체 화면 (F)', () => { if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen().catch(()=>{}); });
+  B('help', '단축키', () => Moa.modal({title:'웹툰 보기 단축키', body: Moa.shortcutTable([['↓ / ↑','조금 내리기 / 올리기'],['Space / Shift+Space','한 화면 내리기 / 올리기'],['PageDown / PageUp','한 화면 내리기 / 올리기'],['→ / ←','다음 / 이전 사진 처음으로'],['Home / End','맨 처음 / 맨 끝'],['+ / -','폭 넓게 / 좁게 (Ctrl+휠도 됨)'],['0','창 폭에 맞추기'],['A','자동 스크롤 켜기/끄기'],['[ / ]','자동 스크롤 느리게 / 빠르게'],['F','전체 화면'],['H','위 막대 숨기기/보이기'],['Esc','닫기']])}));
+  sc.append(col, el('div',{class:'wend'}, '— 끝 —'));
+  root.append(sc, bar, prog, pos); document.body.append(root);
+
+  W = {root, sc, col, list, pages:[], auto:null, speed: S.wtSpeed || 120};
+  if (S.wtWidth == null) S.wtWidth = 100; if (S.wtGap == null) S.wtGap = 0;
+  gapSel.value = String(S.wtGap);
+  // 사진 칸: 크기를 아는 사진은 그 비율, 모르면 임시 비율(나중에 맞추며 보던 위치 유지)
+  list.forEach((it, k) => {
+    const d = el('div',{class:'wpg'}); d.dataset.k = k;
+    d.append(el('span',{class:'wn'}, `${k + 1}. ${it.name}`));
+    col.append(d); W.pages.push({it, d, img:null, url:null, loading:false});
+  });
+  const ratio = it => it.w && it.h ? it.h / it.w : 1.4;
+  function layout(){
+    const cw = sc.clientWidth;
+    const w = Math.max(120, Math.round(cw * S.wtWidth / 100));
+    col.style.width = w + 'px'; col.style.gap = S.wtGap + 'px';
+    W.pages.forEach(p => { p.d.style.height = Math.round(w * ratio(p.it)) + 'px'; });
+    wr.value = S.wtWidth; wv.textContent = S.wtWidth >= 100 ? '창 폭' : S.wtWidth + '%';
+  }
+  // 위치를 유지하면서 다시 배치: 지금 보고 있는 사진과 그 안의 비율을 기억
+  function anchor(){ const y = sc.scrollTop; for (const p of W.pages){ const t = p.d.offsetTop, h = p.d.offsetHeight; if (t + h > y){ return {p, f: h ? (y - t) / h : 0}; } } return null; }
+  function relayout(){ const a = anchor(); layout(); if (a) sc.scrollTop = a.p.d.offsetTop + a.f * a.p.d.offsetHeight; update(); }
+  W.relayout = relayout;
+  function setWidth(v){ S.wtWidth = Math.max(20, Math.min(100, Math.round(v))); saveS(); relayout(); }
+  W.setWidth = setWidth;
+  wr.oninput = () => setWidth(+wr.value);
+  fitBtn.onclick = () => setWidth(100);
+  gapSel.onchange = () => { S.wtGap = +gapSel.value; saveS(); relayout(); };
+  // 불러오기 (보이는 곳 근처만) · 멀리 간 사진은 메모리에서 내림
+  async function load(p){
+    if (p.img || p.loading) return; p.loading = true;
+    try {
+      const f = await F(p.it); if (!W || W.pages[p.d.dataset.k] !== p) return;
+      p.url = URL.createObjectURL(f);
+      const img = new Image(); img.decoding = 'async'; img.alt = p.it.name; img.draggable = false;
+      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = p.url; });
+      if (!W) { URL.revokeObjectURL(p.url); return; }
+      const nw = img.naturalWidth, nh = img.naturalHeight, changed = !(p.it.w === nw && p.it.h === nh);
+      p.it.w = nw; p.it.h = nh;
+      const above = p.d.offsetTop + p.d.offsetHeight <= sc.scrollTop + 1;
+      const oldH = p.d.offsetHeight;
+      p.d.innerHTML = ''; p.d.append(img); p.img = img;
+      if (changed){ const w = col.clientWidth; p.d.style.height = Math.round(w * nh / nw) + 'px'; if (above) sc.scrollTop += p.d.offsetHeight - oldH; }
+    } catch(e){ p.d.querySelector('.wn') && (p.d.querySelector('.wn').textContent = p.it.name + ' (열 수 없음)'); }
+    finally { p.loading = false; }
+  }
+  function unload(p){ if (!p.img) return; p.img.remove(); p.img = null; URL.revokeObjectURL(p.url); p.url = null; p.d.append(el('span',{class:'wn'}, p.it.name)); if (p.it.zsrc && !(V && V.list[V.i] === p.it)){ p.it.file = null; } }
+  function update(){
+    const y = sc.scrollTop, vh = sc.clientHeight, max = sc.scrollHeight - vh;
+    let cur = 0;
+    W.pages.forEach((p, k) => {
+      const t = p.d.offsetTop, b = t + p.d.offsetHeight;
+      if (t <= y + vh * 0.35) cur = k;
+      if (b > y - vh * 2 && t < y + vh * 3) load(p);
+      else if (b < y - vh * 8 || t > y + vh * 10) unload(p);
+    });
+    W.cur = cur;
+    prog.style.width = (max > 0 ? Math.min(100, y / max * 100) : 100) + '%';
+    pos.textContent = `${cur + 1} / ${W.pages.length} · ${max > 0 ? Math.round(Math.min(1, y / max) * 100) : 100}%`;
+    const it = W.pages[cur]?.it; if (it){ focusId = it.id; }
+  }
+  W.update = update;
+  let raf = 0; sc.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); }, {passive:true});
+  // 위 막대: 아래로 읽는 중엔 숨기고, 위로 올리거나 맨 위로 마우스를 가져가면 보임
+  let lastY = 0; sc.addEventListener('scroll', () => { const y = sc.scrollTop; if (y > lastY + 4 && y > 60 && !W.pinBar) root.classList.add('hidebar'); else if (y < lastY - 4) root.classList.remove('hidebar'); lastY = y; }, {passive:true});
+  root.addEventListener('mousemove', e => { if (e.clientY < 60) root.classList.remove('hidebar'); });
+  sc.addEventListener('click', e => { if (e.detail === 1) root.classList.toggle('hidebar'); });
+  sc.addEventListener('wheel', e => { if (e.ctrlKey){ e.preventDefault(); setWidth(S.wtWidth + (e.deltaY < 0 ? 5 : -5)); } }, {passive:false});
+  // 끌어서 스크롤(마우스)
+  let drag = null;
+  sc.addEventListener('mousedown', e => { if (e.button !== 0) return; drag = {y:e.clientY, x:e.clientX, t:sc.scrollTop, l:sc.scrollLeft, moved:false}; });
+  window.addEventListener('mousemove', W.mm = e => { if (!drag) return; const dy = e.clientY - drag.y, dx = e.clientX - drag.x; if (Math.abs(dy) + Math.abs(dx) > 4) drag.moved = true; if (drag.moved){ sc.scrollTop = drag.t - dy; sc.scrollLeft = drag.l - dx; } });
+  window.addEventListener('mouseup', W.mu = e => { if (drag && drag.moved){ const stop = ev => { ev.stopPropagation(); }; sc.addEventListener('click', stop, {capture:true, once:true}); } drag = null; });
+  window.addEventListener('resize', W.rs = () => relayout());
+  // 자동 스크롤
+  function toggleAuto(){
+    if (W.auto){ cancelAnimationFrame(W.auto); W.auto = null; autoBtn.textContent = '자동 ▶'; autoBtn.classList.remove('primary'); return; }
+    let last = performance.now(), acc = 0; autoBtn.textContent = `자동 ❚❚ ${W.speed}`; autoBtn.classList.add('primary');
+    const step = now => { if (!W || !W.auto) return; acc += (now - last) / 1000 * W.speed; last = now; const n = Math.floor(acc); if (n){ sc.scrollTop += n; acc -= n; } if (sc.scrollTop >= sc.scrollHeight - sc.clientHeight - 1){ toggleAuto(); toast('끝까지 봤습니다'); return; } W.auto = requestAnimationFrame(step); };
+    W.auto = requestAnimationFrame(step);
+  }
+  function speed(f){ W.speed = Math.max(20, Math.min(1500, Math.round(W.speed * f))); S.wtSpeed = W.speed; saveS(); if (W.auto) autoBtn.textContent = `자동 ❚❚ ${W.speed}`; toast(`자동 스크롤 속도 ${W.speed}`); }
+  autoBtn.onclick = toggleAuto;
+  W.toggleAuto = toggleAuto; W.speedBy = speed;
+  W.scrollBy = (dy, smooth) => sc.scrollBy({top: dy, behavior: smooth ? 'smooth' : 'auto'});
+  W.goPage = k => { k = Math.max(0, Math.min(W.pages.length - 1, k)); sc.scrollTop = W.pages[k].d.offsetTop; update(); };
+  layout();
+  const k0 = list.indexOf(start); sc.scrollTop = k0 > 0 ? W.pages[k0].d.offsetTop : 0;
+  update(); sc.focus();
+  setStatus(`웹툰 보기 · ${list.length}장 · Space/↓ 내리기 · +/- 폭 조절 · Esc 닫기`);
+}
+function closeWebtoon(){
+  if (!W) return; if (W.auto) cancelAnimationFrame(W.auto);
+  if (document.fullscreenElement) document.exitFullscreen();
+  window.removeEventListener('mousemove', W.mm); window.removeEventListener('mouseup', W.mu); window.removeEventListener('resize', W.rs);
+  W.pages.forEach(p => { if (p.url) URL.revokeObjectURL(p.url); if (p.it.zsrc) p.it.file = null; });
+  const it = W.pages[W.cur]?.it; W.root.remove(); W = null;
+  if (it){ focusId = it.id; selected.clear(); selected.add(it.id); }
+  renderGrid(); renderInfo();
+  if (it) $('#grid').querySelector(`.thumb[data-id="${it.id}"]`)?.scrollIntoView({block:'nearest'});
+}
 
 /* ================= 편집기 ================= */
 let E = null;
@@ -1043,8 +1190,9 @@ function help(){
   Moa.modal({title:'HANAI View 도움말', width:600, body:`<p style="margin-top:0"><b>폴더 열기</b>로 사진 폴더를 열면 하위 폴더까지 모두 보이고, 편집·회전·이름 바꾸기 결과를 원본 폴더에 바로 저장할 수 있습니다(Chrome·Edge). 사진을 끌어다 놓거나 Ctrl+V로 붙여넣어도 됩니다.</p>
   <p><b>보기</b>: 더블클릭하면 크게 봅니다. 휠로 확대/축소, 끌어서 이동, 더블클릭으로 원본 크기/맞춤 전환. <b>편집</b>: 자르기·크기·회전·색 보정·효과·모자이크·글자·그리기·도형·테두리를 지원하고 실행 취소가 됩니다.</p>
   <p><b>압축 파일 보기</b>: 폴더를 열면 ZIP·7Z 압축 파일도 목록 앞에 보이고, <b>더블클릭하면 압축을 풀지 않고</b> 안의 사진을 바로 봅니다(만화책 CBZ 포함, 압축 안의 압축·암호 걸린 압축도 열림). 압축 파일을 끌어다 놓거나 파일 열기로 열어도 됩니다. ⬆ 칸이나 Backspace로 위로 나옵니다.</p>
+  <p><b>웹툰 보기</b>(W): 지금 폴더(또는 압축 파일)의 사진을 세로로 이어 붙여 봅니다. 창 폭에 맞춰 보이고, Space·↓로 내려가며, 폭 슬라이더나 +/-·Ctrl+휠로 폭을 줄일 수 있습니다. 자동 스크롤(A)도 됩니다. 사진을 2장 이상 고르면 고른 사진만 봅니다.</p>
   <p><b>일괄 변환</b>은 여러 장의 형식·크기·이름·워터마크를 한 번에 바꾸고, <b>사진 합치기</b>와 <b>GIF 만들기</b>는 선택한 여러 장으로 새 사진을 만듭니다.</p>` +
-  Moa.shortcutTable([['Enter / 더블클릭','크게 보기 · 폴더/압축 파일 열기'],['Backspace','상위 폴더로 (압축 파일에서 나오기)'],['← → / Space','이전 / 다음 (보기 중)'],['+ / -','확대 / 축소'],['* / 0','화면에 맞춤'],['/ / 1','원본 크기'],['F / F11','전체 화면'],['F5','슬라이드 쇼'],['I','사진 정보'],['L / R','보기 회전'],['E','편집'],['Ctrl+Z / Ctrl+Y','실행 취소 / 다시 실행 (편집)'],['Ctrl+S','저장 (편집)'],['Ctrl+C','클립보드로 복사'],['Ctrl+V','붙여넣기'],['F2','이름 바꾸기'],['Delete','삭제'],['Ctrl+A','전체 선택'],['Esc','닫기']])});
+  Moa.shortcutTable([['Enter / 더블클릭','크게 보기 · 폴더/압축 파일 열기'],['Backspace','상위 폴더로 (압축 파일에서 나오기)'],['← → / Space','이전 / 다음 (보기 중)'],['+ / -','확대 / 축소'],['* / 0','화면에 맞춤'],['/ / 1','원본 크기'],['F / F11','전체 화면'],['F5','슬라이드 쇼'],['W','웹툰 보기 (Space·↓ 내리기, +/- 폭)'],['I','사진 정보'],['L / R','보기 회전'],['E','편집'],['Ctrl+Z / Ctrl+Y','실행 취소 / 다시 실행 (편집)'],['Ctrl+S','저장 (편집)'],['Ctrl+C','클립보드로 복사'],['Ctrl+V','붙여넣기'],['F2','이름 바꾸기'],['Delete','삭제'],['Ctrl+A','전체 선택'],['Esc','닫기']])});
 }
 
 /* ================= 단축키 ================= */
@@ -1062,7 +1210,28 @@ document.addEventListener('keydown', e => {
     else if (k === '+' || k === '='){ setEZoom(E.zoom * 1.25); } else if (k === '-'){ setEZoom(E.zoom / 1.25); } else if (k === '0'){ fitE(); }
     return;
   }
+  if (W){
+    const vh = W.sc.clientHeight;
+    if (k === 'Escape'){ if (document.fullscreenElement) return; closeWebtoon(); }
+    else if (k === 'ArrowDown'){ e.preventDefault(); W.scrollBy(vh * 0.25, true); }
+    else if (k === 'ArrowUp'){ e.preventDefault(); W.scrollBy(-vh * 0.25, true); }
+    else if (k === ' ' || k === 'PageDown'){ e.preventDefault(); W.scrollBy((e.shiftKey && k === ' ' ? -1 : 1) * vh * 0.9, true); }
+    else if (k === 'PageUp'){ e.preventDefault(); W.scrollBy(-vh * 0.9, true); }
+    else if (k === 'ArrowRight'){ e.preventDefault(); W.goPage((W.cur ?? 0) + 1); }
+    else if (k === 'ArrowLeft'){ e.preventDefault(); const p = W.pages[W.cur ?? 0]; W.goPage(p && W.sc.scrollTop > p.d.offsetTop + 5 ? W.cur : (W.cur ?? 0) - 1); }
+    else if (k === 'Home'){ e.preventDefault(); W.sc.scrollTop = 0; }
+    else if (k === 'End'){ e.preventDefault(); W.sc.scrollTop = W.sc.scrollHeight; }
+    else if (k === '+' || k === '='){ e.preventDefault(); W.setWidth(S.wtWidth + 5); }
+    else if (k === '-'){ e.preventDefault(); W.setWidth(S.wtWidth - 5); }
+    else if (k === '0'){ e.preventDefault(); W.setWidth(100); }
+    else if (k === 'a' || k === 'A'){ W.toggleAuto(); }
+    else if (k === '['){ W.speedBy(1/1.25); } else if (k === ']'){ W.speedBy(1.25); }
+    else if (k === 'f' || k === 'F' || k === 'F11'){ e.preventDefault(); if (document.fullscreenElement) document.exitFullscreen(); else W.root.requestFullscreen().catch(()=>{}); }
+    else if (k === 'h' || k === 'H'){ W.root.classList.toggle('hidebar'); }
+    return;
+  }
   if (V){
+    if (k === 'w' || k === 'W'){ const cur = V.list[V.i], l = V.list; closeViewer(); openWebtoon(cur, l); return; }
     if (k === 'Escape'){ if (document.fullscreenElement) return; closeViewer(); }
     else if (k === 'ArrowRight' || k === 'PageDown' || k === 'ArrowDown'){ e.preventDefault(); V.go(1); }
     else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'ArrowUp' || k === 'Backspace'){ e.preventDefault(); V.go(-1); }
@@ -1091,6 +1260,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'Enter'){ if (navSel && !selected.size) openNav(navSel); else openViewer(); }
   else if (k === 'Backspace'){ e.preventDefault(); goUp(); }
   else if (k === 'F5'){ e.preventDefault(); openViewer(null, true); }
+  else if (k === 'w' || k === 'W'){ if (navSel && navSel !== 'up' && !selected.size) openNav(navSel).then(() => { if (shown.length) openWebtoon(shown[0]); }); else openWebtoon(); }
   else if (k === 'e' || k === 'E'){ openEditor(); }
   else if (k === 'F2'){ e.preventDefault(); renameSel(); }
   else if (k === 'F1'){ e.preventDefault(); help(); }
@@ -1104,10 +1274,10 @@ document.addEventListener('keydown', e => {
     $('#grid').querySelector(`.thumb[data-id="${focusId}"]`)?.scrollIntoView({block:'nearest'});
   }
 });
-document.addEventListener('fullscreenchange', () => { if (V && V.fitted) setTimeout(() => V && V.fit(), 100); });
+document.addEventListener('fullscreenchange', () => { if (V && V.fitted) setTimeout(() => V && V.fit(), 100); if (W) setTimeout(() => W && W.relayout(), 100); });
 
 renderTree(); renderGrid(); renderInfo();
-window.MoaSee = {addFiles, enterArchive, goUp, get arcs(){ return arcs; }, get curDir(){ return curDir; }, get shown(){ return shown; }, get navs(){ return navs; }, openViewer, openEditor, get all(){ return all; }, selectTool:k=>selectTool(k), get E(){ return E; }, batchDialog, gifDialog, combineDialog, sel:(ids)=>{ selected = new Set(ids); updateSel(); }};
+window.MoaSee = {openWebtoon, get W(){ return W; }, addFiles, enterArchive, goUp, get arcs(){ return arcs; }, get curDir(){ return curDir; }, get shown(){ return shown; }, get navs(){ return navs; }, openViewer, openEditor, get all(){ return all; }, selectTool:k=>selectTool(k), get E(){ return E; }, batchDialog, gifDialog, combineDialog, sel:(ids)=>{ selected = new Set(ids); updateSel(); }};
 })();
 </script>
 <script>/* 웹판: 처음 화면 · 기본판 ↔ Plus판 전환 */
