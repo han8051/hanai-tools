@@ -2558,12 +2558,45 @@ A.save = async function(t, as, quiet){
       return true;
     } catch(e){ if (e.name === 'AbortError') return false; console.warn(e); }
   }
-  Moa.download(new Blob([bytes]), name);
-  if (t.untitled){ t.name = name; t.path = name; t.untitled = false; const nl = HC.langForName(name); if (nl !== 'plain' && t.lang === 'plain') setLang(t, nl); }
+  // 폰 등 저장 창이 없는 브라우저: 이름을 직접 받아 그 이름 그대로 저장
+  const r = await askFileName(t.untitled ? name : t.name.replace(/ \(HEX\)$/, ''));
+  if (!r) return false;
+  const fname = r.name;
+  const file = new File([bytes], fname, {type: mimeFor(fname)});
+  if (r.share){
+    try { await navigator.share({files:[file], title:fname}); }
+    catch(e){ if (e.name === 'AbortError') return false; Moa.toast('공유하지 못했습니다 — 저장으로 받습니다'); Moa.download(file, fname); }
+  } else Moa.download(file, fname);
+  if (t.untitled || fname !== t.name){
+    const wasUntitled = t.untitled;
+    t.name = fname; t.path = fname; t.untitled = false; t.handle = null;
+    const nl = HC.langForName(fname); if (nl !== 'plain' && (wasUntitled || t.lang === 'plain' || nl !== t.lang)) setLang(t, nl);
+    const pi = panes.findIndex(p => p.tab === t); updateCrumb(pi < 0 ? 0 : pi);
+  }
   markSaved(t, text);
-  Moa.toast('내려받기로 저장했습니다: ' + name);
+  Moa.toast((r.share ? '공유했습니다: ' : '저장했습니다 (다운로드 폴더): ') + fname);
   return true;
 };
+/* 확장자에 맞는 형식 — 모르는 확장자는 octet-stream (브라우저가 확장자를 덧붙이지 않게) */
+function mimeFor(name){
+  const ext = (/\.([^.]+)$/.exec(name) || [, ''])[1].toLowerCase();
+  return {html:'text/html', htm:'text/html', txt:'text/plain', css:'text/css', js:'text/javascript', mjs:'text/javascript', json:'application/json', xml:'text/xml', svg:'image/svg+xml', csv:'text/csv', md:'text/markdown'}[ext] || 'application/octet-stream';
+}
+function askFileName(def){
+  return new Promise(resolve => {
+    const inp = el('input', {type:'text', value:def, spellcheck:false, autocapitalize:'off', style:{width:'100%', fontSize:'16px'}});
+    const canShare = !!(navigator.canShare && navigator.canShare({files:[new File(['x'], 'a.txt', {type:'text/plain'})]}));
+    const body = el('div', {class:'col'}, el('div', {class:'dim', style:{fontSize:'12.5px'}}, '확장자까지 입력하세요 (예: test.html, test.c). 입력한 이름 그대로 저장합니다.'), inp);
+    const fix = () => { const v = inp.value.trim().replace(/[\\/:*?"<>|]/g, '_'); if (!v){ Moa.toast('파일 이름을 입력하세요'); return null; } return v; };
+    let done = false; const fin = v => { if (!done){ done = true; resolve(v); } };
+    Moa.modal({title:'파일 이름', body, onClose:() => fin(null), buttons:[
+      {label:'취소', value:null, onClick:() => fin(null)},
+      ...(canShare ? [{label:'공유…', onClick:() => { const v = fix(); if (!v) return false; fin({name:v, share:true}); }}] : []),
+      {label:'저장', primary:true, onClick:() => { const v = fix(); if (!v) return false; fin({name:v, share:false}); }}]});
+    setTimeout(() => { inp.focus(); const dot = inp.value.lastIndexOf('.'); inp.setSelectionRange(0, dot > 0 ? dot : inp.value.length); }, 50);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing){ e.preventDefault(); const b = document.querySelector('.moa-modal footer .btn.primary'); if (b) b.click(); } });
+  });
+}
 A.saveAll = async function(){ let n = 0; for (const t of tabs.slice()) if (t.dirty){ if (await A.save(t)) n++; else break; } Moa.toast(n ? n + '개 파일을 저장했습니다' : '저장할 파일이 없습니다'); };
 
 /* ---------- 최근 파일 ---------- */
