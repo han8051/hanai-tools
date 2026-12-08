@@ -1,287 +1,176 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>시대예보: 수고인류의 시간 — 정리 노트</title><style>
-:root{--bg:#fbfaf7;--fg:#1f2430;--dim:#6b7180;--acc:#b4532a;--line:#e5e1d8;--card:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#15171c;--fg:#e6e8ee;--dim:#9aa0ad;--acc:#f0a070;--line:#2c303a;--card:#1c1f26}}
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>시대예보: 수고인류의 시간 — 정리 노트</title><style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--dim:#6b7180;--acc:#b4532a;--line:#e5e1d8;--card:#fff;--soft:#f4efe6}
+@media (prefers-color-scheme:dark){:root{--bg:#15171c;--fg:#e6e8ee;--dim:#9aa0ad;--acc:#f0a070;--line:#2c303a;--card:#1c1f26;--soft:#22252d}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.8 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.8 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
 main{max-width:820px;margin:0 auto;padding:28px 18px 80px}
 h1{font-size:26px;line-height:1.35;margin:0 0 12px}
-h2{font-size:21px;margin:44px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--acc)}
-h3{font-size:18px;margin:34px 0 8px;color:var(--acc)}
+h2{font-size:21px;margin:52px 0 14px;padding-bottom:6px;border-bottom:2px solid var(--acc);scroll-margin-top:52px}
+h3{font-size:18.5px;margin:40px 0 10px;color:var(--acc);scroll-margin-top:52px}
+h4{font-size:16.5px;margin:26px 0 8px;padding-left:10px;border-left:4px solid var(--line)}
 p,li{margin:6px 0}
 ul,ol{padding-left:22px}
-blockquote{margin:12px 0;padding:10px 16px;border-left:4px solid var(--acc);background:var(--card);border-radius:0 10px 10px 0}
+blockquote{margin:12px 0;padding:12px 16px;border-left:4px solid var(--acc);background:var(--card);border-radius:0 10px 10px 0;font-size:16.5px}
 blockquote p{margin:0}
 table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0;display:block;overflow-x:auto}
 th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}
 th{background:var(--card)}
-td:first-child{white-space:nowrap;font-weight:600}
+td:first-child{font-weight:600;min-width:7em}
 hr{border:0;border-top:1px solid var(--line);margin:34px 0}
 strong{color:var(--fg);background:linear-gradient(transparent 62%,rgba(240,160,112,.32) 0)}
 nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 18px;font-size:13px;overflow-x:auto;white-space:nowrap;z-index:5}
 nav a{color:var(--dim);text-decoration:none;margin-right:12px}
 nav a:hover{color:var(--acc)}
 @media print{nav{display:none}body{background:#fff;color:#000}}
-@media (max-width:600px){td:first-child{white-space:normal}}
-</style></head><body><nav><a href="#_2">한 문장으로</a><a href="#_3">세 줄 요약</a><a href="#_4">핵심 개념 사전</a><a href="#_5">장별 정리</a><a href="#_6">책에 나오는 사례 한눈에 보기</a><a href="#_7">나에게 던져 볼 질문 (책의 질문을 모아서)</a><a href="#_8">비판적으로 읽을 점</a></nav><main><h1 id="_1">시대예보: 수고인류의 시간 — 정리 노트</h1>
+/* figures */
+.fig{margin:20px 0;padding:14px 10px 10px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.fig svg{width:100%;height:auto;display:block;max-width:600px;margin:0 auto}
+.fig text{fill:var(--fg);font-family:inherit}.fig text.w{fill:#fff}.fig text.dim{fill:var(--dim)}
+.fig .bgfill{fill:var(--card)}
+.fig figcaption{font-size:13.5px;color:var(--dim);text-align:center;margin-top:8px}
+/* callouts */
+.key{margin:12px 0 16px;padding:12px 16px 12px 14px;background:rgba(240,160,112,.12);border:1px solid rgba(224,138,46,.35);border-radius:12px}
+.key .lbl{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--acc);border-radius:20px;padding:0 10px;margin-right:6px}
+.box{margin:14px 0;padding:12px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.box.tip{border-left:5px solid #2f9e6e}.box.warn{border-left:5px solid #d0544a}.box.info{border-left:5px solid #4a7bd0}
+.box .bh{font-weight:700;margin-bottom:4px}
+.howto{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin:18px 0}
+.howto ul{margin:4px 0;padding-left:4px;list-style:none}.howto li{margin:3px 0}
+.legend-k{display:inline-block;min-width:1.6em}
+/* bullet cards */
+li.pt{list-style:none;margin:10px 0 10px -22px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+li.pt>.pt-h{display:block;font-weight:700;margin-bottom:4px}
+li.pt>.pt-h strong{background:none}
+li.pt>.pt-h::before{content:"▸ ";color:var(--acc)}
+li.pt>ul{margin:4px 0 2px;padding-left:18px}li.pt>ul>li.pt{margin:6px 0;background:var(--soft)}
+li.pt .s{display:block;margin:3px 0 3px 0;padding-left:14px;position:relative}
+li.pt .s::before{content:"·";position:absolute;left:3px;color:var(--acc);font-weight:700}
+/* glossary cards */
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:12px 0}
+.gl .g{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.7}
+.gl .g b{display:block;color:var(--acc);font-size:15.5px;margin-bottom:3px}
+.gl .g strong{background:none;font-weight:700}
+/* generic cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:14px 0}
+.cards .cd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.cards .cd-h{font-weight:700;margin-bottom:4px}.cards .ic{margin-right:6px}
+.cards .cd-b{font-size:15px;line-height:1.7;color:var(--fg)}
+/* questions / critique */
+ul.qs,ul.crit{list-style:none;padding-left:0}
+ul.qs>li,ul.crit>li{padding:10px 14px 10px 44px;position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0}
+ul.qs>li::before{content:"❓";position:absolute;left:14px;top:10px}
+ul.crit>li::before{content:"⚖️";position:absolute;left:13px;top:10px}
+ul.crit>li.pt,ul.qs>li.pt{margin-left:0}
+ul.crit>li.pt>.pt-h::before,ol.sum>li.pt>.pt-h::before{content:""}
+ol.sum>li.pt{margin:8px 0;padding-left:50px}
+ol.sum{list-style:none;padding-left:0;counter-reset:s}
+ol.sum>li{counter-increment:s;position:relative;padding:10px 14px 10px 50px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0}
+ol.sum>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;text-align:center;line-height:26px;font-size:14px}
+.chip{display:inline-block;font-size:12.5px;font-weight:700;padding:0 9px;border-radius:20px;background:var(--soft);color:var(--dim);margin-left:6px;vertical-align:2px}
+.part{margin:56px 0 0;padding:16px 18px;border-radius:14px;background:linear-gradient(135deg,rgba(180,83,42,.14),rgba(74,123,208,.10));border:1px solid var(--line)}
+.part .pn{font-size:13px;font-weight:700;color:var(--acc);letter-spacing:.05em}
+.part .pt2{font-size:20px;font-weight:700;margin:2px 0}
+.part .pd{font-size:14.5px;color:var(--dim)}
+.math{font-family:"Cambria Math","Times New Roman",serif;font-style:italic;white-space:nowrap}
+/* term tooltip */
+.term{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;border-bottom:1.5px dashed var(--acc);-webkit-tap-highlight-color:transparent}
+.term:focus{outline:none;background:rgba(240,160,112,.22);border-radius:3px}
+#tip{position:absolute;z-index:50;max-width:min(320px,calc(100vw - 24px));background:var(--fg);color:var(--bg);font-size:14px;line-height:1.6;padding:10px 13px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:none}
+#tip b{display:block;margin-bottom:2px;color:var(--acc)}
+#tip::after{content:"";position:absolute;left:var(--ax,20px);border:7px solid transparent}
+#tip.below::after{top:-14px;border-bottom-color:var(--fg)}#tip.above::after{bottom:-14px;border-top-color:var(--fg)}
+html:not(.js) .term:focus::after{content:attr(data-tip);position:fixed;left:12px;right:12px;bottom:16px;background:var(--fg);color:var(--bg);padding:10px 13px;border-radius:10px;font-size:14px;line-height:1.6;z-index:50}
+@media (max-width:600px){body{font-size:15.5px}li.pt{margin-left:-14px}}
+</style></head><body><nav><a href="#s1-한-문장으로">한 문장으로</a><a href="#s2-세-줄-요약">세 줄 요약</a><a href="#s3-이-책의-큰-그림">이 책의 큰 그림</a><a href="#s4-핵심-개념-사전">핵심 개념 사전</a><a href="#s5-장별-정리">장별 정리</a><a href="#s6-책에-나오는-사례-한눈에-보기">책에 나오는 사례 한눈에 보기</a><a href="#s7-나에게-던져-볼-질문-책의-질문을-모아서">나에게 던져 볼 질문</a><a href="#s8-비판적으로-읽을-점">비판적으로 읽을 점</a></nav><main><h1 id="_1">시대예보: 수고인류의 시간 — 정리 노트</h1>
 <ul>
-<li><strong>지은이:</strong> 송길영 (「시대예보」 시리즈: 핵개인의 시대 → 호명사회 → 경량문명의 탄생 → <strong>수고인류의 시간</strong>)</li>
+<li><strong>지은이:</strong> 송길영 (「시대예보」 시리즈: <button class="term" data-tip="조직·가족에 기대지 않고 정신적으로 독립한 개인. 저자의 전작 『시대예보: 핵개인의 시대』의 개념." type="button">핵개인</button>의 시대 → 호명사회 → 경량문명의 탄생 → <strong><button class="term" data-tip="의미 있는 성취를 위해 시행착오와 고통을 스스로 골라 끌어안는 사람. 고생을 자처하는 사람이 아니다." type="button">수고인류</button>의 시간</strong>)</li>
 <li><strong>분량:</strong> 297쪽 (본문 약 14만 자, 보통 속도로 5시간 안팎) → 이 노트는 20~25분 분량</li>
 <li><strong>정리:</strong> Claude가 책 전체를 읽고 새로 써서 정리 (2026-12-04). 괄호 안 쪽수는 PDF 쪽수입니다(인쇄 쪽수보다 1쪽 큼).</li>
 </ul>
-<hr />
-<h2 id="_2">한 문장으로</h2>
+<hr/>
+<div class="howto"><b>🧭 이 노트 읽는 법</b><ul><li><span class="legend-k">💡</span> <b>핵심</b> 상자 = 그 장에서 꼭 기억할 한두 문장. 시간이 없으면 이것만 읽어도 흐름이 잡힌다.</li><li><span class="legend-k">🔍</span> <span style="border-bottom:1.5px dashed var(--acc)">점선 밑줄</span> 단어는 <b>눌러 보면</b> 쉬운 뜻풀이가 뜬다.</li><li><span class="legend-k">🖼️</span> 그림은 본문 내용을 한눈에 보이도록 옮긴 것이다. 그림 → 본문 순서로 읽으면 편하다.</li><li><span class="legend-k">▸</span> 카드 하나 = 이야기 하나. 카드 제목만 훑어도 장의 줄거리가 보인다.</li></ul></div><h2 id="s1-한-문장으로">🎯 한 문장으로</h2>
 <blockquote>
 <p>AI가 분업과 대행을 가져가는 시대에, 사람의 가치는 <strong>"남이 시킨 일을 얼마나 오래 했나"에서 "내가 직접 만들고, 세상에 내놓고, 내 이름을 건 것이 무엇인가"로</strong> 옮겨 간다.</p>
 </blockquote>
-<h2 id="_3">세 줄 요약</h2>
-<ol>
-<li>팬데믹(2020)과 생성형 AI(2022)로 일이 '사람 사이의 관계'에서 '태스크'로 쪼개졌고, 그 태스크는 이제 AI가 맡는다. 대행·보고·관리처럼 <strong>누구의 일도 아니던 일</strong>이 사라지면서 조직과 직업이 개인을 지켜 주던 시대가 끝나고 있다.</li>
-<li>이 자리에 오는 사람이 <strong>수고인류</strong>다. 불필요한 고생은 기술에 넘기고, 의미 있다고 스스로 고른 일에는 시행착오와 숙련의 수고를 기꺼이 짊어지는 사람이다. 시장도 품질이 상향 평준화된 뒤에는 <strong>수고·정성·서사·미감</strong>에 값을 매기기 시작한다(수고경제).</li>
-<li>그러니 할 일은 세 가지다. <strong>직접 합니다 · 발행합니다 · 이름을 겁니다.</strong> 명함·소속·부모의 후광이 아니라 "나는 무엇을 만들었는가"에 답할 수 있어야 하고, 그 수고가 남에게 알아봐질 때 비로소 "수고하셨습니다"라는 호명이 완성된다.</li>
+<h2 id="s2-세-줄-요약">📝 세 줄 요약</h2>
+<ol class="sum">
+<li>팬데믹(2020)과 생성형 AI(2022)로 일이 '사람 사이의 관계'에서 '<button class="term" data-tip="잘게 쪼갠 단위 업무. 팬데믹 이후 일이 '관계'가 아니라 '태스크' 단위로 바뀌었다." type="button">태스크</button>'로 쪼개졌고, 그 태스크는 이제 AI가 맡는다. 대행·보고·관리처럼 <strong>누구의 일도 아니던 일</strong>이 사라지면서 조직과 직업이 개인을 지켜 주던 시대가 끝나고 있다.</li>
+<li>이 자리에 오는 사람이 <strong><button class="term" data-tip="의미 있는 성취를 위해 시행착오와 고통을 스스로 골라 끌어안는 사람. 고생을 자처하는 사람이 아니다." type="button">수고인류</button></strong>다. 불필요한 고생은 기술에 넘기고, 의미 있다고 스스로 고른 일에는 시행착오와 숙련의 수고를 기꺼이 짊어지는 사람이다. 시장도 품질이 상향 평준화된 뒤에는 <strong>수고·정성·서사·미감</strong>에 값을 매기기 시작한다(<button class="term" data-tip="시간·정성·기예가 가치로 알아봐지고 교환되는 경제. 수고는 알아보는 사람이 있을 때 완성된다." type="button">수고경제</button>).</li>
+<li>그러니 할 일은 세 가지다. <strong>직접 합니다 · <button class="term" data-tip="만든 것을 세상에 내놓아 검증받는 것. 서랍 속 200곡보다 세상에 낸 2곡." type="button">발행</button>합니다 · 이름을 겁니다.</strong> 명함·소속·부모의 후광이 아니라 "나는 무엇을 만들었는가"에 답할 수 있어야 하고, 그 수고가 남에게 알아봐질 때 비로소 "수고하셨습니다"라는 호명이 완성된다.</li>
 </ol>
-<hr />
-<h2 id="_4">핵심 개념 사전</h2>
-<table>
-<thead>
-<tr>
-<th>개념</th>
-<th>뜻 (책의 정의를 풀어 씀)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>수고인류</strong></td>
-<td>의미 있는 성취를 위해 필요한 고통과 시행착오를 <strong>스스로 선택해</strong> 끌어안는 사람. 고생을 자처하는 사람이 아니다. 키워드는 장인의 태도, 끊임없는 실험, 빈번한 시작, 직접 해보는 태도. 핵개인 다음에 오는 인간형.</td>
-</tr>
-<tr>
-<td><strong>원본인간 / 사본인간</strong></td>
-<td>사본인간은 직무 이름이 사람 이름보다 중요한, 누가 해도 되는 자리의 사람. 원본인간은 전체를 설계하고 자원을 나누고 AI를 써서 <strong>직접 실행하며 결과를 보증·책임지는</strong> 사람. AI가 사본을 무한히 찍어낼수록 원본(설계·보증하는 사람)의 아우라는 오히려 커진다(벤야민의 '아우라 소멸'을 뒤집음).</td>
-</tr>
-<tr>
-<td><strong>진화 순서</strong></td>
-<td>핵개인(조직에서 정신적으로 독립) → 원본인간(자기 이름의 결과물로 구현) → 수고인류(시행착오를 감내하며 계속 갱신하고, 그 작업을 타인·사회로 잇는 사람)</td>
-</tr>
-<tr>
-<td><strong>변화의 두 동인</strong></td>
-<td>① <strong>개인의 가시화</strong>: 각자의 성취가 기록되고 자기 것이 되면서 정당한 평가·보상을 요구 ② <strong>수고의 화폐화</strong>: 자동화로 품질이 평준화되자 사람들은 기능이 아니라 의미·정성을 사고, 수고가 화폐처럼 교환됨</td>
-</tr>
-<tr>
-<td><strong>형식적 공전 / 이름이 사라진 노동</strong></td>
-<td>수고인류의 진짜 반대말. 왜 하는지 모른 채 보고서를 위한 보고서, 회의를 위한 회의를 반복하는 것, 거대 조직의 부품으로 익명으로만 기능하는 것. (과거의 분업 노동 자체를 '헛수고'라 부르면 안 된다고 책은 분명히 함)</td>
-</tr>
-<tr>
-<td><strong>"나의 고객은 누구인가"</strong></td>
-<td>수고가 헛수고로 흐르지 않게 하는 질문. 현장에서는 시민보다 상급자·감사 담당자가 더 가까운 고객처럼 느껴져 일이 엇나간다.</td>
-</tr>
-<tr>
-<td><strong>딸깍</strong></td>
-<td>프롬프트 한 번에 결과물이 튀어나오는 즉시성. 어제의 실패도, 오늘의 시도도, 내일의 성장도 담기지 않은 결과. 수고인류가 이겨야 할 유혹.</td>
-</tr>
-<tr>
-<td><strong>빈번한 시작</strong></td>
-<td>6-3-3-4 학제·평생직장 같은 '긴 대롱 하나'를 통과하는 순차적 삶이 끝나고, 10대 창업·50대 입학·80대 새 출발이 가능한 병렬적 삶으로.</td>
-</tr>
-<tr>
-<td><strong>발행(publish)</strong></td>
-<td>만든 것을 세상에 내놓아 검증받는 것. "서랍 속 200곡보다 음원 사이트에 올린 2곡이 낫다." 남의 글 필사·일기 챌린지는 발행이 아니다.</td>
-</tr>
-<tr>
-<td><strong>신도제 시스템</strong></td>
-<td>AI가 '시킬 일'을 없애 도제(일하며 배우기)가 무너지자, 배우는 사람이 돈을 내고 숙련을 사는 구조(예: 자비로 해외 병원 유료 연수를 받는 의사).</td>
-</tr>
-<tr>
-<td><strong>BA / AA 전문가</strong></td>
-<td>AI 이전에 긴 수련을 거친 전문가(Before AI)와 이후 세대(After AI). 훈련을 건너뛴 편리함이 남기는 건 역량이 아니라 의존이라는 경고(탈숙련 세대).</td>
-</tr>
-<tr>
-<td><strong>분업의 되감기</strong></td>
-<td>애덤 스미스의 핀 공장 이후 250년간 쪼개진 공정이, AI 덕분에 다시 한 사람(원본인간+지능 개체)의 손으로 모임.</td>
-</tr>
-<tr>
-<td><strong>수고조직</strong></td>
-<td>언제든 떠날 수 있지만 혼자서는 못 할 큰 일을 위해 남기로 <strong>선택한</strong> 사람들의 조직. "상호 보완의 완성이 아니라 증강된 자들의 증폭."</td>
-</tr>
-<tr>
-<td><strong>리포트의 조직 → 쿼리의 조직</strong></td>
-<td>보고서를 기다리지 않고 책임자가 직접 데이터·고객과 <strong>직면</strong>하는 조직. 높을수록 현장에 가까워진다.</td>
-</tr>
-<tr>
-<td><strong>수고경제</strong></td>
-<td>금전 교환만도, 호의만도 아닌, 시간·정성·기예·조예가 가치로 알아봐지고 교환되는 경제. 수고는 <strong>알아보는 사람이 나타날 때 완성</strong>된다.</td>
-</tr>
-<tr>
-<td><strong>준비된 즉흥</strong></td>
-<td>즉흥은 갑자기 나오는 재주가 아니라 몸에 새긴 숙련이 그 순간의 공기와 만나 터지는 것. 숙련은 시간을 건너뛸 수 없다(종유석·씨간장).</td>
-</tr>
-<tr>
-<td><strong>마스터피스</strong></td>
-<td>원래 직인이 장인(마이스터)이 되려고 길드에 내던 작품. 지금은 배운 모든 것을 자기만의 것으로 만든, 그 사람의 삶과 정체성을 대변하는 작품. 명장이 기예의 정점이라면, 마스터피스를 남기는 이는 <strong>존재 이유를 물건에 남기는 사람</strong>.</td>
-</tr>
-<tr>
-<td><strong>수행의 3원칙</strong></td>
-<td><strong>직접 합니다</strong>(전체를 보고 기술을 받아들여 처음부터 끝까지) · <strong>발행합니다</strong>(세상에 내놓아 원본성을 얻음) · <strong>이름을 겁니다</strong>(작품과 이름이 하나로 인식됨)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="_5">장별 정리</h2>
+<hr/>
+<h2 id="s3-이-책의-큰-그림">🗺️ 이 책의 큰 그림</h2>
+<figure class="fig"><svg aria-label="진화 순서" role="img" viewbox="0 0 600 123" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="16" font-weight="700" text-anchor="middle" x="300.0" y="23.2">저자의 「시대예보」 시리즈가 그리는 사람의 진화</text><rect fill="#4a7bd0" fill-opacity="0.16" height="71.3" rx="10" stroke="#4a7bd0" stroke-width="1.6" width="176.0" x="10.0" y="41.6"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="98.0" y="71.0">🧍 핵개인</text><text font-size="12" font-weight="400" text-anchor="middle" x="98.0" y="92.0">조직에서 정신적으로 독립</text><line marker-end="url(#ah)" stroke="#7d8696" stroke-width="2" x1="189.0" x2="209.0" y1="77.2" y2="77.2"></line><rect fill="#e08a2e" fill-opacity="0.16" height="71.3" rx="10" stroke="#e08a2e" stroke-width="1.6" width="176.0" x="212.0" y="41.6"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="300.0" y="71.0">✍️ 원본인간</text><text font-size="12" font-weight="400" text-anchor="middle" x="300.0" y="92.0">자기 이름의 결과물로 증명</text><line marker-end="url(#ah)" stroke="#7d8696" stroke-width="2" x1="391.0" x2="411.0" y1="77.2" y2="77.2"></line><rect fill="#2f9e6e" fill-opacity="0.16" height="71.3" rx="10" stroke="#2f9e6e" stroke-width="1.6" width="176.0" x="414.0" y="41.6"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="502.0" y="62.9">🌱 수고인류</text><text font-size="12" font-weight="400" text-anchor="middle" x="502.0" y="83.9">시행착오를 감내하며 계속</text><text font-size="12" font-weight="400" text-anchor="middle" x="502.0" y="100.1">갱신 · 타인과 사회로 이음</text></svg></figure>
+<figure class="fig"><svg aria-label="책의 구조" role="img" viewbox="0 0 460 445" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#7d8696" fill-opacity="0.16" height="79.3" rx="10" stroke="#7d8696" stroke-width="1.6" width="420.0" x="20.0" y="6.0"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="230.0" y="30.2">🌊 1장 · 수고인류의 출현</text><text font-size="13" font-weight="400" text-anchor="middle" x="230.0" y="52.6">팬데믹 + AI → 일은 태스크로 쪼개지고 AI가 맡는다. 남는 건 더</text><text font-size="13" font-weight="400" text-anchor="middle" x="230.0" y="70.2">어려운 일</text><line marker-end="url(#ah)" stroke="#7d8696" stroke-width="2" x1="230.0" x2="230.0" y1="87.3" y2="108.3"></line><rect fill="#4a7bd0" fill-opacity="0.16" height="61.8" rx="10" stroke="#4a7bd0" stroke-width="1.6" width="420.0" x="20.0" y="111.3"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="230.0" y="135.6">🧬 2장 · 사본인간에서 원본인간으로</text><text font-size="13" font-weight="400" text-anchor="middle" x="230.0" y="157.9">돕던 일부터 사라진다. 내 직무의 ‘원본’은 무엇인가</text><line marker-end="url(#ah)" stroke="#7d8696" stroke-width="2" x1="230.0" x2="230.0" y1="175.1" y2="196.1"></line><rect fill="#e08a2e" fill-opacity="0.16" height="61.8" rx="10" stroke="#e08a2e" stroke-width="1.6" width="420.0" x="20.0" y="199.1"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="230.0" y="223.4">🍅 3장 · 수고경제</text><text font-size="13" font-weight="400" text-anchor="middle" x="230.0" y="245.7">품질이 평준화되면 사람들은 수고·정성·이야기에 값을 매긴다</text><line marker-end="url(#ah)" stroke="#7d8696" stroke-width="2" x1="230.0" x2="230.0" y1="262.9" y2="283.9"></line><rect fill="#8b6ad6" fill-opacity="0.16" height="61.8" rx="10" stroke="#8b6ad6" stroke-width="1.6" width="420.0" x="20.0" y="286.9"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="230.0" y="311.2">🎹 4장 · 선단에 서다</text><text font-size="13" font-weight="400" text-anchor="middle" x="230.0" y="333.6">시간을 파는 용역 → 스스로 주도하는 생산. 승부는 숙련과 미감</text><line marker-end="url(#ah)" stroke="#7d8696" stroke-width="2" x1="230.0" x2="230.0" y1="350.8" y2="371.8"></line><rect fill="#2f9e6e" fill-opacity="0.16" height="61.8" rx="10" stroke="#2f9e6e" stroke-width="1.6" width="420.0" x="20.0" y="374.8"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="230.0" y="399.0">🌅 5장 · 어쩌면 해피엔딩</text><text font-size="13" font-weight="400" text-anchor="middle" x="230.0" y="421.4">명함이 아니라 “나는 무엇을 만들었는가”. 신뢰는 국경을 넘는다</text></svg></figure>
+<div class="box tip"><div class="bh">✅ 이 책의 결론: 수행의 3원칙</div>
+<div class="cards">
+<div class="cd"><div class="cd-h"><span class="ic">🛠️</span>직접 합니다</div><div class="cd-b">전체를 보고 기술을 받아들여 처음부터 끝까지 내 손으로.</div></div>
+<div class="cd"><div class="cd-h"><span class="ic">📣</span><button class="term" data-tip="만든 것을 세상에 내놓아 검증받는 것. 서랍 속 200곡보다 세상에 낸 2곡." type="button">발행</button>합니다</div><div class="cd-b">세상에 내놓아 검증받아야 ‘원본’이 된다.</div></div>
+<div class="cd"><div class="cd-h"><span class="ic">🏷️</span>이름을 겁니다</div><div class="cd-b">결과에 내 이름을 걸고 책임진다.</div></div>
+</div></div><h2 id="s4-핵심-개념-사전">📖 핵심 개념 사전</h2>
+<div class="gl"><div class="g"><b>수고인류</b>의미 있는 성취를 위해 필요한 고통과 시행착오를 <strong>스스로 선택해</strong> 끌어안는 사람. 고생을 자처하는 사람이 아니다. 키워드는 장인의 태도, 끊임없는 실험, 빈번한 시작, 직접 해보는 태도. 핵개인 다음에 오는 인간형.</div><div class="g"><b>원본인간 / 사본인간</b>사본인간은 직무 이름이 사람 이름보다 중요한, 누가 해도 되는 자리의 사람. 원본인간은 전체를 설계하고 자원을 나누고 AI를 써서 <strong>직접 실행하며 결과를 보증·책임지는</strong> 사람. AI가 사본을 무한히 찍어낼수록 원본(설계·보증하는 사람)의 아우라는 오히려 커진다(벤야민의 '아우라 소멸'을 뒤집음).</div><div class="g"><b>진화 순서</b>핵개인(조직에서 정신적으로 독립) → 원본인간(자기 이름의 결과물로 구현) → 수고인류(시행착오를 감내하며 계속 갱신하고, 그 작업을 타인·사회로 잇는 사람)</div><div class="g"><b>변화의 두 동인</b>① <strong>개인의 가시화</strong>: 각자의 성취가 기록되고 자기 것이 되면서 정당한 평가·보상을 요구 ② <strong>수고의 화폐화</strong>: 자동화로 품질이 평준화되자 사람들은 기능이 아니라 의미·정성을 사고, 수고가 화폐처럼 교환됨</div><div class="g"><b>형식적 공전 / 이름이 사라진 노동</b>수고인류의 진짜 반대말. 왜 하는지 모른 채 보고서를 위한 보고서, 회의를 위한 회의를 반복하는 것, 거대 조직의 부품으로 익명으로만 기능하는 것. (과거의 분업 노동 자체를 '헛수고'라 부르면 안 된다고 책은 분명히 함)</div><div class="g"><b>"나의 고객은 누구인가"</b>수고가 헛수고로 흐르지 않게 하는 질문. 현장에서는 시민보다 상급자·감사 담당자가 더 가까운 고객처럼 느껴져 일이 엇나간다.</div><div class="g"><b>딸깍</b>프롬프트 한 번에 결과물이 튀어나오는 즉시성. 어제의 실패도, 오늘의 시도도, 내일의 성장도 담기지 않은 결과. 수고인류가 이겨야 할 유혹.</div><div class="g"><b>빈번한 시작</b>6-3-3-4 학제·평생직장 같은 '긴 대롱 하나'를 통과하는 순차적 삶이 끝나고, 10대 창업·50대 입학·80대 새 출발이 가능한 병렬적 삶으로.</div><div class="g"><b>발행(publish)</b>만든 것을 세상에 내놓아 검증받는 것. "서랍 속 200곡보다 음원 사이트에 올린 2곡이 낫다." 남의 글 필사·일기 챌린지는 발행이 아니다.</div><div class="g"><b>신도제 시스템</b>AI가 '시킬 일'을 없애 도제(일하며 배우기)가 무너지자, 배우는 사람이 돈을 내고 숙련을 사는 구조(예: 자비로 해외 병원 유료 연수를 받는 의사).</div><div class="g"><b>BA / AA 전문가</b>AI 이전에 긴 수련을 거친 전문가(Before AI)와 이후 세대(After AI). 훈련을 건너뛴 편리함이 남기는 건 역량이 아니라 의존이라는 경고(탈숙련 세대).</div><div class="g"><b>분업의 되감기</b>애덤 스미스의 핀 공장 이후 250년간 쪼개진 공정이, AI 덕분에 다시 한 사람(원본인간+지능 개체)의 손으로 모임.</div><div class="g"><b>수고조직</b>언제든 떠날 수 있지만 혼자서는 못 할 큰 일을 위해 남기로 <strong>선택한</strong> 사람들의 조직. "상호 보완의 완성이 아니라 증강된 자들의 증폭."</div><div class="g"><b>리포트의 조직 → 쿼리의 조직</b>보고서를 기다리지 않고 책임자가 직접 데이터·고객과 <strong>직면</strong>하는 조직. 높을수록 현장에 가까워진다.</div><div class="g"><b>수고경제</b>금전 교환만도, 호의만도 아닌, 시간·정성·기예·조예가 가치로 알아봐지고 교환되는 경제. 수고는 <strong>알아보는 사람이 나타날 때 완성</strong>된다.</div><div class="g"><b>준비된 즉흥</b>즉흥은 갑자기 나오는 재주가 아니라 몸에 새긴 숙련이 그 순간의 공기와 만나 터지는 것. 숙련은 시간을 건너뛸 수 없다(종유석·씨간장).</div><div class="g"><b>마스터피스</b>원래 직인이 장인(마이스터)이 되려고 길드에 내던 작품. 지금은 배운 모든 것을 자기만의 것으로 만든, 그 사람의 삶과 정체성을 대변하는 작품. 명장이 기예의 정점이라면, 마스터피스를 남기는 이는 <strong>존재 이유를 물건에 남기는 사람</strong>.</div><div class="g"><b>수행의 3원칙</b><strong>직접 합니다</strong>(전체를 보고 기술을 받아들여 처음부터 끝까지) · <strong>발행합니다</strong>(세상에 내놓아 원본성을 얻음) · <strong>이름을 겁니다</strong>(작품과 이름이 하나로 인식됨)</div></div>
+<hr/>
+<h2 id="s5-장별-정리">📘 장별 정리</h2>
 <h3 id="823">프롤로그 — 피할 수 없는 수고의 무거움 (8~23쪽)</h3>
-<p><strong>핵심:</strong> 모두가 열심히 해도 "고객이 누구인지"를 잊으면 수고는 헛수고가 된다. 수고인류는 그 반대편에서, 스스로 고른 일에 책임과 수고를 짊어지는 사람이다.</p>
+<div class="key"><span class="lbl">💡 핵심</span>모두가 열심히 해도 "고객이 누구인지"를 잊으면 수고는 헛수고가 된다. <button class="term" data-tip="의미 있는 성취를 위해 시행착오와 고통을 스스로 골라 끌어안는 사람. 고생을 자처하는 사람이 아니다." type="button">수고인류</button>는 그 반대편에서, 스스로 고른 일에 책임과 수고를 짊어지는 사람이다.</div><figure class="fig"><svg aria-label="헛수고와 수고" role="img" viewbox="0 0 560 210" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="16" font-weight="700" text-anchor="middle" x="280.0" y="23.2">같은 수고, 다른 결과</text><rect fill="#7d8696" fill-opacity="0.08" height="160.0" rx="10" stroke="#7d8696" stroke-width="1.6" width="245.0" x="10.0" y="39.6"></rect><rect fill="#7d8696" height="36.2" rx="10" width="245.0" x="10.0" y="39.6"></rect><text class="w" font-size="15" font-weight="700" text-anchor="middle" x="132.5" y="61.9">헛수고</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="98.2">• 고객(시민)보다 상급자·감사를</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="115.7">위해 일함</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="139.3">• 대본을 미리 정하고 단어 하나까지</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="156.8">지움</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="180.4">• 조회수도, 기관의 목표도 실패</text><rect fill="#2f9e6e" fill-opacity="0.08" height="160.0" rx="10" stroke="#2f9e6e" stroke-width="1.6" width="245.0" x="305.0" y="39.6"></rect><rect fill="#2f9e6e" height="36.2" rx="10" width="245.0" x="305.0" y="39.6"></rect><text class="w" font-size="15" font-weight="700" text-anchor="middle" x="427.5" y="61.9">수고인류의 수고</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="98.2">• “나의 고객은 누구인가?”를 놓지</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="115.7">않음</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="139.3">• 스스로 고른 일에 책임을 짊어짐</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="162.8">• 고통이 성취와 희열로 이어짐</text><circle cx="280.0" cy="119.6" fill="#7d8696" r="21"></circle><text class="w" font-size="13" font-weight="700" text-anchor="middle" x="280.0" y="124.6">vs</text></svg></figure>
 <ul>
-<li><strong>여는 사례:</strong> 공공기관이 유튜버에게 홍보 영상을 맡겼다. 담당자가 대본을 미리 정하고 편집본의 단어 하나하나를 걱정하며 지우는 바람에 재미가 사라졌다. 조회수는 안 나왔고, 기관의 목표도 실패했고, 채널의 기존 팬들마저 실망했다. 모두가 엄청 고생했지만 아무도 자기 고객(시민·시청자)을 만족시키지 못했다. 저자는 이것을 '선한 엇갈림'이라 부른다. 직장인들도 자기 보고서가 고객이 아니라 내부 동료를 위해 쓰였다는 비슷한 고백을 했다.</li>
+<li class="pt"><span class="pt-h">여는 사례</span><span class="s">공공기관이 유튜버에게 홍보 영상을 맡겼다.</span><span class="s">담당자가 대본을 미리 정하고 편집본의 단어 하나하나를 걱정하며 지우는 바람에 재미가 사라졌다.</span><span class="s">조회수는 안 나왔고, 기관의 목표도 실패했고, 채널의 기존 팬들마저 실망했다.</span><span class="s">모두가 엄청 고생했지만 아무도 자기 고객(시민·시청자)을 만족시키지 못했다.</span><span class="s">저자는 이것을 '선한 엇갈림'이라 부른다.</span><span class="s">직장인들도 자기 보고서가 고객이 아니라 내부 동료를 위해 쓰였다는 비슷한 고백을 했다.</span></li>
 <li>수고인류에는 밝은 면(일의 가치를 새로 실현)과 어두운 면(AI 전환에 떠밀려 어쩔 수 없이 감내)이 함께 있다. 이 책은 AI 전환으로 회사에서 밀려날 사람들을 위한 지침이기도 하다.</li>
 <li>한자 '수고(受苦)'에는 고통을 받아들인다는 뜻이 있다. 하지만 중요한 건 고통 자체가 아니라 고통이 성취로 이어진다는 사실이다. 최고의 보상은 돈이나 칭찬보다 <strong>"아무도 가 보지 않은 곳에 닿았다"는 희열</strong>이다.</li>
 <li>작업의 층위가 올라갈수록 사람은 자연스럽게 타인과 사회를 헤아리게 된다. 무언가를 표현하는 순간 그것을 받아들일 타인이 이미 거기 있기 때문이다.</li>
 <li><strong>수고인류를 가르는 기준</strong>은 "얼마나 힘들게 일했나"가 아니다. 무엇을 자기 일로 골랐는가, 얼마나 직접 했는가, 실패를 자기 것으로 끌어안았는가, 결과가 자기 이름과 의미로 쌓이는가다.</li>
-</ul>
+</ul><div class="box info"><div class="bh">📏 수고인류를 가르는 기준 — ‘얼마나 힘들었나’가 아니다</div><div class="cards"><div class="cd"><div class="cd-h"><span class="ic">🎯</span>무엇을 골랐나</div><div class="cd-b">자기 일로 스스로 선택했는가</div></div><div class="cd"><div class="cd-h"><span class="ic">✋</span>얼마나 직접 했나</div><div class="cd-b">남에게 맡기지 않고 손수 했는가</div></div><div class="cd"><div class="cd-h"><span class="ic">🩹</span>실패를 끌어안았나</div><div class="cd-b">실패를 자기 것으로 받아들였는가</div></div><div class="cd"><div class="cd-h"><span class="ic">🏷️</span>이름으로 쌓이나</div><div class="cd-b">결과가 내 이름과 의미로 남는가</div></div></div></div>
 <h3 id="1-2573">제1장 수고인류의 출현 (25~73쪽)</h3>
-<p><strong>핵심:</strong> 노동의 총량은 줄어도 사람에게 요구되는 수고의 <strong>밀도</strong>는 짙어진다. 직업이 곧 이름이던 시대가 끝나고, 사람은 "무엇을 만들어 세상에 내놓았는가"로 자신을 입증해야 한다.</p>
-<p><strong>① 어쩔 수가 없다</strong>
-- 2026년 봄 일론 머스크는 "은퇴 대비 저축은 필요 없다, 보편적 고소득의 시대가 온다"고 말했다. 정말 우리는 노동을 멈추게 될까?
-- 두 사건이 맞물렸다. 2020년 팬데믹으로 일의 중심이 '관계'에서 '태스크'로, 같은 시간·같은 장소에서 비동시성으로 옮겨 갔다(가치관의 액상화). 2022년 11월 30일 ChatGPT 이후에는 그 태스크를 맡는 주체가 사람일 이유가 없어졌다.
-- 그래서 사람에게 남는 일은 오히려 <strong>더 어려운 일</strong>이다. 무엇을 할지 정하기, 문제를 새로 정의하기, 직접 시험하기, 결과를 책임지기.
-- <strong>키오스크의 교훈:</strong> 팬데믹에 강제로 보급됐다. 인건비를 줄여도 그만큼 월세가 오른다. 혁신을 받아들인다고 나아지는 게 아니라, 안 받아들이면 사라진다. 사회 변화는 이렇게 <strong>'음의 방향'</strong>으로 일어난다. 하고 싶어서가 아니라 할 수 없이 하는 것이다.
-- 영화 &lt;어쩔수가없다&gt;(박찬욱, 2025)의 "25년 종이로 먹고산" 범모, 소설 &lt;휴먼, 어디에 있나요?&gt;에서 주인을 잃고 이름까지 빼앗긴 시종 로봇 '언찰스', 드라마의 '김 부장'. 직업이 사람을 만들어 왔던 것은 아닐까?</p>
-<p><strong>② 가족 같은 회사의 종료</strong>
-- 성숙기 산업(예: 통신)은 투자 대신 효율화와 자동화로 돌아서고, 전직·퇴직 패키지를 상시화한다.
-- 계측도 촘촘해졌다. 근태 자동 측정, 키보드 입력이 없으면 근무 시간에서 빼기, 개인별 AI 토큰 사용량 순위, 직원의 키 입력·화면까지 수집해 AI 에이전트를 학습시키는 메타의 MCI.
-- 그 반대편에서는 핵심 인재를 회사째 사들인다(애크하이어, 1인당 수십~수백억 원). 갈림길은 결국 <strong>대체 가능한 사본인간이냐, 복제 불가능한 원본인간이냐</strong>다.
-- '가족 같은 회사'는 해고 대신 "엄하게 타이르기", 성과는 공평하게 나누기라는 묵계로 굴러갔다. 1인 가구가 800만에 이르고 조직도 '핵조직'으로 쪼개지면서, 정(情)의 문화는 규칙 중심으로 재편된다. 관계는 조직이 강제하는 의무가 아니라 각자 고르는 자산이 되었다(이승연 《손절사회》: 관계를 끊고도 더 외로워지는 역설).</p>
-<p><strong>③ 적령기의 해체, 빈번한 시작</strong>
-- 6-3-3-4 학제는 컨베이어 벨트였다. 등속, 투입 시간이 곧 생산성, 개근상, 월반은 '치트키' 취급. 이제 10대가 자기 작품을 포트폴리오로 영입되거나 창업한다.
-- 장인이 되려면 총시간은 정직하게 쌓아야 한다. 하지만 정해진 경로를 따를 필요는 없다. 채수정 명창은 15년간 굿판을 따라다니며 씻김굿을 몸으로 익혔고, 그가 가르치는 국립예술학교에는 30대·육아 경험자·50~60대 신입생도 있다.
-- 적령기의 무게도 가벼워졌다. 영조 때 미혼 기준은 남자 29세·여자 22세였다(기대수명 40세 미만 시절). '학령기'는 이제 평생으로 늘어나야 한다. 새 출발의 방법으로 갭이어, 서로 배우는 공동체(자기주도학습·마이크로 러닝), AI 셀프 러닝을 든다.
-- 사례 두 가지. 15세에 틱톡에 노래를 올리고 아버지에게 녹음비를 빌려 데뷔한 일본의 <strong>츠키(tuki)</strong>. 은행 42년, 어머니 간병 10년 뒤 80세에 프로그래밍을 시작해 81세에 앱을 내고 WWDC에 초청된 <strong>와카미야 마사코</strong>.
-- 순차적 삶에서 <strong>병렬적 삶</strong>으로 넘어간다. 카밀라 팡의 '리퀴드 알고리즘'처럼, 삶의 규칙을 수시로 다시 짤 수 있는 사람이 강하다. "그때 그랬어야"가 아니라 지금 하면 된다. 용기는 저절로 생기지 않으니, 가까운 사람들에게 출항할 용기를 보태 주라고 한다. 출항은 한 번만 허락된 게 아니다.</p>
-<p><strong>④ 대행의 끝, '한 땀 한 땀'의 수고</strong>
-- <strong>"자기소개의 길이와 자아의 크기는 반비례한다."</strong> 비상근 직함 십수 개가 접혀 있는 명함과, 이름과 작은 문양만 있던 브루스 리의 명함을 견준다.
-- "소속이 없는데 연구자라고 하면 사기 아니냐"는 석사 S, 구독자 10만인데도 유튜버라 자칭하기 망설이는 J. 문제는 실적이 아니라 <strong>자기 인정</strong>이다. 로만 칼라나 승복만으로는 부족하고 강론과 설법이 증명하듯, 앞으로는 <strong>어디에 속했나가 아니라 무엇을 만들었나</strong>로 입증한다.
-- 라면 회사에서 30년 원가 계산만 한 사람은 퇴직 후 라면집을 혼자 못 연다. AI라는 모빌슈트를 입은 조종사로서, 다음 질문은 <strong>"그럼 혼자서 무엇을 할 것인가"</strong>다.
-- 만들었으면 <strong>발행</strong>해야 정체성이 공인된다. 서툴러도 내놓고, 피드백을 받고, 고친다. 작품은 생애에 걸쳐 완성하는 것이다.
-- 10대 음악가 H는 2년 만에 매달 수천 달러의 저작권 수입을 낸다. 비결은 곡이 만들어지는 <strong>과정을 팬과 공유</strong>한 것이다. AI 음원이 넘칠수록 과정이 곧 수고의 증거가 된다.</p>
+<div class="key"><span class="lbl">💡 핵심</span>노동의 총량은 줄어도 사람에게 요구되는 수고의 <strong>밀도</strong>는 짙어진다. 직업이 곧 이름이던 시대가 끝나고, 사람은 "무엇을 만들어 세상에 내놓았는가"로 자신을 입증해야 한다.</div><figure class="fig"><svg aria-label="두 사건" role="img" viewbox="0 0 600 139" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="16" font-weight="700" text-anchor="middle" x="300.0" y="23.2">두 사건이 맞물렸다</text><rect fill="#4a7bd0" fill-opacity="0.16" height="87.5" rx="10" stroke="#4a7bd0" stroke-width="1.6" width="176.0" x="10.0" y="41.6"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="98.0" y="71.0">😷 2020 팬데믹</text><text font-size="12" font-weight="400" text-anchor="middle" x="98.0" y="92.0">일의 중심: 관계 → 태스크,</text><text font-size="12" font-weight="400" text-anchor="middle" x="98.0" y="108.2">같은 시공간 → 비동시성</text><line marker-end="url(#ah)" stroke="#7d8696" stroke-width="2" x1="189.0" x2="209.0" y1="85.3" y2="85.3"></line><rect fill="#8b6ad6" fill-opacity="0.16" height="87.5" rx="10" stroke="#8b6ad6" stroke-width="1.6" width="176.0" x="212.0" y="41.6"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="300.0" y="71.0">🤖 2022.11.30 ChatGPT</text><text font-size="12" font-weight="400" text-anchor="middle" x="300.0" y="92.0">그 태스크를 사람이 맡을</text><text font-size="12" font-weight="400" text-anchor="middle" x="300.0" y="108.2">이유가 사라짐</text><line marker-end="url(#ah)" stroke="#7d8696" stroke-width="2" x1="391.0" x2="411.0" y1="85.3" y2="85.3"></line><rect fill="#e08a2e" fill-opacity="0.16" height="87.5" rx="10" stroke="#e08a2e" stroke-width="1.6" width="176.0" x="414.0" y="41.6"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="502.0" y="62.9">🧗 남는 일</text><text font-size="12" font-weight="400" text-anchor="middle" x="502.0" y="83.9">무엇을 할지 정하기 · 문제</text><text font-size="12" font-weight="400" text-anchor="middle" x="502.0" y="100.1">재정의 · 직접 시험 · 결과</text><text font-size="12" font-weight="400" text-anchor="middle" x="502.0" y="116.3">책임</text></svg></figure><div class="box warn"><div class="bh">🔻 변화는 ‘음의 방향’으로 온다 (키오스크의 교훈)</div>키오스크로 인건비를 줄여도 그만큼 월세가 오른다. 혁신은 받아들인다고 <b>나아지는</b> 게 아니라, 안 받아들이면 <b>사라진다</b>. 하고 싶어서가 아니라 할 수 없이 하는 것이다.</div>
+<ul><li class="pt"><span class="pt-h">① 어쩔 수가 없다</span><span class="s">2026년 봄 일론 머스크는 "은퇴 대비 저축은 필요 없다, 보편적 고소득의 시대가 온다"고 말했다. 정말 우리는 노동을 멈추게 될까?</span><span class="s">두 사건이 맞물렸다. 2020년 팬데믹으로 일의 중심이 '관계'에서 '<button class="term" data-tip="잘게 쪼갠 단위 업무. 팬데믹 이후 일이 '관계'가 아니라 '태스크' 단위로 바뀌었다." type="button">태스크</button>'로, 같은 시간·같은 장소에서 <button class="term" data-tip="같은 시간·같은 장소에 모이지 않고 각자 편한 때 일하는 방식." type="button">비동시성</button>으로 옮겨 갔다(<button class="term" data-tip="단단하던 기존 가치관이 녹아 흐물흐물해지며 새 형태로 바뀌는 현상." type="button">가치관의 액상화</button>). 2022년 11월 30일 ChatGPT 이후에는 그 태스크를 맡는 주체가 사람일 이유가 없어졌다.</span><span class="s">그래서 사람에게 남는 일은 오히려 <strong>더 어려운 일</strong>이다. 무엇을 할지 정하기, 문제를 새로 정의하기, 직접 시험하기, 결과를 책임지기.</span><span class="s"><strong>키오스크의 교훈:</strong> 팬데믹에 강제로 보급됐다. 인건비를 줄여도 그만큼 월세가 오른다. 혁신을 받아들인다고 나아지는 게 아니라, 안 받아들이면 사라진다. 사회 변화는 이렇게 <strong>'음의 방향'</strong>으로 일어난다. 하고 싶어서가 아니라 할 수 없이 하는 것이다.</span><span class="s">영화 &lt;어쩔수가없다&gt;(박찬욱, 2025)의 "25년 종이로 먹고산" 범모, 소설 &lt;휴먼, 어디에 있나요?&gt;에서 주인을 잃고 이름까지 빼앗긴 시종 로봇 '언찰스', 드라마의 '김 부장'. 직업이 사람을 만들어 왔던 것은 아닐까?</span></li></ul>
+<ul><li class="pt"><span class="pt-h">② 가족 같은 회사의 종료</span><span class="s">성숙기 산업(예: 통신)은 투자 대신 효율화와 자동화로 돌아서고, 전직·퇴직 패키지를 상시화한다.</span><span class="s">계측도 촘촘해졌다. 근태 자동 측정, 키보드 입력이 없으면 근무 시간에서 빼기, 개인별 AI 토큰 사용량 순위, 직원의 키 입력·화면까지 수집해 AI 에이전트를 학습시키는 메타의 MCI.</span><span class="s">그 반대편에서는 핵심 인재를 회사째 사들인다(<button class="term" data-tip="Acqui-hire. 사람(핵심 인재)을 얻으려고 회사를 통째로 사들이는 것." type="button">애크하이어</button>, 1인당 수십~수백억 원). 갈림길은 결국 <strong>대체 가능한 <button class="term" data-tip="직무 이름이 사람 이름보다 중요한, 누가 해도 되는 자리의 사람." type="button">사본인간</button>이냐, 복제 불가능한 <button class="term" data-tip="전체를 설계하고 AI를 써서 직접 실행하며, 결과를 자기 이름으로 보증·책임지는 사람." type="button">원본인간</button>이냐</strong>다.</span><span class="s">'가족 같은 회사'는 해고 대신 "엄하게 타이르기", 성과는 공평하게 나누기라는 묵계로 굴러갔다. 1인 가구가 800만에 이르고 조직도 '핵조직'으로 쪼개지면서, 정(情)의 문화는 규칙 중심으로 재편된다. 관계는 조직이 강제하는 의무가 아니라 각자 고르는 자산이 되었다(이승연 《손절사회》: 관계를 끊고도 더 외로워지는 역설).</span></li></ul>
+<ul><li class="pt"><span class="pt-h">③ 적령기의 해체, 빈번한 시작</span><span class="s">6-3-3-4 학제는 컨베이어 벨트였다. 등속, 투입 시간이 곧 생산성, 개근상, 월반은 '치트키' 취급. 이제 10대가 자기 작품을 포트폴리오로 영입되거나 창업한다.</span><span class="s">장인이 되려면 총시간은 정직하게 쌓아야 한다. 하지만 정해진 경로를 따를 필요는 없다. 채수정 명창은 15년간 굿판을 따라다니며 씻김굿을 몸으로 익혔고, 그가 가르치는 국립예술학교에는 30대·육아 경험자·50~60대 신입생도 있다.</span><span class="s">적령기의 무게도 가벼워졌다. 영조 때 미혼 기준은 남자 29세·여자 22세였다(기대수명 40세 미만 시절). '학령기'는 이제 평생으로 늘어나야 한다. 새 출발의 방법으로 갭이어, 서로 배우는 공동체(자기주도학습·마이크로 러닝), AI 셀프 러닝을 든다.</span><span class="s">사례 두 가지. 15세에 틱톡에 노래를 올리고 아버지에게 녹음비를 빌려 데뷔한 일본의 <strong>츠키(tuki)</strong>. 은행 42년, 어머니 간병 10년 뒤 80세에 프로그래밍을 시작해 81세에 앱을 내고 WWDC에 초청된 <strong>와카미야 마사코</strong>.</span><span class="s">순차적 삶에서 <strong>병렬적 삶</strong>으로 넘어간다. 카밀라 팡의 '리퀴드 알고리즘'처럼, 삶의 규칙을 수시로 다시 짤 수 있는 사람이 강하다. "그때 그랬어야"가 아니라 지금 하면 된다. 용기는 저절로 생기지 않으니, 가까운 사람들에게 출항할 용기를 보태 주라고 한다. 출항은 한 번만 허락된 게 아니다.</span></li></ul>
+<ul><li class="pt"><span class="pt-h">④ 대행의 끝, '한 땀 한 땀'의 수고</span><span class="s"><strong>"자기소개의 길이와 자아의 크기는 반비례한다."</strong> 비상근 직함 십수 개가 접혀 있는 명함과, 이름과 작은 문양만 있던 브루스 리의 명함을 견준다.</span><span class="s">"소속이 없는데 연구자라고 하면 사기 아니냐"는 석사 S, 구독자 10만인데도 유튜버라 자칭하기 망설이는 J. 문제는 실적이 아니라 <strong>자기 인정</strong>이다. 로만 칼라나 승복만으로는 부족하고 강론과 설법이 증명하듯, 앞으로는 <strong>어디에 속했나가 아니라 무엇을 만들었나</strong>로 입증한다.</span><span class="s">라면 회사에서 30년 원가 계산만 한 사람은 퇴직 후 라면집을 혼자 못 연다. AI라는 모빌슈트를 입은 조종사로서, 다음 질문은 <strong>"그럼 혼자서 무엇을 할 것인가"</strong>다.</span><span class="s">만들었으면 <strong><button class="term" data-tip="만든 것을 세상에 내놓아 검증받는 것. 서랍 속 200곡보다 세상에 낸 2곡." type="button">발행</button></strong>해야 정체성이 공인된다. 서툴러도 내놓고, 피드백을 받고, 고친다. 작품은 생애에 걸쳐 완성하는 것이다.</span><span class="s">10대 음악가 H는 2년 만에 매달 수천 달러의 저작권 수입을 낸다. 비결은 곡이 만들어지는 <strong>과정을 팬과 공유</strong>한 것이다. AI 음원이 넘칠수록 과정이 곧 수고의 증거가 된다.</span></li></ul><figure class="fig"><svg aria-label="적령기의 해체" role="img" viewbox="0 0 560 210" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="16" font-weight="700" text-anchor="middle" x="280.0" y="23.2">적령기의 해체</text><rect fill="#7d8696" fill-opacity="0.08" height="160.0" rx="10" stroke="#7d8696" stroke-width="1.6" width="245.0" x="10.0" y="39.6"></rect><rect fill="#7d8696" height="36.2" rx="10" width="245.0" x="10.0" y="39.6"></rect><text class="w" font-size="15" font-weight="700" text-anchor="middle" x="132.5" y="61.9">순차적 삶 (긴 대롱 하나)</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="98.2">• 6-3-3-4 학제 = 컨베이어 벨트</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="121.7">• 투입 시간 = 생산성, 개근상</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="145.3">• 적령기에 맞춰 취업·결혼</text><rect fill="#2f9e6e" fill-opacity="0.08" height="160.0" rx="10" stroke="#2f9e6e" stroke-width="1.6" width="245.0" x="305.0" y="39.6"></rect><rect fill="#2f9e6e" height="36.2" rx="10" width="245.0" x="305.0" y="39.6"></rect><text class="w" font-size="15" font-weight="700" text-anchor="middle" x="427.5" y="61.9">병렬적 삶 (빈번한 시작)</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="98.2">• 10대 창업 · 50대 입학 · 80대 새</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="115.7">출발</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="139.3">• 총시간은 정직하게, 경로는</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="156.8">자유롭게</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="180.4">• 학령기 = 평생</text><circle cx="280.0" cy="119.6" fill="#7d8696" r="21"></circle><text class="w" font-size="13" font-weight="700" text-anchor="middle" x="280.0" y="124.6">→</text></svg></figure>
 <h3 id="2-74126">제2장 사본인간에서 원본인간으로 (74~126쪽)</h3>
-<p><strong>핵심:</strong> 지원·조율·문서 작업처럼 "업의 본질을 돕던 일"부터 AI가 가져간다. 내 직무의 '원본'이 무엇인지 묻고, 지금 조직을 원본인간이 되기 위한 도움닫기로 삼아야 한다. 조직도 관리의 기술이 아니라 큰 뜻과 직접 보상으로 '수고조직'이 되어야 한다.</p>
-<p><strong>① 일하지 않는 것이 일이 되었던 세상</strong>
-- 8시 50분 대기처럼 '시간 = 성실'로 평가하던 시대가 저문다.
-- 고객 정보 유출로 곤욕을 치른 쇼핑몰의 외국인 신임 대표가 새벽 택배 상하차에 직접 나섰다. 쇼맨십이라는 비판도 있었지만, 사람들은 업의 본질(실물의 운송)을 손수 하는 모습에서 진정성을 봤다. 보고를 위한 보고, 사내 정치에 쏟는 시간은 사실상 <strong>'일하지 않는 것이 일이 된'</strong> 상태다.
-- 한 패션 브랜드는 K컬처 덕에 매출이 늘었는데, AI·자동화로 <strong>50명의 일을 9명이 하게</strong> 되었다. 나머지 41명에게 맡길 일이 없다. 매장에 보내자니 사무직은 기피하고 고객 응대도 서툴다.
-- 현장 일도 쪼개진다. 일본의 '스키마바이트'(틈새 일자리, 앱 '타이미' 이용자 1,400만 명), 8일간 쉬지 않고 소화물 약 20만 개를 분류한 휴머노이드 Figure 03.
-- 분업이 만든 직무는 실제 기여보다 경쟁률과 준비 기간으로 대우가 갈렸고, 현장과 사무실이 신분처럼 나뉘었다. 외주화는 차별과 학벌 인플레이션을 낳았고, 콜센터·A/S 같은 업의 기초까지 외주로 넘겼다. 모든 걸 비용으로만 보는 사회는 아무도 배려받지 못하는 사회다. 최저가를 요구하는 소비자 자신이 결국 자기 일자리를 줄인다.
-- 신입 집체 교육은 '사본 양성소'였고, 보고서 글꼴 크기나 이메일 인사말이 노하우처럼 전수되었다. <strong>"당신이 하는 일의 원본은 무엇입니까."</strong></p>
-<p><strong>② 전수자를 넘어 창시자로</strong>
-- 도제(일하며 배우기)가 무너지는 이유는 두 가지다. ① 초보자에게도 정당한 보수를 줘야 하니 교육과 노동을 섞던 관행이 깨졌다(1인 예약제 미용실이 늘어남). ② AI가 '누군가를 돕는 일'(입력·변환·취합·문서)을 가져가서 <strong>가르치려고 시킬 일이 사라졌다</strong>. ②는 지식 노동 전반에 퍼진다.
-- 맷 빈 《스킬 코드》: 수술실에 전공의가 한 명 더 있으면 마취 시간이 25% 길어지고 9,026달러가 더 든다. 다음 세대를 기르는 비용을 사회가 나눠 내 왔다는 뜻이다.
-- 자격증만으로는 실력이 증명되지 않는다. 빈 병에 물을 채우고 포스트잇을 붙여 연습해 조주기능사를 딴 사례가 있다. 인턴은 무급이 되고, 학교가 실습비를 내기도 한다 → <strong>신도제 시스템</strong>(배우는 사람이 돈을 냄).
-- BA/AA 전문가 구분. 김재인 《디스킬 제너레이션》: AI는 이미 능력 있는 사람에게는 좋은 도구지만, 기초가 없는 사람에게는 <strong>성장의 사다리를 치우는 유혹</strong>이다. 세대 간 비용을 '더치페이'하면 어려운 심장 수술을 이어 갈 수 없는 사회가 된다.
-- 그레이엄 리 《이토록 인간적인 능력》: 길 찾기·움직이기·대화·읽기·쓰기도 능력이다. AI가 전수된 기예까지 흉내 내는 시대에 사람은 <strong>전수자가 아니라 창시자</strong>가 되어야 한다. 그 첫걸음은 외주를 맡겼던 기본기를 하나씩 되찾는 것이다.</p>
-<p><strong>③ 원본인간이 되기 위한 도움닫기</strong>
-- 출판사로 옮긴 게임회사 출신 신입이 3개월 만에 AI를 도입해 콘텐츠 제작 시간을 <strong>40% 줄였다</strong>. 동기는 고과가 아니라 "그저 가능해서"였다.
-- 대행자·조력자가 AI로 바뀌면서 <strong>관리자가 곧 실행자</strong>가 된다. 원본인간은 구조 설계, 자원 분배, 오류 검사, 최종 산출물 보증과 책임을 맡는 정예다.
-- 서늘한 질문: "모두가 원본인간이 될 수 있는가?" 필경사가 식자공과 편집자로, 손 계산하던 '인간 컴퓨터'가 프로그래머로 넘어갔듯, 직업은 사라지고 소수만 한 단계 위로 도약한다.
-- 그러니 <strong>조직에 있는 동안 연습</strong>하라. "그만두고 시작"보다 "시작하고 배운 뒤 그만두기"가 성공 확률이 높다. 이어달리기가 아니라 혼자 뛰는 마라톤이다. '월급 루팡'의 유혹 대신 작은 일부터 홀로 서는 연습을 하라는 것이다.
-- 다빈치(만능인) → 애덤 스미스의 핀 공장(10명이 18공정으로 하루 4만 8,000개) → 250년 만의 <strong>분업의 되감기</strong>.</p>
-<p><strong>④ 수고조직, 회사 속의 수고인류</strong>
-- 이 조직의 구성원은 나갈 곳이 없어서가 아니라 <strong>남기로 선택한</strong> 사람들이다. 혼자서는 할 수 없는 큰 일(생활 방식·산업·인프라 바꾸기)을 위해 모인다. 그래서 조직의 뜻("우리는 왜 이 일을 하는가")이 비전 문구가 아니라 존립 조건이 된다.
-- 대량고용 시대 경영의 상당 부분은 직급·평가·보고·승인 같은 '관리의 기술'이었다. 나눠서 했기에 <strong>누구의 일도 아닌 일</strong>이 쌓였고, <strong>권한 없는 책임</strong>이 수고인류다운 면모를 눌렀다.
-- AI로 <strong>시도 비용이 급감</strong>하면 실패의 대가도 작아진다. 그러면 "책임질 거야?"로 시도를 막던 관리 층위는 존재 이유를 다시 증명해야 한다. 경영이 사라지는 게 아니라 다시 고객에게 가까워진다. <strong>리포트의 조직에서 쿼리의 조직으로, 키워드는 '직면'.</strong>
-- 권한 위임이 아니라 일의 구조를 다시 설계해야 한다. 시키고 → 보고받고 → 승인하고 → 실행하던 흐름이, 목적을 합의하고 → 자원을 나누고 → 실행하고 → 책임지는 흐름으로 바뀐다.
-- 보상은 <strong>빠르고 직접적이어야</strong> 한다. 한 유통사가 MD에게 제품 기획을 맡기고 큰 성과급을 줬다가, 사내 갈등이 생기자 다음 해 기준을 높여 사실상 없애 버렸다. 평가 기준이 흔들리면 혁신 동기가 사라진다.
-- 리더는 사람을 움직이는 기술보다 <strong>사람이 스스로 움직일 조건을 설계</strong>해야 하고, 자신부터 업을 깊이 알아야 한다. 임원은 관리 전문가가 아니라 업의 최고 수준 실행자다.
-- 문화도 바뀐다. "시험 보듯 뽑아서 뼈를 묻게 하던" 방식에서 "섬세하게 모셔 오고 가는 사람은 잡지 않는" 방식으로(공국에서 연방으로). 기존 조직은 수고인류의 양성소가 된다.</p>
+<div class="key"><span class="lbl">💡 핵심</span>지원·조율·문서 작업처럼 "업의 본질을 돕던 일"부터 AI가 가져간다. 내 직무의 '원본'이 무엇인지 묻고, 지금 조직을 원본인간이 되기 위한 도움닫기로 삼아야 한다. 조직도 관리의 기술이 아니라 큰 뜻과 직접 보상으로 '<button class="term" data-tip="떠날 수 있지만, 혼자서는 못 할 큰 일을 위해 남기로 선택한 사람들의 조직." type="button">수고조직</button>'이 되어야 한다.</div><figure class="fig"><svg aria-label="사본과 원본" role="img" viewbox="0 0 560 223" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="16" font-weight="700" text-anchor="middle" x="280.0" y="23.2">갈림길: 대체 가능한가, 복제 불가능한가</text><rect fill="#7d8696" fill-opacity="0.08" height="142.4" rx="10" stroke="#7d8696" stroke-width="1.6" width="245.0" x="10.0" y="39.6"></rect><rect fill="#7d8696" height="36.2" rx="10" width="245.0" x="10.0" y="39.6"></rect><text class="w" font-size="15" font-weight="700" text-anchor="middle" x="132.5" y="61.9">사본인간</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="98.2">• 직무 이름 &gt; 사람 이름</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="121.7">• 누가 해도 되는 자리</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="145.3">• 계측되고 대체된다 (토큰 사용량</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="162.8">순위)</text><rect fill="#e08a2e" fill-opacity="0.08" height="142.4" rx="10" stroke="#e08a2e" stroke-width="1.6" width="245.0" x="305.0" y="39.6"></rect><rect fill="#e08a2e" height="36.2" rx="10" width="245.0" x="305.0" y="39.6"></rect><text class="w" font-size="15" font-weight="700" text-anchor="middle" x="427.5" y="61.9">원본인간</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="98.2">• 구조 설계 · 자원 분배</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="121.7">• AI로 직접 실행하고 오류 검사</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="145.3">• 결과를 보증·책임 → ‘모셔 온다’</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="162.8">(애크하이어)</text><circle cx="280.0" cy="110.82499999999999" fill="#7d8696" r="21"></circle><text class="w" font-size="13" font-weight="700" text-anchor="middle" x="280.0" y="115.8">vs</text><text font-size="14" font-weight="700" text-anchor="middle" x="280.0" y="207.3">AI가 사본을 무한히 찍어낼수록 ‘원본’의 아우라는 오히려 커진다.</text></svg></figure>
+<ul><li class="pt"><span class="pt-h">① 일하지 않는 것이 일이 되었던 세상</span><span class="s">8시 50분 대기처럼 '시간 = 성실'로 평가하던 시대가 저문다.</span><span class="s">고객 정보 유출로 곤욕을 치른 쇼핑몰의 외국인 신임 대표가 새벽 택배 상하차에 직접 나섰다. 쇼맨십이라는 비판도 있었지만, 사람들은 업의 본질(실물의 운송)을 손수 하는 모습에서 진정성을 봤다. 보고를 위한 보고, 사내 정치에 쏟는 시간은 사실상 <strong>'일하지 않는 것이 일이 된'</strong> 상태다.</span><span class="s">한 패션 브랜드는 K컬처 덕에 매출이 늘었는데, AI·자동화로 <strong>50명의 일을 9명이 하게</strong> 되었다. 나머지 41명에게 맡길 일이 없다. 매장에 보내자니 사무직은 기피하고 고객 응대도 서툴다.</span><span class="s">현장 일도 쪼개진다. 일본의 '스키마바이트'(틈새 일자리, 앱 '타이미' 이용자 1,400만 명), 8일간 쉬지 않고 소화물 약 20만 개를 분류한 휴머노이드 Figure 03.</span><span class="s">분업이 만든 직무는 실제 기여보다 경쟁률과 준비 기간으로 대우가 갈렸고, 현장과 사무실이 신분처럼 나뉘었다. 외주화는 차별과 학벌 인플레이션을 낳았고, 콜센터·A/S 같은 업의 기초까지 외주로 넘겼다. 모든 걸 비용으로만 보는 사회는 아무도 배려받지 못하는 사회다. 최저가를 요구하는 소비자 자신이 결국 자기 일자리를 줄인다.</span><span class="s">신입 집체 교육은 '사본 양성소'였고, 보고서 글꼴 크기나 이메일 인사말이 노하우처럼 전수되었다. <strong>"당신이 하는 일의 원본은 무엇입니까."</strong></span></li></ul>
+<ul><li class="pt"><span class="pt-h">② 전수자를 넘어 창시자로</span><span class="s"><button class="term" data-tip="스승 밑에서 일하면서 기술을 배우는 전통적인 훈련 방식." type="button">도제</button>(일하며 배우기)가 무너지는 이유는 두 가지다. ① 초보자에게도 정당한 보수를 줘야 하니 교육과 노동을 섞던 관행이 깨졌다(1인 예약제 미용실이 늘어남). ② AI가 '누군가를 돕는 일'(입력·변환·취합·문서)을 가져가서 <strong>가르치려고 시킬 일이 사라졌다</strong>. ②는 지식 노동 전반에 퍼진다.</span><span class="s">맷 빈 《스킬 코드》: 수술실에 전공의가 한 명 더 있으면 마취 시간이 25% 길어지고 9,026달러가 더 든다. 다음 세대를 기르는 비용을 사회가 나눠 내 왔다는 뜻이다.</span><span class="s">자격증만으로는 실력이 증명되지 않는다. 빈 병에 물을 채우고 포스트잇을 붙여 연습해 조주기능사를 딴 사례가 있다. 인턴은 무급이 되고, 학교가 실습비를 내기도 한다 → <strong><button class="term" data-tip="AI 때문에 '시킬 일'이 사라지자, 배우는 사람이 돈을 내고 숙련을 사는 새 도제 구조." type="button">신도제</button> 시스템</strong>(배우는 사람이 돈을 냄).</span><span class="s">BA/AA 전문가 구분. 김재인 《디스킬 제너레이션》: AI는 이미 능력 있는 사람에게는 좋은 도구지만, 기초가 없는 사람에게는 <strong>성장의 사다리를 치우는 유혹</strong>이다. 세대 간 비용을 '더치페이'하면 어려운 심장 수술을 이어 갈 수 없는 사회가 된다.</span><span class="s">그레이엄 리 《이토록 인간적인 능력》: 길 찾기·움직이기·대화·읽기·쓰기도 능력이다. AI가 전수된 기예까지 흉내 내는 시대에 사람은 <strong>전수자가 아니라 창시자</strong>가 되어야 한다. 그 첫걸음은 외주를 맡겼던 기본기를 하나씩 되찾는 것이다.</span></li></ul>
+<ul><li class="pt"><span class="pt-h">③ 원본인간이 되기 위한 도움닫기</span><span class="s">출판사로 옮긴 게임회사 출신 신입이 3개월 만에 AI를 도입해 콘텐츠 제작 시간을 <strong>40% 줄였다</strong>. 동기는 고과가 아니라 "그저 가능해서"였다.</span><span class="s">대행자·조력자가 AI로 바뀌면서 <strong>관리자가 곧 실행자</strong>가 된다. 원본인간은 구조 설계, 자원 분배, 오류 검사, 최종 산출물 보증과 책임을 맡는 정예다.</span><span class="s">서늘한 질문: "모두가 원본인간이 될 수 있는가?" 필경사가 식자공과 편집자로, 손 계산하던 '인간 컴퓨터'가 프로그래머로 넘어갔듯, 직업은 사라지고 소수만 한 단계 위로 도약한다.</span><span class="s">그러니 <strong>조직에 있는 동안 연습</strong>하라. "그만두고 시작"보다 "시작하고 배운 뒤 그만두기"가 성공 확률이 높다. 이어달리기가 아니라 혼자 뛰는 마라톤이다. '월급 루팡'의 유혹 대신 작은 일부터 홀로 서는 연습을 하라는 것이다.</span><span class="s">다빈치(만능인) → 애덤 스미스의 핀 공장(10명이 18공정으로 하루 4만 8,000개) → 250년 만의 <strong>분업의 되감기</strong>.</span></li></ul>
+<ul><li class="pt"><span class="pt-h">④ 수고조직, 회사 속의 수고인류</span><span class="s">이 조직의 구성원은 나갈 곳이 없어서가 아니라 <strong>남기로 선택한</strong> 사람들이다. 혼자서는 할 수 없는 큰 일(생활 방식·산업·인프라 바꾸기)을 위해 모인다. 그래서 조직의 뜻("우리는 왜 이 일을 하는가")이 비전 문구가 아니라 존립 조건이 된다.</span><span class="s">대량고용 시대 경영의 상당 부분은 직급·평가·보고·승인 같은 '관리의 기술'이었다. 나눠서 했기에 <strong>누구의 일도 아닌 일</strong>이 쌓였고, <strong>권한 없는 책임</strong>이 수고인류다운 면모를 눌렀다.</span><span class="s">AI로 <strong>시도 비용이 급감</strong>하면 실패의 대가도 작아진다. 그러면 "책임질 거야?"로 시도를 막던 관리 층위는 존재 이유를 다시 증명해야 한다. 경영이 사라지는 게 아니라 다시 고객에게 가까워진다. <strong>리포트의 조직에서 쿼리의 조직으로, 키워드는 '직면'.</strong></span><span class="s">권한 위임이 아니라 일의 구조를 다시 설계해야 한다. 시키고 → 보고받고 → 승인하고 → 실행하던 흐름이, 목적을 합의하고 → 자원을 나누고 → 실행하고 → 책임지는 흐름으로 바뀐다.</span><span class="s">보상은 <strong>빠르고 직접적이어야</strong> 한다. 한 유통사가 MD에게 제품 기획을 맡기고 큰 성과급을 줬다가, 사내 갈등이 생기자 다음 해 기준을 높여 사실상 없애 버렸다. 평가 기준이 흔들리면 혁신 동기가 사라진다.</span><span class="s">리더는 사람을 움직이는 기술보다 <strong>사람이 스스로 움직일 조건을 설계</strong>해야 하고, 자신부터 업을 깊이 알아야 한다. 임원은 관리 전문가가 아니라 업의 최고 수준 실행자다.</span><span class="s">문화도 바뀐다. "시험 보듯 뽑아서 뼈를 묻게 하던" 방식에서 "섬세하게 모셔 오고 가는 사람은 잡지 않는" 방식으로(공국에서 연방으로). 기존 조직은 수고인류의 양성소가 된다.</span></li></ul><figure class="fig"><svg aria-label="50명에서 9명" role="img" viewbox="0 0 540 165" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="16" font-weight="700" text-anchor="middle" x="270.0" y="23.2">50명의 일을 9명이 한다 (한 패션 브랜드)</text><rect fill="#7d8696" height="64" rx="8" width="64" x="20" y="41.6"></rect><text class="w" font-size="14" font-weight="700" text-anchor="middle" x="52.0" y="81.6">×50</text><text font-size="13" font-weight="700" text-anchor="middle" x="52.0" y="125.9">예전 인원</text><text font-size="28" font-weight="700" text-anchor="middle" x="138.0" y="81.6">=</text><rect fill="#e08a2e" height="28.2" rx="1.5" width="28.2" x="168.0" y="41.6"></rect><rect fill="#e08a2e" height="28.2" rx="1.5" width="28.2" x="204.2" y="41.6"></rect><rect fill="#e08a2e" height="28.2" rx="1.5" width="28.2" x="240.4" y="41.6"></rect><rect fill="#e08a2e" height="28.2" rx="1.5" width="28.2" x="276.6" y="41.6"></rect><rect fill="#e08a2e" height="28.2" rx="1.5" width="28.2" x="312.8" y="41.6"></rect><rect fill="#e08a2e" height="28.2" rx="1.5" width="28.2" x="349.0" y="41.6"></rect><rect fill="#e08a2e" height="28.2" rx="1.5" width="28.2" x="385.2" y="41.6"></rect><rect fill="#e08a2e" height="28.2" rx="1.5" width="28.2" x="421.4" y="41.6"></rect><rect fill="#e08a2e" height="28.2" rx="1.5" width="28.2" x="457.6" y="41.6"></rect><text font-size="13" font-weight="700" text-anchor="middle" x="349.0" y="96.2">AI·자동화 후 같은 일을 하는 인원: 9명</text><text class="dim" font-size="13" font-weight="400" text-anchor="middle" x="270.0" y="151.5">남는 41명은 어디로 가는가? — 사무직의 위기</text></svg></figure><figure class="fig"><svg aria-label="분업의 되감기" role="img" viewbox="0 0 600 123" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="16" font-weight="700" text-anchor="middle" x="300.0" y="23.2">분업이 되감긴다</text><rect fill="#7d8696" fill-opacity="0.16" height="71.3" rx="10" stroke="#7d8696" stroke-width="1.6" width="176.0" x="10.0" y="41.6"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="98.0" y="71.0">📌 핀 공장 (애덤 스미스)</text><text font-size="12" font-weight="400" text-anchor="middle" x="98.0" y="92.0">공정을 잘게 쪼갬 = 분업</text><line marker-end="url(#ah)" stroke="#7d8696" stroke-width="2" x1="189.0" x2="209.0" y1="77.2" y2="77.2"></line><rect fill="#d0544a" fill-opacity="0.16" height="71.3" rx="10" stroke="#d0544a" stroke-width="1.6" width="176.0" x="212.0" y="41.6"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="300.0" y="62.9">🧩 250년의 분업</text><text font-size="12" font-weight="400" text-anchor="middle" x="300.0" y="83.9">누구의 일도 아닌 일, 권한</text><text font-size="12" font-weight="400" text-anchor="middle" x="300.0" y="100.1">없는 책임</text><line marker-end="url(#ah)" stroke="#7d8696" stroke-width="2" x1="391.0" x2="411.0" y1="77.2" y2="77.2"></line><rect fill="#2f9e6e" fill-opacity="0.16" height="71.3" rx="10" stroke="#2f9e6e" stroke-width="1.6" width="176.0" x="414.0" y="41.6"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="502.0" y="62.9">🔄 분업의 되감기</text><text font-size="12" font-weight="400" text-anchor="middle" x="502.0" y="83.9">AI 덕에 공정이 다시 한 사람</text><text font-size="12" font-weight="400" text-anchor="middle" x="502.0" y="100.1">손에 모임</text></svg></figure><figure class="fig"><svg aria-label="리포트와 쿼리" role="img" viewbox="0 0 560 174" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="16" font-weight="700" text-anchor="middle" x="280.0" y="23.2">수고조직: 조직의 모습이 바뀐다</text><rect fill="#7d8696" fill-opacity="0.08" height="124.9" rx="10" stroke="#7d8696" stroke-width="1.6" width="245.0" x="10.0" y="39.6"></rect><rect fill="#7d8696" height="36.2" rx="10" width="245.0" x="10.0" y="39.6"></rect><text class="w" font-size="15" font-weight="700" text-anchor="middle" x="132.5" y="61.9">리포트의 조직</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="98.2">• 보고서를 기다리는 책임자</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="121.7">• 직급·평가·승인 = 관리의 기술</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="145.3">• 높을수록 현장에서 멀다</text><rect fill="#4a7bd0" fill-opacity="0.08" height="124.9" rx="10" stroke="#4a7bd0" stroke-width="1.6" width="245.0" x="305.0" y="39.6"></rect><rect fill="#4a7bd0" height="36.2" rx="10" width="245.0" x="305.0" y="39.6"></rect><text class="w" font-size="15" font-weight="700" text-anchor="middle" x="427.5" y="61.9">쿼리의 조직</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="98.2">• 책임자가 직접 데이터·고객과 직면</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="121.7">• 큰 뜻을 위해 남기로 선택한 사람들</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="145.3">• 높을수록 현장에 가깝다</text><circle cx="280.0" cy="102.05000000000001" fill="#7d8696" r="21"></circle><text class="w" font-size="13" font-weight="700" text-anchor="middle" x="280.0" y="107.1">→</text></svg></figure>
 <h3 id="3-127181">제3장 수고경제, 다시 찾은 주체성 (127~181쪽)</h3>
-<p><strong>핵심:</strong> 신뢰 대신 감시와 문서가 쌓이면 사명감 있는 사람부터 떠난다. 품질이 평준화된 시장은 이제 생산자의 수고와 서사, 환대에 값을 매긴다. 수고의 가치는 그것을 <strong>알아보는 사람</strong>이 있을 때 완성된다.</p>
+<div class="key"><span class="lbl">💡 핵심</span>신뢰 대신 감시와 문서가 쌓이면 사명감 있는 사람부터 떠난다. 품질이 평준화된 시장은 이제 생산자의 수고와 서사, 환대에 값을 매긴다. 수고의 가치는 그것을 <strong>알아보는 사람</strong>이 있을 때 완성된다.</div><figure class="fig"><svg aria-label="두 동인" role="img" viewbox="0 0 600 123" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="16" font-weight="700" text-anchor="middle" x="300.0" y="23.2">수고경제를 만든 두 힘</text><rect fill="#4a7bd0" fill-opacity="0.16" height="71.3" rx="10" stroke="#4a7bd0" stroke-width="1.6" width="277.0" x="10.0" y="41.6"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="148.5" y="62.9">👁️ 개인의 가시화</text><text font-size="12" font-weight="400" text-anchor="middle" x="148.5" y="83.9">각자의 성취가 기록되고 자기 것이 됨 → 정당한</text><text font-size="12" font-weight="400" text-anchor="middle" x="148.5" y="100.1">평가·보상 요구</text><line marker-end="url(#ah)" stroke="#7d8696" stroke-width="2" x1="290.0" x2="310.0" y1="77.2" y2="77.2"></line><rect fill="#e08a2e" fill-opacity="0.16" height="71.3" rx="10" stroke="#e08a2e" stroke-width="1.6" width="277.0" x="313.0" y="41.6"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="451.5" y="62.9">🪙 수고의 화폐화</text><text font-size="12" font-weight="400" text-anchor="middle" x="451.5" y="83.9">품질이 평준화되자 의미·정성을 산다 → 수고가</text><text font-size="12" font-weight="400" text-anchor="middle" x="451.5" y="100.1">화폐처럼 교환</text></svg></figure>
 <blockquote>
 <p>장 제사: 시스템은 사람을 덜어내기 위해서가 아니라 사람을 필요한 자리에 온전히 놓기 위해 쓰인다.</p>
 </blockquote>
-<p><strong>① 누구의 일도 아니었다</strong>
-- 2026년 유치원 교사의 하루를 다룬 패러디 영상('극한직업')이 큰 공감을 얻었다. 교사 한 명이 아이 돌봄, 사진 기록, 알림장, 공문, 교구 제작, 청소, 민원을 모두 맡는다. 비유하자면 자전거 타는 사람에게 저글링을 시키고 공을 계속 늘리는 셈이다.
-- 특권이던 유치원이 보편적 권리가 되었고, 누군가의 권리는 누군가의 의무로 완성된다. 공적 자금이 들어간 만큼 감시는 늘었는데 자원은 늘지 않았다. 신뢰가 무너지면 일보다 보고와 감시에 에너지를 쓰게 된다. 그러면 일을 사랑하던 사람이 떠나고, 다시 더 형식적인 관리가 반복되는 악순환이 생긴다. 의료 현장도 마찬가지다.
-- 경량문명은 다품종 소량 생산과 직거래를 가능하게 하고, 리뷰·기록으로 공급자의 평생 서사까지 검증하게 해 준다(새로운 '완전 시장'). 진정성 있는 권위자는 <strong>과정이 아니라 결과로 평가받아야</strong> 한다.
-- 경계할 점: 열정의 <strong>자기 착취</strong>. 배달 라이더는 수입이 많을수록 척추·관절 질환도 늘어난다.</p>
-<p><strong>② 64달러의 토마토</strong>
-- 《The $64 Tomato》: 낡은 집을 고치고 텃밭을 일군 부부가 들인 노력을 환산해 보니 토마토 한 알에 64달러였다. 그래도 직접 만든 기쁨이 컸다. <strong>64달러는 토마토 값이 아니라 수고의 값</strong>이다.
-- 먹고사는 문제가 풀린 뒤(녹색혁명, 남한 면적 3배가 넘는 미국 콘벨트) 소비자는 '싸게 많이'에서 '좋은 것을 알고'로 옮겨 간다. 변화의 동인은 세 가지다. ① 연속혈당측정기·스마트워치로 <strong>몸속이 보인다</strong> ② GLP-1 약(위고비·마운자로)으로 <strong>식욕 자체를 관리</strong>하니 적게 먹는 만큼 더 좋은 것을 원한다 ③ <strong>윤리적 소비</strong>와 생산자 서사에 대한 관심.
-- 난각번호와 생육 과정이 공개된 계란을 더 비싸게 구독하는 사람이 늘었다. 웃돈은 상품값이 아니라 생산자의 수고값이다. 통영 굴, 진도 곱창김, 강화 순무를 철 따라 받아먹는 식탁은 "오늘 뭐 먹지" 이전 시대로 돌아간 것과 같다. 진짜 귀한 것은 상업 유통망에 없다(검은 봉지에 담긴 태양초 고춧가루, 상표 뗀 소주병 참기름).
-- 이 시대의 덕목은 <strong>단계를 허투루 하지 않는 정직한 농부의 자세</strong>다.</p>
-<p><strong>③ 12배 비싼 아이스크림</strong>
-- 무인 할인점 아이스크림은 600원, 수제 젤라토는 7,000원이다. 댄 주래프스키 《음식의 언어》에 따르면 비싼 식당일수록 메뉴 설명이 짧고 구체적이며 형용사가 없다. 젤라토 가게가 파는 건 분위기와, 눈을 맞추며 재료를 설명하는 진심이다.
-- 사람들은 판매 과정에서 사람을 피한다. 이니스프리의 '혼자 볼게요' 바구니(강연장 청중 대부분이 이것을 고름), 무신사의 QR 가격표와 무인 픽업 로커. 머지않아 <strong>클릭 없는 구매</strong>, 곧 AI 에이전트가 수만 개를 비교해 결제까지 하는 시대가 온다. 기업은 검색 노출이 아니라 AI에 선택받으려 애써야 한다.
-- 그래도 사람은 사라지지 않는다. <strong>가운데가 사라질 뿐</strong>이다. 아예 자동화하거나 아예 고급화하거나. 사람의 역할은 '비정형의 일', 자부심 있는 접객이다. 사례로 2025년 북미 베스트 레스토랑 1위 <strong>아토믹스</strong>(박정현·박정은 부부)를 든다. 손님 한 명 한 명에게 웰컴 메시지를 준비하고, 서버들은 철학·식재료·공예 작가를 공부하고 발레리나에게 몸가짐을 배운다.
-- 우버의 상호 평가처럼 시스템이 친절을 길러 주기도 한다. <strong>AI는 소비할 수 없다.</strong> 사람의 확실한 비교 우위는 공급자도 소비자와 같은 '욕망하는 인간'이라는 점이다.</p>
-<p><strong>④ 수고경제, 수고를 알아보는 사람들</strong>
-- 나를 생각하며 끓여 온 잣죽 한 그릇, 잔치 때마다 해 오는 그 사람의 닭강정. 반복된 수고는 기예가 되고, 기예는 감동이 되고, 감동은 고유함이 된다.
-- <strong>수고를 알아보는 데도 수고가 필요하다.</strong> 직접 해 본 사람이 결과 뒤의 시간을 역산할 수 있다(노력과 수고의 총량 측정기). 수고의 교환에는 가격표가 없고, 그래서 <strong>좋아해 본 경험(호오)</strong>이 중요하다.
-- 포틀럭처럼 각자 자기 수고를 들고 와 대등하게 주고받는다("돈으로 낼게"는 정성의 교환을 놓친다). 품앗이·두레와 다른 점은 마을과 핏줄이라는 울타리가 사라지고 <strong>취향과 관심사</strong>가 새 울타리가 됐다는 것이다(러닝 크루, 동호회). 느슨한 관계라서 오히려 사람을 함부로 대할 수 없다. 다시 만나려면 계속 좋은 사람이어야 한다.
-- 수고인류의 두 능력: <strong>자기 수고를 깊게 만드는 능력 + 남의 수고의 두께를 알아보는 능력.</strong> 수고인류는 잘하는 사람이면서 잘 알아보는 사람이다.</p>
-<p><strong>⑤ 피자 굽는 환경미화원</strong>
-- 지인 G는 새벽에는 환경미화원(정직원)이고, 저녁과 주말에는 이동식 화덕으로 행사장에서 피자를 굽는다. 체육학 전공, 서핑, 건설 현장, 설비, 제약 영업, 식당을 거쳤고, 을지로 피자에 반한 다음 날 인스타그램으로 피자집들에 연락해 남이섬에서 1년 반, 일산에서 1년을 배웠다. 화덕을 사서 혼자 연습했다.
-- 가게를 내지 않는 이유는 생계가 되면 철학과 타협하게 될까 봐서다. 새벽 일과 저녁·주말 행사로 <strong>시간을 나눠 생계와 좋아하는 일을 모두 지킨다.</strong> '피자 굽는 환경미화원'이라는 브랜딩도 원치 않는다. 관심은 자신이 아니라 피자에 쏠리길 바란다.
-- 매달 모이는 70명의 '선데이 나이트 피자 투어', 조수는 병원 IT 개발자다. 서로의 본업에 간섭하지 않는 느슨한 연대다.
-- "사표를 안주머니에 품고도 못 던지는" 직장인과 달리 G는 은퇴 뒤의 계획(화덕을 차에 싣고 다니며 피자 굽기)까지 준비해 두었다. 아무도 안 보는 자격증보다 <strong>몸으로 익힌 실천적 역량</strong>이 수고경제의 일원이 되는 가장 현실적인 길이다.</p>
+<ul><li class="pt"><span class="pt-h">① 누구의 일도 아니었다</span><span class="s">2026년 유치원 교사의 하루를 다룬 패러디 영상('극한직업')이 큰 공감을 얻었다. 교사 한 명이 아이 돌봄, 사진 기록, 알림장, 공문, 교구 제작, 청소, 민원을 모두 맡는다. 비유하자면 자전거 타는 사람에게 저글링을 시키고 공을 계속 늘리는 셈이다.</span><span class="s">특권이던 유치원이 보편적 권리가 되었고, 누군가의 권리는 누군가의 의무로 완성된다. 공적 자금이 들어간 만큼 감시는 늘었는데 자원은 늘지 않았다. 신뢰가 무너지면 일보다 보고와 감시에 에너지를 쓰게 된다. 그러면 일을 사랑하던 사람이 떠나고, 다시 더 형식적인 관리가 반복되는 악순환이 생긴다. 의료 현장도 마찬가지다.</span><span class="s">경량문명은 다품종 소량 생산과 직거래를 가능하게 하고, 리뷰·기록으로 공급자의 평생 서사까지 검증하게 해 준다(새로운 '완전 시장'). 진정성 있는 권위자는 <strong>과정이 아니라 결과로 평가받아야</strong> 한다.</span><span class="s">경계할 점: 열정의 <strong>자기 착취</strong>. 배달 라이더는 수입이 많을수록 척추·관절 질환도 늘어난다.</span></li></ul>
+<ul><li class="pt"><span class="pt-h">② 64달러의 토마토</span><span class="s">《The $64 Tomato》: 낡은 집을 고치고 텃밭을 일군 부부가 들인 노력을 환산해 보니 토마토 한 알에 64달러였다. 그래도 직접 만든 기쁨이 컸다. <strong>64달러는 토마토 값이 아니라 수고의 값</strong>이다.</span><span class="s">먹고사는 문제가 풀린 뒤(녹색혁명, 남한 면적 3배가 넘는 미국 콘벨트) 소비자는 '싸게 많이'에서 '좋은 것을 알고'로 옮겨 간다. 변화의 동인은 세 가지다. ① 연속혈당측정기·스마트워치로 <strong>몸속이 보인다</strong> ② GLP-1 약(위고비·마운자로)으로 <strong>식욕 자체를 관리</strong>하니 적게 먹는 만큼 더 좋은 것을 원한다 ③ <strong>윤리적 소비</strong>와 생산자 서사에 대한 관심.</span><span class="s">난각번호와 생육 과정이 공개된 계란을 더 비싸게 구독하는 사람이 늘었다. 웃돈은 상품값이 아니라 생산자의 수고값이다. 통영 굴, 진도 곱창김, 강화 순무를 철 따라 받아먹는 식탁은 "오늘 뭐 먹지" 이전 시대로 돌아간 것과 같다. 진짜 귀한 것은 상업 유통망에 없다(검은 봉지에 담긴 태양초 고춧가루, 상표 뗀 소주병 참기름).</span><span class="s">이 시대의 덕목은 <strong>단계를 허투루 하지 않는 정직한 농부의 자세</strong>다.</span></li></ul>
+<ul><li class="pt"><span class="pt-h">③ 12배 비싼 아이스크림</span><span class="s">무인 할인점 아이스크림은 600원, 수제 젤라토는 7,000원이다. 댄 주래프스키 《음식의 언어》에 따르면 비싼 식당일수록 메뉴 설명이 짧고 구체적이며 형용사가 없다. 젤라토 가게가 파는 건 분위기와, 눈을 맞추며 재료를 설명하는 진심이다.</span><span class="s">사람들은 판매 과정에서 사람을 피한다. 이니스프리의 '혼자 볼게요' 바구니(강연장 청중 대부분이 이것을 고름), 무신사의 QR 가격표와 무인 픽업 로커. 머지않아 <strong>클릭 없는 구매</strong>, 곧 AI 에이전트가 수만 개를 비교해 결제까지 하는 시대가 온다. 기업은 검색 노출이 아니라 AI에 선택받으려 애써야 한다.</span><span class="s">그래도 사람은 사라지지 않는다. <strong>가운데가 사라질 뿐</strong>이다. 아예 자동화하거나 아예 고급화하거나. 사람의 역할은 '비정형의 일', 자부심 있는 접객이다. 사례로 2025년 북미 베스트 레스토랑 1위 <strong>아토믹스</strong>(박정현·박정은 부부)를 든다. 손님 한 명 한 명에게 웰컴 메시지를 준비하고, 서버들은 철학·식재료·공예 작가를 공부하고 발레리나에게 몸가짐을 배운다.</span><span class="s">우버의 상호 평가처럼 시스템이 친절을 길러 주기도 한다. <strong>AI는 소비할 수 없다.</strong> 사람의 확실한 비교 우위는 공급자도 소비자와 같은 '욕망하는 인간'이라는 점이다.</span></li></ul>
+<ul><li class="pt"><span class="pt-h">④ 수고경제, 수고를 알아보는 사람들</span><span class="s">나를 생각하며 끓여 온 잣죽 한 그릇, 잔치 때마다 해 오는 그 사람의 닭강정. 반복된 수고는 기예가 되고, 기예는 감동이 되고, 감동은 고유함이 된다.</span><span class="s"><strong>수고를 알아보는 데도 수고가 필요하다.</strong> 직접 해 본 사람이 결과 뒤의 시간을 역산할 수 있다(노력과 수고의 총량 측정기). 수고의 교환에는 가격표가 없고, 그래서 <strong>좋아해 본 경험(호오)</strong>이 중요하다.</span><span class="s">포틀럭처럼 각자 자기 수고를 들고 와 대등하게 주고받는다("돈으로 낼게"는 정성의 교환을 놓친다). 품앗이·두레와 다른 점은 마을과 핏줄이라는 울타리가 사라지고 <strong>취향과 관심사</strong>가 새 울타리가 됐다는 것이다(러닝 크루, 동호회). 느슨한 관계라서 오히려 사람을 함부로 대할 수 없다. 다시 만나려면 계속 좋은 사람이어야 한다.</span><span class="s">수고인류의 두 능력: <strong>자기 수고를 깊게 만드는 능력 + 남의 수고의 두께를 알아보는 능력.</strong> 수고인류는 잘하는 사람이면서 잘 알아보는 사람이다.</span></li></ul>
+<ul><li class="pt"><span class="pt-h">⑤ 피자 굽는 환경미화원</span><span class="s">지인 G는 새벽에는 환경미화원(정직원)이고, 저녁과 주말에는 이동식 화덕으로 행사장에서 피자를 굽는다. 체육학 전공, 서핑, 건설 현장, 설비, 제약 영업, 식당을 거쳤고, 을지로 피자에 반한 다음 날 인스타그램으로 피자집들에 연락해 남이섬에서 1년 반, 일산에서 1년을 배웠다. 화덕을 사서 혼자 연습했다.</span><span class="s">가게를 내지 않는 이유는 생계가 되면 철학과 타협하게 될까 봐서다. 새벽 일과 저녁·주말 행사로 <strong>시간을 나눠 생계와 좋아하는 일을 모두 지킨다.</strong> '피자 굽는 환경미화원'이라는 브랜딩도 원치 않는다. 관심은 자신이 아니라 피자에 쏠리길 바란다.</span><span class="s">매달 모이는 70명의 '선데이 나이트 피자 투어', 조수는 병원 IT 개발자다. 서로의 본업에 간섭하지 않는 느슨한 연대다.</span><span class="s">"사표를 안주머니에 품고도 못 던지는" 직장인과 달리 G는 은퇴 뒤의 계획(화덕을 차에 싣고 다니며 피자 굽기)까지 준비해 두었다. 아무도 안 보는 자격증보다 <strong>몸으로 익힌 실천적 역량</strong>이 <button class="term" data-tip="시간·정성·기예가 가치로 알아봐지고 교환되는 경제. 수고는 알아보는 사람이 있을 때 완성된다." type="button">수고경제</button>의 일원이 되는 가장 현실적인 길이다.</span></li></ul><div class="box tip"><div class="bh">🍅 64달러짜리 토마토</div>텃밭을 일군 부부가 들인 노력을 돈으로 환산하니 토마토 한 알에 <strong>64달러</strong>. 그래도 직접 만든 기쁨이 컸다. 64달러는 토마토 값이 아니라 <strong>수고의 값</strong>이다.</div><figure class="fig"><svg aria-label="아이스크림 가격" role="img" viewbox="0 0 540 130" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="16" font-weight="700" text-anchor="middle" x="270.0" y="23.2">12배 비싼 아이스크림이 팔리는 이유</text><text font-size="13" font-weight="600" text-anchor="end" x="142.0" y="56.2">무인 할인점 아이스크림</text><rect fill="#7d8696" fill-opacity=".85" height="20" rx="4" width="24.0" x="150" y="42.6"></rect><text font-size="13" font-weight="700" text-anchor="start" x="180.0" y="57.6">600원</text><text font-size="13" font-weight="600" text-anchor="end" x="142.0" y="88.2">수제 젤라토</text><rect fill="#e08a2e" fill-opacity=".85" height="20" rx="4" width="280.0" x="150" y="74.6"></rect><text font-size="13" font-weight="700" text-anchor="start" x="436.0" y="89.6">7,000원 (12배)</text><text class="dim" font-size="12" font-weight="400" text-anchor="middle" x="270.0" y="117.0">사람들은 기능이 아니라 만든 사람의 수고·서사·환대에 값을 매긴다.</text></svg></figure><figure class="fig"><svg aria-label="수고의 가치" role="img" viewbox="0 0 460 375" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="16" font-weight="700" text-anchor="middle" x="230.0" y="23.2">수고는 어떻게 가치가 되나</text><rect fill="#4a7bd0" fill-opacity="0.16" height="61.8" rx="10" stroke="#4a7bd0" stroke-width="1.6" width="420.0" x="20.0" y="41.6"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="230.0" y="65.8">반복된 수고</text><text font-size="13" font-weight="400" text-anchor="middle" x="230.0" y="88.2">잣죽 한 그릇, 잔치 때마다의 닭강정</text><line marker-end="url(#ah)" stroke="#7d8696" stroke-width="2" x1="230.0" x2="230.0" y1="105.4" y2="126.4"></line><rect fill="#2f9e6e" fill-opacity="0.16" height="61.8" rx="10" stroke="#2f9e6e" stroke-width="1.6" width="420.0" x="20.0" y="129.4"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="230.0" y="153.7">기예</text><text font-size="13" font-weight="400" text-anchor="middle" x="230.0" y="176.0">손에 익은 기술</text><line marker-end="url(#ah)" stroke="#7d8696" stroke-width="2" x1="230.0" x2="230.0" y1="193.2" y2="214.2"></line><rect fill="#e08a2e" fill-opacity="0.16" height="61.8" rx="10" stroke="#e08a2e" stroke-width="1.6" width="420.0" x="20.0" y="217.2"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="230.0" y="241.4">감동</text><text font-size="13" font-weight="400" text-anchor="middle" x="230.0" y="263.8">받는 사람의 마음을 움직임</text><line marker-end="url(#ah)" stroke="#7d8696" stroke-width="2" x1="230.0" x2="230.0" y1="281.0" y2="302.0"></line><rect fill="#8b6ad6" fill-opacity="0.16" height="61.8" rx="10" stroke="#8b6ad6" stroke-width="1.6" width="420.0" x="20.0" y="305.0"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="230.0" y="329.2">고유함</text><text font-size="13" font-weight="400" text-anchor="middle" x="230.0" y="351.6">그 사람만의 것</text></svg><figcaption>단, 수고를 알아보는 데도 수고가 필요하다. 직접 해 본 사람이 결과 뒤의 시간을 역산할 수 있다.</figcaption></figure>
 <h3 id="4-182229">제4장 수고인류, 선단에 서다 (182~229쪽)</h3>
-<p><strong>핵심:</strong> 시간을 파는 용역에서 스스로 주도하는 생산으로. AI 덕분에 창작은 자본 없이도 가능해졌지만(창작의 자급), 정점은 여전히 소수의 몫이고 그것을 가르는 건 <strong>건너뛸 수 없는 숙련</strong>과 <strong>미감</strong>이다.</p>
+<div class="key"><span class="lbl">💡 핵심</span>시간을 파는 용역에서 스스로 주도하는 생산으로. AI 덕분에 창작은 자본 없이도 가능해졌지만(창작의 자급), 정점은 여전히 소수의 몫이고 그것을 가르는 건 <strong>건너뛸 수 없는 숙련</strong>과 <strong>미감</strong>이다.</div><figure class="fig"><svg aria-label="용역과 작품" role="img" viewbox="0 0 560 192" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="16" font-weight="700" text-anchor="middle" x="280.0" y="23.2">“나는 무엇을 팔고 있는가?”</text><rect fill="#7d8696" fill-opacity="0.08" height="142.4" rx="10" stroke="#7d8696" stroke-width="1.6" width="245.0" x="10.0" y="39.6"></rect><rect fill="#7d8696" height="36.2" rx="10" width="245.0" x="10.0" y="39.6"></rect><text class="w" font-size="15" font-weight="700" text-anchor="middle" x="132.5" y="61.9">주문받은 생산 (용역)</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="98.2">• 시간을 판다 (시간당 보수·일당표)</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="121.7">• 남이 정한 일을 한다</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="145.3">• 오류 없는 재현</text><rect fill="#8b6ad6" fill-opacity="0.08" height="142.4" rx="10" stroke="#8b6ad6" stroke-width="1.6" width="245.0" x="305.0" y="39.6"></rect><rect fill="#8b6ad6" height="36.2" rx="10" width="245.0" x="305.0" y="39.6"></rect><text class="w" font-size="15" font-weight="700" text-anchor="middle" x="427.5" y="61.9">주도한 생산 (작품)</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="98.2">• 결과와 가치를 판다 (정액·성과</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="115.7">연동)</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="139.3">• 스스로 정한 일을 한다</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="162.8">• 대체 불가능한 최초</text><circle cx="280.0" cy="110.82499999999999" fill="#7d8696" r="21"></circle><text class="w" font-size="13" font-weight="700" text-anchor="middle" x="280.0" y="115.8">→</text></svg></figure>
 <blockquote>
 <p>장 제사: 분업이 만든 것은 오류 없는 재현이고, 혼자 완성한 것은 대체 불가능한 최초다.</p>
 </blockquote>
-<p><strong>① 주문받은 생산, 주도한 생산</strong>
-- "나는 무엇을 팔고 있는가." 미국 변호사들은 시간당 보수에서 정액·성과 연동으로 옮겨 가고 있다. 기술자 등급별 일당표는 '주문받은 용역'이다. 직무발명 제도는 회사가 노동자의 창의성까지 미리 사들인 구조다.
-- <strong>인물 K:</strong> 2020년에 세운 자산운용사(기업가치 2,000억 원)를 ChatGPT를 보고 다시 설계했다. 30명이던 조직이 2024년에는 4명이 되었고 나머지 일은 모두 에이전트가 한다. 그런데 남은 3명에게 미안해서 <strong>각자 법인을 세우게 하고 투자</strong>했다. 고용주는 자기가 고용한 사람이 언제든 새 고용주가 될 수 있다는 걸 알아야 한다.
-- 사라지는 건 '직업'이 아니라 <strong>'직무'</strong>다. 컵라면 발주 담당자의 반복 업무 100개 중 95개는 시스템이 가져가고, 남은 5개(예외 처리, 관계 조율, 시스템 결과를 의심하고 다시 해석하기)가 한 사람의 일이 된다. 남은 소수는 피고용인이 아니라 <strong>파트너</strong>(성과 연동·지분·프로젝트 분배)다. 보상이 후해지는 건 회사가 너그러워서가 아니라 그 사람이 <strong>희소해서</strong>다.
-- 광고는 크리에이터가 기획과 제작의 전권을 쥐는 브랜디드 콘텐츠로 이동했다. 제작사는 일감을 따내기보다 스스로 <strong>매체</strong>가 되는 편이 낫다.
-- 다만 기회는 모두에게 열려도 <strong>정점은 소수의 몫</strong>이다. 데생을 잘한다고 명화를 그리는 것은 아니다. 창작자란 시대를 읽고 자기 주장을 독창적인 표현으로 끝까지 밀고 가는 사람이다.</p>
-<p><strong>② 창작의 자급 시대</strong>
-- 영화는 자본의 예술이었다(&lt;라이언 일병 구하기&gt; 오프닝 25분에 1,200만 달러). 그래서 흥행이 검증된 제작진만 기회를 얻었고, 촬영장에서는 돼지머리 고사를 지냈다. 이제 OTT가 저작권을 사들이는 구조로 바뀌었고, 거기에 AI 영상 생성이 더해졌다.
-- 2026년 3월 <strong>힉스필드</strong>가 완전 AI 기반 스트리밍을 시작했고, 콘테스트에 139개국에서 8,752편이 출품됐다. 2026년 5월에는 유튜버 출신 20세 감독 <strong>케인 파슨스의 &lt;백룸&gt;이 북미 박스오피스 1위</strong>에 올랐다. 도제 계단을 밟지 않고 결과물로 입증해 업계 중심에 바로 들어가는, 원본인간의 <strong>직거래 경로</strong>다.
-- 음악의 중심은 레코드에서 다시 <strong>무대</strong>로 돌아왔다. 코첼라 같은 페스티벌, 테일러 스위프트 에라스 투어(21개월 동안 20억 달러). 뮤지션 <strong>키라라</strong>는 "외주·레슨·공연·음원 네 가지로 벌고 월세 산다", "좋은 음악은 좋다고 우기는 음악"이라고 말한다. 자본이 스타를 만들던 시대에서 무대와 팬이 스타를 만드는 시대로 바뀌었다. 미래에서 빌리지 않고 극한의 가벼움으로 스스로 조달하는 것, 그것이 <strong>창작의 자급</strong>이다.</p>
-<p><strong>③ 준비된 즉흥, 숙련</strong>
-- 립싱크와 MR의 시대도 저문다. 이제는 반주를 지운 목소리만으로 가창력을 평가한다.
-- 피아니스트 <strong>언드라시 시프</strong>는 그날 연주할 곡을 미리 알리지 않고 악보 없이 연주한다('오마카세 공연'). <strong>엘비스</strong>는 500여 곡 중 150곡 이상을 언제든 라이브로 할 수 있게 훈련해 두고, 관객 반응을 보며 다음 곡을 골랐다. 판소리 &lt;수궁가&gt; 완창은 3시간이 넘는다. 엘리트 코스 없이 군대 취주악부에서 아쟁을 독학해 국립국악단에서 30년을 일한 K 감독도 있다.
-- <strong>즉흥은 숙련의 다른 이름이다.</strong> 종유석은 1cm 자라는 데 약 100년이 걸린다. 380년 넘게 덧장으로 이어 온 담양의 씨간장(기순도 명인)처럼 숙련은 시간을 건너뛸 수 없다. 오늘 10시간을 미리 연습해도 열흘 치 숙련이 되지는 않는다. 다만 사람의 숙련은 시간만이 아니라 스스로 고민한 <strong>밀도</strong>로 완성된다.
-- '딸깍'으로 만든 결과물이 넘치자 미국 대학들은 <strong>구두시험</strong>을 되살리고 있다. 실시간 문답은 곧 숙련을 평가하는 일이다. 사람들은 AI 콘텐츠에 지쳐 진짜 사람이 만든 것을 찾는다. <strong>시간을 건너뛸 수 없다는 불편한 진실이 수고인류의 가장 강력한 무기</strong>다.</p>
-<p><strong>④ 수고인류, 작품을 꿈꾸다</strong>
-- 현대 생산의 가장 큰 오류 변수는 사람이었다. "월요일에 만든 차는 불량"이라는 말까지 있었고, 이를 줄이려고 컨베이어 벨트, 동작 연구, 식스시그마(100만 개 중 3.4개), 카이젠, 토요타의 안돈 코드가 나왔다. 이제 테슬라 상하이 공장은 95% 이상 자동화되었고, 화낙에는 불 꺼진 공장이 있으며, 1만 달러짜리 운반 로봇도 나왔다. 식스시그마가 기본이 되면 <strong>가성비 시장은 힘을 잃고 '미감'과 '의미'가 새 시장</strong>이 된다.
-- 우리는 로봇에게 "사람 같다", 사람에게 "로봇 같다"고 칭찬한다. 그다음 단계는 명품이나 사치품이 아니라 삶이 녹아든 <strong>'작품'</strong>이다. 팀 잉골드 《만들기》: 숙련의 지식은 머리가 아니라 재료와 만나 온 <strong>손의 시간</strong> 속에 쌓인다.
-- AI로 며칠 만에 만든 게임은 대부분 이미 본 것의 재현이다. 유럽 공방의 저니맨이 마이스터가 되려고 내던 <strong>마스터피스</strong>는 이제 "배운 모든 것을 자기만의 것으로 만든 작품"을 뜻한다. 기예는 필요조건일 뿐이고, "무엇을 만들까" 앞에 <strong>"왜 만드는가", 결국 "나는 누구인가"</strong>가 있다.
-- 유일함의 조건은 <strong>미감</strong>이다. 공식으로 가르칠 수 없고, 오래된 경험과 깊은 성찰과 자기 감각을 믿는 용기에서 나온다. <strong>기계의 완벽함은 균일함에서, 사람의 아름다움은 흐트러짐에서</strong> 나온다. 표준화가 '오류 없음'을 향한다면, 창작은 반복하기 어려운 '예외값'을 향한다.</p>
+<ul><li class="pt"><span class="pt-h">① 주문받은 생산, 주도한 생산</span><span class="s">"나는 무엇을 팔고 있는가." 미국 변호사들은 시간당 보수에서 정액·성과 연동으로 옮겨 가고 있다. 기술자 등급별 일당표는 '주문받은 용역'이다. 직무발명 제도는 회사가 노동자의 창의성까지 미리 사들인 구조다.</span><span class="s"><strong>인물 K:</strong> 2020년에 세운 자산운용사(기업가치 2,000억 원)를 ChatGPT를 보고 다시 설계했다. 30명이던 조직이 2024년에는 4명이 되었고 나머지 일은 모두 에이전트가 한다. 그런데 남은 3명에게 미안해서 <strong>각자 법인을 세우게 하고 투자</strong>했다. 고용주는 자기가 고용한 사람이 언제든 새 고용주가 될 수 있다는 걸 알아야 한다.</span><span class="s">사라지는 건 '직업'이 아니라 <strong>'직무'</strong>다. 컵라면 발주 담당자의 반복 업무 100개 중 95개는 시스템이 가져가고, 남은 5개(예외 처리, 관계 조율, 시스템 결과를 의심하고 다시 해석하기)가 한 사람의 일이 된다. 남은 소수는 피고용인이 아니라 <strong>파트너</strong>(성과 연동·지분·프로젝트 분배)다. 보상이 후해지는 건 회사가 너그러워서가 아니라 그 사람이 <strong>희소해서</strong>다.</span><span class="s">광고는 크리에이터가 기획과 제작의 전권을 쥐는 브랜디드 콘텐츠로 이동했다. 제작사는 일감을 따내기보다 스스로 <strong>매체</strong>가 되는 편이 낫다.</span><span class="s">다만 기회는 모두에게 열려도 <strong>정점은 소수의 몫</strong>이다. 데생을 잘한다고 명화를 그리는 것은 아니다. 창작자란 시대를 읽고 자기 주장을 독창적인 표현으로 끝까지 밀고 가는 사람이다.</span></li></ul>
+<ul><li class="pt"><span class="pt-h">② 창작의 자급 시대</span><span class="s">영화는 자본의 예술이었다(&lt;라이언 일병 구하기&gt; 오프닝 25분에 1,200만 달러). 그래서 흥행이 검증된 제작진만 기회를 얻었고, 촬영장에서는 돼지머리 고사를 지냈다. 이제 OTT가 저작권을 사들이는 구조로 바뀌었고, 거기에 AI 영상 생성이 더해졌다.</span><span class="s">2026년 3월 <strong>힉스필드</strong>가 완전 AI 기반 스트리밍을 시작했고, 콘테스트에 139개국에서 8,752편이 출품됐다. 2026년 5월에는 유튜버 출신 20세 감독 <strong>케인 파슨스의 &lt;백룸&gt;이 북미 박스오피스 1위</strong>에 올랐다. 도제 계단을 밟지 않고 결과물로 입증해 업계 중심에 바로 들어가는, 원본인간의 <strong>직거래 경로</strong>다.</span><span class="s">음악의 중심은 레코드에서 다시 <strong>무대</strong>로 돌아왔다. 코첼라 같은 페스티벌, 테일러 스위프트 에라스 투어(21개월 동안 20억 달러). 뮤지션 <strong>키라라</strong>는 "외주·레슨·공연·음원 네 가지로 벌고 월세 산다", "좋은 음악은 좋다고 우기는 음악"이라고 말한다. 자본이 스타를 만들던 시대에서 무대와 팬이 스타를 만드는 시대로 바뀌었다. 미래에서 빌리지 않고 극한의 가벼움으로 스스로 조달하는 것, 그것이 <strong>창작의 자급</strong>이다.</span></li></ul>
+<ul><li class="pt"><span class="pt-h">③ 준비된 즉흥, 숙련</span><span class="s">립싱크와 MR의 시대도 저문다. 이제는 반주를 지운 목소리만으로 가창력을 평가한다.</span><span class="s">피아니스트 <strong>언드라시 시프</strong>는 그날 연주할 곡을 미리 알리지 않고 악보 없이 연주한다('오마카세 공연'). <strong>엘비스</strong>는 500여 곡 중 150곡 이상을 언제든 라이브로 할 수 있게 훈련해 두고, 관객 반응을 보며 다음 곡을 골랐다. 판소리 &lt;수궁가&gt; 완창은 3시간이 넘는다. 엘리트 코스 없이 군대 취주악부에서 아쟁을 독학해 국립국악단에서 30년을 일한 K 감독도 있다.</span><span class="s"><strong>즉흥은 숙련의 다른 이름이다.</strong> 종유석은 1cm 자라는 데 약 100년이 걸린다. 380년 넘게 덧장으로 이어 온 담양의 씨간장(기순도 명인)처럼 숙련은 시간을 건너뛸 수 없다. 오늘 10시간을 미리 연습해도 열흘 치 숙련이 되지는 않는다. 다만 사람의 숙련은 시간만이 아니라 스스로 고민한 <strong>밀도</strong>로 완성된다.</span><span class="s">'<button class="term" data-tip="프롬프트 한 번에 결과물이 툭 튀어나오는 즉시성. 과정이 빠진 결과." type="button">딸깍</button>'으로 만든 결과물이 넘치자 미국 대학들은 <strong>구두시험</strong>을 되살리고 있다. 실시간 문답은 곧 숙련을 평가하는 일이다. 사람들은 AI 콘텐츠에 지쳐 진짜 사람이 만든 것을 찾는다. <strong>시간을 건너뛸 수 없다는 불편한 진실이 수고인류의 가장 강력한 무기</strong>다.</span></li></ul>
+<ul><li class="pt"><span class="pt-h">④ 수고인류, 작품을 꿈꾸다</span><span class="s">현대 생산의 가장 큰 오류 변수는 사람이었다. "월요일에 만든 차는 불량"이라는 말까지 있었고, 이를 줄이려고 컨베이어 벨트, 동작 연구, <button class="term" data-tip="불량을 100만 개 중 3.4개 이하로 줄이려는 품질 관리 기법." type="button">식스시그마</button>(100만 개 중 3.4개), 카이젠, 토요타의 안돈 코드가 나왔다. 이제 테슬라 상하이 공장은 95% 이상 자동화되었고, 화낙에는 불 꺼진 공장이 있으며, 1만 달러짜리 운반 로봇도 나왔다. 식스시그마가 기본이 되면 <strong>가성비 시장은 힘을 잃고 '미감'과 '의미'가 새 시장</strong>이 된다.</span><span class="s">우리는 로봇에게 "사람 같다", 사람에게 "로봇 같다"고 칭찬한다. 그다음 단계는 명품이나 사치품이 아니라 삶이 녹아든 <strong>'작품'</strong>이다. 팀 잉골드 《만들기》: 숙련의 지식은 머리가 아니라 재료와 만나 온 <strong>손의 시간</strong> 속에 쌓인다.</span><span class="s">AI로 며칠 만에 만든 게임은 대부분 이미 본 것의 재현이다. 유럽 공방의 저니맨이 마이스터가 되려고 내던 <strong><button class="term" data-tip="원래 장인(마이스터)이 되려고 길드에 내던 작품. 지금은 그 사람의 삶과 정체성을 대변하는 작품." type="button">마스터피스</button></strong>는 이제 "배운 모든 것을 자기만의 것으로 만든 작품"을 뜻한다. 기예는 필요조건일 뿐이고, "무엇을 만들까" 앞에 <strong>"왜 만드는가", 결국 "나는 누구인가"</strong>가 있다.</span><span class="s">유일함의 조건은 <strong>미감</strong>이다. 공식으로 가르칠 수 없고, 오래된 경험과 깊은 성찰과 자기 감각을 믿는 용기에서 나온다. <strong>기계의 완벽함은 균일함에서, 사람의 아름다움은 흐트러짐에서</strong> 나온다. 표준화가 '오류 없음'을 향한다면, 창작은 반복하기 어려운 '예외값'을 향한다.</span></li></ul><figure class="fig"><svg aria-label="30명에서 4명" role="img" viewbox="0 0 540 147" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="16" font-weight="700" text-anchor="middle" x="270.0" y="23.2">자산운용사 K의 재설계</text><rect fill="#7d8696" height="64" rx="8" width="64" x="20" y="41.6"></rect><text class="w" font-size="14" font-weight="700" text-anchor="middle" x="52.0" y="81.6">×30</text><text font-size="13" font-weight="700" text-anchor="middle" x="52.0" y="125.9">2020년 조직</text><text font-size="28" font-weight="700" text-anchor="middle" x="138.0" y="81.6">=</text><rect fill="#8b6ad6" height="28.2" rx="1.5" width="28.2" x="168.0" y="41.6"></rect><rect fill="#8b6ad6" height="28.2" rx="1.5" width="28.2" x="204.2" y="41.6"></rect><rect fill="#8b6ad6" height="28.2" rx="1.5" width="28.2" x="240.4" y="41.6"></rect><rect fill="#8b6ad6" height="28.2" rx="1.5" width="28.2" x="276.6" y="41.6"></rect><text font-size="13" font-weight="700" text-anchor="middle" x="349.0" y="96.2">2024년: 사람 4명 + 나머지는 AI 에이전트</text></svg></figure><figure class="fig"><svg aria-label="영화 제작비" role="img" viewbox="0 0 540 127" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="16" font-weight="700" text-anchor="middle" x="270.0" y="23.2">영화는 자본의 예술이었다</text><text font-size="13" font-weight="600" text-anchor="end" x="142.0" y="54.0">&lt;라이언 일병 구하기&gt;</text><text font-size="13" font-weight="600" text-anchor="end" x="142.0" y="71.5">오프닝 25분</text><rect fill="#7d8696" fill-opacity=".85" height="20" rx="4" width="280.0" x="150" y="49.2"></rect><text font-size="13" font-weight="700" text-anchor="start" x="436.0" y="64.2">1,200만 달러</text><text class="dim" font-size="12" font-weight="400" text-anchor="middle" x="270.0" y="98.1">이제 AI로 ‘창작의 자급’: 힉스필드 콘테스트 139개국 8,752편, 20세 유튜버 감독이 북미</text><text class="dim" font-size="12" font-weight="400" text-anchor="middle" x="270.0" y="114.3">박스오피스 1위</text></svg></figure><div class="box info"><div class="bh">🎹 <button class="term" data-tip="즉흥은 갑작스러운 재주가 아니라, 몸에 새긴 숙련이 그 순간과 만나 터지는 것." type="button">준비된 즉흥</button> = 숙련 × 그 순간</div>언드라시 시프는 곡을 미리 알리지 않고 악보 없이 연주한다. 엘비스는 500여 곡 중 150곡 이상을 언제든 라이브로 할 수 있게 준비했다. <strong>즉흥은 숙련의 결과</strong>이고, 숙련은 시간을 건너뛸 수 없다.</div>
 <h3 id="5-230284">제5장 어쩌면 해피엔딩 (230~284쪽)</h3>
-<p><strong>핵심:</strong> 명함·가문·자칭 직함은 결국 "무엇을 만들었는가"라는 질문을 피할 수 없다. 신뢰는 주장이 아니라 소개와 보증으로 쌓이며, 그 동심원은 이제 국경을 넘는다. 남이 내준 숙제의 시대가 끝났으니 스스로 포트폴리오를 만들되, 이해까지 외주화해서는 안 된다.</p>
+<div class="key"><span class="lbl">💡 핵심</span>명함·가문·자칭 직함은 결국 "무엇을 만들었는가"라는 질문을 피할 수 없다. 신뢰는 주장이 아니라 소개와 보증으로 쌓이며, 그 동심원은 이제 국경을 넘는다. 남이 내준 숙제의 시대가 끝났으니 스스로 포트폴리오를 만들되, 이해까지 외주화해서는 안 된다.</div><figure class="fig"><svg aria-label="빌린 이름과 진짜 이름" role="img" viewbox="0 0 560 240" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="16" font-weight="700" text-anchor="middle" x="280.0" y="23.2">명함을 넘어 진짜 이름으로</text><rect fill="#7d8696" fill-opacity="0.08" height="160.0" rx="10" stroke="#7d8696" stroke-width="1.6" width="245.0" x="10.0" y="39.6"></rect><rect fill="#7d8696" height="36.2" rx="10" width="245.0" x="10.0" y="39.6"></rect><text class="w" font-size="15" font-weight="700" text-anchor="middle" x="132.5" y="61.9">빌린 이름</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="98.2">• 할아버지·아버지의 이름</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="115.7">(바이킹스)</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="139.3">• 명함 속 십수 개의 직함</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="162.8">• 회사·학교·부모의 후광 (네포</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="180.4">베이비)</text><rect fill="#2f9e6e" fill-opacity="0.08" height="160.0" rx="10" stroke="#2f9e6e" stroke-width="1.6" width="245.0" x="305.0" y="39.6"></rect><rect fill="#2f9e6e" height="36.2" rx="10" width="245.0" x="305.0" y="39.6"></rect><text class="w" font-size="15" font-weight="700" text-anchor="middle" x="427.5" y="61.9">진짜 이름</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="98.2">• “나는 무엇을 만들었는가?”</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="121.7">• 브루스 리의 명함: 이름과 작은</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="139.3">문양뿐</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="162.8">• 소개와 보증으로 쌓인 신뢰</text><circle cx="280.0" cy="119.6" fill="#7d8696" r="21"></circle><text class="w" font-size="13" font-weight="700" text-anchor="middle" x="280.0" y="124.6">→</text><text font-size="14" font-weight="700" text-anchor="middle" x="280.0" y="224.9">“자기소개의 길이와 자아의 크기는 반비례한다.”</text></svg></figure>
 <blockquote>
 <p>장 제사: 누구의 자녀든 어느 회사 출신이든 마지막에 남는 질문은 '나는 무엇을 만들었는가?'</p>
 </blockquote>
-<p><strong>① 명함을 넘어 진짜 이름으로</strong>
-- &lt;바이킹스&gt;의 주인공은 할아버지와 아버지 이름으로 자신을 소개한다. 재벌 상속자 드라마, 한 왕실 종친을 내세운 유비도 같은 구조다. 2022년 &lt;뉴욕&gt; 매거진은 <strong>네포 베이비</strong>를 다뤘다. 출발선의 특혜와 평생 따라붙는 "부모 덕" 의심.
-- 조직에서 밀려난 사람들은 <strong>주목경제</strong>에 뛰어든다. 2024년까지 밝았던 '퇴사 브이로그'("도비는 자유예요" 케이크)는 2년 만에 어두운 '정리해고 중계'가 되었다(재택 중 전화 통보, 사내망 차단, 동료들도 해고). 스터디 위드 미, "한 달 안에 1조 자산 CEO를 모아 세미나를 열겠다" 같은 쇼츠, 인플루언서 출판 열풍도 있다. 하지만 같은 패턴이 반복되면 사람들은 바로 넘겨 버리고, 내용 없는 책은 시장을 황폐하게 만든다.
-- 링크드인의 'Evangelist', 'Architect of Possibility', 'Chief Storyteller'처럼 <strong>자칭의 인플레이션</strong>이 생긴다. 조직의 호칭이 사라진 빈자리만큼 거창한 말이 들어선 것이다. 관용은 베풀되, 커진 말만큼 <strong>내실의 증거</strong>를 쌓아야 허장성세를 벗어난다.
-- 낙관과 서명처럼, 이름에 힘을 싣는 것은 그 이름으로 만든 작품이다. 선언한 뒤에는 인식과 현실의 간극을 <strong>매일의 실천과 공유로</strong> 메워야 한다. 그것이 쌓여 임계를 넘으면 '이름의 각인'이 완성되고 사람들이 '인정의 호명'을 시작한다.</p>
-<p><strong>② '인스타그램 과일'의 함정</strong>
-- 최소 주문량이 거의 사라지고 AI 에이전트까지 있으니 누구나 브랜드를 만든다(화장품 판매업체 2013년 4,000개 미만 → 2025년 2만 8,000개 이상). 그 결과 존재를 알리기조차 어려워졌다.
-- 오픈마켓의 랜딩 페이지와 크라우드 펀딩에서는 <strong>진정성</strong>이 상품이 되었다. 하지만 진정성이 사실과 다를 수 있다. "농부의 발걸음 소리를 듣고 자란" 블루베리를 사진 속 농장 규모로는 감당 못 할 만큼 주문했는데 바로 배송된다고 해서 취소한 사례가 있다. 인스타그램 꿀수박은 DM으로 받은 판매 링크의 수박이 영상 속 수박과 다르다(양두구육).
-- 재능 공유 플랫폼으로 부른 입주 청소는 현장에서 20% 넘게 추가 요금을 요구했다. 높은 평점은 "후기 쓰면 2만 원 환급" 덕분이었고, 수주만 하는 중개업체가 끼어 있었다(이중 에이전트 구조). 중문 수리는 견적의 40% 이상을 더 청구했다. 몇 년에 한 번 만나는 거래에서는 출혈 수주와 추가 청구가 굳어진다.
-- 반대 사례로 10년 넘게 일한 <strong>트레이너 R</strong>은 <strong>"기존 고객이 소개한 사람만 받는다."</strong> 간판도 전단도 없다. 시간이 한정된 개인은 고객을 늘리기보다 <strong>나를 만나고 싶은 고객에게 충실해야</strong> 오래간다. 1년에 몇 번 여는 고객 파티로 신뢰의 네트워크가 넓어진다. 가장 큰 신뢰는 고객이 보증 서듯 소개해 주는 것이고, 그 시간은 앞당길 수 없다 → <strong>믿음의 동심원</strong>.</p>
-<p><strong>③ 수고는 통역이 되나요</strong>
-- '서울병': 2025년 방한 외국인은 약 1,894만 명으로 역대 최대였고, 부산도 364만 명을 기록했다. 그들이 열광하는 건 상품이 아니라 삶의 방식이다(카페 테이블에 지갑 두기, 새벽 2시에도 안전한 골목). 수천만 명이 반복해 온 <strong>수고가 빚은 일상</strong>이다.
-- 지금까지 개인의 시장은 5,000만 명이 최대였다. 국경을 넘은 건 컨테이너였지 개인의 이름이 아니었다. AI 번역·통역 덕분에 외국어는 <strong>자격이 아니라 수도꼭지</strong>가 되었다(삼성 계열사의 영문 문서 지침, SK하이닉스의 영어 병기 등). 이제 질문은 이것이다. "내 수고는 80억 명의 동네에서 고객을 찾을 수 있는가."
-- 통역기가 대신 못 하는 것은 낯선 이의 신뢰를 얻으려는 수고다. 부산 씨앗호떡, 북촌 한옥, 광주 육전, 연 400억 원 넘게 팔리는 국립박물관 굿즈처럼 <strong>가장 고유한 것이 가장 세계적</strong>이다. '메이드 인 차이나 등긁개'의 시대는 끝났다. 누구의 수고도 담기지 않은 물건은 누구의 마음도 붙잡지 못한다.
-- 매클루언의 말처럼 지구가 하나의 동네가 되면, <strong>동네 장사의 법칙이 곧 세계의 법칙</strong>이 된다. 국경 없는 시장에서 마지막까지 유효한 여권은 어학 성적표가 아니라 <strong>자기 이름으로 쌓은 수고의 두께</strong>다.</p>
-<p><strong>④ 무지성 필사에서 나만의 포트폴리오로</strong>
-- 1865년 영국의 <strong>적기 조례</strong>는 자동차 앞에서 붉은 깃발을 든 사람이 걷게 했고, 그 사이 영국 자동차 산업은 독일·프랑스에 추월당했다. 무인 주차·무인 청소 시대가 오면 인력 파견 같은 중간 업체가 사라진다. 사라질 직업은 잘 보이는데 생겨날 직업은 상상하기 어렵다.
-- "서울 자가의 김 부장이 그만두는 것은 어쩔 수가 없다." '관리'는 AI가 더 잘할 수 있다. <strong>시키는 사람이 사라지고 해내는 사람이 남는다.</strong> 로봇은 한 대가 배운 것을 모든 로봇과 즉시 나누지만, 사람의 배움에는 실패한 어제와 다시 시도한 오늘이 나이테처럼 새겨진다.
-- 평생직장은 1920년 일본 조선소에서 시작돼 한국에는 겨우 40여 년 된 제도였다. 조직은 오래가고 사람의 삶은 짧다는 전제가 뒤집혔다. 미국에서는 대학이 '사치스러운 도박'이라는 말까지 나온다.
-- <strong>깜지 숙제</strong>("매일 종이 네 장을 채워 와라")는 지금도 남아 있고, 중국에는 깜지 쓰는 로봇까지 팔린다. 이제 누군가 내주던 숙제가 끝나 가고, 각자의 삶에 스스로 문제를 내야 한다. 오픈클로 개발자가 이력서가 아니라 결과물로 OpenAI에 영입된 것처럼, <strong>포트폴리오가 이력서를 대신</strong>한다.
-- 경계할 점: 만드는 행위 전체를 외주화하지 마라. 창작자의 기여가 빠진 '딸깍' 결과물은 포트폴리오가 되지 못한다. <strong>"생각은 외주화할 수 있어도 이해는 외주화할 수 없다."</strong>
-- 저자도 감상적으로 포장하지 않는다. 아무도 대신 책임져 주지 않는 세상은 더 무거운 노동의 세상이다. 하지만 바로 그래서 <strong>아무도 내 성취의 영예를 가로챌 수 없다.</strong> 이것이 수고인류의 이중의 진실이다.
-- <strong>수고인류가 되기 위한 수행의 원칙: 직접 합니다 · 발행합니다 · 이름을 겁니다.</strong> 길어진 수명은 이 긴 여정을 해낼 시간을 넉넉히 준다. 뤼트허르 브레흐만 《모럴 앰비션》의 질문 "어디에 기여할 것인가"처럼, 수고가 자신을 넘어설 때 비로소 이름이 붙는다. 그 이름은 남에게 불릴 때 완성된다.
-- 김홍의 소설 《말뚝들》에서 이름 없이 죽은 이들이 말뚝으로 돌아와 사람들을 까닭 모르게 울게 한다. 사회가 건네지 못한 "수고하셨습니다"라는 인사가 빚처럼 쌓여 있었던 것이다. 책은 이렇게 끝난다. 당신의 수고에는 이제 이름이 있고, 그 서명을 마주하는 이들이 <strong>위가 아니라 나란히 선 자리에서</strong> "수고하셨습니다"라고 화답할 것이다.</p>
+<ul><li class="pt"><span class="pt-h">① 명함을 넘어 진짜 이름으로</span><span class="s">&lt;바이킹스&gt;의 주인공은 할아버지와 아버지 이름으로 자신을 소개한다. 재벌 상속자 드라마, 한 왕실 종친을 내세운 유비도 같은 구조다. 2022년 &lt;뉴욕&gt; 매거진은 <strong><button class="term" data-tip="부모의 유명세 덕을 본 2세 연예인·유명인을 가리키는 말(nepotism baby)." type="button">네포 베이비</button></strong>를 다뤘다. 출발선의 특혜와 평생 따라붙는 "부모 덕" 의심.</span><span class="s">조직에서 밀려난 사람들은 <strong><button class="term" data-tip="사람들의 관심(조회수·팔로워)이 곧 돈이 되는 경제." type="button">주목경제</button></strong>에 뛰어든다. 2024년까지 밝았던 '퇴사 브이로그'("도비는 자유예요" 케이크)는 2년 만에 어두운 '정리해고 중계'가 되었다(재택 중 전화 통보, 사내망 차단, 동료들도 해고). 스터디 위드 미, "한 달 안에 1조 자산 CEO를 모아 세미나를 열겠다" 같은 쇼츠, 인플루언서 출판 열풍도 있다. 하지만 같은 패턴이 반복되면 사람들은 바로 넘겨 버리고, 내용 없는 책은 시장을 황폐하게 만든다.</span><span class="s">링크드인의 'Evangelist', 'Architect of Possibility', 'Chief Storyteller'처럼 <strong>자칭의 인플레이션</strong>이 생긴다. 조직의 호칭이 사라진 빈자리만큼 거창한 말이 들어선 것이다. 관용은 베풀되, 커진 말만큼 <strong>내실의 증거</strong>를 쌓아야 허장성세를 벗어난다.</span><span class="s">낙관과 서명처럼, 이름에 힘을 싣는 것은 그 이름으로 만든 작품이다. 선언한 뒤에는 인식과 현실의 간극을 <strong>매일의 실천과 공유로</strong> 메워야 한다. 그것이 쌓여 임계를 넘으면 '이름의 각인'이 완성되고 사람들이 '인정의 호명'을 시작한다.</span></li></ul>
+<ul><li class="pt"><span class="pt-h">② '인스타그램 과일'의 함정</span><span class="s">최소 주문량이 거의 사라지고 AI 에이전트까지 있으니 누구나 브랜드를 만든다(화장품 판매업체 2013년 4,000개 미만 → 2025년 2만 8,000개 이상). 그 결과 존재를 알리기조차 어려워졌다.</span><span class="s">오픈마켓의 랜딩 페이지와 크라우드 펀딩에서는 <strong>진정성</strong>이 상품이 되었다. 하지만 진정성이 사실과 다를 수 있다. "농부의 발걸음 소리를 듣고 자란" 블루베리를 사진 속 농장 규모로는 감당 못 할 만큼 주문했는데 바로 배송된다고 해서 취소한 사례가 있다. 인스타그램 꿀수박은 DM으로 받은 판매 링크의 수박이 영상 속 수박과 다르다(양두구육).</span><span class="s">재능 공유 플랫폼으로 부른 입주 청소는 현장에서 20% 넘게 추가 요금을 요구했다. 높은 평점은 "후기 쓰면 2만 원 환급" 덕분이었고, 수주만 하는 중개업체가 끼어 있었다(이중 에이전트 구조). 중문 수리는 견적의 40% 이상을 더 청구했다. 몇 년에 한 번 만나는 거래에서는 출혈 수주와 추가 청구가 굳어진다.</span><span class="s">반대 사례로 10년 넘게 일한 <strong>트레이너 R</strong>은 <strong>"기존 고객이 소개한 사람만 받는다."</strong> 간판도 전단도 없다. 시간이 한정된 개인은 고객을 늘리기보다 <strong>나를 만나고 싶은 고객에게 충실해야</strong> 오래간다. 1년에 몇 번 여는 고객 파티로 신뢰의 네트워크가 넓어진다. 가장 큰 신뢰는 고객이 보증 서듯 소개해 주는 것이고, 그 시간은 앞당길 수 없다 → <strong>믿음의 동심원</strong>.</span></li></ul>
+<ul><li class="pt"><span class="pt-h">③ 수고는 통역이 되나요</span><span class="s">'서울병': 2025년 방한 외국인은 약 1,894만 명으로 역대 최대였고, 부산도 364만 명을 기록했다. 그들이 열광하는 건 상품이 아니라 삶의 방식이다(카페 테이블에 지갑 두기, 새벽 2시에도 안전한 골목). 수천만 명이 반복해 온 <strong>수고가 빚은 일상</strong>이다.</span><span class="s">지금까지 개인의 시장은 5,000만 명이 최대였다. 국경을 넘은 건 컨테이너였지 개인의 이름이 아니었다. AI 번역·통역 덕분에 외국어는 <strong>자격이 아니라 수도꼭지</strong>가 되었다(삼성 계열사의 영문 문서 지침, SK하이닉스의 영어 병기 등). 이제 질문은 이것이다. "내 수고는 80억 명의 동네에서 고객을 찾을 수 있는가."</span><span class="s">통역기가 대신 못 하는 것은 낯선 이의 신뢰를 얻으려는 수고다. 부산 씨앗호떡, 북촌 한옥, 광주 육전, 연 400억 원 넘게 팔리는 국립박물관 굿즈처럼 <strong>가장 고유한 것이 가장 세계적</strong>이다. '메이드 인 차이나 등긁개'의 시대는 끝났다. 누구의 수고도 담기지 않은 물건은 누구의 마음도 붙잡지 못한다.</span><span class="s">매클루언의 말처럼 지구가 하나의 동네가 되면, <strong>동네 장사의 법칙이 곧 세계의 법칙</strong>이 된다. 국경 없는 시장에서 마지막까지 유효한 여권은 어학 성적표가 아니라 <strong>자기 이름으로 쌓은 수고의 두께</strong>다.</span></li></ul>
+<ul><li class="pt"><span class="pt-h">④ 무지성 필사에서 나만의 포트폴리오로</span><span class="s">1865년 영국의 <strong><button class="term" data-tip="1865년 영국 법. 자동차 앞에 붉은 깃발 든 사람이 걷게 해 자동차 산업이 뒤처졌다." type="button">적기 조례</button></strong>는 자동차 앞에서 붉은 깃발을 든 사람이 걷게 했고, 그 사이 영국 자동차 산업은 독일·프랑스에 추월당했다. 무인 주차·무인 청소 시대가 오면 인력 파견 같은 중간 업체가 사라진다. 사라질 직업은 잘 보이는데 생겨날 직업은 상상하기 어렵다.</span><span class="s">"서울 자가의 김 부장이 그만두는 것은 어쩔 수가 없다." '관리'는 AI가 더 잘할 수 있다. <strong>시키는 사람이 사라지고 해내는 사람이 남는다.</strong> 로봇은 한 대가 배운 것을 모든 로봇과 즉시 나누지만, 사람의 배움에는 실패한 어제와 다시 시도한 오늘이 나이테처럼 새겨진다.</span><span class="s">평생직장은 1920년 일본 조선소에서 시작돼 한국에는 겨우 40여 년 된 제도였다. 조직은 오래가고 사람의 삶은 짧다는 전제가 뒤집혔다. 미국에서는 대학이 '사치스러운 도박'이라는 말까지 나온다.</span><span class="s"><strong>깜지 숙제</strong>("매일 종이 네 장을 채워 와라")는 지금도 남아 있고, 중국에는 깜지 쓰는 로봇까지 팔린다. 이제 누군가 내주던 숙제가 끝나 가고, 각자의 삶에 스스로 문제를 내야 한다. 오픈클로 개발자가 이력서가 아니라 결과물로 OpenAI에 영입된 것처럼, <strong>포트폴리오가 이력서를 대신</strong>한다.</span><span class="s">경계할 점: 만드는 행위 전체를 외주화하지 마라. 창작자의 기여가 빠진 '딸깍' 결과물은 포트폴리오가 되지 못한다. <strong>"생각은 외주화할 수 있어도 이해는 외주화할 수 없다."</strong></span><span class="s">저자도 감상적으로 포장하지 않는다. 아무도 대신 책임져 주지 않는 세상은 더 무거운 노동의 세상이다. 하지만 바로 그래서 <strong>아무도 내 성취의 영예를 가로챌 수 없다.</strong> 이것이 수고인류의 이중의 진실이다.</span><span class="s"><strong>수고인류가 되기 위한 수행의 원칙: 직접 합니다 · 발행합니다 · 이름을 겁니다.</strong> 길어진 수명은 이 긴 여정을 해낼 시간을 넉넉히 준다. 뤼트허르 브레흐만 《모럴 앰비션》의 질문 "어디에 기여할 것인가"처럼, 수고가 자신을 넘어설 때 비로소 이름이 붙는다. 그 이름은 남에게 불릴 때 완성된다.</span><span class="s">김홍의 소설 《말뚝들》에서 이름 없이 죽은 이들이 말뚝으로 돌아와 사람들을 까닭 모르게 울게 한다. 사회가 건네지 못한 "수고하셨습니다"라는 인사가 빚처럼 쌓여 있었던 것이다. 책은 이렇게 끝난다. 당신의 수고에는 이제 이름이 있고, 그 서명을 마주하는 이들이 <strong>위가 아니라 나란히 선 자리에서</strong> "수고하셨습니다"라고 화답할 것이다.</span></li></ul><figure class="fig"><svg aria-label="브랜드 수" role="img" viewbox="0 0 540 130" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="16" font-weight="700" text-anchor="middle" x="270.0" y="23.2">화장품 판매업체 수: 누구나 브랜드를 만든다</text><text font-size="13" font-weight="600" text-anchor="end" x="142.0" y="56.2">2013년</text><rect fill="#7d8696" fill-opacity=".85" height="20" rx="4" width="40.0" x="150" y="42.6"></rect><text font-size="13" font-weight="700" text-anchor="start" x="196.0" y="57.6">4,000개 미만</text><text font-size="13" font-weight="600" text-anchor="end" x="142.0" y="88.2">2025년</text><rect fill="#d0544a" fill-opacity=".85" height="20" rx="4" width="280.0" x="150" y="74.6"></rect><text font-size="13" font-weight="700" text-anchor="start" x="436.0" y="89.6">2만 8,000개 이상</text><text class="dim" font-size="12" font-weight="400" text-anchor="middle" x="270.0" y="117.0">그 결과 존재를 알리기조차 어려워졌고, ‘진정성’마저 상품이 되었다.</text></svg></figure><figure class="fig"><svg aria-label="국경을 넘는 수고" role="img" viewbox="0 0 600 139" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="16" font-weight="700" text-anchor="middle" x="300.0" y="23.2">수고는 통역이 되나요?</text><rect fill="#7d8696" fill-opacity="0.16" height="87.5" rx="10" stroke="#7d8696" stroke-width="1.6" width="176.0" x="10.0" y="41.6"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="98.0" y="62.9">📦 과거</text><text font-size="12" font-weight="400" text-anchor="middle" x="98.0" y="83.9">개인의 시장 = 최대 5,000만</text><text font-size="12" font-weight="400" text-anchor="middle" x="98.0" y="100.1">명, 국경을 넘는 건</text><text font-size="12" font-weight="400" text-anchor="middle" x="98.0" y="116.3">컨테이너뿐</text><line marker-end="url(#ah)" stroke="#7d8696" stroke-width="2" x1="189.0" x2="209.0" y1="85.3" y2="85.3"></line><rect fill="#4a7bd0" fill-opacity="0.16" height="87.5" rx="10" stroke="#4a7bd0" stroke-width="1.6" width="176.0" x="212.0" y="41.6"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="300.0" y="71.0">🚰 AI 번역·통역</text><text font-size="12" font-weight="400" text-anchor="middle" x="300.0" y="92.0">외국어가 자격이 아니라</text><text font-size="12" font-weight="400" text-anchor="middle" x="300.0" y="108.2">‘수도꼭지’가 됨</text><line marker-end="url(#ah)" stroke="#7d8696" stroke-width="2" x1="391.0" x2="411.0" y1="85.3" y2="85.3"></line><rect fill="#2f9e6e" fill-opacity="0.16" height="87.5" rx="10" stroke="#2f9e6e" stroke-width="1.6" width="176.0" x="414.0" y="41.6"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="502.0" y="62.9">🌏 지금</text><text font-size="12" font-weight="400" text-anchor="middle" x="502.0" y="83.9">개인의 이름과 수고가 국경을</text><text font-size="12" font-weight="400" text-anchor="middle" x="502.0" y="100.1">넘는다 (‘서울병’, 방한</text><text font-size="12" font-weight="400" text-anchor="middle" x="502.0" y="116.3">1,894만 명)</text></svg></figure>
 <h3 id="285297">에필로그 — 시나몬 롤을 찾아서 (285~297쪽)</h3>
-<p><strong>핵심:</strong> 절차는 AI에게, 감각은 사람에게. AI는 수요를 만들지 못한다.</p>
+<div class="key"><span class="lbl">💡 핵심</span>절차는 AI에게, 감각은 사람에게. AI는 수요를 만들지 못한다.</div>
 <ul>
 <li>저자는 남산 자락의 카페에서 원고를 마감한다. 시나몬 롤 맛집을 찾아다니다 겪은 <strong>주차 앱 지옥</strong>(앱마다 가입하고 본인인증하고 결제해야 함)을 이야기한다. 머지않아 AI가 "시나몬 롤 먹고 싶다"는 말 한마디로 카페를 찾고, 주차와 결제를 끝내고, 데려다줄 것이다. 사업자의 세금 신고·정산·계약 같은 일도 마찬가지다.</li>
-<li>9,900원 가격 끝자리, 검색 최적화, 클릭당 광고처럼 사람의 인지적 한계를 이용하던 기법은 AI가 구매를 결정하면 힘을 잃는다(2024년 미국 구글 검색의 약 60%가 '제로 클릭'). 기대 수준이 정해진 상품은 끝없는 가격 인하 압력을 받는다.</li>
+<li>9,900원 가격 끝자리, 검색 최적화, 클릭당 광고처럼 사람의 인지적 한계를 이용하던 기법은 AI가 구매를 결정하면 힘을 잃는다(2024년 미국 구글 검색의 약 60%가 '<button class="term" data-tip="검색 결과 화면에서 답을 얻고 아무 링크도 누르지 않는 검색. 2024년 미국 구글 검색의 약 60%." type="button">제로 클릭</button>'). 기대 수준이 정해진 상품은 끝없는 가격 인하 압력을 받는다.</li>
 <li>그러나 <strong>AI는 수요를 만들지 못한다.</strong> 시나몬 롤을 떠올린 건 사람이고, 그가 원한 건 시나몬 롤을 좋아하는 주인이 만든 공간과 음악, 그곳을 찾는 사람들의 <strong>'결'</strong>(누적된 관심과 시간이 남기는 감각의 잔향)이다.</li>
 <li>인간과 AI 사이의 평화로운 경계선은 이렇다. 주차 앱 가입이나 본인인증처럼 <strong>없애도 되는 절차</strong>는 에이전트에게 맡긴다. 카페 주인이 음반을 고르는 안목, 따뜻한 시나몬 롤을 굽는 손끝의 판단처럼 <strong>사람이 해야 하는 감각의 일</strong>은 더 키운다.</li>
-</ul>
-<hr />
-<h2 id="_6">책에 나오는 사례 한눈에 보기</h2>
+</ul><figure class="fig"><svg aria-label="사람과 AI의 경계" role="img" viewbox="0 0 560 205" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="16" font-weight="700" text-anchor="middle" x="280.0" y="23.2">절차는 AI에게, 감각은 사람에게</text><rect fill="#4a7bd0" fill-opacity="0.08" height="124.9" rx="10" stroke="#4a7bd0" stroke-width="1.6" width="245.0" x="10.0" y="39.6"></rect><rect fill="#4a7bd0" height="36.2" rx="10" width="245.0" x="10.0" y="39.6"></rect><text class="w" font-size="15" font-weight="700" text-anchor="middle" x="132.5" y="61.9">에이전트에게 맡길 것</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="98.2">• 주차 앱 가입 · 본인인증 · 결제</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="121.7">• 없애도 되는 절차</text><text font-size="13" font-weight="400" text-anchor="start" x="22.0" y="145.3">• 기대 수준이 정해진 상품 구매</text><rect fill="#e08a2e" fill-opacity="0.08" height="124.9" rx="10" stroke="#e08a2e" stroke-width="1.6" width="245.0" x="305.0" y="39.6"></rect><rect fill="#e08a2e" height="36.2" rx="10" width="245.0" x="305.0" y="39.6"></rect><text class="w" font-size="15" font-weight="700" text-anchor="middle" x="427.5" y="61.9">사람이 할 것</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="98.2">• 시나몬 롤을 떠올리는 것 (수요)</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="121.7">• 음반을 고르는 안목, 손끝의 판단</text><text font-size="13" font-weight="400" text-anchor="start" x="317.0" y="145.3">• 공간과 사람이 남기는 ‘결’</text><circle cx="280.0" cy="102.05000000000001" fill="#7d8696" r="21"></circle><text class="w" font-size="13" font-weight="700" text-anchor="middle" x="280.0" y="107.1">|</text><text font-size="14" font-weight="700" text-anchor="middle" x="280.0" y="189.8">AI는 수요를 만들지 못한다.</text></svg></figure>
+<hr/>
+<h2 id="s6-책에-나오는-사례-한눈에-보기">🗂️ 책에 나오는 사례 한눈에 보기</h2>
 <table>
 <thead>
 <tr>
@@ -303,8 +192,8 @@ nav a:hover{color:var(--acc)}
 <td>직업이 곧 이름이던 시대의 끝</td>
 </tr>
 <tr>
-<td>메타 MCI, AI 토큰 사용량 순위 vs 애크하이어</td>
-<td>사본인간은 계측하고, 원본인간은 모셔 옴</td>
+<td>메타 MCI, AI 토큰 사용량 순위 vs <button class="term" data-tip="Acqui-hire. 사람(핵심 인재)을 얻으려고 회사를 통째로 사들이는 것." type="button">애크하이어</button></td>
+<td><button class="term" data-tip="직무 이름이 사람 이름보다 중요한, 누가 해도 되는 자리의 사람." type="button">사본인간</button>은 계측하고, <button class="term" data-tip="전체를 설계하고 AI를 써서 직접 실행하며, 결과를 자기 이름으로 보증·책임지는 사람." type="button">원본인간</button>은 모셔 옴</td>
 </tr>
 <tr>
 <td>츠키, 와카미야 마사코(81세 앱 개발)</td>
@@ -316,7 +205,7 @@ nav a:hover{color:var(--acc)}
 </tr>
 <tr>
 <td>10대 음악가 H</td>
-<td>과정 공유 = 수고의 입증, 발행의 힘</td>
+<td>과정 공유 = 수고의 입증, <button class="term" data-tip="만든 것을 세상에 내놓아 검증받는 것. 서랍 속 200곡보다 세상에 낸 2곡." type="button">발행</button>의 힘</td>
 </tr>
 <tr>
 <td>택배 상하차한 외국인 대표</td>
@@ -327,8 +216,8 @@ nav a:hover{color:var(--acc)}
 <td>남는 41명의 문제, 사무직의 위기</td>
 </tr>
 <tr>
-<td>조주기능사(물병 연습), 신도제</td>
-<td>자격증 ≠ 숙련, 도제의 붕괴</td>
+<td>조주기능사(물병 연습), <button class="term" data-tip="AI 때문에 '시킬 일'이 사라지자, 배우는 사람이 돈을 내고 숙련을 사는 새 도제 구조." type="button">신도제</button></td>
+<td>자격증 ≠ 숙련, <button class="term" data-tip="스승 밑에서 일하면서 기술을 배우는 전통적인 훈련 방식." type="button">도제</button>의 붕괴</td>
 </tr>
 <tr>
 <td>출판사 신입의 AI 도입(40% 단축)</td>
@@ -375,7 +264,7 @@ nav a:hover{color:var(--acc)}
 <td>즉흥 = 숙련, 시간은 건너뛸 수 없음</td>
 </tr>
 <tr>
-<td>마스터피스(마이스터슈튀크)</td>
+<td><button class="term" data-tip="원래 장인(마이스터)이 되려고 길드에 내던 작품. 지금은 그 사람의 삶과 정체성을 대변하는 작품." type="button">마스터피스</button>(마이스터슈튀크)</td>
 <td>존재 이유를 남긴 작품</td>
 </tr>
 <tr>
@@ -395,7 +284,7 @@ nav a:hover{color:var(--acc)}
 <td>가장 고유한 것이 가장 세계적</td>
 </tr>
 <tr>
-<td>적기 조례, 깜지 숙제</td>
+<td><button class="term" data-tip="1865년 영국 법. 자동차 앞에 붉은 깃발 든 사람이 걷게 해 자동차 산업이 뒤처졌다." type="button">적기 조례</button>, 깜지 숙제</td>
 <td>낡은 규칙은 아무것도 지키지 못함</td>
 </tr>
 <tr>
@@ -404,23 +293,33 @@ nav a:hover{color:var(--acc)}
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="_7">나에게 던져 볼 질문 (책의 질문을 모아서)</h2>
-<ol>
+<hr/>
+<h2 id="s7-나에게-던져-볼-질문-책의-질문을-모아서">❓ 나에게 던져 볼 질문 (책의 질문을 모아서)</h2>
+<ol class="qs">
 <li>내 일의 <strong>진짜 고객</strong>은 누구인가? 지금 나는 그 고객을 위해 일하는가, 상급자와 보고서를 위해 일하는가?</li>
 <li>내 직무의 <strong>'원본'</strong>은 무엇인가? AI가 95%를 가져간다면 남는 5%는 무엇인가?</li>
 <li>지금 조직에서 무엇을 <strong>직접 끝까지</strong> 해 볼 수 있는가? (도움닫기로 삼을 일)</li>
-<li>최근에 <strong>발행</strong>한 것이 있는가? 서랍 속 200곡이 아니라 세상에 내놓은 2곡은?</li>
+<li>최근에 <strong><button class="term" data-tip="만든 것을 세상에 내놓아 검증받는 것. 서랍 속 200곡보다 세상에 낸 2곡." type="button">발행</button></strong>한 것이 있는가? 서랍 속 200곡이 아니라 세상에 내놓은 2곡은?</li>
 <li>내가 만든 것 중 <strong>내 이름을 걸 수 있는</strong> 것은 무엇인가? 명함과 소속을 빼고 나를 어떻게 소개할 수 있는가?</li>
 <li>AI에 외주를 준 것 중 <strong>이해까지 외주를 준 것</strong>은 없는가? 되찾아야 할 기본기는 무엇인가?</li>
 <li>내가 오래 좋아해서 <strong>남의 수고를 알아볼 수 있는</strong> 분야는 무엇인가? 그 분야의 사람들과 연결되어 있는가?</li>
 <li>나를 소개해 줄 <strong>고객이나 동료</strong>가 있는가? 지금 만나는 사람에게 최선을 다하고 있는가?</li>
 </ol>
-<hr />
-<h2 id="_8">비판적으로 읽을 점</h2>
-<ul>
-<li><strong>근거의 성격:</strong> 저자의 지인·도반 일화와 언론 사례가 중심이다. 생생하지만 통계적 일반화에는 한계가 있다. 몇몇 사례(50명 → 9명, 30명 → 4명)는 특정 업종의 극단적인 예일 수 있다.</li>
-<li><strong>저자 스스로 인정한 한계:</strong> "모두가 원본인간이 될 수 있는가"에는 답하지 못한다. 기회는 모두에게 열려도 정점은 소수의 몫이라고 말한다. 자기 착취(배달 라이더), 탈숙련 세대, 세대 간 비용 부담처럼 구조적 문제에 대한 해법은 개인의 태도 쪽에 무게가 실려 있다.</li>
-<li><strong>수고경제의 전제:</strong> 수고에 값을 치를 여유와 감식안이 있는 소비자가 충분해야 성립한다. 같은 책이 묘사하는 최저가 압력, 클릭 없는 구매와는 긴장 관계에 있다(책은 이를 '가운데가 사라진다'는 양극화로 설명).</li>
-<li>그럼에도 <strong>"직접 하고, 발행하고, 이름을 걸어라"</strong>는 처방은 직장인·프리랜서·은퇴 준비자 누구에게나 바로 적용해 볼 수 있는 실천적 틀이다.</li>
-</ul></main></body></html>
+<hr/>
+<h2 id="s8-비판적으로-읽을-점">⚖️ 비판적으로 읽을 점</h2>
+<ul class="crit">
+<li class="pt"><span class="pt-h">근거의 성격</span><span class="s">저자의 지인·도반 일화와 언론 사례가 중심이다.</span><span class="s">생생하지만 통계적 일반화에는 한계가 있다.</span><span class="s">몇몇 사례(50명 → 9명, 30명 → 4명)는 특정 업종의 극단적인 예일 수 있다.</span></li>
+<li class="pt"><span class="pt-h">저자 스스로 인정한 한계</span><span class="s">"모두가 <button class="term" data-tip="전체를 설계하고 AI를 써서 직접 실행하며, 결과를 자기 이름으로 보증·책임지는 사람." type="button">원본인간</button>이 될 수 있는가"에는 답하지 못한다.</span><span class="s">기회는 모두에게 열려도 정점은 소수의 몫이라고 말한다.</span><span class="s">자기 착취(배달 라이더), 탈숙련 세대, 세대 간 비용 부담처럼 구조적 문제에 대한 해법은 개인의 태도 쪽에 무게가 실려 있다.</span></li>
+<li class="pt"><span class="pt-h">수고경제의 전제</span><span class="s">수고에 값을 치를 여유와 감식안이 있는 소비자가 충분해야 성립한다.</span><span class="s">같은 책이 묘사하는 최저가 압력, 클릭 없는 구매와는 긴장 관계에 있다(책은 이를 '가운데가 사라진다'는 양극화로 설명).</span></li>
+<li>그럼에도 <strong>"직접 하고, <button class="term" data-tip="만든 것을 세상에 내놓아 검증받는 것. 서랍 속 200곡보다 세상에 낸 2곡." type="button">발행</button>하고, 이름을 걸어라"</strong>는 처방은 직장인·프리랜서·은퇴 준비자 누구에게나 바로 적용해 볼 수 있는 실천적 틀이다.</li>
+</ul></main><div id="tip" role="tooltip"></div><script>
+(function(){document.documentElement.classList.add('js');var tip=document.getElementById('tip'),cur=null;
+function hide(){tip.style.display='none';cur=null}
+function show(b){if(cur===b){hide();return}cur=b;tip.innerHTML='<b></b><span></span>';tip.firstChild.textContent=b.textContent;tip.lastChild.textContent=b.dataset.tip;tip.style.display='block';
+var r=b.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight,sx=window.scrollX,sy=window.scrollY,vw=document.documentElement.clientWidth;
+var left=Math.max(12,Math.min(r.left+r.width/2-tw/2,vw-tw-12)),below=r.top<th+70;
+tip.className=below?'below':'above';tip.style.left=(left+sx)+'px';tip.style.top=(below?r.bottom+10+sy:r.top-th-10+sy)+'px';
+tip.style.setProperty('--ax',Math.max(10,Math.min(r.left+r.width/2-left-7,tw-24))+'px')}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.term');if(b){e.preventDefault();show(b)}else if(!tip.contains(e.target))hide()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')hide()});window.addEventListener('resize',hide);})();
+</script></body></html>
