@@ -89,6 +89,35 @@
 .c-out{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .c-out figure{margin:0;text-align:center;font-size:11px;color:var(--dim)}
 .c-out img{max-width:100%;max-height:160px;display:block;margin:0 auto 4px;border:1px solid var(--line)}
+.c-tabs{display:flex;border-bottom:1px solid var(--line);flex:none}
+.c-tabs button{flex:1;border:0;border-bottom:3px solid transparent;background:none;color:var(--dim);padding:10px 4px 8px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
+.c-tabs button .n{width:19px;height:19px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:11px;display:grid;place-items:center}
+.c-tabs button.on{color:var(--text);border-bottom-color:var(--accent)}
+.c-tabs button.on .n{background:var(--accent);border-color:var(--accent);color:var(--accentText)}
+.c-tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.c-tools .btn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 9px;text-align:left;min-height:46px}
+.c-tools .btn b{font-size:12.5px;font-weight:600}
+.c-tools .btn small{font-size:10.5px;color:var(--dim);font-weight:400}
+.c-tools .btn.on{background:var(--accent);border-color:var(--accent);color:var(--accentText)}
+.c-tools .btn.on small{color:inherit;opacity:.8}
+.c-wide{width:100%}
+.c-tipbox{font-size:11.5px;color:var(--dim);line-height:1.6;margin:6px 0 0}
+.c-chips{display:flex;flex-wrap:wrap;gap:5px}
+.c-chips button{min-width:30px;height:28px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:12px;font-weight:700;padding:0 8px}
+.c-chips button.on{background:var(--warn);border-color:var(--warn);color:#111}
+.c-chips button.m{border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
+.c-edbar .c-selinfo{font-size:12px;color:var(--dim);margin-left:6px}
+.c-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;background:color-mix(in srgb,var(--accent) 10%,var(--panel));border-bottom:2px solid var(--accent);padding:7px 10px;font-size:12.5px;flex:none}
+.c-bar label,.c-bar .c-bar-grp{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.c-bar input[type=number]{width:50px;padding:2px 4px}
+.c-bar input[type=range]{width:72px}
+.c-bar .v{min-width:34px;color:var(--dim);font-variant-numeric:tabular-nums}
+.c-bar .c-bar-msg{color:var(--warn);font-size:11.5px}
+.c-bar .btn.primary{margin-left:auto}
+.c-mini{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.c-mini button{border:0;border-right:1px solid var(--line);background:var(--panel2);color:var(--text);padding:3px 8px;font-size:12px}
+.c-mini button:last-child{border-right:0}
+.c-mini button.on{background:var(--accent);color:var(--accentText);font-weight:700}
 @media (max-width:760px){
   html,body{height:auto;min-height:100%}
   body{overflow:auto}
@@ -116,7 +145,6 @@
   <span class="sp"></span>
   <button class="btn sm" id="bOpen" title="파일 열기: 그림·사진, PDF (Ctrl+O)"><span class="ic" data-i="open"></span><span class="lbl">파일 열기</span></button>
   <button class="btn sm" id="bCam" title="카메라로 찍기"><span class="ic" data-i="camera"></span><span class="lbl">카메라</span></button>
-  <button class="btn sm" id="bNames" title="학생 이름 목록 붙여 넣기"><span class="ic" data-i="list"></span><span class="lbl">이름 목록</span></button>
   <button class="btn sm" id="bClear" title="열린 사진을 모두 닫기"><span class="ic" data-i="home"></span><span class="lbl">처음으로</span></button>
   <button class="btn sm" id="bSkin" title="스킨"><span class="ic" data-i="palette"></span><span class="lbl">스킨</span></button>
   <button class="btn sm" id="bHelp" title="도움말 (F1)"><span class="ic" data-i="help"></span><span class="lbl">도움말</span></button>
@@ -125,17 +153,29 @@
   <div class="c-photos" id="photos"></div>
   <div class="c-center">
     <div class="c-edbar" id="edbar">
-      <button class="btn" id="eFind" title="이 사진에서 종이를 다시 찾습니다">다시 찾기</button>
-      <button class="btn" id="eAdd" title="그림 칸을 하나 더합니다 (빈 곳을 끌어도 됩니다)">＋ 그림 추가</button>
-      <button class="btn" id="eGrid" title="고른 그림을 표의 칸대로 여러 장으로 나눕니다">⊞ 칸 나누기</button>
-      <button class="btn" id="eWhole" title="사진 전체를 그림 한 장으로">사진 전체</button>
-      <button class="btn" id="eDel" title="고른 그림 칸 지우기 (Delete)">지우기</button>
-      <button class="btn" id="eClear" title="이 사진의 그림 칸을 모두 지웁니다 (되돌리기 가능)">선택 취소</button>
-      <button class="btn" id="eDraw" title="끌어서 그림 칸을 직접 그립니다 (그림 칸 위에서도)">✎ 직접 지정</button>
-      <button class="btn" id="eStop" title="직접 지정·범위 지정을 멈춥니다 (Esc)" disabled>■ 정지</button>
       <button class="btn" id="eUndo" title="되돌리기 (Ctrl+Z)">↶ 되돌리기</button>
+      <button class="btn" id="eStop" title="직접 지정·범위 지정·복제를 멈춥니다 (Esc)" disabled hidden>■ 정지</button>
+      <span class="c-selinfo" id="selInfo"></span>
       <div class="zoom"><button class="btn" id="eZoomIn" title="확대 (휠 · + 키)">＋ 확대</button><button class="btn" id="eFit" title="전체 보기 (0 키 · 빈 곳 두 번 누르기)">전체 보기</button><span id="eZoom"></span></div>
       <div class="nav"><button class="btn" id="ePrev" title="이전 사진 (←)">‹</button><span id="eNo">0 / 0</span><button class="btn" id="eNext" title="다음 사진 (→)">›</button></div>
+    </div>
+    <div class="c-bar" id="dupBar" hidden>
+      <b>복제</b>
+      <label>세로 <input type="number" id="dRows" min="1" max="20" value="3"> 개</label>
+      <label>가로 <input type="number" id="dCols" min="1" max="20" value="3"> 개</label>
+      <label>세로 간격 <input type="range" id="dGy" min="-20" max="100" step="1" value="10"><input type="number" id="dGyV" min="-20" max="300" value="10">%</label>
+      <label>가로 간격 <input type="range" id="dGx" min="-20" max="100" step="1" value="10"><input type="number" id="dGxV" min="-20" max="300" value="10">%</label>
+      <span class="c-bar-msg" id="dMsg"></span>
+      <button class="btn primary sm" id="dApply">만들기</button><button class="btn sm" id="dCancel">취소</button>
+    </div>
+    <div class="c-bar" id="alnBar" hidden>
+      <b id="aCnt"></b>
+      <span class="c-bar-grp">가로 정렬 <span class="c-mini" id="aH"><button data-v="top" title="줄마다 윗변을 맞춤">상단</button><button data-v="mid" title="줄마다 가운데를 맞춤">가운데</button><button data-v="bot" title="줄마다 아랫변을 맞춤">하단</button></span></span>
+      <span class="c-bar-grp">세로 정렬 <span class="c-mini" id="aV"><button data-v="left" title="열마다 왼쪽 변을 맞춤">좌측</button><button data-v="mid" title="열마다 가운데를 맞춤">가운데</button><button data-v="right" title="열마다 오른쪽 변을 맞춤">우측</button></span></span>
+      <label>가로 간격 <input type="range" id="aGx" min="0" max="100" step="1"><span class="v" id="aGxV"></span></label>
+      <label>세로 간격 <input type="range" id="aGy" min="0" max="100" step="1"><span class="v" id="aGyV"></span></label>
+      <button class="btn sm" id="aSize" title="고른 칸을 모두 평균 크기로">같은 크기</button>
+      <button class="btn sm" id="aDone">선택 해제</button>
     </div>
     <div class="c-stage" id="stage">
       <canvas id="cv"></canvas>
@@ -151,7 +191,43 @@
     </div>
   </div>
   <div class="c-side">
-    <div class="c-scroll">
+    <div class="c-tabs" id="tabs"><button id="tabEdit" class="on"><span class="n">1</span>그림 칸 고르기</button><button id="tabSave"><span class="n">2</span>자르기·저장</button></div>
+    <div class="c-scroll" id="paneEdit">
+      <div class="c-sec">
+        <h3>그림 칸 만들기</h3>
+        <div class="c-tools">
+          <button class="btn" id="eFind" title="이 사진에서 종이를 다시 찾습니다"><b>🔍 다시 찾기</b><small>종이를 자동으로</small></button>
+          <button class="btn" id="eWhole" title="사진 전체를 그림 한 장으로"><b>▭ 사진 전체</b><small>사진을 한 장으로</small></button>
+          <button class="btn" id="eDraw" title="끌어서 그림 칸을 직접 그립니다 (그림 칸 위에서도)"><b>✎ 직접 지정</b><small>끌어서 칸 그리기</small></button>
+          <button class="btn" id="eGrid" title="고른 그림을 표의 칸대로 여러 장으로 나눕니다"><b>⊞ 칸 나누기</b><small>표 칸대로 나누기</small></button>
+          <button class="btn" id="eDup" title="고른 칸 하나를 세로·가로로 반복해서 만듭니다"><b>⧉ 복제</b><small>한 칸을 줄·칸으로</small></button>
+          <button class="btn" id="eAdd" title="그림 칸을 하나 더합니다 (빈 곳을 끌어도 됩니다)"><b>＋ 칸 추가</b><small>가운데에 한 칸</small></button>
+        </div>
+        <label class="c-opt chk"><input type="checkbox" id="oAuto"> 파일을 열 때 종이 자동으로 찾기</label>
+      </div>
+      <div class="c-sec">
+        <h3>고른 칸</h3>
+        <div class="c-tools">
+          <button class="btn" id="eDel" title="고른 그림 칸 지우기 (Delete)"><b>✕ 지우기</b><small>고른 칸만</small></button>
+          <button class="btn" id="eClear" title="이 사진의 그림 칸을 모두 지웁니다 (되돌리기 가능)"><b>⌫ 선택 취소</b><small>이 사진 칸 모두</small></button>
+        </div>
+        <div class="c-tipbox">Ctrl을 누른 채 칸을 누르면 여러 칸을 함께 고릅니다(Ctrl+A 모두). 2칸 이상 고르면 위쪽에 <b>정렬·간격</b> 창이 나옵니다.</div>
+      </div>
+      <div class="c-sec">
+        <h3>다른 사진에 똑같이</h3>
+        <div class="c-tools">
+          <button class="btn" id="eCopy" title="이 사진의 그림 칸(모양·위치·개수)을 복사 (Ctrl+C)"><b>📋 복사</b><small>이 사진의 칸</small></button>
+          <button class="btn" id="ePaste" title="지금 사진의 칸을 지우고 복사한 칸을 붙여 넣기 (Ctrl+V)" disabled><b>📌 붙여넣기</b><small>지금 사진에</small></button>
+        </div>
+        <button class="btn c-wide" id="ePasteAll" title="복사한 사진을 뺀 모든 사진에 붙여 넣기" disabled>나머지 사진 모두에 붙여넣기</button>
+        <div class="c-tipbox" id="clipInfo">같은 활동지를 여러 장 찍었다면: 한 장을 맞춘 뒤 「복사」 → 다른 사진에서 「붙여넣기」.</div>
+      </div>
+      <div class="c-sec">
+        <h3 id="pcTitleE">이 사진의 그림 칸</h3>
+        <div class="c-chips" id="chips"></div>
+      </div>
+    </div>
+    <div class="c-scroll" id="paneSave" hidden>
       <div class="c-sec">
         <h3>자르기 <span class="tag" id="optTag">모든 사진</span></h3>
         <div class="c-lab">자를 비율</div>
@@ -164,7 +240,6 @@
         </div>
         <label class="c-opt chk"><input type="checkbox" id="oWhiten"> 종이를 하얗게 <span class="dim" style="font-size:11px">(누런 종이·그림자 보정)</span></label>
         <div class="c-opt"><span>가장자리 더 자르기</span><input type="range" id="oTrim" min="0" max="5" step="0.5"><span class="v" id="oTrimV"></span></div>
-        <label class="c-opt chk"><input type="checkbox" id="oAuto"> 파일을 열 때 종이 자동으로 찾기</label>
         <label class="c-keep chk" style="display:block"><input type="checkbox" id="oKeep"> <b>계속 적용</b><small id="keepHint"></small></label>
       </div>
       <div class="c-sec">
@@ -178,11 +253,18 @@
         </select></div>
       </div>
       <div class="c-sec">
+        <h3>파일 이름</h3>
+        <button class="btn c-wide" id="bNames" title="학생 이름 목록 붙여 넣기">👤 학생 이름 목록 붙여 넣기</button>
+      </div>
+      <div class="c-sec">
         <h3 id="pcTitle">이 사진의 그림</h3>
         <div class="c-pieces" id="pieces"></div>
       </div>
     </div>
-    <div class="c-save">
+    <div class="c-save" id="footEdit">
+      <button class="btn primary" id="goSave">다음: 자르기·저장 →</button>
+    </div>
+    <div class="c-save" id="footSave" hidden>
       <div class="row2"><button class="btn" id="sThis">이 사진만 저장</button><button class="btn" id="sDir" title="고른 폴더에 그림 파일을 바로 저장">폴더에 저장</button></div>
       <button class="btn primary" id="sAll">모두 저장 (ZIP)</button>
     </div>
@@ -929,7 +1011,7 @@ const C = window.CropCore;
 const $ = id => document.getElementById(id);
 const el = Moa.el;
 const SKEY = 'hanai.crop.settings';
-const DEF = {autoFind:true, ratio:'orig', pad:'transparent', whiten:false, trim:1, keep:true, format:'jpg', quality:92, same:false, longSide:3508};
+const DEF = {autoFind:true, ratio:'orig', pad:'transparent', whiten:false, trim:1, keep:true, format:'jpg', quality:92, same:false, longSide:3508, dup:{rows:3, cols:3, gy:10, gx:10}};
 const S = Object.assign({}, DEF, Moa.store.get(SKEY, {}));
 const saveS = () => Moa.store.set(SKEY, S);
 const CUT = ['ratio', 'pad', 'whiten', 'trim'];
@@ -939,6 +1021,9 @@ document.querySelectorAll('.ic[data-i]').forEach(s => s.innerHTML = Moa.icon(s.d
 
 const photos = [];      /* {id, file, name, base, w, h, prev, prevSrc, quads:[{pts, rot, name}], opts, hist:[]} */
 let cur = -1, sel = -1, uid = 0, dirty = false;
+const msel = new Set();   /* Ctrl+클릭으로 함께 고른 칸 (2개 이상이면 정렬 창) */
+let clip = null;          /* 복사한 칸 {quads, from, name} */
+let tab = 'edit';         /* 'edit' 그림 칸 고르기 | 'save' 자르기·저장 */
 const P = () => photos[cur];
 const defaults = () => ({ratio:S.ratio, pad:S.pad, whiten:S.whiten, trim:S.trim});
 const optsOf = p => p && p.opts ? p.opts : defaults();
@@ -1007,7 +1092,7 @@ async function addFiles(files){
   }
   prog.close();
   if (bad.length) Moa.alert('열 수 없는 파일이 있습니다:\n' + bad.join('\n') + '\n\n아이폰 HEIC 사진은 JPG로 바꾸거나, 카메라 설정에서 「호환성 우선」으로 찍어 주세요.');
-  if (photos.length > first){ dirty = true; select(first); }
+  if (photos.length > first){ dirty = true; if (!first) setTab('edit'); select(first); }
   renderPhotos();
 }
 /* 그림 칸이 1~2개일 때, 그 안에 표 칸이 4개 이상 보이면 알려 주기 */
@@ -1047,22 +1132,23 @@ function renderPhotos(){
   $('empty').hidden = photos.length > 0;
   $('hint').hidden = !photos.length;
   $('eNo').textContent = photos.length ? (cur + 1) + ' / ' + photos.length : '0 / 0';
-  ['eFind', 'eAdd', 'eGrid', 'eWhole', 'eClear', 'eDraw', 'eDel', 'eUndo', 'ePrev', 'eNext', 'eZoomIn', 'eFit', 'sThis', 'sAll', 'sDir'].forEach(k => $(k).disabled = !photos.length);
+  ['eFind', 'eAdd', 'eGrid', 'eWhole', 'eClear', 'eDraw', 'eDup', 'eCopy', 'eDel', 'eUndo', 'ePrev', 'eNext', 'eZoomIn', 'eFit', 'sThis', 'sAll', 'sDir', 'goSave'].forEach(k => $(k).disabled = !photos.length);
+  renderClip();
   $('sDir').hidden = !window.showDirectoryPicker;
-  if (photos.length){ $('eDel').disabled = sel < 0; $('eUndo').disabled = !P() || !P().hist.length; }
+  if (photos.length){ $('eDel').disabled = sel < 0 && !msel.size; $('eUndo').disabled = !P() || !P().hist.length; }
   updZoomUI(); renderTip();
   status();
 }
 function status(){
   const total = photos.reduce((s, p) => s + p.quads.length, 0);
   $('status').textContent = photos.length ? `사진 ${photos.length}장 · 오려낼 그림 ${total}장` + (P() ? ` · 지금: ${P().name} (${P().w}×${P().h})` : '') : '사진을 열어 주세요';
-  $('status2').textContent = photos.length ? '모서리 점 끌기 · 빈 곳 끌어 추가 · Delete 지우기 · ←→ 사진 이동' : '';
+  $('status2').textContent = photos.length ? '모서리·변 끌기 · Ctrl+클릭 여러 칸 · Ctrl+C/V 칸 복사·붙여넣기 · ←→ 사진 이동' : '';
 }
 function select(i){
   if (i < 0 || i >= photos.length) return;
-  cur = i; sel = P().quads.length ? 0 : -1;
+  cur = i; sel = P().quads.length ? 0 : -1; msel.clear();
   photos.forEach((ph, k) => { if (k !== i) ph.hi = null; });
-  if (mode === 'grid') stopMode(true);
+  if (mode === 'grid' || mode === 'dup') stopMode(true);
   zoom = {z:1, cx:0.5, cy:0.5};
   renderPhotos(); renderOpts(); draw(); renderPieces(); renderTip();
   const on = $('photos').children[i]; if (on && on.scrollIntoView) on.scrollIntoView({block:'nearest', inline:'nearest'});
@@ -1070,7 +1156,7 @@ function select(i){
 async function removePhoto(i){
   photos.splice(i, 1);
   if (cur >= photos.length) cur = photos.length - 1;
-  if (photos.length) select(Math.max(0, cur)); else { cur = -1; sel = -1; renderPhotos(); renderOpts(); draw(); renderPieces(); }
+  if (photos.length) select(Math.max(0, cur)); else { cur = -1; sel = -1; msel.clear(); stopMode(true); renderPhotos(); renderOpts(); draw(); renderPieces(); }
 }
 
 /* ---------------- 편집 화면 ----------------
@@ -1148,7 +1234,7 @@ function draw(){
   g.fill('evenodd'); g.restore();
   const thin = zoom.z > 2;                            /* 크게 볼 때는 선을 가늘게 */
   p.quads.forEach((q, i) => {
-    const t = q.pts.map(toScr), on = i === sel, col = on ? acc2 : acc;
+    const t = q.pts.map(toScr), on = i === sel || msel.has(i), col = on ? acc2 : acc;
     g.beginPath(); t.forEach((pt, k) => k ? g.lineTo(pt[0], pt[1]) : g.moveTo(pt[0], pt[1])); g.closePath();
     g.lineWidth = thin ? (on ? 1.5 : 1.2) : (on ? 3 : 2); g.strokeStyle = col; g.stroke();
     if (on && !thin){ g.fillStyle = 'rgba(255,198,92,.08)'; g.fill(); }
@@ -1163,7 +1249,7 @@ function draw(){
     g.beginPath(); g.arc(c[0], c[1], 15, 0, Math.PI * 2); g.fillStyle = col; g.fill();
     g.fillStyle = '#111'; g.font = 'bold 14px "Malgun Gothic",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i + 1), c[0], c[1] + 1);
   });
-  drawGrid(g);
+  drawGrid(g); drawDup(g);
   if (loupe) drawLoupe(g, loupe);
 }
 /* 번호 자리: 가운데 (화면 밖이면 화면 안쪽으로) */
@@ -1190,7 +1276,7 @@ function updZoomUI(){
   $('eZoomIn').disabled = !P() || z >= ZMAX;
   $('hint').textContent = !P() ? '' : z > 1.001
     ? '빈 곳을 끌면 화면 이동 · 휠로 확대/축소 · 빈 곳 두 번 누르기 또는 0 키 = 전체 보기'
-    : '모서리 점·변을 끌어 맞추세요 · 번호를 두 번 누르면 그 그림만 크게 · 휠로 확대 · 빈 곳을 끌면 그림 칸 추가';
+    : '모서리 점·변을 끌어 맞추세요 · Ctrl+클릭 = 여러 칸 고르기 · 번호 두 번 누르기 = 그 그림만 크게 · 빈 곳을 끌면 칸 추가';
 }
 function inQuad(pt, t){ let c = false; for (let i = 0, j = 3; i < 4; j = i++){ const a = t[i], b = t[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
 function segDist(p, a, b){ const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1; let t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2; t = Math.max(0, Math.min(1, t)); return {d:Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy), t}; }
@@ -1229,6 +1315,18 @@ cv.addEventListener('pointerdown', e => {
   if (e.button === 1 || e.button === 2 || spaceDown){ drag = {type:'pan', x, y, cx:zoom.cx, cy:zoom.cy, id:e.pointerId}; cv.style.cursor = 'grabbing'; return; }
   if (mode === 'grid'){ gridDown(x, y, e); return; }
   const h = hitTest(x, y, e.pointerType === 'touch');
+  /* Ctrl(⌘)+클릭: 여러 칸 고르기 (고른 칸에 넣기/빼기) */
+  if ((e.ctrlKey || e.metaKey) && mode !== 'draw'){
+    if (h){
+      if (!msel.size && sel >= 0) msel.add(sel);
+      if (msel.has(h.i) && msel.size > 0){ msel.delete(h.i); sel = msel.size ? [...msel][msel.size - 1] : -1; } else { msel.add(h.i); sel = h.i; }
+      if (msel.size === 1){ sel = [...msel][0]; msel.clear(); }
+      draw(); renderPieces(true);
+    }
+    return;
+  }
+  if (h && !msel.has(h.i)) msel.clear();
+  if (mode === 'dup' && !h){ if (zoom.z > 1.001) drag = {type:'pan', x, y, cx:zoom.cx, cy:zoom.cy, id:e.pointerId}; return; }
   /* 직접 지정: 모서리·변이 아니면 어디서 끌든 새 칸 */
   if (mode === 'draw' && (!h || h.type === 'inside')){ drag = {type:'new', x, y, id:e.pointerId, made:false}; return; }
   if (h && h.type === 'corner'){ pushHist(); sel = h.i; drag = {type:'corner', i:h.i, k:h.k, id:e.pointerId}; loupe = {x:h.t[h.k][0], y:h.t[h.k][1]}; draw(); renderPieces(true); return; }
@@ -1238,7 +1336,12 @@ cv.addEventListener('pointerdown', e => {
     drag = {type:'edge', i:h.i, k:h.k, x, y, n:[-(b[1] - a[1]) / L, (b[0] - a[0]) / L], start:p.quads[h.i].pts.map(v => v.slice()), id:e.pointerId};
     loupe = {x, y}; draw(); renderPieces(true); return;
   }
-  if (h){ pushHist(); sel = h.i; drag = {type:'move', i:h.i, x, y, start:p.quads[h.i].pts.map(a => a.slice()), id:e.pointerId, moved:false}; draw(); renderPieces(true); renderPhotos(); return; }
+  if (h){
+    pushHist(); sel = h.i;
+    const ids = msel.size > 1 && msel.has(h.i) ? [...msel] : [h.i];       /* 여러 칸을 고른 채 끌면 함께 */
+    drag = {type:'move', i:h.i, ids, x, y, start:p.quads[h.i].pts.map(a => a.slice()), starts:ids.map(k => p.quads[k].pts.map(a => a.slice())), id:e.pointerId, moved:false};
+    draw(); renderPieces(true); renderPhotos(); return;
+  }
   /* 빈 곳: 크게 보는 중이면 화면 이동, 아니면 끌어서 새 칸 */
   if (zoom.z > 1.001) drag = {type:'pan', x, y, cx:zoom.cx, cy:zoom.cy, id:e.pointerId, click:true};
   else drag = {type:'new', x, y, id:e.pointerId, made:false};
@@ -1277,9 +1380,9 @@ cv.addEventListener('pointermove', e => {
   } else if (drag.type === 'move'){
     const dx = (x - drag.x) / pw, dy = (y - drag.y) / ph;
     if (Math.abs(x - drag.x) + Math.abs(y - drag.y) > 3) drag.moved = true;
-    const xs = drag.start.map(a => a[0]), ys = drag.start.map(a => a[1]);
+    const all = drag.starts.flat(), xs = all.map(a => a[0]), ys = all.map(a => a[1]);
     const cdx = Math.min(Math.max(dx, -Math.min(...xs)), 1 - Math.max(...xs)), cdy = Math.min(Math.max(dy, -Math.min(...ys)), 1 - Math.max(...ys));
-    p.quads[drag.i].pts = drag.start.map(a => [a[0] + cdx, a[1] + cdy]); draw();
+    drag.ids.forEach((k, j) => { p.quads[k].pts = drag.starts[j].map(a => [a[0] + cdx, a[1] + cdy]); }); draw();
   } else if (drag.type === 'new'){
     if (!drag.made && Math.hypot(x - drag.x, y - drag.y) < 8) return;
     const a = toImg(drag.x, drag.y), b = toImg(x, y);
@@ -1304,20 +1407,21 @@ function endDrag(e){
   if (!drag || (e && e.pointerId !== drag.id)) return;
   const p = P(), d = drag; drag = null; loupe = null;
   if (d.type.startsWith('g')){ gridUp(d); return; }
-  if (d.type === 'pan'){ if (d.click){ sel = -1; renderPieces(true); renderPhotos(); } draw(); needHi(); return; }
+  if (d.type === 'pan'){ if (d.click && mode !== 'dup'){ sel = -1; msel.clear(); renderPieces(true); renderPhotos(); } draw(); needHi(); return; }
   if (d.type === 'new'){
     if (d.made){ const q = p.quads[sel]; if (C.polyArea(q.pts.map(pt => [pt[0] * p.prev.width, pt[1] * p.prev.height])) < 400){ p.quads.splice(sel, 1); p.hist.pop(); sel = p.quads.length - 1; } changed(); }
-    else { sel = -1; draw(); renderPieces(true); renderPhotos(); }
+    else { sel = -1; msel.clear(); draw(); renderPieces(true); renderPhotos(); }
     return;
   }
   if (d.type === 'corner' || d.type === 'edge') p.quads[d.i].pts = C.orderQuad(p.quads[d.i].pts);
   if (d.type === 'move' && !d.moved){ p.hist.pop(); $('eUndo').disabled = !p.hist.length; draw(); return; }
+  alnBase = null;                                   /* 손으로 고쳤으면 정렬 기준을 다시 잡음 */
   changed();
 }
 cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
 /* 두 번 누르기: 번호(또는 칸 안쪽) → 그 그림만 크게, 빈 곳 → 전체 보기 */
 cv.addEventListener('dblclick', e => {
-  const p = P(); if (!p || mode === 'grid') return;
+  const p = P(); if (!p || mode === 'grid' || e.ctrlKey || e.metaKey) return;
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   let hit = -1;
   p.quads.forEach((q, i) => { const c = badgeAt(q.pts.map(toScr)); if (Math.hypot(c[0] - x, c[1] - y) < 20) hit = i; });
@@ -1337,19 +1441,21 @@ $('eFit').onclick = zoomFit;
 new ResizeObserver(() => draw()).observe(stage);
 
 /* 편집 막대 */
-$('eFind').onclick = () => { const p = P(); if (!p) return; pushHist(); p.quads = findQuads(p); sel = p.quads.length ? 0 : -1; changed(); Moa.toast(`종이 ${p.quads.length}장을 찾았습니다`); };
-$('eAdd').onclick = () => { const p = P(); if (!p) return; pushHist(); p.quads.push({pts:[[0.25, 0.2], [0.75, 0.2], [0.75, 0.8], [0.25, 0.8]], rot:0, name:null}); sel = p.quads.length - 1; changed(); };
+$('eFind').onclick = () => { const p = P(); if (!p) return; pushHist(); p.quads = findQuads(p); msel.clear(); sel = p.quads.length ? 0 : -1; changed(); Moa.toast(`종이 ${p.quads.length}장을 찾았습니다`); };
+$('eAdd').onclick = () => { const p = P(); if (!p) return; pushHist(); msel.clear(); p.quads.push({pts:[[0.25, 0.2], [0.75, 0.2], [0.75, 0.8], [0.25, 0.8]], rot:0, name:null}); sel = p.quads.length - 1; changed(); };
 $('eGrid').onclick = () => gridDialog();
 $('gridTipGo').onclick = () => { const p = P(); if (p && p.gridHint){ sel = p.gridHint.i; gridDialog(); } };
 $('gridTipNo').onclick = () => { const p = P(); if (p) p.gridHint = null; renderTip(); };
 function renderTip(){
   const p = P(), h = p && p.gridHint && p.quads[p.gridHint.i] && !mode;
-  $('gridTip').hidden = !h;
+  $('gridTip').hidden = !h || (msel.size > 1);
   if (h) $('gridTipT').textContent = (p.quads.length > 1 ? `${p.gridHint.i + 1}번 그림` : '이 그림') + ` 안에 표 칸 ${p.gridHint.n}개가 보입니다.`;
 }
 /* 칸 나누기 창: 자동으로 찾은 칸 / 똑같이 나누기(행×열) */
 async function gridDialog(){
   const p = P(); if (!p) return;
+  if (mode === 'dup') stopMode(true);
+  if (msel.size > 1) msel.clear();
   if (sel < 0 && p.quads.length === 1) sel = 0;
   if (sel < 0){ startGrid(3, 3, -1); return; }
   const q = p.quads[sel];
@@ -1385,7 +1491,7 @@ async function gridDialog(){
   const cs = cellsNow(); if (cs.length < 2){ Moa.toast('2칸 이상이어야 나눌 수 있습니다'); return; }
   pushHist();
   const nq = cs.map(c => ({pts:C.cellQuad(q.pts, c), rot:q.rot, name:null}));
-  p.quads.splice(sel, 1, ...nq);
+  p.quads.splice(sel, 1, ...nq); msel.clear();
   if (p.gridHint) p.gridHint = null;
   changed(); renderTip();
   Moa.toast(`그림 ${cs.length}장으로 나눴습니다 (되돌리기 Ctrl+Z)`, 2600);
@@ -1396,15 +1502,17 @@ let mode = null, gridF = null;
 function setMode(m){
   mode = m;
   $('eDraw').classList.toggle('on', m === 'draw');
-  $('eStop').disabled = !m;
-  renderModeTip(); draw();
+  $('eDup').classList.toggle('on', m === 'dup');
+  $('eGrid').classList.toggle('on', m === 'grid');
+  $('eStop').disabled = !m; $('eStop').hidden = !m;
+  renderModeTip(); renderDup(); renderAlign(); draw();
 }
 function stopMode(silent){
   if (mode === 'grid'){ gridF = null; if (!silent) Moa.toast('범위 지정을 멈췄습니다'); }
   setMode(null);
 }
 function renderModeTip(){
-  const on = !!mode && !!P();
+  const on = !!mode && mode !== 'dup' && !!P();
   $('modeTip').hidden = !on;
   $('modeGrid').hidden = !(mode === 'grid' && gridF && gridF.step === 'adj');
   if (!on) { renderTip(); return; }
@@ -1477,7 +1585,7 @@ function applyGrid(){
   pushHist();
   const nq = cs.map(c => ({pts:C.cellQuad(gridF.pts, c), rot:0, name:null}));
   if (gridF.replace >= 0 && gridF.replace < p.quads.length) p.quads.splice(gridF.replace, 1, ...nq); else p.quads.push(...nq);
-  sel = p.quads.indexOf(nq[0]); p.gridHint = null;
+  sel = p.quads.indexOf(nq[0]); p.gridHint = null; msel.clear();
   gridF = null; setMode(null); changed();
   Moa.toast(`그림 ${nq.length}장으로 나눴습니다 (되돌리기 Ctrl+Z)`, 2600);
 }
@@ -1501,18 +1609,223 @@ function drawGrid(g){
   if (gridF.step === 'adj') t.forEach(pt => { g.beginPath(); g.arc(pt[0], pt[1], 7, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = col; g.stroke(); });
   g.restore();
 }
-$('eClear').onclick = () => { const p = P(); if (!p || !p.quads.length) return; pushHist(); p.quads = []; sel = -1; p.gridHint = null; changed(); Moa.toast('그림 칸을 모두 지웠습니다 (되돌리기 Ctrl+Z)'); };
+$('eClear').onclick = () => { const p = P(); if (!p || !p.quads.length) return; pushHist(); p.quads = []; sel = -1; msel.clear(); if (mode === 'dup') stopMode(true); p.gridHint = null; changed(); Moa.toast('그림 칸을 모두 지웠습니다 (되돌리기 Ctrl+Z)'); };
 $('eDraw').onclick = () => { if (mode === 'grid') gridF = null; setMode(mode === 'draw' ? null : 'draw'); };
+
+/* ---------------- 복제: 고른 칸 하나를 세로 n개 × 가로 m개로 (간격 = 칸 크기의 %) ---------------- */
+function dupVals(){
+  const n = (id, lo, hi, d) => { const v = Math.round(+$(id).value); return isFinite(v) && $(id).value !== '' ? Math.max(lo, Math.min(hi, v)) : d; };
+  return {rows:n('dRows', 1, 20, 1), cols:n('dCols', 1, 20, 1), gy:n('dGyV', -20, 300, 0), gx:n('dGxV', -20, 300, 0)};
+}
+/* 원래 칸을 (0,0)으로 해서 줄·칸 차례대로 [{pts, out}] (원래 칸 포함) */
+function dupCells(){
+  const p = P(), q = p && p.quads[sel]; if (!q) return [];
+  const v = dupVals(), t = q.pts;
+  const U = [((t[1][0] - t[0][0]) + (t[2][0] - t[3][0])) / 2, ((t[1][1] - t[0][1]) + (t[2][1] - t[3][1])) / 2];
+  const V = [((t[3][0] - t[0][0]) + (t[2][0] - t[1][0])) / 2, ((t[3][1] - t[0][1]) + (t[2][1] - t[1][1])) / 2];
+  const out = [];
+  for (let r = 0; r < v.rows; r++) for (let c = 0; c < v.cols; c++){
+    const kx = c * (1 + v.gx / 100), ky = r * (1 + v.gy / 100), ox = U[0] * kx + V[0] * ky, oy = U[1] * kx + V[1] * ky;
+    const pts = t.map(a => [a[0] + ox, a[1] + oy]);
+    const cx = pts.reduce((s, a) => s + a[0], 0) / 4, cy = pts.reduce((s, a) => s + a[1], 0) / 4;
+    const over = pts.some(a => a[0] < -0.005 || a[0] > 1.005 || a[1] < -0.005 || a[1] > 1.005);
+    out.push({pts, r, c, gone:cx < 0 || cx > 1 || cy < 0 || cy > 1, over});
+  }
+  return out;
+}
+function startDup(){
+  const p = P(); if (!p) return;
+  if (sel < 0 && p.quads.length === 1) sel = 0;
+  if (sel < 0){ Moa.toast('복제할 그림 칸을 먼저 하나 고르세요 (보통 왼쪽 위 칸)', 2600); return; }
+  if (mode === 'dup'){ stopMode(true); return; }
+  if (mode === 'grid') gridF = null;
+  msel.clear();
+  const d = S.dup || DEF.dup;
+  $('dRows').value = d.rows; $('dCols').value = d.cols; $('dGy').value = d.gy; $('dGyV').value = d.gy; $('dGx').value = d.gx; $('dGxV').value = d.gx;
+  setMode('dup'); renderPieces(true);
+}
+function renderDup(){
+  const on = mode === 'dup' && !!P();
+  $('dupBar').hidden = !on; if (!on) return;
+  const cs = dupCells(), gone = cs.filter(c => c.gone).length, over = cs.filter(c => !c.gone && c.over).length;
+  $('dMsg').textContent = sel < 0 ? '복제할 칸을 하나 누르세요' : gone ? `${gone}칸은 사진 밖이라 빠집니다` : over ? `${over}칸이 사진 끝에서 잘립니다` : `${sel + 1}번 칸 → ${cs.length}칸`;
+  $('dApply').disabled = sel < 0 || cs.filter(c => !c.gone).length < 2;
+}
+function drawDup(g){
+  if (mode !== 'dup' || sel < 0) return;
+  const cs = dupCells(); g.save(); g.setLineDash([6, 4]); g.lineWidth = 2; g.font = 'bold 13px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  cs.forEach((c, k) => {
+    if (k === 0) return;
+    const t = c.pts.map(toScr); g.beginPath(); t.forEach((pt, j) => j ? g.lineTo(pt[0], pt[1]) : g.moveTo(pt[0], pt[1])); g.closePath();
+    g.fillStyle = c.gone ? 'rgba(255,59,92,.10)' : 'rgba(224,69,123,.10)'; g.fill(); g.strokeStyle = c.gone ? '#ff3b5c' : '#e0457b'; g.stroke();
+    const m = badgeAt(t); g.fillStyle = c.gone ? '#ff3b5c' : '#e0457b'; g.fillText(c.gone ? '✕' : String(k + 1), m[0], m[1]);
+  });
+  g.restore();
+}
+function applyDup(){
+  const p = P(); if (!p || sel < 0) return;
+  const cs = dupCells().filter(c => !c.gone); if (cs.length < 2) return;
+  const q = p.quads[sel]; pushHist();
+  const nq = cs.slice(1).map(c => ({pts:C.orderQuad(c.pts.map(a => [clamp01(a[0]), clamp01(a[1])])), rot:q.rot, name:null}));
+  p.quads.splice(sel + 1, 0, ...nq);
+  const v = dupVals(); S.dup = v; saveS();
+  const first = sel; setMode(null);
+  msel.clear(); for (let k = first; k <= first + nq.length; k++) msel.add(k);
+  sel = first; alnBase = null; p.gridHint = null;
+  changed();
+  Moa.toast(`그림 칸 ${nq.length + 1}개를 만들었습니다. 위쪽 창에서 정렬·간격을 더 맞출 수 있습니다 (되돌리기 Ctrl+Z)`, 3200);
+}
+const syncDup = (a, b) => { $(a).oninput = () => { $(b).value = $(a).value; renderDup(); draw(); }; };
+syncDup('dGy', 'dGyV'); syncDup('dGyV', 'dGy'); syncDup('dGx', 'dGxV'); syncDup('dGxV', 'dGx');
+['dRows', 'dCols'].forEach(k => $(k).oninput = () => { renderDup(); draw(); });
+$('dupBar').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); applyDup(); } else if (e.key === 'Escape'){ e.preventDefault(); stopMode(true); } });
+$('eDup').onclick = startDup; $('dApply').onclick = applyDup; $('dCancel').onclick = () => stopMode(true);
+
+/* ---------------- 여러 칸 정렬·간격 (Ctrl+클릭으로 2칸 이상) ----------------
+   줄(세로 위치가 비슷한 칸)·열(가로 위치가 비슷한 칸)로 묶어서
+   가로 정렬 = 줄마다 상단/가운데/하단 맞춤, 세로 정렬 = 열마다 좌측/가운데/우측 맞춤,
+   가로 간격 = 열 사이, 세로 간격 = 줄 사이 (칸 평균 크기의 %). 바꿀 때마다 처음 모양에서 다시 계산(실시간) */
+let alnBase = null, aState = null;
+const mean = a => a.reduce((s, v) => s + v, 0) / (a.length || 1);
+const median = a => { const b = [...a].sort((x, y) => x - y); return b.length ? b[b.length >> 1] : 0; };
+function boxOf(i, pts){ const xs = pts.map(a => a[0]), ys = pts.map(a => a[1]); const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); return {i, x0, x1, y0, y1, cx:(x0 + x1) / 2, cy:(y0 + y1) / 2, w:x1 - x0, h:y1 - y0}; }
+function groupsBy(bs, key, size){
+  const med = median(bs.map(b => b[size])), out = [];
+  [...bs].sort((a, b) => a[key] - b[key]).forEach(b => { const g = out[out.length - 1]; if (g && Math.abs(b[key] - g.m) < med * 0.5){ g.items.push(b); g.m = mean(g.items.map(x => x[key])); } else out.push({items:[b], m:b[key]}); });
+  return out;
+}
+function rebaseAlign(){
+  const p = P(), ids = [...msel].sort((a, b) => a - b);
+  alnBase = {key:ids.join(','), pts:new Map(ids.map(i => [i, p.quads[i].pts.map(a => a.slice())]))};
+  aState = {h:null, v:null, gx:null, gy:null, size:false, hist:false};
+  const bs = ids.map(i => boxOf(i, alnBase.pts.get(i))), rows = groupsBy(bs, 'cy', 'h'), cols = groupsBy(bs, 'cx', 'w');
+  const gap = (gs, a0, a1, sz) => gs.length < 2 ? null : Math.round(Math.max(0, Math.min(100, mean(gs.slice(1).map((g, k) => Math.min(...g.items.map(b => b[a0])) - Math.max(...gs[k].items.map(b => b[a1])))) / mean(bs.map(b => b[sz])) * 100)));
+  alnBase.gx0 = gap(cols, 'x0', 'x1', 'w'); alnBase.gy0 = gap(rows, 'y0', 'y1', 'h');
+  alnBase.nRows = rows.length; alnBase.nCols = cols.length;
+}
+function alignApply(){
+  const p = P(); if (!p || !alnBase) return;
+  if (!aState.hist){ pushHist(); aState.hist = true; }
+  const ids = [...alnBase.pts.keys()];
+  let src = new Map(ids.map(i => [i, alnBase.pts.get(i).map(a => a.slice())]));
+  if (aState.size){
+    const b0 = ids.map(i => boxOf(i, src.get(i))), W = mean(b0.map(b => b.w)), H = mean(b0.map(b => b.h));
+    b0.forEach(b => src.set(b.i, src.get(b.i).map(a => [b.cx + (a[0] - b.cx) * W / (b.w || 1), b.cy + (a[1] - b.cy) * H / (b.h || 1)])));
+  }
+  const bs = ids.map(i => boxOf(i, src.get(i))), d = new Map(ids.map(i => [i, [0, 0]]));
+  const rows = groupsBy(bs, 'cy', 'h'), cols = groupsBy(bs, 'cx', 'w');
+  if (aState.gx != null && cols.length > 1){
+    const W = mean(bs.map(b => b.w)); let x = Math.min(...cols[0].items.map(b => b.x0));
+    cols.forEach(c => { const x0 = Math.min(...c.items.map(b => b.x0)), x1 = Math.max(...c.items.map(b => b.x1)), sh = x - x0; c.items.forEach(b => d.get(b.i)[0] += sh); x = x1 + sh + aState.gx / 100 * W; });
+  }
+  if (aState.gy != null && rows.length > 1){
+    const H = mean(bs.map(b => b.h)); let y = Math.min(...rows[0].items.map(b => b.y0));
+    rows.forEach(r => { const y0 = Math.min(...r.items.map(b => b.y0)), y1 = Math.max(...r.items.map(b => b.y1)), sh = y - y0; r.items.forEach(b => d.get(b.i)[1] += sh); y = y1 + sh + aState.gy / 100 * H; });
+  }
+  if (aState.h) rows.forEach(r => { const k = aState.h === 'top' ? 'y0' : aState.h === 'bot' ? 'y1' : 'cy', T = aState.h === 'top' ? Math.min(...r.items.map(b => b.y0)) : aState.h === 'bot' ? Math.max(...r.items.map(b => b.y1)) : mean(r.items.map(b => b.cy)); r.items.forEach(b => d.get(b.i)[1] += T - b[k]); });
+  if (aState.v) cols.forEach(c => { const k = aState.v === 'left' ? 'x0' : aState.v === 'right' ? 'x1' : 'cx', T = aState.v === 'left' ? Math.min(...c.items.map(b => b.x0)) : aState.v === 'right' ? Math.max(...c.items.map(b => b.x1)) : mean(c.items.map(b => b.cx)); c.items.forEach(b => d.get(b.i)[0] += T - b[k]); });
+  ids.forEach(i => {
+    const pts = src.get(i), b = boxOf(i, pts); let [dx, dy] = d.get(i);
+    dx = Math.min(Math.max(dx, -b.x0), 1 - b.x1); dy = Math.min(Math.max(dy, -b.y0), 1 - b.y1);
+    if (p.quads[i]) p.quads[i].pts = pts.map(a => [clamp01(a[0] + dx), clamp01(a[1] + dy)]);
+  });
+  dirty = true; draw(); schedulePieces(); clearTimeout(alnTimer); alnTimer = setTimeout(renderPhotos, 200);
+}
+let alnTimer = 0;
+function renderAlign(){
+  const p = P(); [...msel].forEach(i => { if (!p || i >= p.quads.length) msel.delete(i); });
+  const on = !!p && msel.size > 1 && !mode;
+  $('alnBar').hidden = !on;
+  if (!on){ if (msel.size < 2) alnBase = null; return; }
+  const key = [...msel].sort((a, b) => a - b).join(',');
+  if (!alnBase || alnBase.key !== key) rebaseAlign();
+  $('aCnt').textContent = `${msel.size}칸 고름`;
+  $('aH').querySelectorAll('button').forEach(b => b.classList.toggle('on', aState.h === b.dataset.v));
+  $('aV').querySelectorAll('button').forEach(b => b.classList.toggle('on', aState.v === b.dataset.v));
+  const sl = (id, val, base, n) => { const v = val != null ? val : base; $(id).disabled = n < 2; $(id).value = v == null ? 0 : v; $(id + 'V').textContent = n < 2 ? '—' : (v == null ? 0 : v) + '%'; };
+  sl('aGx', aState.gx, alnBase.gx0, alnBase.nCols); sl('aGy', aState.gy, alnBase.gy0, alnBase.nRows);
+  $('aSize').classList.toggle('on', aState.size);
+  $('gridTip').hidden = true;
+}
+$('aH').querySelectorAll('button').forEach(b => b.onclick = () => { aState.h = aState.h === b.dataset.v ? null : b.dataset.v; alignApply(); renderAlign(); });
+$('aV').querySelectorAll('button').forEach(b => b.onclick = () => { aState.v = aState.v === b.dataset.v ? null : b.dataset.v; alignApply(); renderAlign(); });
+$('aGx').oninput = e => { aState.gx = +e.target.value; $('aGxV').textContent = e.target.value + '%'; alignApply(); };
+$('aGy').oninput = e => { aState.gy = +e.target.value; $('aGyV').textContent = e.target.value + '%'; alignApply(); };
+$('aSize').onclick = () => { aState.size = !aState.size; alignApply(); renderAlign(); };
+$('aDone').onclick = () => { msel.clear(); renderPieces(true); draw(); renderPhotos(); };
+function selectAll(){ const p = P(); if (!p || !p.quads.length) return; msel.clear(); p.quads.forEach((q, i) => msel.add(i)); if (msel.size < 2) msel.clear(); sel = p.quads.length ? 0 : -1; draw(); renderPieces(true); }
+
+/* ---------------- 복사·붙여넣기: 칸 모양·위치·개수를 다른 사진에 ---------------- */
+function copyQuads(){
+  const p = P(); if (!p) return;
+  if (!p.quads.length){ Moa.toast('복사할 그림 칸이 없습니다'); return; }
+  clip = {quads:p.quads.map(q => ({pts:q.pts.map(a => a.slice()), rot:q.rot})), from:p.id, name:p.name};
+  renderClip(); Moa.toast(`그림 칸 ${clip.quads.length}개를 복사했습니다. 다른 사진에서 「붙여넣기」(Ctrl+V)`, 2800);
+}
+function pasteTo(p){
+  p.hist.push(JSON.stringify(p.quads)); if (p.hist.length > 40) p.hist.shift();
+  p.quads = clip.quads.map(q => ({pts:q.pts.map(a => a.slice()), rot:q.rot, name:null}));
+  p.gridHint = null;
+}
+function pasteQuads(){
+  const p = P(); if (!p || !clip) return;
+  pasteTo(p); sel = p.quads.length ? 0 : -1; msel.clear(); if (mode) stopMode(true);
+  changed(); renderTip(); Moa.toast(`그림 칸 ${clip.quads.length}개를 붙여 넣었습니다 (되돌리기 Ctrl+Z)`, 2400);
+}
+async function pasteAll(){
+  if (!clip) return;
+  const list = photos.filter(ph => ph.id !== clip.from); if (!list.length){ Moa.toast('붙여 넣을 다른 사진이 없습니다'); return; }
+  if (!await Moa.confirm(`복사한 그림 칸 ${clip.quads.length}개를 다른 사진 ${list.length}장에 모두 붙여 넣을까요?\n그 사진들에 있던 칸은 지워집니다. (사진마다 Ctrl+Z로 되돌릴 수 있음)`)) return;
+  list.forEach(pasteTo);
+  const p = P(); sel = p && p.quads.length ? 0 : -1; msel.clear(); if (mode) stopMode(true);
+  changed(); renderTip(); Moa.toast(`사진 ${list.length}장에 붙여 넣었습니다`, 2400);
+}
+function renderClip(){
+  $('ePaste').disabled = !clip || !P();
+  $('ePasteAll').disabled = !clip || !photos.some(ph => ph.id !== clip.from);
+  $('clipInfo').textContent = clip ? `복사한 칸 ${clip.quads.length}개 (${clip.name}). 다른 사진에서 「붙여넣기」를 누르면 그 사진의 칸이 이것으로 바뀝니다.` : '같은 활동지를 여러 장 찍었다면: 한 장을 맞춘 뒤 「복사」 → 다른 사진에서 「붙여넣기」.';
+}
+$('eCopy').onclick = copyQuads; $('ePaste').onclick = pasteQuads; $('ePasteAll').onclick = pasteAll;
+
+/* ---------------- 단계: 1 그림 칸 고르기 / 2 자르기·저장 ---------------- */
+function setTab(t){
+  tab = t;
+  $('tabEdit').classList.toggle('on', t === 'edit'); $('tabSave').classList.toggle('on', t === 'save');
+  $('paneEdit').hidden = t !== 'edit'; $('footEdit').hidden = t !== 'edit';
+  $('paneSave').hidden = t !== 'save'; $('footSave').hidden = t !== 'save';
+  if (t === 'save'){ if (mode) stopMode(true); renderPieces(); }
+}
+$('tabEdit').onclick = () => setTab('edit'); $('tabSave').onclick = () => setTab('save'); $('goSave').onclick = () => setTab('save');
+function renderChips(){
+  const box = $('chips'), p = P(); box.innerHTML = '';
+  $('pcTitleE').textContent = p ? `이 사진의 그림 칸 (${p.quads.length}개)` : '이 사진의 그림 칸';
+  if (!p) return;
+  if (!p.quads.length){ box.append(el('div', {class:'dim', style:{fontSize:'12px', lineHeight:1.7}}, '그림 칸이 없습니다. 「다시 찾기」·「✎ 직접 지정」·「⊞ 칸 나누기」로 만들거나, 다른 사진에서 복사한 칸을 붙여 넣으세요.')); return; }
+  p.quads.forEach((q, i) => box.append(el('button', {class:(i === sel ? 'on' : '') + (msel.has(i) ? ' m' : ''), title:'누르기: 고르기 · Ctrl+누르기: 여러 칸 · 두 번: 크게 보기',
+    onclick:e => { if (e.ctrlKey || e.metaKey){ if (!msel.size && sel >= 0) msel.add(sel); if (msel.has(i)) msel.delete(i); else msel.add(i); if (msel.size === 1){ sel = [...msel][0]; msel.clear(); } else sel = i; } else { msel.clear(); sel = i; } draw(); renderPieces(true); },
+    ondblclick:() => zoomToQuad(i)}, String(i + 1))));
+}
+function renderSel(){
+  const p = P();
+  $('selInfo').textContent = !p ? '' : msel.size > 1 ? `${msel.size}칸 고름` : sel >= 0 && p.quads[sel] ? `${sel + 1}번 칸 고름` : '';
+  if (photos.length) $('eDel').disabled = sel < 0 && !msel.size;
+  renderChips(); renderAlign(); renderDup();
+}
 $('eStop').onclick = () => stopMode(); $('modeStop').onclick = () => stopMode();
 $('gApply').onclick = applyGrid;
 ['gRows', 'gCols'].forEach(k => $(k).oninput = () => draw());
-$('eWhole').onclick = () => { const p = P(); if (!p) return; pushHist(); p.quads = [{pts:[[0, 0], [1, 0], [1, 1], [0, 1]], rot:0, name:null}]; sel = 0; changed(); };
-$('eDel').onclick = () => delQuad(sel);
+$('eWhole').onclick = () => { const p = P(); if (!p) return; pushHist(); p.quads = [{pts:[[0, 0], [1, 0], [1, 1], [0, 1]], rot:0, name:null}]; sel = 0; msel.clear(); changed(); };
+$('eDel').onclick = delSel;
+function delSel(){
+  const p = P(); if (!p) return;
+  if (msel.size > 1){ pushHist(); const ids = [...msel].sort((a, b) => b - a); ids.forEach(i => p.quads.splice(i, 1)); msel.clear(); sel = Math.min(ids[ids.length - 1], p.quads.length - 1); changed(); return; }
+  delQuad(sel);
+}
 $('eUndo').onclick = undo;
 $('ePrev').onclick = () => select(cur - 1);
 $('eNext').onclick = () => select(cur + 1);
-function delQuad(i){ const p = P(); if (!p || i < 0 || i >= p.quads.length) return; pushHist(); p.quads.splice(i, 1); sel = Math.min(i, p.quads.length - 1); changed(); }
-function undo(){ const p = P(); if (!p || !p.hist.length) return; p.quads = JSON.parse(p.hist.pop()); sel = Math.min(sel, p.quads.length - 1); changed(); }
+function delQuad(i){ const p = P(); if (!p || i < 0 || i >= p.quads.length) return; pushHist(); p.quads.splice(i, 1); msel.clear(); sel = Math.min(i, p.quads.length - 1); changed(); }
+function undo(){ const p = P(); if (!p || !p.hist.length) return; p.quads = JSON.parse(p.hist.pop()); msel.clear(); alnBase = null; sel = Math.min(sel, p.quads.length - 1); changed(); }
 
 /* ---------------- 설정 ---------------- */
 function seg(id, val, onPick){
@@ -1561,11 +1874,12 @@ const fmtOf = info => (S.format === 'png' || info.transparent) ? 'png' : 'jpg';
 function nameOf(p, i){ const q = p.quads[i]; return q.name ? C.safeName(q.name) : `${p.base}-${i + 1}`; }
 function renderPieces(selOnly){
   const box = $('pieces'), p = P();
-  if (selOnly && box.children.length === (p ? p.quads.length : 0)){ [...box.children].forEach((c, i) => c.classList.toggle('on', i === sel)); $('eDel').disabled = sel < 0; return; }
+  renderSel();
+  if (selOnly && box.children.length === (p ? p.quads.length : 0)){ [...box.children].forEach((c, i) => c.classList.toggle('on', i === sel || msel.has(i))); return; }
   box.innerHTML = '';
   $('pcTitle').textContent = p ? `이 사진의 그림 (${p.quads.length}장)` : '이 사진의 그림';
   if (!p){ box.append(el('div', {class:'dim', style:{fontSize:'12px'}}, '사진을 열면 오려낸 그림이 여기에 보입니다.')); return; }
-  if (!p.quads.length){ box.append(el('div', {class:'dim', style:{fontSize:'12px', lineHeight:1.7}}, '그림 칸이 없습니다. 「다시 찾기」로 자동으로 찾거나, 「✎ 직접 지정」을 누르고 끌어서 그림 칸을 만드세요. 표처럼 칸이 있으면 「⊞ 칸 나누기」로 범위를 지정하세요.')); return; }
+  if (!p.quads.length){ box.append(el('div', {class:'dim', style:{fontSize:'12px', lineHeight:1.7}}, '그림 칸이 없습니다. 「1 그림 칸 고르기」에서 「다시 찾기」·「✎ 직접 지정」·「⊞ 칸 나누기」로 칸을 만드세요.')); return; }
   const o = optsOf(p), sv = saveOpts();
   p.quads.forEach((q, i) => {
     const info = C.planSize(p.w, p.h, q, o, sv);
@@ -1584,7 +1898,7 @@ function renderPieces(selOnly){
           el('button', {title:'뒤로', disabled:i === p.quads.length - 1, onclick:() => moveQuad(i, 1)}, '↓'),
           el('button', {title:'이 그림만 저장', onclick:() => saveOne(p, i)}, '저장'),
           el('button', {title:'이 칸 지우기', onclick:() => delQuad(i)}, '✕'))));
-    card.addEventListener('mousedown', ev => { if (ev.target.tagName !== 'INPUT' && ev.target.tagName !== 'BUTTON'){ sel = i; draw(); renderPieces(true); } });
+    card.addEventListener('mousedown', ev => { if (ev.target.tagName !== 'INPUT' && ev.target.tagName !== 'BUTTON'){ sel = i; msel.clear(); draw(); renderPieces(true); } });
     box.append(card);
   });
   renderOpts();
@@ -1701,7 +2015,7 @@ $('bNames').onclick = namesDialog;
 $('bClear').onclick = async () => {
   if (!photos.length) return;
   if (dirty && !await Moa.confirm('열린 사진을 모두 닫고 처음 화면으로 갈까요?\n저장하지 않은 그림은 사라집니다.')) return;
-  photos.length = 0; cur = -1; sel = -1; dirty = false; zoom = {z:1, cx:0.5, cy:0.5}; renderPhotos(); renderOpts(); draw(); renderPieces();
+  photos.length = 0; cur = -1; sel = -1; msel.clear(); clip = null; if (mode) stopMode(true); setTab('edit'); dirty = false; zoom = {z:1, cx:0.5, cy:0.5}; renderPhotos(); renderOpts(); draw(); renderPieces();
 };
 $('bSkin').onclick = e => Moa.themeMenu('crop', Math.max(6, e.clientX - 120), e.clientY + 14, () => draw());
 $('bHelp').onclick = help;
@@ -1709,11 +2023,11 @@ function help(){
   Moa.modal({title:'HANAI Crop 도움말', width:640, body:el('div', {class:'c-help', html:`
 <p>책상 위에 놓고 찍은 학생 작품 사진에서 <b>종이를 찾아 반듯하게 펴고</b>, 정한 비율로 잘라 파일로 저장합니다. 사진은 이 기기 안에서만 처리합니다.</p>
 <h4>1. 파일 넣기</h4><ul><li>「파일 열기」: 그림·사진 파일(JPG·PNG·WEBP·BMP·GIF 등)과 <b>PDF</b>(쪽마다 한 장씩, 스캔한 작품 등). 여러 개를 한 번에, 창에 끌어다 놓기, 「카메라」(폰에서는 카메라가 바로 열림)</li><li>사진을 넣으면 종이 테두리를 자동으로 찾아 번호를 붙입니다. 한 사진에 여러 장이면 위→아래, 왼쪽→오른쪽 순서입니다.</li><li>게시판이 구멍 뚫린 판(타공판)이면 구멍 줄을 보고 작품 사이를 나눕니다. 코팅 비닐 때문에 가장자리에 구멍이 조금 보이면 「가장자리 더 자르기」를 올리세요.</li></ul>
-<h4>2. 고치기</h4><ul><li>모서리 점을 끌어 종이 모서리에 맞추세요(끄는 동안 돋보기가 나옵니다). <b>변</b>(가운데 막대나 선 위)을 끌면 그 변이 통째로 움직입니다. 칸 안쪽을 끌면 칸이 움직입니다.</li><li><b>확대</b>: 마우스 휠 · 「＋ 확대」 · 두 손가락(폰). 그림의 <b>번호를 두 번 누르면 그 그림만 크게</b>(바깥도 조금 함께) 보입니다. 크게 볼 때 빈 곳을 끌면(또는 스페이스·오른쪽 단추를 누른 채 끌면) 화면이 움직이고, 빈 곳을 두 번 누르거나 「전체 보기」(0 키)로 돌아갑니다.</li><li>사진의 빈 곳을 끌면 새 그림 칸이 생깁니다. 고른 칸은 Delete로 지웁니다.</li><li>「다시 찾기」 자동으로 다시 찾기 · 「사진 전체」 사진 전체를 한 장으로 · 「되돌리기」(Ctrl+Z)</li><li>오른쪽 목록에서 ⟲ ⟳ 90° 돌리기, ↑ ↓ 순서 바꾸기, 이름 바꾸기</li><li><b>선택 취소</b>: 이 사진의 그림 칸을 모두 지웁니다. <b>✎ 직접 지정</b>: 그림 칸 위든 어디든 끌어서 새 칸을 그립니다(모서리·변은 그대로 고칠 수 있음). <b>■ 정지</b>(Esc)로 멈춥니다. 자동 찾기가 필요 없으면 「파일을 열 때 종이 자동으로 찾기」를 끄세요.</li><li><b>칸 나누기</b>: 한 장 안에 표처럼 칸이 그려진 그림(예: 이모티콘 9칸)은 「⊞ 칸 나누기」로 칸마다 따로 저장합니다. 선을 따라 자동으로 찾거나, 세로×가로로 똑같이 나눌 수 있습니다. 사진을 열 때 칸이 보이면 위쪽에 알림이 뜹니다. 「범위를 직접 지정」을 고르면 사진에서 칸 묶음의 왼쪽 위와 오른쪽 아래를 차례로 누르고(또는 끌고), 모서리를 표 바깥선에 맞춘 뒤 「나누기」를 누르면 그 안만 세로×가로로 똑같이 나눕니다.</li></ul>
-<h4>3. 자르기 설정</h4><ul><li><b>자를 비율</b>: 원본 · 1:1 · A4 가로 · A4 세로</li><li><b>남는 여백</b>: 비율이 안 맞을 때 투명 · 흰색 여백을 넣거나, 긴 쪽 양 끝을 잘라냅니다.</li><li><b>종이를 하얗게</b>: 누런 종이와 그림자를 밝게 보정 · <b>가장자리 더 자르기</b>: 종이 테두리·책상이 남지 않게(0~5%)</li><li><b>계속 적용</b>(켜 둠): 고른 설정을 다음 사진에도 그대로 씁니다. 끄면 그때 바꾼 설정은 지금 사진에만 적용됩니다.</li></ul>
-<h4>4. 저장</h4><ul><li>형식 JPG·PNG, JPG 품질. 투명 여백이 생기는 그림은 자동으로 PNG가 됩니다.</li><li><b>모두 같은 크기로</b>: 긴 변을 같은 픽셀로 맞춥니다(A4 비율 + 3508px = A4 300dpi 2480×3508).</li><li>파일 이름은 「원본이름-번호」. 「이름 목록」에 학생 이름을 붙여 넣으면 차례대로 이름이 붙습니다.</li><li>「모두 저장 (ZIP)」 · 「이 사진만 저장」 · 「폴더에 저장」(PC Chrome·Edge, 고른 폴더에 바로) · 그림마다 「저장」</li><li>문집 PDF는 저장한 그림을 <b>HANAI PDF</b>의 「이미지→PDF」로 묶으세요.</li></ul>
+<h4>2. 그림 칸 고르기 (오른쪽 「1 그림 칸 고르기」)</h4><ul><li>모서리 점을 끌어 종이 모서리에 맞추세요(끄는 동안 돋보기가 나옵니다). <b>변</b>(가운데 막대나 선 위)을 끌면 그 변이 통째로 움직입니다. 칸 안쪽을 끌면 칸이 움직입니다. 빈 곳을 끌면 새 칸이 생깁니다.</li><li><b>확대</b>: 마우스 휠 · 「＋ 확대」 · 두 손가락(폰). 그림의 <b>번호를 두 번 누르면 그 그림만 크게</b>(바깥도 조금 함께) 보입니다. 크게 볼 때 빈 곳을 끌면(또는 스페이스·오른쪽 단추를 누른 채 끌면) 화면이 움직이고, 빈 곳을 두 번 누르거나 「전체 보기」(0 키)로 돌아갑니다.</li><li><b>다시 찾기</b> 종이를 자동으로 다시 찾기 · <b>사진 전체</b> 사진을 한 장으로 · <b>✎ 직접 지정</b> 그림 칸 위든 어디든 끌어서 새 칸 그리기 · <b>＋ 칸 추가</b> · <b>■ 정지</b>(Esc) · <b>되돌리기</b>(Ctrl+Z). 자동 찾기가 필요 없으면 「파일을 열 때 종이 자동으로 찾기」를 끄세요.</li><li><b>⊞ 칸 나누기</b>: 표처럼 칸이 그려진 그림(예: 이모티콘 9칸)을 칸마다 따로 저장합니다. 선을 따라 자동으로 찾거나, 「범위를 직접 지정」을 골라 칸 묶음의 왼쪽 위와 오른쪽 아래를 차례로 누른 뒤 세로×가로로 똑같이 나눕니다.</li><li><b>⧉ 복제</b>: 칸 하나(보통 왼쪽 위 칸)를 고르고 누르면 위쪽에 창이 나옵니다. <b>세로 개수 × 가로 개수</b>와 <b>세로·가로 간격</b>(그 칸 높이·너비의 %)을 정하면 미리 보기가 바로 보이고, 「만들기」로 칸이 생깁니다. 예: 칸이 300×200px, 간격 10%면 가로 30px·세로 20px 띄워서 만듭니다.</li><li><b>여러 칸 고르기</b>: Ctrl을 누른 채 칸을 누르세요(Ctrl+A 모두, Esc 해제). 고른 칸은 함께 끌어 옮기고 Delete로 함께 지웁니다. 2칸 이상이면 위쪽에 <b>정렬·간격</b> 창이 나옵니다: 가로 정렬(줄마다 상단·가운데·하단), 세로 정렬(열마다 좌측·가운데·우측), 가로 간격·세로 간격(칸 크기의 %), 같은 크기. 바꾸는 대로 바로 보이고, Ctrl+Z 한 번이면 정렬 전으로 돌아갑니다.</li><li><b>다른 사진에 똑같이</b>: 같은 활동지를 여러 장 찍었다면 한 장을 맞춘 뒤 <b>📋 복사</b>(Ctrl+C) → 다른 사진에서 <b>📌 붙여넣기</b>(Ctrl+V)하면 그 사진의 칸이 복사한 칸(모양·위치·개수)으로 바뀝니다. 「나머지 사진 모두에 붙여넣기」로 한꺼번에 할 수도 있습니다.</li><li><b>선택 취소</b>: 이 사진의 그림 칸을 모두 지웁니다 · <b>지우기</b>(Delete): 고른 칸만</li></ul>
+<h4>3. 자르기 설정 (오른쪽 「2 자르기·저장」)</h4><ul><li><b>자를 비율</b>: 원본 · 1:1 · A4 가로 · A4 세로</li><li><b>남는 여백</b>: 비율이 안 맞을 때 투명 · 흰색 여백을 넣거나, 긴 쪽 양 끝을 잘라냅니다.</li><li><b>종이를 하얗게</b>: 누런 종이와 그림자를 밝게 보정 · <b>가장자리 더 자르기</b>: 종이 테두리·책상이 남지 않게(0~5%)</li><li><b>계속 적용</b>(켜 둠): 고른 설정을 다음 사진에도 그대로 씁니다. 끄면 그때 바꾼 설정은 지금 사진에만 적용됩니다.</li></ul>
+<h4>4. 저장</h4><ul><li>형식 JPG·PNG, JPG 품질. 투명 여백이 생기는 그림은 자동으로 PNG가 됩니다.</li><li><b>모두 같은 크기로</b>: 긴 변을 같은 픽셀로 맞춥니다(A4 비율 + 3508px = A4 300dpi 2480×3508).</li><li>파일 이름은 「원본이름-번호」. 「학생 이름 목록 붙여 넣기」에 이름을 붙여 넣으면 차례대로 이름이 붙습니다.</li><li>그림 목록에서 ⟲ ⟳ 90° 돌리기, ↑ ↓ 순서 바꾸기, 이름 바꾸기, 그림마다 「저장」.</li><li>「모두 저장 (ZIP)」 · 「이 사진만 저장」 · 「폴더에 저장」(PC Chrome·Edge, 고른 폴더에 바로) · 그림마다 「저장」</li><li>문집 PDF는 저장한 그림을 <b>HANAI PDF</b>의 「이미지→PDF」로 묶으세요.</li></ul>
 <h4>찍는 요령</h4><ul><li>작품을 책상에 놓고 위에서 찍으세요. 비스듬해도 펴지지만 똑바로 찍을수록 선명합니다.</li><li>책상 색이 종이와 다를수록 잘 찾습니다. 흰 책상이면 색지를 깔아 주세요.</li><li>그림자가 지지 않게 밝은 곳에서, 종이가 화면을 넉넉히 채우게 찍으세요.</li></ul>
-<h4>단축키</h4>${Moa.shortcutTable([['Ctrl+O', '파일 열기'], ['← / →', '이전 / 다음 사진'], ['휠 / + / -', '확대 / 축소'], ['0', '전체 보기'], ['Space+끌기', '화면 이동'], ['Delete', '고른 그림 칸 지우기'], ['Ctrl+Z', '되돌리기'], ['Ctrl+S', '모두 저장 (ZIP)'], ['F1', '도움말']])}`})});
+<h4>단축키</h4>${Moa.shortcutTable([['Ctrl+O', '파일 열기'], ['← / →', '이전 / 다음 사진'], ['휠 / + / -', '확대 / 축소'], ['0', '전체 보기'], ['Space+끌기', '화면 이동'], ['Delete', '고른 그림 칸 지우기'], ['Ctrl+클릭', '여러 칸 고르기'], ['Ctrl+A', '칸 모두 고르기'], ['Ctrl+C / Ctrl+V', '그림 칸 복사 / 붙여넣기'], ['Esc', '멈추기 · 고르기 해제'], ['Ctrl+Z', '되돌리기'], ['Ctrl+S', '모두 저장 (ZIP)'], ['F1', '도움말']])}`})});
 }
 document.addEventListener('keydown', e => {
   if (e.key === 'F1'){ e.preventDefault(); help(); return; }
@@ -1722,9 +2036,12 @@ document.addEventListener('keydown', e => {
   if (ctrl && k === 'o'){ e.preventDefault(); openFiles(); return; }
   if (ctrl && k === 's'){ e.preventDefault(); if (photos.length) $('sAll').click(); return; }
   const tag = (e.target.tagName || '').toLowerCase(); if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-  if (e.key === 'Escape' && mode){ e.preventDefault(); stopMode(); return; }
+  if (e.key === 'Escape' && mode){ e.preventDefault(); stopMode(mode === 'dup'); return; }
+  if (e.key === 'Escape' && msel.size){ e.preventDefault(); msel.clear(); draw(); renderPieces(true); return; }
   if (ctrl && k === 'z'){ e.preventDefault(); undo(); return; }
-  if (e.key === 'Delete' || e.key === 'Backspace'){ if (sel >= 0){ e.preventDefault(); delQuad(sel); } }
+  if (ctrl && k === 'c' && P() && !String(window.getSelection && window.getSelection()).length){ e.preventDefault(); copyQuads(); return; }
+  if (ctrl && k === 'a' && P()){ e.preventDefault(); selectAll(); return; }
+  if (e.key === 'Delete' || e.key === 'Backspace'){ if (sel >= 0 || msel.size){ e.preventDefault(); delSel(); } }
   else if ((e.key === '+' || e.key === '=') && !ctrl){ e.preventDefault(); $('eZoomIn').click(); }
   else if (e.key === '-' && !ctrl){ e.preventDefault(); const W = stage.clientWidth, H = stage.clientHeight - BAR; zoomAt(zoom.z / 1.6, W / 2, H / 2); }
   else if (e.key === '0' && !ctrl){ e.preventDefault(); zoomFit(); }
@@ -1732,11 +2049,16 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight' && !ctrl){ e.preventDefault(); select(cur + 1); }
 });
 Moa.enableDrop(fs => addFiles(fs), '작품 사진·그림·PDF를 놓으세요');
-document.addEventListener('paste', e => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length){ e.preventDefault(); addFiles(fs.map((f, i) => f.name && f.name !== 'image.png' ? f : new File([f], `붙여넣은 사진 ${photos.length + i + 1}.png`, {type:f.type}))); } });
+document.addEventListener('paste', e => {
+  const fs = [...(e.clipboardData?.files || [])];
+  if (fs.length){ e.preventDefault(); addFiles(fs.map((f, i) => f.name && f.name !== 'image.png' ? f : new File([f], `붙여넣은 사진 ${photos.length + i + 1}.png`, {type:f.type}))); return; }
+  /* 사진 파일이 아니면: 복사한 그림 칸 붙여넣기 */
+  if (clip && P() && !/input|textarea|select/i.test((e.target.tagName || '')) && !document.querySelector('.moa-modal-bg')){ e.preventDefault(); pasteQuads(); }
+});
 window.addEventListener('beforeunload', e => { if (dirty && photos.length){ e.preventDefault(); e.returnValue = ''; } });
 
 renderPhotos(); renderOpts(); renderPieces();
-window.HanaiCrop = {photos, S, gridDialog, get mode(){ return mode; }, get gridF(){ return gridF; }, get zoom(){ return zoom; }, get view(){ return view; }, zoomToQuad, zoomFit, addFiles, select, buildAll, buildOne, setCut, get cur(){ return cur; }, get sel(){ return sel; }, render:() => { renderPhotos(); renderOpts(); draw(); renderPieces(); }};
+window.HanaiCrop = {photos, S, gridDialog, setTab, msel, get clip(){ return clip; }, get tab(){ return tab; }, get aState(){ return aState; }, get mode(){ return mode; }, get gridF(){ return gridF; }, get zoom(){ return zoom; }, get view(){ return view; }, zoomToQuad, zoomFit, addFiles, select, buildAll, buildOne, setCut, get cur(){ return cur; }, get sel(){ return sel; }, render:() => { renderPhotos(); renderOpts(); draw(); renderPieces(); }};
 })();
 </script>
 <script>/* 웹판: 처음 화면 · 기본판 ↔ Plus판 전환 */
