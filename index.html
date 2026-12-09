@@ -22,19 +22,29 @@ body{overflow:auto}
 .app p{margin:0;color:var(--dim);font-size:12.5px;line-height:1.6}
 .app ul{margin:8px 0 0;padding-left:16px;color:var(--dim);font-size:12px;line-height:1.7}
 .foot{margin-top:34px;color:var(--dim);font-size:12px;line-height:1.8;border-top:1px solid var(--line);padding-top:16px}
-.top{position:fixed;right:16px;top:14px}
+.top{position:fixed;right:16px;top:14px;display:flex;gap:6px;align-items:center;z-index:5}
+.top select{height:28px;font-size:12.5px;padding:0 6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+.app{cursor:pointer;-webkit-user-drag:none;user-select:none;touch-action:manipulation}
+.app *{-webkit-user-drag:none}
+.grid.custom .app{cursor:grab}
+.app.ghost{opacity:.25;border-style:dashed}
+.app.lift{position:fixed;z-index:50;pointer-events:none;box-shadow:0 18px 40px rgba(0,0,0,.45);transform:scale(1.03) rotate(-1deg);border-color:var(--accent);transition:none;margin:0}
+.app.press{transform:scale(.98)}
+.ohint{color:var(--dim);font-size:12px;margin:-18px 0 14px;min-height:16px}
 </style>
 </head>
 <body>
-<div class="top"><a class="btn sm" href="plus/" style="text-decoration:none">Plus판으로 ▶</a> <button class="btn sm" id="skin">스킨</button></div>
+<div class="top"><select id="order" title="프로그램 배치 순서 (이 기기·이 브라우저에만 기억)"><option value="custom">직접 지정순</option><option value="name">가나다순</option><option value="recent">최근 사용순</option></select><button class="btn sm" id="orderReset" title="처음(기본) 순서로 되돌리기">↺</button><a class="btn sm" href="plus/" style="text-decoration:none">Plus판으로 ▶</a> <button class="btn sm" id="skin">스킨</button></div>
 <div class="wrap">
   <div class="hero"><div class="moa-logo">H</div><h1>HANAI Tools</h1></div>
   <p class="lead">설치 없이 브라우저(Chrome·Edge 권장)에서 바로 쓰는 생활 필수 프로그램 모음입니다.<br>모든 파일은 내 컴퓨터 안에서만 처리되며 인터넷으로 전송되지 않습니다.</p>
+  <div class="ohint" id="ohint"></div>
   <div class="grid" id="grid"></div>
   <div class="foot">
     · 웹 주소로 쓰는 판입니다. 처음 열 때 인터넷이 필요하고, 고른 파일은 인터넷으로 보내지 않고 이 기기 안에서만 처리합니다.<br>
     · <b>기본판</b>과 <b>Plus판</b>은 위쪽 단추로 언제든 바꿀 수 있습니다. 스킨·설정·이어 보기 기록은 두 판이 함께 씁니다.<br>
     · Chrome·Edge(PC)를 권장합니다. 폰·태블릿에서는 폴더 열기·원본 저장 등 일부 기능이 안 됩니다.<br>
+    · 프로그램 배치(오른쪽 위 순서 선택, 직접 지정순에서 끌어서 옮기기)는 이 기기·이 브라우저에만 기억됩니다.<br>
     · 자세한 사용법은 각 프로그램의 <b>도움말(F1)</b>과 <a href="MANUAL.txt">사용설명서</a>, 라이선스는 <a href="LICENSES.txt">LICENSES.txt</a>를 보세요.
   </div>
 </div>
@@ -58,9 +68,106 @@ const APPS = [
   {file:'crop.html', name:'HANAI Crop', color:'linear-gradient(135deg,#0ea5e9,#22c55e)', icon:'crop', desc:'작품 사진 오려내기', feats:['책상 위 작품 사진에서 종이를 찾아 반듯하게 펴기','1:1·A4 가로/세로 비율, 투명·흰 여백·잘라내기, 계속 적용','학생 이름 붙이기·같은 크기로·JPG/PNG·ZIP·폴더에 저장']},
 ];
 const g = document.getElementById('grid');
-APPS.forEach(a => g.append(Moa.el('a',{class:'app', href:encodeURI(a.file)},
-  Moa.el('div',{class:'ic', style:{background:a.color}, html:Moa.icon(a.icon)}),
-  Moa.el('div',null, Moa.el('h2',null,a.name), Moa.el('p',null,a.desc), Moa.el('ul',null, ...a.feats.map(f => Moa.el('li',null,f)))))));
+/* ---- 배치 순서: 이 기기·이 브라우저의 localStorage에만 저장 (다른 기기에는 영향 없음) ---- */
+const OKEY = 'hanai.launcher';
+const OS = Object.assign({mode:'custom', order:[], used:{}}, Moa.store.get(OKEY, {}) || {});
+const saveO = () => Moa.store.set(OKEY, OS);
+const byName = n => APPS.find(a => a.name === n);
+function customOrder(){   // 저장된 순서 + 새로 생긴 프로그램은 맨 뒤
+  const out = OS.order.map(byName).filter(Boolean);
+  APPS.forEach(a => { if (!out.includes(a)) out.push(a); });
+  return out;
+}
+function sorted(){
+  if (OS.mode === 'name') return APPS.slice().sort((x, y) => x.name.replace(/^HANAI\s*/, '').localeCompare(y.name.replace(/^HANAI\s*/, ''), 'ko', {sensitivity:'base'}));
+  if (OS.mode === 'recent'){ const c = customOrder(); return c.slice().sort((x, y) => (OS.used[y.name] || 0) - (OS.used[x.name] || 0) || c.indexOf(x) - c.indexOf(y)); }
+  return customOrder();
+}
+const HINT = {custom:'카드를 누르면 실행, 누른 채 끌면 원하는 자리로 옮겨집니다.', name:'이름 가나다(ABC)순으로 보여 줍니다.', recent:'최근에 실행한 프로그램이 앞에 옵니다.'};
+function render(){
+  g.innerHTML = '';
+  g.classList.toggle('custom', OS.mode === 'custom');
+  sorted().forEach(a => {
+    const card = Moa.el('a',{class:'app', href:encodeURI(a.file), draggable:'false'},
+      Moa.el('div',{class:'ic', style:{background:a.color}, html:Moa.icon(a.icon)}),
+      Moa.el('div',null, Moa.el('h2',null,a.name), Moa.el('p',null,a.desc), Moa.el('ul',null, ...a.feats.map(f => Moa.el('li',null,f)))));
+    card.dataset.name = a.name;
+    g.append(card);
+  });
+  document.getElementById('order').value = OS.mode;
+  document.getElementById('orderReset').style.display = OS.mode === 'custom' ? '' : 'none';
+  document.getElementById('ohint').textContent = HINT[OS.mode] || '';
+}
+document.getElementById('order').onchange = e => { OS.mode = e.target.value; saveO(); render(); };
+document.getElementById('orderReset').onclick = () => Moa.confirm('프로그램 배치를 처음 순서로 되돌릴까요?', '처음 순서로').then(ok => { if (ok){ OS.order = []; saveO(); render(); } });
+// 실행 기록 (최근 사용순)
+g.addEventListener('click', e => {
+  const c = e.target.closest('.app'); if (!c) return;
+  if (dragJustEnded){ e.preventDefault(); dragJustEnded = false; return; }
+  OS.used[c.dataset.name] = Date.now(); saveO();
+});
+/* ---- 끌어서 옮기기 (직접 지정순일 때만) : 마우스는 누른 채 움직이면, 터치는 꾹 누르고 움직이면 시작 ---- */
+let drag = null, dragJustEnded = false;
+g.addEventListener('dragstart', e => e.preventDefault());
+g.addEventListener('pointerdown', e => {
+  const c = e.target.closest('.app'); if (!c || e.button !== 0 || OS.mode !== 'custom') return;
+  drag = {c, id:e.pointerId, x0:e.clientX, y0:e.clientY, on:false, touch:e.pointerType !== 'mouse', ready:e.pointerType === 'mouse'};
+  if (drag.touch){ c.classList.add('press'); drag.timer = setTimeout(() => { if (drag && !drag.on){ drag.ready = true; if (navigator.vibrate) navigator.vibrate(15); } }, 350); }
+});
+function flip(fn){   // 다른 카드들이 부드럽게 밀려나도록
+  const cards = [...g.querySelectorAll('.app:not(.lift)')], r0 = new Map(cards.map(x => [x, x.getBoundingClientRect()]));
+  fn();
+  cards.forEach(x => { const a = r0.get(x), b = x.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+    if (dx || dy){ x.style.transition = 'none'; x.style.transform = `translate(${dx}px,${dy}px)`; requestAnimationFrame(() => { x.style.transition = 'transform .2s'; x.style.transform = ''; }); } });
+}
+function startDrag(e){
+  const c = drag.c, r = c.getBoundingClientRect();
+  drag.on = true; drag.dx = e.clientX - r.left; drag.dy = e.clientY - r.top;
+  const lift = c.cloneNode(true); lift.classList.remove('press'); lift.classList.add('lift'); lift.style.width = r.width + 'px'; lift.style.height = r.height + 'px';
+  document.body.append(lift); drag.lift = lift;
+  c.classList.remove('press'); c.classList.add('ghost');
+  try { g.setPointerCapture(drag.id); } catch(_){}
+  moveLift(e);
+}
+function moveLift(e){ drag.lift.style.left = (e.clientX - drag.dx) + 'px'; drag.lift.style.top = (e.clientY - drag.dy) + 'px'; }
+g.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0);
+  if (!drag.on){
+    if (drag.touch && !drag.ready){ if (d > 8){ clearTimeout(drag.timer); drag.c.classList.remove('press'); drag = null; } return; }   // 꾹 누르기 전에 움직이면 화면 스크롤
+    if (d < 6) return;
+    startDrag(e);
+  }
+  e.preventDefault(); moveLift(e);
+  // 가장자리에 가면 화면 스크롤
+  const edge = 60; if (e.clientY < edge) scrollBy(0, -12); else if (e.clientY > innerHeight - edge) scrollBy(0, 12);
+  drag.px = e.clientX; drag.py = e.clientY; place();
+  clearTimeout(drag.re); drag.re = setTimeout(() => drag && drag.on && place(), 230);   // 밀려나는 움직임이 끝난 뒤 한 번 더
+});
+// 손가락/포인터 아래 카드 앞이나 뒤로 (움직이는 중인 카드도 원래 자리 기준으로 판단)
+function place(){
+  const op = g.querySelector('.app').offsetParent || document.body, o = op.getBoundingClientRect();
+  const x = drag.px - o.left + op.scrollLeft, y = drag.py - o.top + op.scrollTop;
+  const t = [...g.querySelectorAll('.app:not(.ghost)')].find(c => x >= c.offsetLeft && x <= c.offsetLeft + c.offsetWidth && y >= c.offsetTop && y <= c.offsetTop + c.offsetHeight);
+  if (t && t !== drag.c){
+    const list = [...g.children], from = list.indexOf(drag.c), to = list.indexOf(t);
+    flip(() => { if (from < to) t.after(drag.c); else t.before(drag.c); });
+  }
+}
+g.addEventListener('touchmove', e => { if (drag && (drag.on || drag.ready)) e.preventDefault(); }, {passive:false});
+function endDrag(e){
+  if (!drag) return; clearTimeout(drag.timer); clearTimeout(drag.re); drag.c.classList.remove('press');
+  if (drag.on){
+    drag.lift.remove(); drag.c.classList.remove('ghost');
+    OS.order = [...g.children].map(x => x.dataset.name); saveO();
+    dragJustEnded = true; setTimeout(() => { dragJustEnded = false; }, 400);
+  } else if (drag.touch && drag.ready){ dragJustEnded = true; setTimeout(() => { dragJustEnded = false; }, 400); }   // 꾹 눌렀다 그냥 떼면 실행하지 않음
+  drag = null;
+}
+g.addEventListener('pointerup', endDrag);
+g.addEventListener('pointercancel', endDrag);
+g.addEventListener('contextmenu', e => { if (drag && drag.touch) e.preventDefault(); });
+render();
 document.getElementById('skin').onclick = e => Moa.themeMenu('home', e.clientX - 120, e.clientY + 14, k => { ['song','zip','see','pdf','cap','player','photo','code','todo','books','crop'].forEach(x => Moa.store.set('moa.theme.' + x, k)); Moa.store.set('moa.theme', k); });
 </script>
 </body>
