@@ -30,11 +30,23 @@ body{overflow:auto}
 .app.ghost{opacity:.25;border-style:dashed}
 .app.lift{position:fixed;z-index:50;pointer-events:none;box-shadow:0 18px 40px rgba(0,0,0,.45);transform:scale(1.03) rotate(-1deg);border-color:var(--accent);transition:none;margin:0}
 .app.press{transform:scale(.98)}
+.dsw{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text);cursor:pointer;user-select:none;padding:0 4px}
+.dsw input{display:none}
+.dsw i{width:32px;height:18px;border-radius:9px;background:var(--line);position:relative;transition:background .15s;flex:none}
+.dsw i::after{content:'';position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.dsw input:checked + i{background:var(--accent)}
+.dsw input:checked + i::after{left:16px}
+.grid.compact{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.grid.compact .app{align-items:center;padding:14px 16px;gap:12px}
+.grid.compact .app .ic{width:44px;height:44px;border-radius:12px}
+.grid.compact .app .ic svg{width:24px;height:24px}
+.grid.compact .app h2{margin:0;font-size:16px}
+.grid.compact .app p,.grid.compact .app ul{display:none}
 .ohint{color:var(--dim);font-size:12px;margin:-18px 0 14px;min-height:16px}
 </style>
 </head>
 <body>
-<div class="top"><select id="order" title="프로그램 배치 순서 (이 기기·이 브라우저에만 기억)"><option value="custom">직접 지정순</option><option value="name">가나다순</option><option value="recent">최근 사용순</option></select><button class="btn sm" id="orderReset" title="처음(기본) 순서로 되돌리기">↺</button><a class="btn sm" href="plus/" style="text-decoration:none">Plus판으로 ▶</a> <button class="btn sm" id="skin">스킨</button></div>
+<div class="top"><label class="dsw" title="프로그램 설명 보기/숨기기 (이 기기에만 기억)"><input type="checkbox" id="descSw"><i></i>설명</label><select id="order" title="프로그램 배치 순서 (이 기기·이 브라우저에만 기억)"><option value="custom">직접 지정순</option><option value="name">가나다순</option><option value="recent">최근 사용순</option></select><button class="btn sm" id="orderReset" title="처음(기본) 순서로 되돌리기">↺</button><a class="btn sm" href="plus/" style="text-decoration:none">Plus판으로 ▶</a> <button class="btn sm" id="skin">스킨</button></div>
 <div class="wrap">
   <div class="hero"><div class="moa-logo">H</div><h1>HANAI Tools</h1></div>
   <p class="lead">설치 없이 브라우저(Chrome·Edge 권장)에서 바로 쓰는 생활 필수 프로그램 모음입니다.<br>모든 파일은 내 컴퓨터 안에서만 처리되며 인터넷으로 전송되지 않습니다.</p>
@@ -44,7 +56,7 @@ body{overflow:auto}
     · 웹 주소로 쓰는 판입니다. 처음 열 때 인터넷이 필요하고, 고른 파일은 인터넷으로 보내지 않고 이 기기 안에서만 처리합니다.<br>
     · <b>기본판</b>과 <b>Plus판</b>은 위쪽 단추로 언제든 바꿀 수 있습니다. 스킨·설정·이어 보기 기록은 두 판이 함께 씁니다.<br>
     · Chrome·Edge(PC)를 권장합니다. 폰·태블릿에서는 폴더 열기·원본 저장 등 일부 기능이 안 됩니다.<br>
-    · 프로그램 배치(오른쪽 위 순서 선택, 직접 지정순에서 끌어서 옮기기)는 이 기기·이 브라우저에만 기억됩니다.<br>
+    · 프로그램 배치(오른쪽 위 순서 선택, 직접 지정순에서 끌어서 옮기기)와 설명 보기는 이 기기·이 브라우저에만 기억됩니다.<br>
     · 자세한 사용법은 각 프로그램의 <b>도움말(F1)</b>과 <a href="MANUAL.txt">사용설명서</a>, 라이선스는 <a href="LICENSES.txt">LICENSES.txt</a>를 보세요.
   </div>
 </div>
@@ -70,7 +82,7 @@ const APPS = [
 const g = document.getElementById('grid');
 /* ---- 배치 순서: 이 기기·이 브라우저의 localStorage에만 저장 (다른 기기에는 영향 없음) ---- */
 const OKEY = 'hanai.launcher';
-const OS = Object.assign({mode:'custom', order:[], used:{}}, Moa.store.get(OKEY, {}) || {});
+const OS = Object.assign({mode:'custom', order:[], used:{}, desc:true}, Moa.store.get(OKEY, {}) || {});
 const saveO = () => Moa.store.set(OKEY, OS);
 const byName = n => APPS.find(a => a.name === n);
 function customOrder(){   // 저장된 순서 + 새로 생긴 프로그램은 맨 뒤
@@ -87,6 +99,8 @@ const HINT = {custom:'카드를 누르면 실행, 누른 채 끌면 원하는 �
 function render(){
   g.innerHTML = '';
   g.classList.toggle('custom', OS.mode === 'custom');
+  g.classList.toggle('compact', !OS.desc);
+  document.getElementById('descSw').checked = !!OS.desc;
   sorted().forEach(a => {
     const card = Moa.el('a',{class:'app', href:encodeURI(a.file), draggable:'false'},
       Moa.el('div',{class:'ic', style:{background:a.color}, html:Moa.icon(a.icon)}),
@@ -98,6 +112,7 @@ function render(){
   document.getElementById('orderReset').style.display = OS.mode === 'custom' ? '' : 'none';
   document.getElementById('ohint').textContent = HINT[OS.mode] || '';
 }
+document.getElementById('descSw').onchange = e => { OS.desc = e.target.checked; saveO(); flip(() => g.classList.toggle('compact', !OS.desc)); };
 document.getElementById('order').onchange = e => { OS.mode = e.target.value; saveO(); render(); };
 document.getElementById('orderReset').onclick = () => Moa.confirm('프로그램 배치를 처음 순서로 되돌릴까요?', '처음 순서로').then(ok => { if (ok){ OS.order = []; saveO(); render(); } });
 // 실행 기록 (최근 사용순)
