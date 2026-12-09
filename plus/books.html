@@ -29,6 +29,10 @@
 .b-grid.list{display:flex;flex-direction:column;gap:6px}
 .b-grid.list .b-card{flex-direction:row;align-items:center;gap:10px;padding:7px 8px 7px 10px;border-radius:10px}
 .b-grid.list .b-card:hover{transform:none}
+.b-card.ghost{opacity:.25;border-style:dashed}
+.b-card.lift{position:fixed;z-index:60;pointer-events:none;box-shadow:0 18px 40px rgba(0,0,0,.45);transform:scale(1.02) rotate(-1deg);border-color:var(--accent);transition:none;margin:0}
+.b-grid.custom .b-card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.b-ohint{font-size:12.5px;margin:2px 2px 8px}
 .b-grid.list .b-cover{width:30px;height:40px;flex:none;border:1px solid var(--line);border-radius:4px}
 .b-grid.list .b-cover .ph{display:none}
 .b-grid.list .b-doccover .ic svg{width:18px;height:18px}
@@ -222,7 +226,7 @@ mark{background:color-mix(in srgb,var(--warn) 45%,transparent);color:inherit;bor
         <button class="btn primary" id="hOpen"><span class="b-ic" data-ic="open"></span>책 열기 (PDF·TXT)</button>
         <button class="btn" id="hImport" title=".hanaibook 정리 파일 가져오기"><span class="b-ic" data-ic="down"></span>정리 파일 가져오기</button>
         <input type="search" id="hSearch" placeholder="책 제목·지은이·정리 내용에서 찾기 ( / )">
-        <select id="hSort" title="정렬"><option value="opened">최근에 본 순</option><option value="added">추가한 순</option><option value="title">제목 순</option></select>
+        <select id="hSort" title="정렬"><option value="opened">최근에 본 순</option><option value="custom">직접 지정순</option><option value="title">제목 순</option></select>
         <button class="btn" id="hView" title="목록으로 보기 / 표지로 보기"></button>
       </div>
       <div class="b-tabs" id="hTabs"></div>
@@ -1332,8 +1336,16 @@ async function renderHome(){
   }
   const q = $('hSearch').value.trim().toLowerCase();
   const grid = $('shelf'); grid.innerHTML = ''; $('shelfEmpty').innerHTML = ''; const oh = $('remoteHead'); if (oh) oh.remove();
-  const sortBy = $('hSort').value;
-  const sortFn = (a, b) => sortBy === 'title' ? a.title.localeCompare(b.title, 'ko') : (b[sortBy] || 0) - (a[sortBy] || 0);
+  const sortBy = $('hSort').value, custom = sortBy === 'custom';
+  const okey = tab === 'local' ? 'local' : tab + ':' + (tab === 'github' ? GH : FD).where();
+  const ord = custom ? orderOf(okey) : [], oix = new Map(ord.map((k, i) => [k, i]));
+  const keyOf = m => tab === 'local' ? m.id : m.file;
+  const byTitle = (a, b) => (a.title || '').localeCompare(b.title || '', 'ko');
+  const sortFn = custom ? (a, b) => ((oix.has(keyOf(a)) ? oix.get(keyOf(a)) : 1e9) - (oix.has(keyOf(b)) ? oix.get(keyOf(b)) : 1e9)) || byTitle(a, b)
+    : (a, b) => sortBy === 'title' ? byTitle(a, b) : (b[sortBy] || 0) - (a[sortBy] || 0);
+  grid.classList.toggle('custom', custom); grid.dataset.okey = okey;
+  const oh2 = $('ohint'); if (oh2) oh2.remove();
+  if (custom) grid.before(el('div', {id:'ohint', class:'b-ohint dim'}, '끌어서 순서를 바꿀 수 있습니다 (휴대폰은 꾹 누른 뒤 움직이기). 순서는 이 기기에만 기억합니다.'));
   const match = m => !q || (m.title + ' ' + (m.author || '') + ' ' + (m.summaryText || '')).toLowerCase().includes(q);
   if (tab === 'local'){
     const list = metas.filter(match).sort(sortFn);
@@ -1344,7 +1356,7 @@ async function renderHome(){
       const more = el('button', {class:'b-more', title:'메뉴'}, '⋯');
       if (m.ai) badges.unshift(el('span', {class:'b-badge acc'}, 'AI 정리'));
       const card = el('div', {class:'b-card', title:m.title}, cardCover(m), el('div', {class:'b-cinfo'}, el('b', null, m.title), el('span', null, (m.author ? m.author + ' · ' : '') + m.pages + '쪽'), el('span', null, badges.length ? badges : '이 기기에만 있음')), more);
-      card.onclick = e => { if (e.target === more) return; openBook(m.id); };
+      card.dataset.key = m.id; card.onclick = e => { if (e.target === more) return; openBook(m.id); };
       card.oncontextmenu = e => { e.preventDefault(); localMenu(m, e.clientX, e.clientY); };
       more.onclick = e => { e.stopPropagation(); const r = more.getBoundingClientRect(); localMenu(m, r.left - 150, r.bottom + 4); };
       grid.append(card);
@@ -1372,7 +1384,7 @@ async function renderHome(){
     remoteList[R.kind].forEach(m => { const t = tagsOf(R, m.file); if (!t.length) untagged++; t.forEach(x => tagCount[x] = (tagCount[x] || 0) + 1); });
     if (tagFilter && tagFilter !== '\u0000' && !tagCount[tagFilter]) tagFilter = '';
     const tagOk = m => !tagFilter || (tagFilter === '\u0000' ? !tagsOf(R, m.file).length : tagsOf(R, m.file).includes(tagFilter));
-    const list = remoteList[R.kind].filter(m => (match(m) || tagsOf(R, m.file).some(t => t.toLowerCase().includes(q))) && tagOk(m)).sort((a, b) => (SIMPLE ? 0 : (a.doc ? 1 : 0) - (b.doc ? 1 : 0)) || sortFn(a, b));
+    const list = remoteList[R.kind].filter(m => (match(m) || tagsOf(R, m.file).some(t => t.toLowerCase().includes(q))) && tagOk(m)).sort((a, b) => (SIMPLE || custom ? 0 : (a.doc ? 1 : 0) - (b.doc ? 1 : 0)) || sortFn(a, b));
     const offIx = offIdx(), isOff = !!remoteOffline[R.kind];
     const nb = remoteList[R.kind].filter(m => !m.doc).length, nd = remoteList[R.kind].length - nb;
     const head = el('div', {class:'b-hbar'}, el('span', {class:'dim'}, SIMPLE ? '책 ' + (nb + nd) + '권' + (list.length !== nb + nd ? ' 중 ' + list.length + '권' : '') : (R === GH ? 'GitHub ' : '폴더 ') + R.where() + ' — 책 ' + nb + '권' + (nd ? ', 정리 문서 ' + nd + '개' : '') + (R === GH && !GH.ready() ? ' (토큰이 없어 보기만 가능)' : '')), el('span', {style:{flex:'1'}}), R === GH && !(SIMPLE && !GH.ready()) ? el('button', {class:'btn sm', title:'PC에서 만든 정리 문서(HTML·Markdown·TXT)를 이 책장에 올립니다', onclick:() => pickUploadDocs()}, '문서 올리기') : null, R === GH && nd ? el('button', {class:'btn sm', title:'모든 정리 문서를 이 기기에 받아 두어 인터넷 없이도 읽습니다', onclick:() => keepAll(R)}, '모두 보관') : null, el('button', {class:'btn sm', onclick:() => { remoteList[R.kind] = null; renderHome(); }}, '새로 고침'));
@@ -1392,7 +1404,7 @@ async function renderHome(){
         const more = el('button', {class:'b-more', title:'메뉴'}, '⋯');
         const card = el('div', {class:'b-card', title:m.file}, bookCoverEl(R, m), el('div', {class:'b-cinfo'}, el('b', null, m.title), el('span', null, (m.ext === 'md' || m.ext === 'markdown' ? 'Markdown' : m.ext === 'txt' ? '텍스트' : 'HTML') + ' · ' + (m.size ? Moa.fmtBytes(m.size) : '') + (m.opened ? ' · ' + ago(m.opened) + '에 읽음' : '')), el('span', null, tagsOf(R, m.file).map(t => el('span', {class:'b-badge tag'}, t)), offIx[offKey(R, m.file)] ? el('span', {class:'b-badge ok', title:'이 기기에 보관됨 — 인터넷 없이 읽을 수 있음'}, '보관') : (isOff ? el('span', {class:'b-badge warn'}, '인터넷 필요') : null), m.readPos >= 0.97 ? el('span', {class:'b-badge ok'}, '다 읽음') : m.readPos > 0.02 ? el('span', {class:'b-badge warn'}, Math.round(m.readPos * 100) + '% 읽음') : el('span', {class:'b-badge acc'}, m.opened ? '정리 문서' : '안 읽음'))), more);
         if (isOff && !offIx[offKey(R, m.file)]) card.classList.add('b-off');
-        card.onclick = e => { if (e.target === more) return; openDoc(R, m); };
+        card.dataset.key = m.file; card.onclick = e => { if (e.target === more) return; openDoc(R, m); };
         card.oncontextmenu = e => { e.preventDefault(); docMenu(R, m, e.clientX, e.clientY); };
         more.onclick = e => { e.stopPropagation(); const r = more.getBoundingClientRect(); docMenu(R, m, r.left - 150, r.bottom + 4); };
         grid.append(card); return;
@@ -1401,7 +1413,7 @@ async function renderHome(){
       const b = !local ? el('span', {class:'b-badge acc'}, '이 기기에 없음') : (local.updated > m.updated ? el('span', {class:'b-badge warn'}, '이 기기 것이 더 새로움') : (local.updated < m.updated ? el('span', {class:'b-badge warn'}, '여기 것이 더 새로움') : el('span', {class:'b-badge ok'}, '이 기기와 같음')));
       const more = el('button', {class:'b-more', title:'메뉴'}, '⋯');
       const card = el('div', {class:'b-card', title:m.title}, cardCover(m), el('div', {class:'b-cinfo'}, el('b', null, m.title), el('span', null, (m.author ? m.author + ' · ' : '') + (m.pages || '?') + '쪽 · ' + ago(m.updated)), el('span', null, b)), more);
-      card.onclick = e => { if (e.target === more) return; openRemote(R, m); };
+      card.dataset.key = m.file; card.onclick = e => { if (e.target === more) return; openRemote(R, m); };
       card.oncontextmenu = e => { e.preventDefault(); remoteMenu(R, m, e.clientX, e.clientY); };
       more.onclick = e => { e.stopPropagation(); const r = more.getBoundingClientRect(); remoteMenu(R, m, r.left - 150, r.bottom + 4); };
       grid.append(card);
@@ -2542,7 +2554,73 @@ $('hOpen').onclick = async () => { const fs = await Moa.pickFiles({accept:'.pdf,
 $('hImport').onclick = async () => { const fs = await Moa.pickFiles({accept:'.hanaibook,.json'}); if (fs.length) openFiles(fs); };
 $('hSearch').oninput = () => renderHome();
 $('hSort').onchange = () => { Moa.store.set('hanai.books.sort', $('hSort').value); renderHome(); };
-$('hSort').value = Moa.store.get('hanai.books.sort', 'opened');
+{ let sv = Moa.store.get('hanai.books.sort', 'opened'); if (sv === 'added') sv = 'custom'; $('hSort').value = sv; }
+/* ---- 직접 지정순: 끌어서 책 순서 바꾸기 (마우스는 누른 채 움직이면, 터치는 꾹 누른 뒤) — 순서는 이 기기에만 ---- */
+function orderOf(k){ return (Moa.store.get('hanai.books.order', {}) || {})[k] || []; }
+function saveOrder(g){
+  const k = g.dataset.okey, all = orderOf(k).slice(), vis = [...g.querySelectorAll('.b-card[data-key]')].map(c => c.dataset.key);
+  // 보이는 책(찾기·분류로 걸러진 것)의 새 순서를, 전체 순서 안의 그 자리들에 채워 넣기
+  const known = new Set(all), slots = [];
+  vis.forEach(v => { if (!known.has(v)){ all.push(v); known.add(v); } });
+  all.forEach((v, i) => { if (vis.includes(v)) slots.push(i); });
+  slots.forEach((i, n) => { all[i] = vis[n]; });
+  const o = Moa.store.get('hanai.books.order', {}) || {}; o[k] = all; Moa.store.set('hanai.books.order', o);
+}
+(() => {
+  const g = $('shelf'); let drag = null, justEnded = false;
+  const custom = () => g.classList.contains('custom');
+  g.addEventListener('click', e => { if (justEnded){ e.preventDefault(); e.stopPropagation(); justEnded = false; } }, true);
+  g.addEventListener('contextmenu', e => { if (drag && drag.touch && (drag.ready || drag.on)){ e.preventDefault(); e.stopPropagation(); } }, true);
+  g.addEventListener('dragstart', e => { if (custom()) e.preventDefault(); });
+  g.addEventListener('pointerdown', e => {
+    const c = e.target.closest('.b-card[data-key]'); if (!c || e.button !== 0 || !custom() || e.target.closest('.b-more')) return;
+    drag = {c, id:e.pointerId, x0:e.clientX, y0:e.clientY, on:false, touch:e.pointerType !== 'mouse', ready:e.pointerType === 'mouse'};
+    if (drag.touch) drag.timer = setTimeout(() => { if (drag && !drag.on){ drag.ready = true; c.classList.add('ghost'); if (navigator.vibrate) navigator.vibrate(15); } }, 350);
+  });
+  const flip = fn => {
+    const cards = [...g.querySelectorAll('.b-card')], r0 = new Map(cards.map(x => [x, x.getBoundingClientRect()]));
+    fn();
+    cards.forEach(x => { const a = r0.get(x), b = x.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+      if (dx || dy){ x.style.transition = 'none'; x.style.transform = `translate(${dx}px,${dy}px)`; requestAnimationFrame(() => { x.style.transition = 'transform .2s'; x.style.transform = ''; setTimeout(() => { x.style.transition = ''; }, 220); }); } });
+  };
+  const moveLift = e => { drag.lift.style.left = (e.clientX - drag.dx) + 'px'; drag.lift.style.top = (e.clientY - drag.dy) + 'px'; };
+  const start = e => {
+    const c = drag.c, r = c.getBoundingClientRect();
+    drag.on = true; drag.dx = e.clientX - r.left; drag.dy = e.clientY - r.top;
+    const lift = c.cloneNode(true); lift.classList.remove('ghost'); lift.classList.add('lift'); lift.style.width = r.width + 'px'; lift.style.height = r.height + 'px';
+    document.body.append(lift); drag.lift = lift; c.classList.add('ghost');
+    try { g.setPointerCapture(drag.id); } catch(_){}
+    moveLift(e);
+  };
+  const place = () => {
+    const first = g.querySelector('.b-card'); if (!first) return;
+    const op = first.offsetParent || document.body, o = op.getBoundingClientRect();
+    const x = drag.px - o.left + op.scrollLeft, y = drag.py - o.top + op.scrollTop;
+    const t = [...g.querySelectorAll('.b-card[data-key]:not(.ghost)')].find(c => x >= c.offsetLeft && x <= c.offsetLeft + c.offsetWidth && y >= c.offsetTop && y <= c.offsetTop + c.offsetHeight);
+    if (t && t !== drag.c){ const list = [...g.children], from = list.indexOf(drag.c), to = list.indexOf(t); flip(() => { if (from < to) t.after(drag.c); else t.before(drag.c); }); }
+  };
+  g.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0);
+    if (!drag.on){
+      if (drag.touch && !drag.ready){ if (d > 8){ clearTimeout(drag.timer); drag = null; } return; }   // 꾹 누르기 전에 움직이면 화면 스크롤
+      if (d < 6) return;
+      start(e);
+    }
+    e.preventDefault(); moveLift(e);
+    const edge = 60; if (e.clientY < edge) scrollBy(0, -12); else if (e.clientY > innerHeight - edge) scrollBy(0, 12);
+    drag.px = e.clientX; drag.py = e.clientY; place();
+    clearTimeout(drag.re); drag.re = setTimeout(() => drag && drag.on && place(), 230);
+  });
+  g.addEventListener('touchmove', e => { if (drag && (drag.on || drag.ready)) e.preventDefault(); }, {passive:false});
+  const end = () => {
+    if (!drag) return; clearTimeout(drag.timer); clearTimeout(drag.re);
+    if (drag.on){ drag.lift.remove(); drag.c.classList.remove('ghost'); saveOrder(g); justEnded = true; setTimeout(() => { justEnded = false; }, 400); }
+    else if (drag.touch && drag.ready){ drag.c.classList.remove('ghost'); justEnded = true; setTimeout(() => { justEnded = false; }, 400); }   // 꾹 눌렀다 그냥 떼면 열지 않음
+    drag = null;
+  };
+  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+})();
 const setShelfView = v => { $('shelf').classList.toggle('list', v === 'list'); $('hView').textContent = v === 'list' ? '▦ 표지로' : '☰ 목록으로'; };
 setShelfView(Moa.store.get('hanai.books.view', 'list'));
 $('hView').onclick = () => { const v = $('shelf').classList.contains('list') ? 'grid' : 'list'; Moa.store.set('hanai.books.view', v); setShelfView(v); };
