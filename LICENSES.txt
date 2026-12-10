@@ -226,6 +226,28 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
+== gifenc 1.0.3 — lib/gifenc.js (HANAI Emoji의 투명 GIF 만들기) ==
+The MIT License (MIT)
+Copyright (c) 2017 Matt DesLauriers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
+OR OTHER DEALINGS IN THE SOFTWARE.
+
 == 필요할 때 인터넷(cdn.jsdelivr.net)에서 받아 쓰는 오픈 소스 (파일에 포함되어 있지 않음) ==
 - lamejs 1.2.1 (MP3 인코더) — LGPL-3.0 — https://github.com/zhuker/lamejs
 - tesseract.js 5.1.1 (문자 인식) — Apache-2.0 — https://github.com/naptha/tesseract.js
@@ -249,3 +271,9 @@ THE SOFTWARE.
   - @imgly/background-removal 1.5.5 (AI 배경 지우기) — AGPL-3.0 — https://github.com/imgly/background-removal-js
     (모델 파일은 staticimgly.com에서 받습니다)
   - tesseract.js (글자 추출) — 위 항목 참고
+
+== HANAI Emoji ==
+- 배경 나누기(종이 색·조명 추정, 거리 변환으로 끊긴 선 잇기, 바깥에서 채우기), 둘레·선 잇기·눌러 지우기/살리기, 붓,
+  스티커 테두리, 캐릭터 중심 맞추기, 움직임 효과, 글자 넣기는 HANAI에서 직접 작성한 코드입니다.
+  투명 GIF 만들기에는 gifenc(MIT, lib/gifenc.js)를, ZIP 읽기·묶기에는 moa-zip.js와 pako를 씁니다.
+  (Plus의 HANAI Emoji는 AI 배경 지우기에 @imgly/background-removal 1.5.5(AGPL-3.0)를 HANAI Photo와 같은 방식으로 인터넷에서 받아 씁니다.)
