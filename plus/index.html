@@ -65,6 +65,7 @@ body{overflow:auto}
 Moa.applyTheme('home');
 Moa.icons.code = '<path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/>';
 Moa.icons.books = '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M8 7h8M8 11h6"/>';
+Moa.icons.emoji = '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/>';
 Moa.icons.todo = '<path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9"/>';
 const APPS = [
   {file:'song.html', name:'HANAI Song', color:'linear-gradient(135deg,#3fc1c9,#7c8cff)', icon:'music', desc:'음악 플레이어', feats:['싱크 가사·인터넷 가사 찾기·데스크톱 가사창','라이브러리·즐겨찾기·태그 일괄 편집','<b>음정(키) 조절</b>·<b>MP3 저장</b>·EQ·음장 효과·녹음']},
@@ -79,6 +80,7 @@ const APPS = [
   {file:'books.html', name:'HANAI Books', color:'linear-gradient(135deg,#8b5cf6,#f59e0b)', icon:'books', desc:'책 정리 (PDF 요약)', feats:['PDF·TXT 책을 장별 핵심 문장·키워드·용어로 정리','요약 길이 3단계, 원문 보기, ★·✕로 고치기, 메모','GitHub·폴더에 저장해 다른 기기에서 보기, <b>Claude AI 정리</b>']},
   {file:'crop.html', name:'HANAI Crop', color:'linear-gradient(135deg,#0ea5e9,#22c55e)', icon:'crop', desc:'작품 사진 오려내기', feats:['책상 위 작품 사진에서 종이를 찾아 반듯하게 펴기','1:1·A4 가로/세로 비율, 투명·흰 여백·잘라내기, 계속 적용','학생 이름 붙이기·같은 크기로·JPG/PNG·ZIP·폴더에 저장']},
   {file:'split.html', name:'HANAI Splitter', color:'linear-gradient(135deg,#f43f5e,#8b5cf6)', icon:'split', desc:'PDF 나누기', feats:['균등·쪽수마다·책갈피(목차) 장마다·빈 쪽마다·직접 입력','색 막대를 끌어 경계 고치기, 쪽 빼기·돌리기, 되돌리기','이름 규칙·꼬리표, ZIP·폴더에 저장, 500쪽 넘는 PDF도 가볍게']},
+  {file:'emoji.html', name:'HANAI Emoji', color:'linear-gradient(135deg,#ffb020,#ff5fa2)', icon:'emoji', desc:'캐릭터 이모티콘 만들기', feats:['그린 캐릭터의 바깥 배경만 투명하게(선 안쪽은 그대로), 끊긴 선 자동 잇기','확대해서 둘레·선 잇기·눌러 지우기/살리기·붓, <b>AI 배경 지우기</b>','움직이는 GIF: 캐릭터 중심 맞추기·움직임 효과 8가지·글자 넣기']},
 ];
 const g = document.getElementById('grid');
 /* ---- 배치 순서: 이 기기·이 브라우저의 localStorage에만 저장 (다른 기기에는 영향 없음) ---- */
@@ -184,7 +186,7 @@ g.addEventListener('pointerup', endDrag);
 g.addEventListener('pointercancel', endDrag);
 g.addEventListener('contextmenu', e => { if (drag && drag.touch) e.preventDefault(); });
 render();
-document.getElementById('skin').onclick = e => Moa.themeMenu('home', e.clientX - 120, e.clientY + 14, k => { ['song','zip','see','pdf','cap','player','photo','code','todo','books','crop','split'].forEach(x => Moa.store.set('moa.theme.' + x, k)); Moa.store.set('moa.theme', k); });
+document.getElementById('skin').onclick = e => Moa.themeMenu('home', e.clientX - 120, e.clientY + 14, k => { ['song','zip','see','pdf','cap','player','photo','code','todo','books','crop','split','emoji'].forEach(x => Moa.store.set('moa.theme.' + x, k)); Moa.store.set('moa.theme', k); });
 </script>
 </body>
 </html>

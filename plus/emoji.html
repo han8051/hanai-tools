@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%237c8cff%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2219%22 font-family=%22Arial%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22white%22%3EH%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12151f">
+<title>HANAI Emoji - HANAI Tools Plus 캐릭터 이모티콘 만들기</title>
+<link rel="stylesheet" href="../lib/moa.css">
+<style>
+/* HANAI Emoji — 종이에 그린 캐릭터의 바깥 배경만 투명하게, 여러 장을 움직이는 이모티콘(GIF)으로 */
+[hidden]{display:none!important}
+html,body{height:auto;min-height:100%}
+body{overflow:auto;-webkit-text-size-adjust:100%}
+.moa-title{position:sticky;top:0;z-index:50;flex-wrap:wrap;row-gap:4px}
+.moa-title .sp{flex:1}
+.moa-title .btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.e-app{max-width:940px;margin:0 auto;padding:16px 14px 56px;font-size:14.5px;line-height:1.5}
+.e-steps{display:flex;gap:10px;margin:0 0 14px}
+.e-step{flex:1;padding:12px 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);font-size:15px;font-weight:600}
+.e-step.on{background:var(--accent);border-color:var(--accent);color:var(--accentText)}
+.e-step .n{display:inline-block;min-width:20px;margin-left:4px;padding:0 6px;border-radius:10px;background:color-mix(in srgb,currentColor 18%,transparent);font-size:12px}
+.e-panel{padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);margin-bottom:12px}
+.e-panel h2{margin:0 0 10px;font-size:15px}
+.e-panel h2 small{font-weight:400;font-size:12.5px;color:var(--dim)}
+.e-note{margin:6px 0 0;color:var(--dim);font-size:12.5px;line-height:1.6}
+.e-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.e-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font-size:14px;font-weight:600}
+.e-btn:hover{border-color:var(--accent)}
+.e-btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accentText)}
+.e-btn.sel{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel2))}
+.e-btn:disabled{opacity:.4;cursor:default}
+.e-btn.big{flex:1;min-height:56px;font-size:15px}
+.e-btn.sm{min-height:38px;padding:0 10px;font-size:13px}
+.e-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.e-add{display:flex;gap:10px}
+.e-add input{display:none}
+.e-sl{display:grid;grid-template-columns:8.2em 1fr 4.6em;gap:8px;align-items:center;margin:8px 0}
+.e-sl output{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.e-sl input[type=range]{width:100%}
+.e-ck{display:flex;gap:8px;align-items:center;min-height:34px;cursor:pointer}
+.e-ck input{width:18px;height:18px;flex:none}
+.e-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.e-grid2 label{display:flex;flex-direction:column;gap:4px;color:var(--dim);font-size:12.5px}
+.e-app select,.e-app input[type=number],.e-app input[type=text]{min-height:42px;font-size:16px;border-radius:9px;width:100%}
+.e-app input[type=color]{width:48px;height:42px;padding:2px;border:1px solid var(--line);border-radius:9px;background:var(--bg2)}
+.checker{background-color:#fff;background-image:linear-gradient(45deg,#e2e2e2 25%,transparent 25%),linear-gradient(-45deg,#e2e2e2 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e2e2e2 75%),linear-gradient(-45deg,transparent 75%,#e2e2e2 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0}
+.chat-l{background:#bcd3e6}.chat-d{background:#2a2c31}
+/* 편집 화면 */
+.e-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.e-tools .e-btn{min-height:46px;padding:0 6px;font-size:13px;flex-direction:column;gap:0;line-height:1.2}
+.e-tools .e-btn i{display:block;font-style:normal;font-size:16px;line-height:1.25;margin-bottom:1px}
+.e-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.e-bar .sp{flex:1}
+.e-seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.e-seg .e-btn{border:0;border-radius:0;min-height:38px}
+  .e-zoom{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+#zoomV{min-width:3.4em;text-align:center;font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+.e-tip{min-height:20px;margin:0 0 8px;font-size:12.5px;color:var(--dim)}
+.e-vp{position:relative;height:min(60vh,640px);min-height:300px;overflow:hidden;border:1px solid var(--line);border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none}
+.e-vp.dark{background:#3a3d44}
+.e-vp canvas{position:absolute;left:0;top:0;transform-origin:0 0}
+#ov{pointer-events:none}
+.e-items{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 4px}
+.e-item{flex:none;width:76px;border:2px solid var(--line);border-radius:10px;padding:3px;background:var(--bg2);position:relative}
+.e-item.on{border-color:var(--accent)}
+.e-item canvas{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:6px}
+.e-item .x{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--danger);color:#fff;font-size:12px;line-height:1;padding:0}
+.e-stage{border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;justify-content:center}
+.e-stage canvas{display:block;max-width:100%;height:auto;max-height:68vh}
+.e-frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.e-fr{border:2px solid var(--line);border-radius:12px;padding:5px;background:var(--bg2)}
+.e-fr.on{border-color:var(--accent)}
+.e-fr .th{position:relative;aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.e-fr .th canvas{max-width:100%;max-height:100%}
+.e-fr .no,.e-fr .mv{position:absolute;top:4px;min-width:20px;padding:0 5px;border-radius:9px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700;text-align:center}
+.e-fr .no{left:4px}.e-fr .mv{right:4px}
+.e-fr .meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:4px;gap:3px}
+.e-fr .meta button{border:0;background:var(--panel2);color:var(--text);border-radius:7px;height:30px;font-size:12px;padding:0}
+.e-empty{grid-column:1/-1;padding:18px;text-align:center;color:var(--dim)}
+.e-adj{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:14px;align-items:start}
+.e-adj .e-stage canvas{cursor:move;touch-action:none;outline:none}
+.e-adj .e-stage canvas:focus-visible{box-shadow:0 0 0 3px var(--accent)}
+.e-pad{display:grid;grid-template-columns:repeat(3,44px);gap:4px}
+.e-pad .e-btn{min-height:40px;padding:0}
+.e-prev{max-width:360px;margin:0 auto}
+.e-out{text-align:center}
+.e-out img{max-width:100%;max-height:300px;margin-top:10px;border-radius:10px}
+.e-status{min-height:20px;margin-top:8px;color:var(--dim);font-size:13px}
+.e-rp{display:flex;gap:12px;align-items:center}
+.e-rp .box{width:110px;height:110px;flex:none;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.e-rp canvas{max-width:100%;max-height:100%}
+.e-plus{border-color:color-mix(in srgb,var(--accent2) 60%,var(--line))}
+.e-help h3{font-size:14px;margin:14px 0 6px}.e-help h3:first-child{margin-top:0}
+.e-help ul{margin:0;padding-left:18px;line-height:1.8}
+@media (max-width:620px){
+  .e-adj{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .e-app{padding:12px 10px 40px}
+  .e-panel{padding:13px}
+  .moa-title .lbl,.moa-title .sub{display:none}
+  .e-sl{grid-template-columns:6.6em 1fr 4.2em}
+  .e-grid2{grid-template-columns:1fr}
+  .e-vp{height:56vh}
+}
+</style>
+</head>
+<body>
+<div class="moa-title">
+  <div class="moa-logo">H</div>
+  <h1>HANAI Emoji</h1><span class="sub">캐릭터 이모티콘 만들기</span>
+  <span class="sp"></span>
+  <button class="btn sm" id="bSkin" title="스킨"><span id="icSkin"></span><span class="lbl">스킨</span></button>
+  <button class="btn sm" id="bHelp" title="도움말 (F1)"><span id="icHelp"></span><span class="lbl">도움말</span></button>
+</div>
+
+<div class="e-app">
+  <div class="e-steps">
+    <button class="e-step on" data-s="s1">① 캐릭터 따기<span class="n" id="n1">0</span></button>
+    <button class="e-step" data-s="s2">② 움직이게 만들기<span class="n" id="n2">0</span></button>
+  </div>
+
+  <!-- ===== ① 캐릭터 따기 ===== -->
+  <section id="s1">
+    <div class="e-panel">
+      <div class="e-add">
+        <label class="e-btn pri big"><span id="icCam"></span>카메라로 찍기<input type="file" id="fCam" accept="image/*" capture="environment"></label>
+        <label class="e-btn big"><span id="icOpen"></span>그림 열기<input type="file" id="fOpen" accept="image/*,.zip,application/zip" multiple></label>
+      </div>
+      <p class="e-note"><b>HANAI Crop</b>에서 오린 그림은 Crop의 「HANAI Emoji로 보내기」로 바로 오고, Crop이 저장한 <b>ZIP</b>도 열 수 있어요. 캐릭터 테두리 바깥은 투명해지고 안쪽은 종이 색과 같아도 그대로 남습니다.</p>
+      <div class="e-items" id="items"></div>
+    </div>
+
+    <div id="edit1" hidden>
+      <div class="e-panel">
+        <h2>캐릭터 영역 <small>(체크무늬 = 투명)</small></h2>
+        <div class="e-tools">
+          <button class="e-btn" data-t="pan" title="V"><i>✋</i>이동</button>
+          <button class="e-btn" data-t="lasso" title="L"><i>◯</i>둘레 그리기</button>
+          <button class="e-btn" data-t="wall" title="W"><i>✎</i>선 잇기</button>
+          <button class="e-btn" data-t="fillErase" title="E"><i>⊖</i>눌러 지우기</button>
+          <button class="e-btn" data-t="fillKeep" title="K"><i>⊕</i>눌러 살리기</button>
+          <button class="e-btn" data-t="erase" title="B"><i>⌫</i>지우개</button>
+          <button class="e-btn" data-t="restore" title="R"><i>🖌</i>되살리기</button>
+          <button class="e-btn" id="reset" title="이 그림에 직접 손댄 것(둘레·선·누른 곳·붓질) 모두 지우기"><i>⟲</i>처음대로</button>
+        </div>
+        <div class="e-bar">
+          <button class="e-btn sm" id="undo" title="Ctrl+Z">↶ 되돌리기</button>
+          <button class="e-btn sm" id="redo" title="Ctrl+Y">↷ 다시</button>
+          <span class="e-seg"><button class="e-btn sm sel" data-v="res">결과</button><button class="e-btn sm" data-v="mix">겹쳐 보기</button></span>
+          <span class="sp"></span>
+          <span class="e-zoom"><button class="e-btn sm" id="zOut" title="축소 (-)">−</button><span id="zoomV">100%</span><button class="e-btn sm" id="zIn" title="확대 (+)">＋</button><button class="e-btn sm" id="zFit" title="맞춤 (0)">맞춤</button></span>
+        </div>
+        <p class="e-tip" id="tip"></p>
+        <label class="e-sl" id="brushRow" hidden>붓 크기<input type="range" id="brush" min="4" max="90" value="26"><output id="brushV"></output></label>
+        <div class="e-vp checker" id="vp"><canvas id="disp"></canvas><canvas id="ov"></canvas></div>
+        <div class="e-status" id="st1"></div>
+      </div>
+
+      <div class="e-panel">
+        <h2>자동 나누기 설정 <small>(이 그림)</small></h2>
+        <label class="e-sl">지우는 강도<input type="range" id="thr" min="3" max="40" value="9"><output id="thrV"></output></label>
+        <label class="e-sl">부드럽게<input type="range" id="soft" min="1" max="15" value="6"><output id="softV"></output></label>
+        <div class="e-sl"><label class="e-ck" style="min-height:0"><input type="checkbox" id="gapAuto" checked>끊긴 선 잇기</label><input type="range" id="gap" min="0" max="40" value="10" aria-label="끊긴 선 잇기 크기"><output id="gapV"></output></div>
+        <label class="e-ck"><input type="checkbox" id="light" checked>조명·그림자 자동 보정</label>
+        <label class="e-ck"><input type="checkbox" id="speck" checked>작은 얼룩·점 지우기</label>
+        <label class="e-ck"><input type="checkbox" id="holes">선 안쪽 흰색도 지우기 (테두리 없는 그림)</label>
+        <div class="e-row" style="margin-top:6px">
+          <button class="e-btn" id="applyAll">이 설정을 모든 그림에</button>
+          <button class="e-btn e-plus" id="aiBtn" hidden title="사진 속 사람·물건·인형처럼 종이 그림이 아닐 때">✨ AI 배경 지우기 (Plus)</button>
+        </div>
+        <p class="e-note" id="aiNote" hidden>지금은 AI 배경 지우기 결과입니다. 둘레·붓은 쓸 수 있고, 위 설정을 바꾸면 자동 나누기로 돌아갑니다.</p>
+        <p class="e-note">「지우는 강도」를 올리면 연한 자국까지 종이로 봅니다. 연한 선이 사라지면 내리세요. 「끊긴 선 잇기」를 끄면 오른쪽 막대로 직접 정합니다.</p>
+      </div>
+
+      <div class="e-panel">
+        <h2>완성·저장</h2>
+        <label class="e-sl">스티커 테두리<input type="range" id="olW" min="0" max="40" value="0"><output id="olWV"></output></label>
+        <div class="e-row" style="margin-bottom:6px"><span class="dim">테두리 색</span><input type="color" id="olC" value="#ffffff">
+          <label class="e-ck" style="margin-left:8px"><input type="checkbox" id="trim" checked>빈 여백 자르기</label></div>
+        <div class="e-rp"><div class="box checker"><canvas id="rprev" width="1" height="1"></canvas></div>
+          <div style="flex:1">
+            <label class="dim" style="font-size:12.5px" for="fmt1">저장 형식</label>
+            <select id="fmt1"><option value="png">PNG (투명 배경)</option><option value="webp">WebP (투명, 용량 작음)</option><option value="jpg">JPG (흰 배경, 투명 아님)</option></select>
+          </div></div>
+        <div class="e-row" style="margin-top:10px">
+          <button class="e-btn pri" id="save1">이 그림 저장</button>
+          <button class="e-btn" id="saveAll1">모두 저장 (ZIP)</button>
+        </div>
+        <div class="e-row" style="margin-top:8px">
+          <button class="e-btn" id="send1">② 프레임으로 보내기</button>
+          <button class="e-btn" id="sendAll">모두 ②로 보내기</button>
+        </div>
+        <div class="e-out" id="out1"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ② 움직이게 만들기 ===== -->
+  <section id="s2" hidden>
+    <div class="e-panel">
+      <h2>프레임 <small>(순서대로 움직여요)</small></h2>
+      <div class="e-row" style="margin-bottom:10px">
+        <label class="e-btn"><span id="icAdd"></span>그림 추가<input type="file" id="fFr" accept="image/*,.zip,application/zip" multiple hidden></label>
+        <button class="e-btn" id="clrFr">모두 지우기</button>
+      </div>
+      <div class="e-frames" id="frames"></div>
+      <p class="e-note">프레임을 누르면 선택됩니다. ◀ ▶ 순서 바꾸기 · ⧉ 복제(오래 보이게) · ✕ 빼기 · ✥ 위치를 직접 옮긴 프레임</p>
+    </div>
+
+    <div class="e-panel">
+      <h2>캐릭터 중심 맞추기</h2>
+      <div class="e-grid2">
+        <label>기준<select id="anchor">
+          <option value="center" selected>캐릭터 가운데</option><option value="mass">무게 중심 (몸통 쪽)</option>
+          <option value="foot">발(아래) 맞춤 — 서 있는 캐릭터</option><option value="raw">원래 위치 그대로 (종이 위치)</option></select></label>
+        <label>크기<select id="sizeMode"><option value="keep" selected>그린 크기 그대로</option><option value="match">캐릭터 높이 맞추기</option></select></label>
+      </div>
+      <label class="e-ck" style="margin-top:6px"><input type="checkbox" id="same" checked>모든 프레임 같은 비율 (크기가 들쭉날쭉하지 않게)</label>
+      <div id="adjBox" hidden style="margin-top:10px">
+        <div class="e-adj">
+          <div class="e-stage checker"><canvas id="adj" width="360" height="360" tabindex="0" aria-label="프레임 위치 맞추기"></canvas></div>
+          <div>
+            <div class="e-row"><button class="e-btn sm" id="adjPrev">◀ 이전</button><b id="adjN" style="min-width:4em;text-align:center"></b><button class="e-btn sm" id="adjNext">다음 ▶</button></div>
+            <p class="e-note">그림을 끌어 옮기세요. 흐린 그림은 겹쳐 보는 프레임, 분홍 점선은 기준점입니다.</p>
+            <div class="e-row" style="margin-top:8px;align-items:flex-start">
+              <div class="e-pad"><span></span><button class="e-btn" data-nudge="0,-1">↑</button><span></span><button class="e-btn" data-nudge="-1,0">←</button><button class="e-btn" data-nudge="0,1">↓</button><button class="e-btn" data-nudge="1,0">→</button></div>
+            </div>
+            <label class="e-sl">크기<input type="range" id="psc" min="50" max="150" value="100"><output id="pscV"></output></label>
+            <div class="e-grid2"><label>겹쳐 볼 프레임<select id="onion"><option value="prev" selected>이전 프레임</option><option value="first">첫 프레임</option><option value="none">없음</option></select></label></div>
+            <label class="e-ck"><input type="checkbox" id="link" checked>효과로 만든 묶음은 함께 움직이기</label>
+            <div class="e-row"><button class="e-btn sm" id="adjReset">이 프레임 원래대로</button><button class="e-btn sm" id="adjResetAll">모두 자동 맞춤으로</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="e-panel">
+      <h2>그림 한 장으로 움직임 만들기</h2>
+      <div class="e-row">
+        <select id="fx" style="flex:1;width:auto">
+          <option value="bounce">통통 뛰기</option><option value="wiggle">흔들흔들</option><option value="shake">덜덜 떨기</option>
+          <option value="pulse">두근두근</option><option value="float">둥실둥실</option><option value="turn">빙글 돌아보기</option>
+          <option value="spin">뱅글뱅글 회전</option><option value="pop">짠! 등장</option>
+        </select>
+        <button class="e-btn pri" id="fxGo">선택한 그림에 적용</button>
+      </div>
+      <p class="e-note">선택한 프레임이 움직이는 여러 장으로 바뀝니다. 여러 장을 그리기 어려울 때 좋아요.</p>
+    </div>
+
+    <div class="e-panel">
+      <h2>글자 넣기</h2>
+      <div class="e-row">
+        <input type="text" id="txt" maxlength="20" placeholder="예: 고마워! · 최고 · 화이팅" style="flex:1;width:auto">
+        <input type="color" id="txtC" value="#ff4d6d" aria-label="글자 색">
+      </div>
+      <div class="e-grid2" style="margin-top:8px">
+        <label>위치<select id="txtP"><option value="b">아래</option><option value="t">위</option></select></label>
+        <label>크기<select id="txtS"><option value="0.13">작게</option><option value="0.17" selected>보통</option><option value="0.22">크게</option></select></label>
+      </div>
+    </div>
+
+    <div class="e-panel">
+      <h2>설정</h2>
+      <div class="e-grid2">
+        <label>크기<select id="size"><option value="360" selected>360 × 360 (메신저 이모티콘)</option><option value="240">240 × 240</option><option value="480">480 × 480</option><option value="0">첫 그림 크기 그대로</option></select></label>
+        <label>한 장당 시간 (ms)<input type="number" id="delay" value="200" min="20" max="5000" step="10"></label>
+        <label>배경<select id="bg"><option value="t">투명</option><option value="w">흰색</option><option value="c">색 고르기</option></select></label>
+        <label id="bgCw" hidden>배경 색<input type="color" id="bgC" value="#fff3b0"></label>
+        <label>여백<select id="pad"><option value="0">없음</option><option value="0.05" selected>조금</option><option value="0.12">넉넉히</option></select></label>
+        <label>반복<select id="loop"><option value="0">계속 반복</option><option value="-1">한 번만</option></select></label>
+      </div>
+      <label class="e-ck" style="margin-top:6px"><input type="checkbox" id="pp">왕복 재생 (1→2→3→2→1…)</label>
+    </div>
+
+    <div class="e-panel">
+      <h2>미리보기</h2>
+      <div class="e-row" style="justify-content:center;margin-bottom:8px">
+        <button class="e-btn sel" data-pv="checker">투명</button><button class="e-btn" data-pv="chat-l">밝은 대화방</button><button class="e-btn" data-pv="chat-d">어두운 대화방</button>
+      </div>
+      <div class="e-prev"><div class="e-stage checker" id="pvBox"><canvas id="prev" width="360" height="360"></canvas></div></div>
+      <div class="e-row" style="margin-top:12px;justify-content:center">
+        <select id="fmt2" style="width:auto;flex:1;max-width:330px">
+          <option value="gif">GIF (움직이는 이모티콘)</option>
+          <option value="zip">프레임 PNG 묶음 (ZIP)</option>
+          <option value="png">선택한 프레임만 PNG (멈춘 이모티콘)</option>
+        </select>
+        <button class="e-btn pri" id="save2">만들어 저장</button>
+      </div>
+      <div class="e-status" id="st2" style="text-align:center"></div>
+      <div class="e-out" id="out2"></div>
+    </div>
+  </section>
+</div>
+
+<script src="../lib/moa-common.js"></script>
+<script src="../lib/moa-online.js"></script>
+<script src="../lib/gifenc.js"></script>
+<script src="../lib/pako.min.js"></script>
+<script src="../lib/moa-zip.js"></script>
+<script>
+/* emoji-core.js — HANAI Emoji 배경 분리 엔진 (화면 없음, window.EmojiCore)
+   생각: 종이 색으로 나눠 「잉크 양 k」를 구하고, k가 문턱 이상인 곳을 선(벽)으로 본다.
+   선에서 r 픽셀 이상 떨어진 곳만 지나가며 그림 바깥에서 채워 들어가면 r보다 좁은 틈은 막힌다(끊긴 선 잇기).
+   그다음 바깥 영역을 r+1 걸음만 다시 넓혀 선 바로 바깥까지 지운다. 바깥에서 닿지 않은 곳은 색과 상관없이 남긴다. */
+(function(){
+'use strict';
+const E = window.EmojiCore = {};
+const mk = E.mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
+const cx = E.cx = c => c.getContext('2d', {willReadFrequently:true});
+
+/* 종이 색(조명) 추정: 테두리와 이어진 밝고 색이 옅은 칸을 종이로 보고, 나머지는 주변 종이 색으로 채움 */
+E.estimateBg = function(src, lightFix){
+  const W = src.width, H = src.height;
+  const sw = Math.max(8, Math.round(W / 8)), sh = Math.max(8, Math.round(H / 8));
+  const sm = mk(sw, sh), sx = cx(sm); sx.imageSmoothingQuality = 'high'; sx.drawImage(src, 0, 0, sw, sh);
+  const d = sx.getImageData(0, 0, sw, sh).data, n = sw * sh, mx = new Float32Array(n * 3);
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++){
+    let r = 0, g = 0, b = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){
+      const j = (Math.min(sh - 1, Math.max(0, y + dy)) * sw + Math.min(sw - 1, Math.max(0, x + dx))) * 4;
+      if (d[j] + d[j+1] + d[j+2] > r + g + b){ r = d[j]; g = d[j+1]; b = d[j+2]; }
+    }
+    const i = (y * sw + x) * 3; mx[i] = r; mx[i+1] = g; mx[i+2] = b;
+  }
+  const L = new Float32Array(n); for (let i = 0; i < n; i++) L[i] = Math.max(mx[i*3], mx[i*3+1], mx[i*3+2]);
+  const p90 = Float32Array.from(L).sort()[Math.floor(n * .9)] || 255;
+  let known = new Uint8Array(n);
+  for (let i = 0; i < n; i++){ const M = L[i], m = Math.min(mx[i*3], mx[i*3+1], mx[i*3+2]); if (M > p90 * .72 && (M - m) / Math.max(1, M) < .2) known[i] = 1; }
+  const keep = new Uint8Array(n), q = [];
+  for (let i = 0; i < n; i++){ const x = i % sw, y = (i / sw) | 0; if (known[i] && (x < 2 || y < 2 || x >= sw - 2 || y >= sh - 2)){ keep[i] = 1; q.push(i); } }
+  while (q.length){ const i = q.pop(), x = i % sw; for (const m of [x > 0 ? i - 1 : -1, x < sw - 1 ? i + 1 : -1, i - sw, i + sw]) if (m >= 0 && m < n && known[m] && !keep[m]){ keep[m] = 1; q.push(m); } }
+  if (keep.some(v => v)) known = keep;
+  { // 종이가 아닌 칸 바로 옆 칸은 빼기(잉크가 섞여 색이 어긋남)
+    const er = new Uint8Array(n); let c = 0;
+    for (let i = 0; i < n; i++){ if (!known[i]) continue; const x = i % sw;
+      if ((x > 0 && !known[i-1]) || (x < sw - 1 && !known[i+1]) || (i >= sw && !known[i-sw]) || (i < n - sw && !known[i+sw])) continue; er[i] = 1; c++; }
+    if (c > n * .05) known = er;
+  }
+  let cnt = 0, ar = 0, ag = 0, ab = 0;
+  for (let i = 0; i < n; i++) if (known[i]){ cnt++; ar += mx[i*3]; ag += mx[i*3+1]; ab += mx[i*3+2]; }
+  if (!cnt){ ar = ag = ab = 255; cnt = 1; }
+  if (!lightFix || cnt < 4){ for (let i = 0; i < n; i++){ mx[i*3] = ar / cnt; mx[i*3+1] = ag / cnt; mx[i*3+2] = ab / cnt; } }
+  else {
+    // 종이가 아닌 칸은 피라미드 보간(push-pull)으로 매끄럽게 채움
+    const levels = [{w:sw, h:sh, v:Float32Array.from(mx), wt:Float32Array.from(known)}];
+    for (let i = 0; i < n; i++) if (!known[i]){ levels[0].v[i*3] = levels[0].v[i*3+1] = levels[0].v[i*3+2] = 0; }
+    while (levels[levels.length - 1].w > 2 || levels[levels.length - 1].h > 2){
+      const p = levels[levels.length - 1], w = Math.max(1, Math.ceil(p.w / 2)), h = Math.max(1, Math.ceil(p.h / 2));
+      const v = new Float32Array(w * h * 3), wt = new Float32Array(w * h);
+      for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++){
+        const i = y * p.w + x, j = (y >> 1) * w + (x >> 1), ww = p.wt[i];
+        if (!ww) continue; wt[j] += ww; v[j*3] += p.v[i*3] * ww; v[j*3+1] += p.v[i*3+1] * ww; v[j*3+2] += p.v[i*3+2] * ww;
+      }
+      for (let j = 0; j < w * h; j++) if (wt[j]){ v[j*3] /= wt[j]; v[j*3+1] /= wt[j]; v[j*3+2] /= wt[j]; wt[j] = Math.min(1, wt[j]); }
+      levels.push({w, h, v, wt});
+    }
+    for (let l = levels.length - 2; l >= 0; l--){
+      const p = levels[l], c = levels[l + 1];
+      for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++){
+        const i = y * p.w + x, ww = p.wt[i]; if (ww >= 1) continue;
+        // 거친 층에서 쌍선형으로 가져옴
+        const fx = Math.min(c.w - 1, Math.max(0, (x + .5) / 2 - .5)), fy = Math.min(c.h - 1, Math.max(0, (y + .5) / 2 - .5));
+        const x0 = Math.floor(fx), y0 = Math.floor(fy), x1 = Math.min(c.w - 1, x0 + 1), y1 = Math.min(c.h - 1, y0 + 1), ax = fx - x0, ay = fy - y0;
+        for (let ch = 0; ch < 3; ch++){
+          const g = (xx, yy) => c.v[(yy * c.w + xx) * 3 + ch];
+          const val = (g(x0, y0) * (1 - ax) + g(x1, y0) * ax) * (1 - ay) + (g(x0, y1) * (1 - ax) + g(x1, y1) * ax) * ay;
+          p.v[i*3+ch] = p.v[i*3+ch] * ww + val * (1 - ww);
+        }
+        p.wt[i] = 1;
+      }
+    }
+    for (let i = 0; i < n * 3; i++) mx[i] = levels[0].v[i];
+    for (let pass = 0; pass < 4; pass++){
+      const t = Float32Array.from(mx);
+      for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++){
+        let r = 0, g = 0, b = 0, c = 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){
+          const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= sw || yy >= sh) continue;
+          const k = (yy * sw + xx) * 3; r += t[k]; g += t[k+1]; b += t[k+2]; c++;
+        }
+        const i = (y * sw + x) * 3; mx[i] = r / c; mx[i+1] = g / c; mx[i+2] = b / c;
+      }
+    }
+  }
+  const o = sx.createImageData(sw, sh);
+  for (let i = 0; i < n; i++){ o.data[i*4] = mx[i*3]; o.data[i*4+1] = mx[i*3+1]; o.data[i*4+2] = mx[i*3+2]; o.data[i*4+3] = 255; }
+  sx.putImageData(o, 0, 0);
+  const big = mk(W, H), bx = cx(big); bx.imageSmoothingQuality = 'high'; bx.drawImage(sm, 0, 0, W, H);
+  return bx.getImageData(0, 0, W, H).data;
+};
+
+/* 분석: 종이 색으로 나눈 색(full)과 잉크 양 k(0 종이 ~ 1 검정) */
+E.analyze = function(src, lightFix){
+  const W = src.width, H = src.height, N = W * H;
+  const sd = cx(src).getImageData(0, 0, W, H).data, bg = E.estimateBg(src, lightFix);
+  const full = mk(W, H), fx = cx(full), fd = fx.createImageData(W, H), f = fd.data, k = new Float32Array(N);
+  for (let i = 0, j = 0; i < N; i++, j += 4){
+    const a = sd[j+3] / 255;   // 이미 투명한 PNG(투명 = 종이)
+    const r = a < 1 ? 1 - a + a * Math.min(1, sd[j] / Math.max(1, bg[j])) : Math.min(1, sd[j] / Math.max(1, bg[j]));
+    const g = a < 1 ? 1 - a + a * Math.min(1, sd[j+1] / Math.max(1, bg[j+1])) : Math.min(1, sd[j+1] / Math.max(1, bg[j+1]));
+    const b = a < 1 ? 1 - a + a * Math.min(1, sd[j+2] / Math.max(1, bg[j+2])) : Math.min(1, sd[j+2] / Math.max(1, bg[j+2]));
+    f[j] = r * 255; f[j+1] = g * 255; f[j+2] = b * 255; f[j+3] = 255;
+    k[i] = a === 0 ? 0 : 1 - Math.min(r, g, b);
+  }
+  fx.putImageData(fd, 0, 0);
+  return {W, H, N, k, full, fullData:fd, light:!!lightFix};
+};
+
+/* mask에서 작은 덩어리(8방향 이웃) 지우기 */
+E.dropSmall = function(mask, W, H, min){
+  const N = W * H, seen = new Uint8Array(N), q = new Int32Array(N);
+  for (let s = 0; s < N; s++){
+    if (!mask[s] || seen[s]) continue;
+    let h = 0, t = 0; q[t++] = s; seen[s] = 1;
+    while (h < t){
+      const i = q[h++], x = i % W;
+      for (let dy = -W; dy <= W; dy += W) for (let dx = -1; dx <= 1; dx++){
+        if (!dx && !dy) continue; if ((dx < 0 && x === 0) || (dx > 0 && x === W - 1)) continue;
+        const m = i + dy + dx; if (m < 0 || m >= N || seen[m] || !mask[m]) continue; seen[m] = 1; q[t++] = m;
+      }
+    }
+    if (t < min) for (let z = 0; z < t; z++) mask[q[z]] = 0;
+  }
+  return mask;
+};
+
+/* 가장 가까운 mask 픽셀까지 거리 (chamfer 1-√2) */
+E.distance = function(mask, W, H){
+  const N = W * H, d = new Float32Array(N), INF = 1e9, S = Math.SQRT2;
+  for (let i = 0; i < N; i++) d[i] = mask[i] ? 0 : INF;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+    const i = y * W + x; let v = d[i]; if (!v) continue;
+    if (x > 0 && d[i-1] + 1 < v) v = d[i-1] + 1;
+    if (y > 0){ const u = i - W; if (d[u] + 1 < v) v = d[u] + 1; if (x > 0 && d[u-1] + S < v) v = d[u-1] + S; if (x < W - 1 && d[u+1] + S < v) v = d[u+1] + S; }
+    d[i] = v;
+  }
+  for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--){
+    const i = y * W + x; let v = d[i]; if (!v) continue;
+    if (x < W - 1 && d[i+1] + 1 < v) v = d[i+1] + 1;
+    if (y < H - 1){ const u = i + W; if (d[u] + 1 < v) v = d[u] + 1; if (x > 0 && d[u-1] + S < v) v = d[u-1] + S; if (x < W - 1 && d[u+1] + S < v) v = d[u+1] + S; }
+    d[i] = v;
+  }
+  return d;
+};
+
+/* 그린 선(점 목록 + 반지름) → mask */
+E.strokeMask = function(strokes, W, H){
+  const c = mk(W, H), x = cx(c); x.strokeStyle = x.fillStyle = '#000'; x.lineCap = x.lineJoin = 'round';
+  for (const s of strokes){
+    const p = s.pts; if (!p.length) continue;
+    x.lineWidth = s.r * 2; x.beginPath(); x.moveTo(p[0][0], p[0][1]);
+    if (p.length === 1){ x.arc(p[0][0], p[0][1], s.r, 0, Math.PI * 2); x.fill(); continue; }
+    for (let i = 1; i < p.length; i++) x.lineTo(p[i][0], p[i][1]); x.stroke();
+  }
+  const d = x.getImageData(0, 0, W, H).data, m = new Uint8Array(W * H);
+  for (let i = 0; i < m.length; i++) m[i] = d[i*4+3] > 60 ? 1 : 0;
+  return m;
+};
+/* 다각형 안쪽 mask */
+E.polyMask = function(poly, W, H){
+  const c = mk(W, H), x = cx(c); x.fillStyle = '#000'; x.beginPath(); x.moveTo(poly[0][0], poly[0][1]);
+  for (let i = 1; i < poly.length; i++) x.lineTo(poly[i][0], poly[i][1]); x.closePath(); x.fill();
+  const d = x.getImageData(0, 0, W, H).data, m = new Uint8Array(W * H);
+  for (let i = 0; i < m.length; i++) m[i] = d[i*4+3] > 127 ? 1 : 0;
+  return m;
+};
+
+/* 종이 가장자리를 따라 그어진 틀 선(활동지 칸 선 등) 지우기:
+   픽셀 85% 이상이 가장자리 띠(긴 변의 6%) 안에 있고, 가로나 세로로 40% 이상 걸친 잉크 덩어리 */
+E.dropFrames = function(ink, W, H){
+  const N = W * H, L = Math.max(W, H), band = Math.max(3, Math.round(L * .06)), seen = new Uint8Array(N), q = new Int32Array(N);
+  let dropped = 0;
+  for (let s = 0; s < N; s++){
+    if (!ink[s] || seen[s]) continue;
+    let h = 0, t = 0, inBand = 0, x0 = W, y0 = H, x1 = -1, y1 = -1; q[t++] = s; seen[s] = 1;
+    while (h < t){
+      const i = q[h++], x = i % W, y = (i / W) | 0;
+      if (x < band || y < band || x >= W - band || y >= H - band) inBand++;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (let dy = -W; dy <= W; dy += W) for (let dx = -1; dx <= 1; dx++){
+        if (!dx && !dy) continue; if ((dx < 0 && x === 0) || (dx > 0 && x === W - 1)) continue;
+        const m = i + dy + dx; if (m < 0 || m >= N || seen[m] || !ink[m]) continue; seen[m] = 1; q[t++] = m;
+      }
+    }
+    if (t > 30 && inBand >= t * .85 && (x1 - x0 >= W * .4 || y1 - y0 >= H * .4)){ for (let z = 0; z < t; z++) ink[q[z]] = 0; dropped++; }
+  }
+  return dropped;
+};
+
+/* 배경 나누기.
+   set = {thr(%), soft(%), gapAuto, gap(0.1% 단위), speck, holes}
+   man = {walls:[stroke], lasso:[[x,y]..]|null, seeds:[{x,y,keep}], ai:Uint8Array|null}
+   → {alpha:Uint8Array(0~255), r, auto, frame} */
+E.segment = function(an, set, man){
+  man = man || {};
+  const {W, H, N, k} = an, L = Math.max(W, H);
+  const t = Math.max(.01, set.thr / 100), soft = Math.max(.005, set.soft / 100);
+  const ink = new Uint8Array(N);
+  for (let i = 0; i < N; i++) if (k[i] >= t) ink[i] = 1;
+  if (set.speck) E.dropSmall(ink, W, H, Math.max(8, Math.round(N * 6e-6)));
+  let frameN = 0;
+  if (set.frame !== false) frameN = E.dropFrames(ink, W, H);
+  if (man.walls && man.walls.length){ const w = E.strokeMask(man.walls, W, H); for (let i = 0; i < N; i++) if (w[i]) ink[i] = 1; }
+  let fo = null;
+  if (man.lasso && man.lasso.length > 2){ fo = E.polyMask(man.lasso, W, H); for (let i = 0; i < N; i++) fo[i] = fo[i] ? 0 : 1; }
+  const dist = E.distance(ink, W, H);
+  const q = new Int32Array(N);
+  let O, r = 0, auto = false, frame = frameN > 0;
+
+  // 바깥에서 들어갈 시작점: 가장자리 줄. 가장자리가 선으로 막혀 있으면(대부분 잉크) 조금 안쪽 줄에서 시작
+  const ringSeeds = allowed => {
+    const maxD = Math.round(L * .06);
+    for (let dd = 0; dd <= maxD; dd++){
+      const x0 = dd, y0 = dd, x1 = W - 1 - dd, y1 = H - 1 - dd; if (x1 <= x0 || y1 <= y0) break;
+      const ring = [];
+      for (let x = x0; x <= x1; x++){ ring.push(y0 * W + x, y1 * W + x); }
+      for (let y = y0 + 1; y < y1; y++){ ring.push(y * W + x0, y * W + x1); }
+      const ok = ring.filter(allowed);
+      if (ok.length) return {seeds:ok, depth:dd};
+      let inkN = 0; for (const i of ring) if (ink[i]) inkN++;
+      if (inkN < ring.length * .5 && dd > 0) return {seeds:ok, depth:dd};
+    }
+    return {seeds:[], depth:-1};
+  };
+  const flood = rr => {
+    const o = new Uint8Array(N);
+    const allowed = fo ? i => fo[i] || dist[i] > rr : i => dist[i] > rr;
+    let h = 0, tl = 0;
+    const rs = ringSeeds(allowed);
+    for (const i of rs.seeds) if (!o[i]){ o[i] = 1; q[tl++] = i; }
+    if (fo) for (let i = 0; i < N; i++) if (fo[i] && !o[i]){ o[i] = 1; q[tl++] = i; }
+    while (h < tl){
+      const i = q[h++], x = i % W;
+      if (x > 0 && !o[i-1] && allowed(i-1)){ o[i-1] = 1; q[tl++] = i - 1; }
+      if (x < W - 1 && !o[i+1] && allowed(i+1)){ o[i+1] = 1; q[tl++] = i + 1; }
+      if (i >= W && !o[i-W] && allowed(i-W)){ o[i-W] = 1; q[tl++] = i - W; }
+      if (i < N - W && !o[i+W] && allowed(i+W)){ o[i+W] = 1; q[tl++] = i + W; }
+    }
+    return o;
+  };
+  // 바깥 영역을 steps 걸음 더 넓힘(선·막힌 곳은 지나지 않음). only: 넓힐 수 있는 곳 조건
+  const grow = (o, steps, val, ok) => {
+    if (steps <= 0) return;
+    let cur = [];
+    for (let i = 0; i < N; i++){
+      if (o[i] !== val) continue; const x = i % W;
+      if ((x > 0 && o[i-1] !== val) || (x < W - 1 && o[i+1] !== val) || (i >= W && o[i-W] !== val) || (i < N - W && o[i+W] !== val)) cur.push(i);
+    }
+    for (let s = 0; s < steps && cur.length; s++){
+      const next = [];
+      for (const i of cur){
+        const x = i % W;
+        for (let dy = -W; dy <= W; dy += W) for (let dx = -1; dx <= 1; dx++){
+          if (!dx && !dy) continue; if ((dx < 0 && x === 0) || (dx > 0 && x === W - 1)) continue;
+          const m = i + dy + dx; if (m < 0 || m >= N || o[m] === val || !ok(m)) continue; o[m] = val; next.push(m);
+        }
+      }
+      cur = next;
+    }
+  };
+  const notInk = i => !ink[i];
+
+  if (man.ai){
+    O = new Uint8Array(N); for (let i = 0; i < N; i++) O[i] = man.ai[i] < 128 ? 1 : 0;
+  } else if (set.holes){
+    O = new Uint8Array(N); for (let i = 0; i < N; i++) O[i] = ink[i] ? 0 : 1;
+  } else {
+    if (set.gapAuto){
+      // 틈 크기 후보마다 「그림 상자 안에서 남는 넓이」를 재고, 크게 뛰는 곳(새던 틈이 막힌 곳)을 고름
+      auto = true;
+      let bx0 = W, by0 = H, bx1 = -1, by1 = -1;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ const i = y * W + x; if (ink[i] && !(fo && fo[i])){ if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; } }
+      const cand = [0, .003, .006, .01, .015, .022, .03].map(f => Math.round(f * L));
+      if (bx1 < 0) r = 0;
+      else {
+        const area = (bx1 - bx0 + 1) * (by1 - by0 + 1), ratio = [];
+        for (const rr of cand){
+          const o = flood(rr); let c = 0;
+          for (let y = by0; y <= by1; y++){ const row = y * W; for (let x = bx0; x <= bx1; x++) if (!o[row + x]) c++; }
+          ratio.push(c / area);
+        }
+        let best = 0, bj = 0;
+        for (let j = 1; j < cand.length; j++){ const dlt = ratio[j] - ratio[j-1]; if (dlt > best){ best = dlt; bj = j; } }
+        r = best > .08 ? Math.max(cand[bj], cand[1]) : cand[1];   // 색연필 결 사이 아주 작은 틈은 늘 막음
+        E._lastRatios = ratio; E._lastCand = cand;
+      }
+    } else r = Math.round(set.gap / 1000 * L);
+    O = flood(r);
+    grow(O, r + 1, 1, notInk);
+  }
+
+  // 눌러 지우기 · 눌러 살리기 (순서대로)
+  for (const sd of (man.seeds || [])){
+    const x = Math.round(sd.x), y = Math.round(sd.y); if (x < 0 || y < 0 || x >= W || y >= H) continue;
+    const p = y * W + x;
+    if (!sd.keep){
+      if (O[p]) continue;
+      if (ink[p]){   // 선을 누르면 그 선 덩어리(이어진 잉크)를 지움
+        let h = 0, tl = 0; q[tl++] = p; O[p] = 1;
+        while (h < tl){ const i = q[h++], xx = i % W;
+          for (let dy = -W; dy <= W; dy += W) for (let dx = -1; dx <= 1; dx++){ if ((dx < 0 && xx === 0) || (dx > 0 && xx === W - 1)) continue; const m = i + dy + dx; if (m < 0 || m >= N || O[m] || !ink[m]) continue; O[m] = 1; q[tl++] = m; } }
+        continue;
+      }
+      const re = Math.min(r, Math.max(0, Math.floor(dist[p]) - 1));
+      const ok = i => !O[i] && dist[i] > re;
+      const mark = new Uint8Array(N); let h = 0, tl = 0; q[tl++] = p; mark[p] = 1;
+      while (h < tl){ const i = q[h++], xx = i % W;
+        for (const m of [xx > 0 ? i - 1 : -1, xx < W - 1 ? i + 1 : -1, i - W, i + W]) if (m >= 0 && m < N && !mark[m] && ok(m)){ mark[m] = 1; q[tl++] = m; } }
+      grow(mark, re + 1, 1, i => !O[i] && !ink[i]);
+      for (let i = 0; i < N; i++) if (mark[i]) O[i] = 1;
+    } else {
+      if (!O[p] || (fo && fo[p])) continue;
+      // 누른 곳이 막힌 영역이 될 때까지 틈 크기를 키워 봄(선이 새서 지워진 안쪽을 되살릴 때)
+      const dp = Math.floor(dist[p]) - 1, tries = [r, .006, .01, .015, .022, .03, .045].map((f, j) => j ? Math.round(f * L) : f).filter((v, j) => !j || v > r);
+      let mark = null, use = 0;
+      for (const rk0 of tries){
+        const rk = Math.min(rk0, Math.max(0, dp));
+        const m = new Uint8Array(N); let h = 0, tl = 0, edge = false; q[tl++] = p; m[p] = 1;
+        while (h < tl){ const i = q[h++], xx = i % W, yy = (i / W) | 0;
+          if (xx === 0 || yy === 0 || xx === W - 1 || yy === H - 1) edge = true;
+          for (const n of [xx > 0 ? i - 1 : -1, xx < W - 1 ? i + 1 : -1, i - W, i + W]) if (n >= 0 && n < N && !m[n] && O[n] && !(fo && fo[n]) && dist[n] > rk){ m[n] = 1; q[tl++] = n; } }
+        mark = m; use = rk;
+        if (!edge && tl < N * .7) break;
+        if (rk0 > dp) break;
+      }
+      grow(mark, use + 1, 1, i => O[i] && !(fo && fo[i]) && !ink[i]);
+      for (let i = 0; i < N; i++) if (mark[i]) O[i] = 0;
+    }
+  }
+  if (fo) for (let i = 0; i < N; i++) if (fo[i]) O[i] = 1;
+
+  // 남은 작은 얼룩 덩어리 지우기
+  // 작은 덩어리: 진한 펜 점(말줄임표·느낌표 점)은 남기고, 연한 얼룩만 지움
+  if (set.speck && !man.ai){
+    const min = set.holes ? 12 : Math.max(20, Math.round(N * .0004)), seen = new Uint8Array(N);
+    for (let s0 = 0; s0 < N; s0++){
+      if (O[s0] || seen[s0]) continue;
+      let h = 0, tl = 0, kmax = 0, nearEdge = false; q[tl++] = s0; seen[s0] = 1;
+      const eb = Math.max(3, Math.round(L * .04));
+      while (h < tl){ const i = q[h++], x = i % W, y = (i / W) | 0; if (k[i] > kmax) kmax = k[i];
+        if (x < eb || y < eb || x >= W - eb || y >= H - eb) nearEdge = true;
+        for (let dy = -W; dy <= W; dy += W) for (let dx = -1; dx <= 1; dx++){
+          if (!dx && !dy) continue; if ((dx < 0 && x === 0) || (dx > 0 && x === W - 1)) continue;
+          const m = i + dy + dx; if (m < 0 || m >= N || seen[m] || O[m]) continue; seen[m] = 1; q[tl++] = m; } }
+      // 옆 칸에서 따라 들어온 가장자리 조각은 진해도 지움
+      if (tl < min && (kmax < .35 || tl < Math.max(6, N * .00008) || nearEdge)) for (let z = 0; z < tl; z++) O[q[z]] = 1;
+    }
+  }
+
+  // 투명도: 바깥 0, 안쪽 255, 경계 바로 바깥 한 줄은 잉크 양으로 부드럽게
+  const alpha = new Uint8Array(N);
+  for (let i = 0; i < N; i++) alpha[i] = O[i] ? 0 : 255;
+  if (!man.ai) for (let i = 0; i < N; i++){
+    if (!O[i] || (fo && fo[i])) continue; const x = i % W;
+    if ((x > 0 && !O[i-1]) || (x < W - 1 && !O[i+1]) || (i >= W && !O[i-W]) || (i < N - W && !O[i+W])){
+      const a = (k[i] - (t - soft)) / soft; alpha[i] = a <= 0 ? 0 : a >= 1 ? 255 : Math.round(a * 255);
+    }
+  } else for (let i = 0; i < N; i++) if (!(fo && fo[i])) alpha[i] = man.ai[i];
+  return {alpha, r, auto, frame};
+};
+
+/* 그림의 내용 상자와 무게 중심 (투명도 기준) */
+E.meta = function(c){
+  const W = c.width, H = c.height, d = cx(c).getImageData(0, 0, W, H).data;
+  let x0 = W, y0 = H, x1 = -1, y1 = -1, sx = 0, sy = 0, sw = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+    const a = d[(y * W + x) * 4 + 3]; if (a <= 8) continue;
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; sx += x * a; sy += y * a; sw += a;
+  }
+  if (x1 < 0) return {x0:0, y0:0, x1:W, y1:H, cx:W / 2, cy:H / 2, empty:true};
+  return {x0, y0, x1:x1 + 1, y1:y1 + 1, cx:sx / sw + .5, cy:sy / sw + .5};
+};
+})();
+</script>
+<script>
+/* emoji-app.js — HANAI Emoji 화면 (window.HanaiEmoji 시험용) */
+(function(){
+'use strict';
+const E = window.EmojiCore, $ = id => document.getElementById(id);
+const PLUS = !!window.MoaOnline;
+const mk = E.mk, cx = E.cx, toast = (m, t) => Moa.toast(m, t);
+const tick = () => new Promise(r => setTimeout(r, 0));
+Moa.icons.camera2 = '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>';
+Moa.applyTheme('emoji');
+$('icSkin').innerHTML = Moa.icon('palette'); $('icHelp').innerHTML = Moa.icon('help');
+$('icCam').innerHTML = Moa.icon('camera2'); $('icOpen').innerHTML = Moa.icon('open'); $('icAdd').innerHTML = Moa.icon('plus');
+
+/* ── 설정 기억 ── */
+const SKEY = 'hanai.emoji.settings';
+const DEF = {thr:9, soft:6, gapAuto:true, gap:10, light:true, speck:true, holes:false};
+const SAVED = ['brush','olW','olC','trim','fmt1','size','delay','bg','bgC','anchor','sizeMode','pad','loop','pp','same','fmt2','txtC','txtP','txtS','onion','link'];
+let lastSet = Object.assign({}, DEF);
+function loadSettings(){
+  const s = Moa.store.get(SKEY, {}) || {};
+  SAVED.forEach(k => { if (!(k in s) || !$(k)) return; const e = $(k); if (e.type === 'checkbox') e.checked = !!s[k]; else e.value = s[k]; });
+  if (s.seg) lastSet = Object.assign({}, DEF, s.seg);
+}
+function saveSettings(){ const s = {seg:lastSet}; SAVED.forEach(k => { const e = $(k); if (e) s[k] = e.type === 'checkbox' ? e.checked : e.value; }); Moa.store.set(SKEY, s); }
+loadSettings();
+SAVED.forEach(k => $(k) && $(k).addEventListener('change', saveSettings));
+['brush','olW','psc'].forEach(k => { const o = $(k + 'V'), f = () => o.textContent = $(k).value + (k === 'psc' ? '%' : ''); $(k).addEventListener('input', f); f(); });
+
+/* ── 단계 ── */
+function showStep(s){
+  document.querySelectorAll('.e-step').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+  $('s1').hidden = s !== 's1'; $('s2').hidden = s !== 's2';
+  scrollTo({top:0});
+  if (s === 's1' && cur) requestAnimationFrame(() => fitView());
+  if (s === 's2'){ renderFrames(); drawAdj(); }
+}
+document.querySelectorAll('.e-step').forEach(b => b.onclick = () => showStep(b.dataset.s));
+
+function showResult(box, blob, name, label){
+  const url = URL.createObjectURL(blob);
+  box.innerHTML = '';
+  box.append(Moa.el('img', {src:url, class:'checker', alt:label}), Moa.el('br'),
+    Moa.el('button', {class:'e-btn pri', style:{marginTop:'10px'}, onclick:() => Moa.saveAs(blob, name)}, '다시 저장'),
+    Moa.el('p', {class:'e-note'}, '폰에서 저장이 안 되면 위 그림을 길게 눌러 「이미지 저장」을 고르세요.'));
+}
+
+/* ===================== ① 캐릭터 따기 ===================== */
+const MAX = 1400;
+const items = [];   // {name, src, W, H, set, walls, lasso, seeds, strokes, ops, redo, final(Uint8 알파), thumb, ai}
+let cur = null, tool = 'pan', viewMode = 'res';
+const st1 = $('st1'), vp = $('vp'), disp = $('disp'), ov = $('ov');
+
+function blankItem(name, src){
+  return {name, src, W:src.width, H:src.height, set:Object.assign({}, lastSet), walls:[], lasso:null, seeds:[], strokes:[], ops:[], redo:[], final:null, thumb:null, ai:null};
+}
+async function imageToCanvas(blob){
+  const img = await Moa.loadImage(blob);
+  const s = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = mk(Math.round(img.naturalWidth * s), Math.round(img.naturalHeight * s));
+  cx(c).drawImage(img, 0, 0, c.width, c.height); return c;
+}
+const isImg = n => /\.(png|jpe?g|webp|gif|bmp)$/i.test(n);
+/* 파일·ZIP·Crop에서 받은 것 → [{name, blob}] */
+async function expandSources(list){
+  const out = [];
+  for (const f of list){
+    const name = f.name || '캐릭터';
+    if (/\.zip$/i.test(name) || f.type === 'application/zip'){
+      try {
+        const arc = await MoaZip.openZip(f);
+        for (const e of arc.entries){ if (e.isDir || !isImg(e.name)) continue; const d = await MoaZip.extractZip(arc, e); out.push({name:e.name.split('/').pop(), blob:new Blob([d], {type:/\.png$/i.test(e.name) ? 'image/png' : 'image/jpeg'})}); }
+      } catch(err){ toast('ZIP을 열 수 없습니다: ' + name); }
+    } else if (/^image\//.test(f.type || '') || isImg(name) || !f.name) out.push({name, blob:f.blob || f});
+  }
+  return out;
+}
+async function addSources(list){
+  const src = await expandSources(list);
+  if (!src.length) return;
+  showStep('s1');
+  let last = null;
+  for (let i = 0; i < src.length; i++){
+    st1.textContent = `그림 여는 중… ${i + 1}/${src.length}`; await tick();
+    try {
+      const c = await imageToCanvas(src[i].blob);
+      let nm = (src[i].name || '').replace(/\.[^.]+$/, '');
+      if (!nm || /^image$/i.test(nm)) nm = '캐릭터' + (items.length + 1);
+      const it = blankItem(nm, c); items.push(it);
+      computeItem(it); last = it; renderItems();
+    } catch(e){ console.error(e); toast('그림을 열 수 없습니다: ' + src[i].name); }
+  }
+  if (last) selectItem(last);
+}
+$('fCam').onchange = e => { addSources([...e.target.files]); e.target.value = ''; };
+$('fOpen').onchange = e => { addSources([...e.target.files]); e.target.value = ''; };
+
+/* 계산 */
+function ensureAn(it){ if (!it._an || it._an.light !== it.set.light) it._an = E.analyze(it.src, it.set.light); return it._an; }
+function segmentItem(it){
+  const an = ensureAn(it);
+  const seg = E.segment(an, it.set, {walls:it.walls, lasso:it.lasso, seeds:it.seeds, ai:it.ai});
+  it._base = seg.alpha; it._r = seg.r; it._auto = seg.auto; it._frame = seg.frame;
+}
+function strokePath(x, s){
+  const p = s.pts; x.beginPath();
+  for (let i = 0; i < p.length; i++){
+    const a = p[Math.max(0, i - 1)], b = p[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(d / (s.r / 3)));
+    for (let j = i ? 1 : 0; j <= n; j++){ const px = a[0] + (b[0] - a[0]) * j / n, py = a[1] + (b[1] - a[1]) * j / n; x.moveTo(px + s.r, py); x.arc(px, py, s.r, 0, Math.PI * 2); }
+  }
+}
+function applyStroke(it, out, s){
+  const x = cx(out); x.save(); strokePath(x, s);
+  if (s.mode === 'erase'){ x.globalCompositeOperation = 'destination-out'; x.fill(); } else { x.clip(); x.drawImage(it._an.full, 0, 0); }
+  x.restore();
+}
+function buildOut(it){
+  const an = it._an, W = it.W, H = it.H;
+  if (!it._out || it._out.width !== W) it._out = mk(W, H);
+  const img = new ImageData(new Uint8ClampedArray(an.fullData.data), W, H), d = img.data, a = it._base;
+  for (let i = 0; i < a.length; i++) d[i*4+3] = a[i];
+  cx(it._out).putImageData(img, 0, 0);
+  for (const s of it.strokes) applyStroke(it, it._out, s);
+  storeFinal(it);
+}
+function storeFinal(it){
+  const d = cx(it._out).getImageData(0, 0, it.W, it.H).data, f = new Uint8Array(it.W * it.H);
+  for (let i = 0; i < f.length; i++) f[i] = d[i*4+3];
+  it.final = f; it.thumb = thumbOf(it._out, 160);
+}
+function computeItem(it){ segmentItem(it); buildOut(it); if (it !== cur) dropCache(it); }
+function dropCache(it){ it._an = null; it._out = null; it._base = null; }
+/* 저장용 색 + 최종 투명도 캔버스 */
+function outCanvas(it){
+  if (it === cur && it._out) return it._out;
+  const an = E.analyze(it.src, it.set.light), c = mk(it.W, it.H);
+  const img = new ImageData(new Uint8ClampedArray(an.fullData.data), it.W, it.H);
+  for (let i = 0; i < it.final.length; i++) img.data[i*4+3] = it.final[i];
+  cx(c).putImageData(img, 0, 0); return c;
+}
+
+function thumbOf(c, size){ const s = Math.min(1, size / Math.max(c.width, c.height)), t = mk(Math.round(c.width * s), Math.round(c.height * s)); cx(t).drawImage(c, 0, 0, t.width, t.height); return t; }
+function renderItems(){
+  const box = $('items'); box.innerHTML = '';
+  items.forEach(it => {
+    const t = thumbOf(it.thumb || it.src, 140); t.className = 'checker';
+    box.append(Moa.el('div', {class:'e-item' + (it === cur ? ' on' : ''), title:it.name, onclick:() => selectItem(it)}, t,
+      Moa.el('button', {class:'x', title:'빼기', onclick:e => { e.stopPropagation(); removeItem(it); }}, '✕')));
+  });
+  $('n1').textContent = items.length;
+  $('edit1').hidden = !cur;
+}
+function removeItem(it){
+  const i = items.indexOf(it); items.splice(i, 1);
+  if (cur === it){ cur = null; const nx = items[Math.min(i, items.length - 1)]; renderItems(); if (nx) selectItem(nx); }
+  else renderItems();
+}
+function selectItem(it){
+  if (cur && cur !== it) dropCache(cur);
+  cur = it; renderItems();
+  if (!it) return;
+  if (!it._out){ ensureAn(it); segmentItem(it); buildOut(it); }
+  syncSetUI(); $('out1').innerHTML = '';
+  requestAnimationFrame(() => { fitView(); render(); });
+  refreshPreview(); updateUndo();
+}
+
+/* ── 이 그림 설정 ── */
+const SET_IDS = ['thr','soft','gapAuto','gap','light','speck','holes'];
+function syncSetUI(){
+  if (!cur) return; const s = cur.set;
+  SET_IDS.forEach(k => { const e = $(k); if (e.type === 'checkbox') e.checked = !!s[k]; else e.value = s[k]; });
+  $('thrV').textContent = s.thr; $('softV').textContent = s.soft;
+  $('gap').disabled = s.gapAuto;
+  const L = Math.max(cur.W, cur.H), r = cur._r || 0;
+  $('gapV').textContent = s.gapAuto ? `자동 ${r ? (r / L * 100).toFixed(1) + '%' : '없음'}` : (s.gap / 10).toFixed(1) + '%';
+  $('aiNote').hidden = !cur.ai;
+  st1.textContent = `${cur.name} · ${cur.W}×${cur.H}px` + (cur._frame ? ' · 종이 틀 선을 빼고 나눴습니다' : '');
+}
+let segT = 0;
+function readSet(){
+  const s = {}; SET_IDS.forEach(k => { const e = $(k); s[k] = e.type === 'checkbox' ? e.checked : +e.value; }); return s;
+}
+function onSetChange(e){
+  if (!cur) return;
+  const s = readSet(); $('thrV').textContent = s.thr; $('softV').textContent = s.soft; $('gap').disabled = s.gapAuto;
+  if (e && e.type === 'input' && e.target.type === 'range'){ $('gapV').textContent = s.gapAuto ? $('gapV').textContent : (s.gap / 10).toFixed(1) + '%'; }
+  clearTimeout(segT);
+  segT = setTimeout(() => {
+    if (cur.ai && !(e && e.target.id === 'light')){ cur.ai = null; toast('AI 배경 지우기 결과 대신 자동 나누기로 돌아갑니다'); }
+    cur.set = s; lastSet = Object.assign({}, s); saveSettings();
+    segmentItem(cur); buildOut(cur); render(); syncSetUI(); refreshPreview(); refreshThumb();
+  }, e && e.type === 'input' ? 160 : 0);
+}
+SET_IDS.forEach(k => { $(k).addEventListener(k === 'thr' || k === 'soft' || k === 'gap' ? 'input' : 'change', onSetChange); });
+$('applyAll').onclick = async () => {
+  if (!cur || items.length < 2) return toast('그림이 2장 이상일 때 씁니다');
+  const s = Object.assign({}, cur.set);
+  for (let i = 0; i < items.length; i++){ const it = items[i]; if (it === cur) continue; st1.textContent = `모든 그림에 적용 중… ${i + 1}/${items.length}`; await tick(); it.set = Object.assign({}, s); it.ai = null; computeItem(it); }
+  renderItems(); syncSetUI(); toast('모든 그림에 같은 설정을 적용했습니다');
+};
+
+/* ── 보기 (확대·이동) ── */
+const V = {s:1, fit:1, tx:0, ty:0};
+function fitView(){
+  if (!cur) return; const r = vp.getBoundingClientRect(); if (!r.width) return;
+  V.fit = Math.min((r.width - 16) / cur.W, (r.height - 16) / cur.H); V.s = V.fit;
+  V.tx = (r.width - cur.W * V.s) / 2; V.ty = (r.height - cur.H * V.s) / 2; applyView();
+}
+function clampView(){
+  const r = vp.getBoundingClientRect(), w = cur.W * V.s, h = cur.H * V.s, m = 60;
+  V.tx = w < r.width ? (r.width - w) / 2 : Math.min(m, Math.max(r.width - w - m, V.tx));
+  V.ty = h < r.height ? (r.height - h) / 2 : Math.min(m, Math.max(r.height - h - m, V.ty));
+}
+function applyView(){
+  if (!cur) return; clampView();
+  for (const c of [disp, ov]){ c.style.width = cur.W * V.s + 'px'; c.style.height = cur.H * V.s + 'px'; c.style.transform = `translate(${V.tx}px,${V.ty}px)`; }
+  disp.style.imageRendering = V.s * (devicePixelRatio || 1) > 3 ? 'pixelated' : 'auto';
+  $('zoomV').textContent = Math.round(V.s / V.fit * 100) + '%';
+  drawOverlay();
+}
+function zoomAt(px, py, f){
+  const ns = Math.min(V.fit * 16, Math.max(V.fit, V.s * f));
+  V.tx = px - (px - V.tx) * ns / V.s; V.ty = py - (py - V.ty) * ns / V.s; V.s = ns; applyView();
+}
+const vpCenter = () => { const r = vp.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+$('zIn').onclick = () => zoomAt(...vpCenter(), 1.6);
+$('zOut').onclick = () => zoomAt(...vpCenter(), 1 / 1.6);
+$('zFit').onclick = fitView;
+vp.addEventListener('wheel', e => { if (!cur) return; e.preventDefault(); const r = vp.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * .0018)); }, {passive:false});
+addEventListener('resize', () => { if (cur && !$('s1').hidden) fitView(); });
+
+/* 그리기: 결과(체크무늬) / 겹쳐 보기(지워지는 곳 빨갛게) */
+let tint = null;
+function render(){
+  if (!cur || !cur._out) return;
+  if (disp.width !== cur.W || disp.height !== cur.H){ disp.width = ov.width = cur.W; disp.height = ov.height = cur.H; }
+  const x = cx(disp); x.clearRect(0, 0, cur.W, cur.H);
+  if (viewMode === 'res'){ x.drawImage(cur._out, 0, 0); vp.className = 'e-vp checker'; }
+  else {
+    vp.className = 'e-vp dark';
+    x.drawImage(cur._an.full, 0, 0);
+    if (!tint || tint.width !== cur.W || tint.height !== cur.H) tint = mk(cur.W, cur.H);
+    const t = cx(tint); t.globalCompositeOperation = 'copy'; t.fillStyle = 'rgba(255,30,90,.62)'; t.fillRect(0, 0, cur.W, cur.H);
+    t.globalCompositeOperation = 'destination-out'; t.drawImage(cur._out, 0, 0); t.globalCompositeOperation = 'source-over';
+    x.drawImage(tint, 0, 0);
+  }
+  drawOverlay();
+}
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { viewMode = b.dataset.v; document.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('sel', x === b)); render(); });
+let live = null;   // 그리는 중인 선
+function drawOverlay(){
+  if (!cur) return;
+  const x = cx(ov); x.clearRect(0, 0, ov.width, ov.height);
+  const lw = 2 / V.s;
+  x.lineCap = x.lineJoin = 'round';
+  const line = (pts, close) => { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); if (close) x.closePath(); };
+  for (const w of cur.walls){ x.strokeStyle = 'rgba(0,150,255,.85)'; x.lineWidth = w.r * 2; line(w.pts); x.stroke(); }
+  if (cur.lasso){ x.setLineDash([8 / V.s, 6 / V.s]); x.lineWidth = lw * 1.2; x.strokeStyle = '#00d0ff'; line(cur.lasso, true); x.stroke(); x.setLineDash([]); }
+  for (const s of cur.seeds){ x.fillStyle = s.keep ? '#22c55e' : '#ef4444'; x.strokeStyle = '#fff'; x.lineWidth = lw; x.beginPath(); x.arc(s.x, s.y, 6 / V.s, 0, Math.PI * 2); x.fill(); x.stroke(); }
+  if (live){
+    if (live.kind === 'wall'){ x.strokeStyle = 'rgba(0,150,255,.85)'; x.lineWidth = live.r * 2; line(live.pts); x.stroke(); }
+    if (live.kind === 'lasso'){ x.setLineDash([8 / V.s, 6 / V.s]); x.lineWidth = lw * 1.2; x.strokeStyle = '#00d0ff'; line(live.pts, false); x.stroke(); x.setLineDash([]); }
+  }
+  if (hover && (tool === 'erase' || tool === 'restore')){ x.strokeStyle = '#fff'; x.lineWidth = lw; x.beginPath(); x.arc(hover[0], hover[1], brushR(), 0, Math.PI * 2); x.stroke(); x.strokeStyle = '#000'; x.setLineDash([3 / V.s, 3 / V.s]); x.stroke(); x.setLineDash([]); }
+}
+
+/* ── 도구 ── */
+const TIPS = {
+  pan:'끌어서 화면을 옮깁니다. 두 손가락이나 휠로 확대하세요.',
+  lasso:'캐릭터 둘레를 크게 한 바퀴 그리세요. 둘레 바깥은 모두 지우고, 안쪽은 자동으로 다시 나눕니다.',
+  wall:'선이 끊기거나 희미한 곳을 따라 이어 그리세요(파란 선). 배경이 캐릭터 안으로 새지 않습니다.',
+  fillErase:'지울 곳을 누르세요: 다리 사이 같은 빈 곳, 남은 종이, 지저분한 선이나 점(선을 누르면 그 선이 지워짐).',
+  fillKeep:'잘못 지워진 캐릭터 안쪽을 누르면 되살립니다. 선이 끊겨 있어도 알아서 막아 봅니다.',
+  erase:'문질러서 지웁니다.', restore:'문질러서 원래 그림을 되살립니다.'
+};
+function setTool(t){
+  tool = t; document.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('sel', b.dataset.t === t));
+  $('tip').textContent = TIPS[t]; $('brushRow').hidden = !(t === 'erase' || t === 'restore');
+  vp.style.cursor = t === 'pan' ? 'grab' : 'crosshair'; drawOverlay();
+}
+document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => setTool(b.dataset.t));
+const brushR = () => +$('brush').value / 2 / V.s;
+const wallR = () => Math.max(1.5, Math.max(cur.W, cur.H) * .0022);
+
+/* 되돌리기·다시 실행 */
+function pushOp(op){ cur.ops.push(op); cur.redo = []; updateUndo(); }
+function updateUndo(){ $('undo').disabled = !cur || !cur.ops.length; $('redo').disabled = !cur || !cur.redo.length; $('reset').disabled = !cur || !(cur.walls.length || cur.lasso || cur.seeds.length || cur.strokes.length); }
+function applyOp(op, dir){
+  const it = cur;
+  if (op.type === 'stroke'){ if (dir < 0) it.strokes.pop(); else it.strokes.push(op.v); buildOut(it); }
+  else {
+    if (op.type === 'wall'){ if (dir < 0) it.walls.pop(); else it.walls.push(op.v); }
+    if (op.type === 'seed'){ if (dir < 0) it.seeds.pop(); else it.seeds.push(op.v); }
+    if (op.type === 'lasso') it.lasso = dir < 0 ? op.prev : op.v;
+    if (op.type === 'reset'){ const b = dir < 0 ? op.prev : {walls:[], lasso:null, seeds:[], strokes:[]}; Object.assign(it, {walls:b.walls.slice(), lasso:b.lasso, seeds:b.seeds.slice(), strokes:b.strokes.slice()}); }
+    segmentItem(it); buildOut(it);
+  }
+  render(); refreshPreview(); refreshThumb(); syncSetUI(); updateUndo();
+}
+function undo(){ if (!cur || !cur.ops.length) return; const op = cur.ops.pop(); cur.redo.push(op); applyOp(op, -1); }
+function redo(){ if (!cur || !cur.redo.length) return; const op = cur.redo.pop(); cur.ops.push(op); applyOp(op, 1); }
+$('undo').onclick = undo; $('redo').onclick = redo;
+$('reset').onclick = async () => {
+  if (!cur || !(await Moa.confirm('이 그림에 직접 그린 둘레·선·누른 곳·붓질을 모두 지우고 자동 나누기 결과로 돌아갈까요? (되돌리기 가능)', '처음대로'))) return;
+  const op = {type:'reset', prev:{walls:cur.walls.slice(), lasso:cur.lasso, seeds:cur.seeds.slice(), strokes:cur.strokes.slice()}};
+  pushOp(op); applyOp(op, 1);
+};
+
+/* ── 손가락·마우스 ── */
+const ptrs = new Map();
+let act = null, hover = null, spaceDown = false;
+const toImg = (e) => { const r = vp.getBoundingClientRect(); return [(e.clientX - r.left - V.tx) / V.s, (e.clientY - r.top - V.ty) / V.s]; };
+function cancelAct(){
+  if (!act) return;
+  if (act.kind === 'stroke' && act.snap) cx(cur._out).putImageData(act.snap, 0, 0);
+  live = null; act = null; render();
+}
+vp.addEventListener('pointerdown', e => {
+  if (!cur) return;
+  try { vp.setPointerCapture(e.pointerId); } catch(_){} ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (ptrs.size === 2){
+    cancelAct();
+    const [a, b] = [...ptrs.values()], r = vp.getBoundingClientRect();
+    act = {kind:'pinch', d0:Math.hypot(a.x - b.x, a.y - b.y), s0:V.s, mx:(a.x + b.x) / 2 - r.left, my:(a.y + b.y) / 2 - r.top, tx0:V.tx, ty0:V.ty};
+    return;
+  }
+  if (ptrs.size > 2) return;
+  e.preventDefault();
+  const p = toImg(e);
+  if (tool === 'pan' || e.button === 1 || e.button === 2 || spaceDown){ act = {kind:'pan', x:e.clientX, y:e.clientY, tx0:V.tx, ty0:V.ty}; vp.style.cursor = 'grabbing'; return; }
+  if (tool === 'erase' || tool === 'restore'){
+    act = {kind:'stroke', s:{mode:tool, r:brushR(), pts:[p]}, snap:cx(cur._out).getImageData(0, 0, cur.W, cur.H)};
+    applyStroke(cur, cur._out, {mode:tool, r:act.s.r, pts:[p]}); render(); return;
+  }
+  if (tool === 'wall'){ live = act = {kind:'wall', r:wallR(), pts:[p]}; drawOverlay(); return; }
+  if (tool === 'lasso'){ live = act = {kind:'lasso', pts:[p]}; drawOverlay(); return; }
+  if (tool === 'fillErase' || tool === 'fillKeep') act = {kind:'tap', p, x:e.clientX, y:e.clientY};
+});
+vp.addEventListener('pointermove', e => {
+  if (!cur) return;
+  if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  hover = toImg(e);
+  if (!act){ if (tool === 'erase' || tool === 'restore') drawOverlay(); return; }
+  if (act.kind === 'pinch' && ptrs.size >= 2){
+    const [a, b] = [...ptrs.values()], r = vp.getBoundingClientRect();
+    const ns = Math.min(V.fit * 16, Math.max(V.fit, act.s0 * Math.hypot(a.x - b.x, a.y - b.y) / Math.max(1, act.d0)));
+    const mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+    V.tx = mx - (act.mx - act.tx0) * ns / act.s0; V.ty = my - (act.my - act.ty0) * ns / act.s0; V.s = ns; applyView(); return;
+  }
+  if (act.kind === 'pan'){ V.tx = act.tx0 + e.clientX - act.x; V.ty = act.ty0 + e.clientY - act.y; applyView(); return; }
+  const p = toImg(e);
+  if (act.kind === 'stroke'){ const last = act.s.pts[act.s.pts.length - 1]; act.s.pts.push(p); applyStroke(cur, cur._out, {mode:act.s.mode, r:act.s.r, pts:[last, p]}); render(); return; }
+  if (act.kind === 'wall' || act.kind === 'lasso'){ act.pts.push(p); drawOverlay(); }
+});
+function endPtr(e){
+  ptrs.delete(e.pointerId);
+  if (!act || !cur) return;
+  if (act.kind === 'pinch'){ if (ptrs.size < 2) act = null; return; }
+  const a = act; act = null; live = null; vp.style.cursor = tool === 'pan' ? 'grab' : 'crosshair';
+  if (a.kind === 'stroke'){ cur.strokes.push(a.s); pushOp({type:'stroke', v:a.s}); storeFinal(cur); refreshPreview(); refreshThumb(); updateUndo(); return; }
+  if (a.kind === 'wall'){ if (a.pts.length < 2) a.pts.push([a.pts[0][0] + .5, a.pts[0][1]]); const v = {r:a.r, pts:a.pts}; cur.walls.push(v); pushOp({type:'wall', v}); resegment(); return; }
+  if (a.kind === 'lasso'){
+    let area = 0; for (let i = 0; i < a.pts.length; i++){ const p = a.pts[i], q = a.pts[(i + 1) % a.pts.length]; area += p[0] * q[1] - q[0] * p[1]; }
+    if (a.pts.length < 6 || Math.abs(area / 2) < cur.W * cur.H * .004){ drawOverlay(); toast('캐릭터 둘레를 크게 한 바퀴 그려 주세요'); return; }
+    const op = {type:'lasso', prev:cur.lasso, v:a.pts}; cur.lasso = a.pts; pushOp(op); resegment(); return;
+  }
+  if (a.kind === 'tap'){
+    if (Math.hypot(e.clientX - a.x, e.clientY - a.y) > 12) return;
+    const v = {x:a.p[0], y:a.p[1], keep:tool === 'fillKeep'};
+    if (v.x < 0 || v.y < 0 || v.x >= cur.W || v.y >= cur.H) return;
+    cur.seeds.push(v); pushOp({type:'seed', v}); resegment();
+  }
+}
+vp.addEventListener('pointerup', endPtr); vp.addEventListener('pointercancel', endPtr);
+vp.addEventListener('pointerleave', () => { hover = null; if (!act) drawOverlay(); });
+vp.addEventListener('contextmenu', e => e.preventDefault());
+function resegment(){ st1.textContent = '다시 나누는 중…'; setTimeout(() => { segmentItem(cur); buildOut(cur); render(); syncSetUI(); refreshPreview(); refreshThumb(); updateUndo(); }, 10); }
+function refreshThumb(){ const i = items.indexOf(cur), d = $('items').children[i]; if (d){ const t = thumbOf(cur.thumb, 140); t.className = 'checker'; d.querySelector('canvas').replaceWith(t); } }
+
+/* ── 완성: 여백 자르기 + 스티커 테두리 ── */
+let rt = 0;
+function refreshPreview(){ clearTimeout(rt); rt = setTimeout(() => { if (!cur) return; const r = finish(cur), p = $('rprev'); const s = Math.min(1, 220 / Math.max(r.width, r.height)); p.width = Math.max(1, Math.round(r.width * s)); p.height = Math.max(1, Math.round(r.height * s)); cx(p).drawImage(r, 0, 0, p.width, p.height); }, 80); }
+['olW','olC','trim'].forEach(k => $(k).addEventListener('input', refreshPreview));
+function trimCanvas(c, pad){
+  const m = E.meta(c); if (m.empty) return null;
+  const t = mk(m.x1 - m.x0 + pad * 2, m.y1 - m.y0 + pad * 2); cx(t).drawImage(c, -m.x0 + pad, -m.y0 + pad); return t;
+}
+function finish(it){
+  const c = outCanvas(it), base = Math.max(c.width, c.height), ow = Math.round(+$('olW').value / 1000 * base * 1.2);
+  let r = $('trim').checked ? trimCanvas(c, Math.round(base * .01) + ow) : null;
+  if (!r){ r = mk(c.width + ow * 2, c.height + ow * 2); cx(r).drawImage(c, ow, ow); }
+  if (ow > 0){
+    const sil = mk(r.width, r.height), s = cx(sil);
+    for (let a = 0; a < 32; a++){ const g = a / 32 * Math.PI * 2; s.drawImage(r, Math.cos(g) * ow, Math.sin(g) * ow); }
+    for (let a = 0; a < 16; a++){ const g = a / 16 * Math.PI * 2; s.drawImage(r, Math.cos(g) * ow * .5, Math.sin(g) * ow * .5); }
+    s.globalCompositeOperation = 'source-in'; s.fillStyle = $('olC').value; s.fillRect(0, 0, r.width, r.height);
+    s.globalCompositeOperation = 'source-over'; s.drawImage(r, 0, 0); r = sil;
+  }
+  return r;
+}
+async function encodeStill(c, fmt){
+  if (fmt === 'jpg'){ const w = mk(c.width, c.height), x = cx(w); x.fillStyle = '#fff'; x.fillRect(0, 0, w.width, w.height); x.drawImage(c, 0, 0); return {blob:await Moa.canvasToBlob(w, 'image/jpeg', .92), ext:'jpg'}; }
+  if (fmt === 'webp'){ const b = await Moa.canvasToBlob(c, 'image/webp', .9); if (b && b.type === 'image/webp') return {blob:b, ext:'webp'}; toast('이 브라우저는 WebP 저장을 못 해서 PNG로 저장합니다'); }
+  return {blob:await Moa.canvasToBlob(c, 'image/png'), ext:'png'};
+}
+$('save1').onclick = async () => {
+  if (!cur) return;
+  const r = finish(cur), {blob, ext} = await encodeStill(r, $('fmt1').value), name = cur.name + '_이모티콘.' + ext;
+  st1.textContent = `${r.width}×${r.height}px · ${Moa.fmtBytes(blob.size)}`;
+  showResult($('out1'), blob, name, '완성 그림'); Moa.saveAs(blob, name);
+};
+$('saveAll1').onclick = async () => {
+  if (!items.length) return;
+  const z = [], used = {};
+  for (let i = 0; i < items.length; i++){
+    const it = items[i]; st1.textContent = `ZIP 만드는 중… ${i + 1}/${items.length}`; await tick();
+    const {blob, ext} = await encodeStill(finish(it), $('fmt1').value); let n = it.name; used[n] = (used[n] || 0) + 1; if (used[n] > 1) n += '_' + used[n];
+    z.push({name:n + '.' + ext, data:new Uint8Array(await blob.arrayBuffer()), mtime:new Date()});
+  }
+  const zip = await MoaZip.writeZip(z, {level:0});
+  st1.textContent = `${items.length}장 · ${Moa.fmtBytes(zip.size)}`; Moa.saveAs(zip, '이모티콘 그림.zip');
+};
+$('send1').onclick = () => { if (!cur) return; addFrame(finish(cur), cur.name); st1.textContent = `②의 ${frames.length}번째 프레임으로 보냈습니다.`; toast('②로 보냈습니다'); };
+$('sendAll').onclick = async () => {
+  if (!items.length) return;
+  for (let i = 0; i < items.length; i++){ st1.textContent = `②로 보내는 중… ${i + 1}/${items.length}`; await tick(); addFrame(finish(items[i]), items[i].name); }
+  st1.textContent = ''; showStep('s2'); toast(items.length + '장을 ②로 보냈습니다');
+};
+
+/* Plus: AI 배경 지우기 (종이 그림이 아닌 사진용) */
+if (PLUS) $('aiBtn').hidden = false;
+$('aiBtn').onclick = async () => {
+  if (!cur) return;
+  if (!(await Moa.confirm('AI로 배경을 지웁니다. 종이 그림보다 인형·찰흙·사람 사진에 알맞습니다.\n처음에는 인식 모델(약 40~80MB)을 인터넷에서 받아 시간이 걸립니다. 사진은 전송하지 않고 이 기기에서 처리합니다.\n계속할까요?', 'AI 배경 지우기'))) return;
+  const it = cur;
+  try {
+    st1.textContent = '부품 불러오는 중…';
+    const mod = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');
+    const out = await mod.removeBackground(await Moa.canvasToBlob(it.src, 'image/png'), {progress:(k, a, t) => { st1.textContent = (/fetch/.test(k) ? '모델 받는 중… ' : '배경 찾는 중… ') + (t ? Math.round(a / t * 100) + '%' : ''); }});
+    const bm = await createImageBitmap(out), c = mk(it.W, it.H); cx(c).drawImage(bm, 0, 0, it.W, it.H);
+    const d = cx(c).getImageData(0, 0, it.W, it.H).data, a = new Uint8Array(it.W * it.H);
+    for (let i = 0; i < a.length; i++) a[i] = d[i*4+3];
+    it.ai = a; segmentItem(it); buildOut(it); if (it === cur){ render(); syncSetUI(); refreshPreview(); refreshThumb(); }
+    toast('배경을 지웠습니다');
+  } catch(e){ st1.textContent = ''; Moa.alert((e && e.message) || String(e), 'AI 배경 지우기를 할 수 없습니다 (인터넷 연결을 확인하세요)'); }
+};
+
+/* ===================== ② 움직이게 만들기 ===================== */
+const frames = [];   // {canvas, name, meta, ref, ox, oy, sc, group}
+let sel = 0, groupN = 0;
+const prev = $('prev'), st2 = $('st2'), adj = $('adj');
+function makeFrame(canvas, name, extra){ const meta = E.meta(canvas); return Object.assign({canvas, name, meta, ref:meta, ox:0, oy:0, sc:1, group:0}, extra || {}); }
+function addFrame(canvas, name){ frames.push(makeFrame(canvas, name)); sel = frames.length - 1; $('n2').textContent = frames.length; if (!$('s2').hidden) { renderFrames(); drawAdj(); } }
+async function addFrameFiles(files){
+  const src = await expandSources(files);
+  for (const f of src){ try { const img = await Moa.loadImage(f.blob); const c = mk(img.naturalWidth, img.naturalHeight); cx(c).drawImage(img, 0, 0); frames.push(makeFrame(c, f.name.replace(/\.[^.]+$/, ''))); } catch(err){ toast('그림을 열 수 없습니다: ' + f.name); } }
+  sel = Math.max(0, frames.length - 1); renderFrames(); drawAdj();
+}
+$('fFr').onchange = e => { addFrameFiles([...e.target.files]); e.target.value = ''; };
+$('clrFr').onclick = async () => { if (frames.length && await Moa.confirm('프레임을 모두 뺄까요?', '모두 지우기')){ frames.length = 0; sel = 0; renderFrames(); drawAdj(); $('out2').innerHTML = ''; st2.textContent = ''; } };
+function renderFrames(){
+  const fl = $('frames'); fl.innerHTML = '';
+  if (!frames.length) fl.append(Moa.el('div', {class:'e-empty'}, '아직 프레임이 없어요. ①에서 보내거나 「그림 추가」를 누르세요.'));
+  frames.forEach((f, i) => {
+    const mv = fn => e => { e.stopPropagation(); fn(); renderFrames(); drawAdj(); };
+    const t = thumbOf(f.canvas, 200);
+    fl.append(Moa.el('div', {class:'e-fr' + (i === sel ? ' on' : ''), onclick:() => { sel = i; renderFrames(); drawAdj(); }},
+      Moa.el('div', {class:'th checker'}, t, Moa.el('span', {class:'no'}, String(i + 1)), (f.ox || f.oy || f.sc !== 1) ? Moa.el('span', {class:'mv', title:'위치를 직접 옮김'}, '✥') : ''),
+      Moa.el('div', {class:'meta'},
+        Moa.el('button', {title:'앞으로', onclick:mv(() => { if (i > 0){ [frames[i-1], frames[i]] = [frames[i], frames[i-1]]; sel = i - 1; } })}, '◀'),
+        Moa.el('button', {title:'뒤로', onclick:mv(() => { if (i < frames.length - 1){ [frames[i+1], frames[i]] = [frames[i], frames[i+1]]; sel = i + 1; } })}, '▶'),
+        Moa.el('button', {title:'복제', onclick:mv(() => { frames.splice(i + 1, 0, Object.assign({}, frames[i])); sel = i + 1; })}, '⧉'),
+        Moa.el('button', {title:'빼기', onclick:mv(() => { frames.splice(i, 1); sel = Math.max(0, Math.min(sel, frames.length - 1)); })}, '✕'))));
+  });
+  $('n2').textContent = frames.length;
+}
+
+/* 한 장으로 움직임 만들기 */
+function makeFx(f, kind){
+  const src = f.canvas, w = src.width, h = src.height, M = Math.max(w, h);
+  let P = Math.round(M * .16), W = w + P * 2, H = h + P * 2;
+  if (kind === 'spin'){ const D = Math.ceil(Math.hypot(w, h)); W = H = D; }
+  const n = {spin:12, pop:12}[kind] || 8, out = [], offX = (W - w) / 2, offY = (H - h) / 2;
+  const ref = {x0:f.ref.x0 + offX, y0:f.ref.y0 + offY, x1:f.ref.x1 + offX, y1:f.ref.y1 + offY, cx:f.ref.cx + offX, cy:f.ref.cy + offY};
+  const g = ++groupN;
+  for (let i = 0; i < n; i++){
+    const t = i / n, c = mk(W, H), x = cx(c); x.imageSmoothingQuality = 'high';
+    const center = () => x.translate(W / 2, H / 2), bottom = () => x.translate(W / 2, (H + h) / 2);
+    let oy = -h / 2;
+    switch (kind){
+      case 'bounce': { const up = Math.abs(Math.sin(Math.PI * t)), sq = Math.pow(1 - up, 4) * .09; x.translate(W / 2, (H + h) / 2 - up * P * .95); x.scale(1 + sq, 1 - sq); oy = -h; break; }
+      case 'wiggle': bottom(); x.rotate(Math.sin(2 * Math.PI * t) * .17); oy = -h; break;
+      case 'shake': center(); x.translate(Math.sin(4 * Math.PI * t) * P * .22, Math.cos(6 * Math.PI * t) * P * .07); break;
+      case 'pulse': { center(); const s = 1 + .13 * Math.pow(Math.max(0, Math.sin(2 * Math.PI * t)), 2); x.scale(s, s); break; }
+      case 'float': center(); x.translate(0, Math.sin(2 * Math.PI * t) * P * .45); x.rotate(Math.sin(2 * Math.PI * t + 1) * .04); break;
+      case 'turn': center(); x.scale(Math.cos(2 * Math.PI * t) || .01, 1); break;
+      case 'spin': center(); x.rotate(2 * Math.PI * t); break;
+      case 'pop': { center(); const s = [.05, .35, .75, 1.12, .96, 1.02, 1, 1, 1, 1, 1, 1][i]; x.scale(s, s); break; }
+    }
+    x.drawImage(src, -w / 2, oy);
+    out.push(makeFrame(c, f.name + '_' + (i + 1), {ref, group:g, ox:f.ox, oy:f.oy, sc:f.sc}));
+  }
+  return out;
+}
+$('fxGo').onclick = () => {
+  if (!frames.length) return toast('먼저 프레임을 넣으세요');
+  const f = frames[sel], made = makeFx(f, $('fx').value);
+  frames.splice(sel, 1, ...made);
+  if (+$('delay').value > 150){ $('delay').value = $('fx').value === 'pop' ? 90 : 100; saveSettings(); }
+  renderFrames(); drawAdj(); toast(`${made.length}장으로 바꿨습니다 (한 장당 ${$('delay').value}ms)`);
+};
+
+/* 배치: 캐릭터 기준점을 화면 기준점에 맞추고, 모든 프레임이 들어가는 크기로 */
+function outSize(){ const v = +$('size').value; if (v) return [v, v]; const f = frames[0].canvas, s = Math.min(1, 800 / Math.max(f.width, f.height)); return [Math.round(f.width * s), Math.round(f.height * s)]; }
+function bgMode(){ const v = $('bg').value; return v === 't' ? null : v === 'w' ? '#ffffff' : $('bgC').value; }
+function textInfo(H){ const text = $('txt').value.trim(), tsz = Math.round(H * +$('txtS').value); return {text, tsz, top:$('txtP').value === 't', room:text ? tsz * 1.15 : 0}; }
+function anchorOf(f, mode){
+  const r = f.ref;
+  if (mode === 'raw') return [f.canvas.width / 2, f.canvas.height / 2];
+  if (mode === 'mass') return [r.cx, r.cy];
+  if (mode === 'foot') return [(r.x0 + r.x1) / 2, r.y1];
+  return [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2];
+}
+function layout(W, H){
+  const mode = $('anchor').value, pad = +$('pad').value, T = textInfo(H);
+  const top = H * pad + (T.top ? T.room : 0), bot = H - H * pad - (T.top ? 0 : T.room), left = W * pad, right = W - W * pad;
+  const A = [W / 2, mode === 'foot' ? bot : (top + bot) / 2];
+  const hs = frames.map(f => f.ref.y1 - f.ref.y0).sort((a, b) => a - b), medH = hs[hs.length >> 1] || 1;
+  const L = frames.map(f => {
+    const a = anchorOf(f, mode), m = mode === 'raw' ? {x0:0, y0:0, x1:f.canvas.width, y1:f.canvas.height} : f.meta;
+    const norm = $('sizeMode').value === 'match' ? medH / Math.max(1, f.ref.y1 - f.ref.y0) : 1;
+    const lim = [[a[0] - m.x0, A[0] - left], [m.x1 - a[0], right - A[0]], [a[1] - m.y0, A[1] - top], [m.y1 - a[1], bot - A[1]]];
+    let s = Infinity; for (const [ext, room] of lim) if (ext > .5) s = Math.min(s, room / ext);
+    if (!isFinite(s)) s = 1;
+    return {a, fit:s / norm, norm};
+  });
+  if ($('same').checked){ const m = Math.min(...L.map(l => l.fit)); L.forEach(l => l.fit = m); }
+  return {A, L, T};
+}
+function drawFrame(x, i, W, H, lay, alpha){
+  const f = frames[i], l = lay.L[i], s = l.fit * l.norm * f.sc;
+  x.save(); x.globalAlpha = alpha == null ? 1 : alpha; x.imageSmoothingQuality = 'high';
+  x.translate(lay.A[0] + f.ox * W, lay.A[1] + f.oy * H); x.scale(s, s); x.drawImage(f.canvas, -l.a[0], -l.a[1]);
+  x.restore();
+}
+function drawText(x, W, H, T){
+  if (!T.text) return;
+  const pad = +$('pad').value, font = fs => `900 ${fs}px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif`;
+  let fs = T.tsz; x.font = font(fs);
+  while (x.measureText(T.text).width > W * .94 && fs > 10){ fs -= 2; x.font = font(fs); }
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+  const ty = T.top ? H * pad + T.room / 2 : H - H * pad - T.room / 2;
+  x.lineWidth = Math.max(3, fs * .2); x.strokeStyle = '#fff'; x.strokeText(T.text, W / 2, ty);
+  x.fillStyle = $('txtC').value; x.fillText(T.text, W / 2, ty);
+}
+function compose(i, W, H, lay){
+  lay = lay || layout(W, H);
+  const c = mk(W, H), x = cx(c), bg = bgMode();
+  if (bg){ x.fillStyle = bg; x.fillRect(0, 0, W, H); }
+  drawFrame(x, i, W, H, lay); drawText(x, W, H, lay.T); return c;
+}
+function order(){ const n = frames.length, o = [...Array(n).keys()]; if ($('pp').checked && n > 2) for (let i = n - 2; i > 0; i--) o.push(i); return o; }
+
+/* 위치 직접 맞추기 (겹쳐 보며 끌기) */
+function drawAdj(){
+  if ($('s2').hidden) return;
+  const has = frames.length > 0; $('adjBox').hidden = !has;
+  if (!has) return;
+  const [W, H] = outSize(); if (adj.width !== W || adj.height !== H){ adj.width = W; adj.height = H; }
+  const x = cx(adj), lay = layout(W, H); x.clearRect(0, 0, W, H);
+  const on = $('onion').value, oi = on === 'prev' ? (sel - 1 + frames.length) % frames.length : on === 'first' ? 0 : -1;
+  if (oi >= 0 && oi !== sel) drawFrame(x, oi, W, H, lay, .35);
+  drawFrame(x, sel, W, H, lay);
+  x.save(); x.strokeStyle = 'rgba(255,60,120,.7)'; x.lineWidth = 1; x.setLineDash([4, 4]);
+  x.beginPath(); x.moveTo(lay.A[0], 0); x.lineTo(lay.A[0], H); x.moveTo(0, lay.A[1]); x.lineTo(W, lay.A[1]); x.stroke(); x.restore();
+  drawText(x, W, H, lay.T);
+  const f = frames[sel];
+  $('adjN').textContent = `${sel + 1} / ${frames.length}`;
+  $('psc').value = Math.round(f.sc * 100); $('pscV').textContent = $('psc').value + '%';
+}
+function moveSel(dx, dy){
+  const f = frames[sel]; if (!f) return;
+  const list = $('link').checked && f.group ? frames.filter(q => q.group === f.group) : [f];
+  list.forEach(q => { q.ox += dx; q.oy += dy; });
+  drawAdj();
+}
+let adjDrag = null;
+adj.addEventListener('pointerdown', e => {
+  if (!frames.length) return; e.preventDefault(); try { adj.setPointerCapture(e.pointerId); } catch(_){}
+  adjDrag = {x:e.clientX, y:e.clientY};
+});
+adj.addEventListener('pointermove', e => {
+  if (!adjDrag) return; const r = adj.getBoundingClientRect();
+  moveSel((e.clientX - adjDrag.x) / r.width, (e.clientY - adjDrag.y) / r.height); adjDrag = {x:e.clientX, y:e.clientY};
+});
+['pointerup','pointercancel'].forEach(ev => adj.addEventListener(ev, () => { if (adjDrag){ adjDrag = null; renderFrames(); } }));
+adj.addEventListener('keydown', e => {
+  const k = {ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1]}[e.key]; if (!k) return;
+  e.preventDefault(); const [W, H] = outSize(), st = e.shiftKey ? 10 : 1; moveSel(k[0] * st / W, k[1] * st / H);
+});
+document.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => { const [dx, dy] = b.dataset.nudge.split(',').map(Number), [W, H] = outSize(); moveSel(dx * 2 / W, dy * 2 / H); renderFrames(); });
+$('psc').addEventListener('input', () => { const f = frames[sel]; if (!f) return; const v = +$('psc').value / 100; const list = $('link').checked && f.group ? frames.filter(q => q.group === f.group) : [f]; list.forEach(q => q.sc = v); drawAdj(); });
+$('adjPrev').onclick = () => { if (frames.length){ sel = (sel - 1 + frames.length) % frames.length; renderFrames(); drawAdj(); } };
+$('adjNext').onclick = () => { if (frames.length){ sel = (sel + 1) % frames.length; renderFrames(); drawAdj(); } };
+$('adjReset').onclick = () => { const f = frames[sel]; if (!f) return; const list = $('link').checked && f.group ? frames.filter(q => q.group === f.group) : [f]; list.forEach(q => { q.ox = q.oy = 0; q.sc = 1; }); drawAdj(); renderFrames(); };
+$('adjResetAll').onclick = () => { frames.forEach(q => { q.ox = q.oy = 0; q.sc = 1; }); drawAdj(); renderFrames(); toast('모든 프레임을 자동 맞춤으로 되돌렸습니다'); };
+['anchor','sizeMode','same','pad','size','onion','txt','txtP','txtS'].forEach(k => $(k).addEventListener(k === 'txt' ? 'input' : 'change', drawAdj));
+
+/* 미리보기 */
+document.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-pv]').forEach(x => x.classList.toggle('sel', x === b));
+  $('pvBox').className = 'e-stage ' + b.dataset.pv;
+});
+$('bg').addEventListener('change', () => $('bgCw').hidden = $('bg').value !== 'c');
+$('bgCw').hidden = $('bg').value !== 'c';
+let pi = 0;
+(function loop(){
+  if (frames.length && !$('s2').hidden){
+    const [W, H] = outSize(); if (prev.width !== W || prev.height !== H){ prev.width = W; prev.height = H; }
+    const o = order(); pi = (pi + 1) % o.length;
+    const x = cx(prev); x.clearRect(0, 0, W, H); x.drawImage(compose(o[pi], W, H), 0, 0);
+  } else if (!frames.length) cx(prev).clearRect(0, 0, prev.width, prev.height);
+  setTimeout(loop, Math.max(20, +$('delay').value || 200));
+})();
+
+/* 저장 */
+function makeGIF(){
+  const {GIFEncoder, quantize, applyPalette} = window.GIFENC;
+  const [W, H] = outSize(), solid = !!bgMode(), delay = Math.max(20, +$('delay').value || 200), repeat = +$('loop').value;
+  const gif = GIFEncoder(), o = order(), cache = {}, lay = layout(W, H);
+  o.forEach(i => {
+    if (!cache[i]){
+      const data = cx(compose(i, W, H, lay)).getImageData(0, 0, W, H).data;
+      if (solid){ const palette = quantize(data, 256, {format:'rgb565'}); cache[i] = {index:applyPalette(data, palette, 'rgb565'), palette}; }
+      else {
+        for (let j = 0; j < data.length; j += 4){ if (data[j+3] < 128){ data[j] = data[j+1] = data[j+2] = data[j+3] = 0; } else data[j+3] = 255; }
+        const palette = quantize(data, 256, {format:'rgba4444', oneBitAlpha:true}), ti = palette.findIndex(p => p[3] === 0);
+        cache[i] = {index:applyPalette(data, palette, 'rgba4444'), palette, ti};
+      }
+    }
+    const e = cache[i];
+    if (solid) gif.writeFrame(e.index, W, H, {palette:e.palette, delay, repeat});
+    else gif.writeFrame(e.index, W, H, {palette:e.palette, delay, repeat, transparent:e.ti >= 0, transparentIndex:Math.max(0, e.ti), dispose:2});
+  });
+  gif.finish();
+  return new Blob([gif.bytes()], {type:'image/gif'});
+}
+$('save2').onclick = async () => {
+  if (!frames.length) return toast('먼저 프레임을 넣으세요');
+  const fmt = $('fmt2').value, [W, H] = outSize(), btn = $('save2');
+  btn.disabled = true; st2.textContent = '만드는 중…'; await new Promise(r => setTimeout(r, 30));
+  try {
+    let blob, name;
+    if (fmt === 'gif'){ blob = makeGIF(); name = '이모티콘.gif'; st2.textContent = `${W}×${H}px · ${order().length}장 · ${Moa.fmtBytes(blob.size)}`; }
+    else if (fmt === 'png'){ blob = await Moa.canvasToBlob(compose(sel, W, H), 'image/png'); name = '이모티콘.png'; st2.textContent = `${W}×${H}px · ${Moa.fmtBytes(blob.size)}`; }
+    else {
+      const z = [], lay = layout(W, H);
+      for (let i = 0; i < frames.length; i++) z.push({name:`프레임_${String(i + 1).padStart(2, '0')}.png`, data:new Uint8Array(await (await Moa.canvasToBlob(compose(i, W, H, lay), 'image/png')).arrayBuffer()), mtime:new Date()});
+      blob = await MoaZip.writeZip(z, {level:0}); name = '이모티콘 프레임.zip'; st2.textContent = `${frames.length}장 · ${Moa.fmtBytes(blob.size)}`;
+    }
+    if (fmt === 'zip') $('out2').innerHTML = ''; else showResult($('out2'), blob, name, '완성 이모티콘');
+    Moa.saveAs(blob, name);
+  } catch(e){ console.error(e); st2.textContent = '만들지 못했습니다: ' + (e.message || e); }
+  btn.disabled = false;
+};
+
+/* ===================== HANAI Crop에서 받기 ===================== */
+const HAND = Moa.idb('hanai-handoff', ['files']);
+let receiving = false;
+async function receiveHandoff(){
+  if (receiving) return; receiving = true;
+  try {
+    const v = await HAND.get('files', 'emoji');
+    if (v && v.files && v.files.length){
+      await HAND.del('files', 'emoji');
+      if (Date.now() - (v.at || 0) < 6 * 3600e3){
+        toast(`HANAI Crop에서 그림 ${v.files.length}장을 받았습니다`, 2600);
+        await addSources(v.files.map(f => ({name:f.name, blob:f.blob, type:f.blob.type})));
+      }
+    }
+  } catch(e){ console.warn('handoff', e); }
+  receiving = false;
+}
+addEventListener('focus', receiveHandoff);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) receiveHandoff(); });
+
+/* ===================== 도움말 · 시작 ===================== */
+function helpDialog(){
+  Moa.modal({title:'HANAI Emoji 도움말', width:640, body:`<div class="e-help">
+<h3>무엇인가요?</h3>
+<ul><li>종이에 그린 캐릭터에서 <b>바깥 배경만 투명</b>하게 하고(선 안쪽은 종이 색과 같아도 그대로), 여러 장을 모아 <b>움직이는 이모티콘(GIF)</b>을 만듭니다.</li>
+<li><b>HANAI Crop</b>에서 오린 그림을 「HANAI Emoji로 보내기」로 바로 받거나, Crop이 저장한 ZIP을 열 수 있습니다.</li>
+<li>그림은 <b>이 기기 안에서만</b> 처리되며 인터넷으로 보내지 않습니다.</li></ul>
+<h3>① 캐릭터 따기</h3>
+<ul><li>그림을 열면 바로 자동으로 나눕니다. 선이 조금 끊기거나 희미해도 「끊긴 선 잇기: 자동」이 틈을 막아 안쪽을 지킵니다. 활동지 칸 선(종이 가장자리 틀)은 알아서 뺍니다.</li>
+<li><b>보기</b>: 「결과」(체크무늬 = 투명) / 「겹쳐 보기」(지워지는 곳이 빨갛게).</li>
+<li><b>확대</b>: 두 손가락·마우스 휠·＋ − 단추, 「맞춤」으로 전체. 「✋ 이동」이나 가운데·오른쪽 단추·스페이스를 누른 채 끌면 화면 이동.</li>
+<li><b>◯ 둘레 그리기</b>: 캐릭터를 크게 한 바퀴 두르면 그 바깥은 모두 지우고 안쪽만 다시 나눕니다.</li>
+<li><b>✎ 선 잇기</b>: 많이 끊긴 곳·희미한 곳을 따라 그으면(파란 선) 그 선을 벽으로 씁니다.</li>
+<li><b>눌러 지우기</b>: 다리 사이 빈 곳, 남은 종이, 지저분한 선·점을 누르면 지웁니다. <b>눌러 살리기</b>: 잘못 지워진 안쪽을 누르면 되살립니다.</li>
+<li><b>지우개 · 되살리기</b> 붓으로 마무리. 되돌리기 Ctrl+Z, 다시 실행 Ctrl+Y. 설정을 바꿔도 손댄 것은 그대로 남습니다.</li>
+<li>「지우는 강도」를 올리면 연한 자국까지 종이로 봅니다. 연한 선이 사라지면 내리세요.</li>
+<li><b>스티커 테두리</b>, 빈 여백 자르기, 저장 형식 PNG·WebP·JPG, 모두 저장(ZIP), 「② 프레임으로 보내기」.</li>
+${PLUS ? '<li><b>AI 배경 지우기(Plus)</b>: 인형·찰흙·사람처럼 종이 그림이 아닌 사진에 씁니다. 처음에 인식 모델을 인터넷에서 받습니다.</li>' : ''}</ul>
+<h3>② 움직이게 만들기</h3>
+<ul><li><b>중심 맞추기</b>: 캐릭터 가운데 / 무게 중심 / 발(아래) 맞춤 / 원래 위치. 그린 위치가 달라도 캐릭터가 같은 자리에 오도록 맞춥니다. 「캐릭터 크기 맞추기」로 높이도 맞출 수 있습니다.</li>
+<li><b>위치 직접 맞추기</b>: 이전(또는 첫) 프레임을 흐리게 겹쳐 보며 끌거나 ← ↑ ↓ → 로 옮기고 크기를 조절합니다. 효과로 만든 묶음은 함께 움직일 수 있습니다.</li>
+<li>그림 한 장으로 움직임 만들기 8가지, 글자 넣기, 왕복 재생, 크기(360×360 등), 배경, 반복.</li>
+<li>저장: GIF · 프레임 PNG 묶음(ZIP) · 선택한 프레임 PNG. GIF는 반투명을 못 써서 가장자리가 조금 거칠 수 있습니다(스티커 테두리 권장).</li></ul>
+<h3>단축키 (PC)</h3>
+${Moa.shortcutTable([['Ctrl+Z / Ctrl+Y', '되돌리기 / 다시 실행'], ['+ / - / 0', '확대 / 축소 / 맞춤'], ['Space+끌기', '화면 이동'], ['V · L · W · E · K', '이동 · 둘레 · 선 잇기 · 눌러 지우기 · 눌러 살리기'], ['B · R', '지우개 · 되살리기'], ['1 / 2', '① / ② 단계'], ['F1', '도움말']])}
+</div>`});
+}
+$('bSkin').onclick = e => Moa.themeMenu('emoji', Math.max(6, e.clientX - 120), e.clientY + 14);
+$('bHelp').onclick = helpDialog;
+document.addEventListener('keydown', e => {
+  if (e.key === 'F1'){ e.preventDefault(); helpDialog(); return; }
+  if (document.querySelector('.moa-modal-bg') || document.querySelector('.moa-menu')) return;
+  const tag = (e.target.tagName || '').toLowerCase(), typing = tag === 'input' && e.target.type === 'text' || tag === 'textarea';
+  const k = e.key.toLowerCase(), s1 = !$('s1').hidden;
+  if ((e.ctrlKey || e.metaKey) && !typing && s1){
+    if (k === 'z' && !e.shiftKey){ e.preventDefault(); undo(); return; }
+    if (k === 'y' || (k === 'z' && e.shiftKey)){ e.preventDefault(); redo(); return; }
+  }
+  if (typing || tag === 'select' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === ' ' && s1){ spaceDown = true; if (e.target === document.body || e.target.closest('.e-vp')) e.preventDefault(); return; }
+  if (k === '1') return showStep('s1'); if (k === '2') return showStep('s2');
+  if (!s1 || !cur) return;
+  const tk = {v:'pan', l:'lasso', w:'wall', e:'fillErase', k:'fillKeep', b:'erase', r:'restore'}[k];
+  if (tk){ setTool(tk); return; }
+  if (k === '+' || k === '='){ $('zIn').click(); } else if (k === '-'){ $('zOut').click(); } else if (k === '0'){ fitView(); }
+});
+document.addEventListener('keyup', e => { if (e.key === ' ') spaceDown = false; });
+Moa.enableDrop(fs => { if (!$('s2').hidden) addFrameFiles(fs); else addSources(fs); }, '그림(또는 ZIP)을 놓으면 추가합니다');
+setTool('pan'); renderItems(); renderFrames(); updateUndo();
+receiveHandoff();
+window.HanaiEmoji = {items, frames, addSources, addFrame, makeFx, showStep, setTool, layout, outSize, get cur(){ return cur; }, V, undo, redo, receiveHandoff, selectItem};
+})();
+</script>
+<script>/* 웹판: 처음 화면 · 기본판 ↔ Plus판 전환 */
+(function(){
+  var plus = /\/plus\//.test(location.pathname), f = location.pathname.split('/').pop() || 'index.html';
+  var t = document.querySelector('.moa-title'); if (!t) return;
+  function b(txt, href, title, ask){ var a = document.createElement('a'); a.className = 'btn sm'; a.textContent = txt; a.href = href; a.title = title; a.style.marginLeft = '6px'; a.style.textDecoration = 'none';
+    if (ask) a.onclick = function(e){ if (!confirm('지금 열려 있는 파일과 작업은 닫힙니다.\n' + (plus ? '기본판' : 'Plus판') + '으로 바꿀까요?')) e.preventDefault(); };
+    t.appendChild(a); }
+  b('처음 화면', './', 'HANAI Tools 처음 화면', true);
+  b(plus ? '기본판으로' : 'Plus판으로', (plus ? '../' : 'plus/') + f, plus ? '같은 프로그램의 기본판을 엽니다' : '같은 프로그램의 Plus판을 엽니다 (7Z·음정·MP3·글자 추출·AI 배경 지우기 등)', true);
+})();
+</script>
+</body>
+</html>

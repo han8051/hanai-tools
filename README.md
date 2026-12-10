@@ -19,7 +19,8 @@
 | HANAI Books (책 정리) | [books.html](https://han8051.github.io/hanai-tools/books.html) | [plus/books.html](https://han8051.github.io/hanai-tools/plus/books.html) |
 | HANAI Crop (작품 사진 오려내기) | [crop.html](https://han8051.github.io/hanai-tools/crop.html) | [plus/crop.html](https://han8051.github.io/hanai-tools/plus/crop.html) |
 | HANAI Splitter (PDF 나누기) | [split.html](https://han8051.github.io/hanai-tools/split.html) | [plus/split.html](https://han8051.github.io/hanai-tools/plus/split.html) |
+| HANAI Emoji (캐릭터 이모티콘 만들기) | [emoji.html](https://han8051.github.io/hanai-tools/emoji.html) | [plus/emoji.html](https://han8051.github.io/hanai-tools/plus/emoji.html) |
 
 모든 파일은 사용자의 기기 안에서만 처리되며 서버로 전송되지 않습니다. HANAI ToDo의 일정과 HANAI Books의 정리도 그 기기의 브라우저에만 저장됩니다(기본판·Plus판은 같은 저장 공간을 씀). HANAI Books는 사용자가 「저장」을 누를 때만, 사용자가 정한 GitHub 저장소나 폴더에 정리 결과를 저장합니다.
-Plus판의 일부 기능(MP3 저장, 글자 추출, HEIC 열기, AI 배경 지우기)은 처음 쓸 때 cdn.jsdelivr.net에서 오픈 소스 부품을 받습니다.
+Plus판의 일부 기능(MP3 저장, 글자 추출, HEIC 열기, AI 배경 지우기 — HANAI Photo·HANAI Emoji)은 처음 쓸 때 cdn.jsdelivr.net에서 오픈 소스 부품을 받습니다.
 라이선스는 [LICENSES.txt](LICENSES.txt)를 보세요.
