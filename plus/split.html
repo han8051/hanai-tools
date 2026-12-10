@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%237c8cff%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2219%22 font-family=%22Arial%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22white%22%3EH%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12151f">
+<title>HANAI Splitter - HANAI Tools Plus PDF 나누기</title>
+<link rel="stylesheet" href="../lib/moa.css">
+<style>
+/* HANAI Splitter: 큰 PDF를 여러 파일로 나누기 (균등·쪽수·책갈피·빈 쪽·직접) */
+[hidden]{display:none!important}
+.moa-title .sp{flex:1}
+.moa-title .btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.s-main{flex:1;display:flex;min-height:0}
+/* 왼쪽 설정 */
+.s-side{width:370px;flex:none;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.s-file{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);flex:none}
+.s-file .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#f43f5e,#8b5cf6);flex:none}
+.s-file .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.s-file .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-file .info{font-size:11.5px;color:var(--dim)}
+.s-file .lock{font-size:11.5px;color:var(--warn)}
+.s-scroll{flex:1;overflow:auto;padding:10px 12px}
+.s-sec{margin-bottom:14px}
+.s-sec h3{margin:0 0 6px;font-size:12.5px;color:var(--dim);font-weight:600;display:flex;align-items:center;gap:6px}
+.s-sec h3 .tag{margin-left:auto;font-weight:400;font-size:11px;padding:0 7px;border-radius:8px;background:var(--panel2);border:1px solid var(--line)}
+.s-seg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:8px}
+.s-seg button{padding:7px 2px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text);font-size:12px;white-space:nowrap}
+.s-seg button.on{background:var(--accent);border-color:var(--accent);color:var(--accentText);font-weight:700}
+.s-seg button:disabled{opacity:.4;cursor:default}
+.s-ctl{border:1px solid var(--line);border-radius:9px;background:var(--bg2);padding:8px 10px}
+.s-ctl .row{flex-wrap:wrap}
+.s-ctl .lab{font-size:12.5px;font-weight:600}
+.s-ctl small,.s-tip{display:block;color:var(--dim);font-size:11.5px;line-height:1.6;margin-top:6px}
+.s-step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-left:auto}
+.s-step button{width:30px;height:30px;border:0;background:var(--panel2);font-size:16px}
+.s-step button:hover{background:var(--hover)}
+.s-step input{width:62px;height:30px;border:0;border-radius:0;text-align:center;font-weight:700;background:var(--bg2)}
+.s-ctl input[type=range]{flex:1}
+.s-ctl .v{min-width:46px;text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+.s-ctl textarea{width:100%;height:64px;resize:vertical;font-size:12.5px;margin-top:4px}
+.s-ctl .btn{padding:5px 10px;font-size:12px}
+.s-listbar{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px}
+.s-listbar .btn:first-of-type{margin-left:auto}
+.s-list{display:flex;flex-direction:column;gap:6px}
+.s-rg{border:1px solid var(--line);border-left:4px solid var(--sc);border-radius:8px;background:var(--bg2);padding:6px 8px;display:flex;flex-direction:column;gap:5px}
+.s-rg.off{opacity:.5}
+.s-rg.mv{border-color:var(--sc);box-shadow:0 0 0 2px color-mix(in srgb,var(--sc) 45%,transparent)}
+.s-rg .top{display:flex;align-items:center;gap:5px}
+.s-rg .no{width:24px;height:22px;border-radius:6px;background:var(--sc);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;flex:none;cursor:pointer;border:0;padding:0}
+.s-rg input[type=number]{width:54px;padding:3px 4px;text-align:center;font-weight:600}
+.s-rg input[readonly]{opacity:.6}
+.s-rg .cnt{font-size:11px;color:var(--dim);white-space:nowrap}
+.s-rg .cnt b{color:var(--warn);font-weight:600}
+.s-rg .acts{margin-left:auto;display:flex;gap:2px}
+.s-rg .acts button{border:1px solid var(--line);background:var(--panel2);border-radius:6px;padding:2px 7px;font-size:12px;white-space:nowrap}
+.s-rg .acts button:hover{border-color:var(--accent)}
+.s-rg .lbl{width:100%;padding:3px 7px;font-size:12px}
+.s-save{border-top:1px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:6px;flex:none;background:var(--panel)}
+.s-save .pat{display:flex;gap:4px;align-items:center}
+.s-save .pat input{flex:1;min-width:0;font-size:12px}
+.s-save .prev{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-save .opts{display:flex;gap:12px;font-size:12px;flex-wrap:wrap}
+.s-save .row2{display:flex;gap:6px}
+.s-save .row2 .btn{flex:1}
+/* 가운데 쪽 미리 보기 */
+.s-center{flex:1;display:flex;flex-direction:column;min-width:0}
+.s-edbar{display:flex;align-items:center;gap:4px;padding:5px 8px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.s-edbar .btn{padding:4px 9px;font-size:12px}
+.s-edbar .hint{font-size:12px;color:var(--dim);margin:0 6px;flex:1;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-edbar .hint.mv{color:var(--warn);font-weight:700}
+.s-edbar .grp{display:flex;align-items:center;gap:4px}
+.s-edbar input[type=number]{width:62px;padding:3px 5px}
+.s-edbar .cw{min-width:36px;text-align:center;color:var(--dim);font-size:12px}
+.s-grid{--cw:124px;flex:1;overflow:auto;padding:14px 14px 40px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:14px 0;background:var(--bg2);position:relative}
+.s-grid.dragging{cursor:grabbing}
+.s-slot{display:flex;align-items:stretch;user-select:none;-webkit-user-select:none;--sc:#888}
+.s-gap{width:16px;flex:none;display:flex;align-items:stretch;justify-content:center;cursor:copy;position:relative;border-radius:5px;margin-right:2px}
+.s-gap:hover::before,.s-slot.over .s-gap::before{content:'';position:absolute;inset:0 3px;border:2px dashed var(--sc);border-radius:5px;background:color-mix(in srgb,var(--sc) 15%,transparent)}
+.s-slot.over .s-gap::before{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 25%,transparent)}
+.s-slot.first .s-gap{cursor:default}
+.s-slot.first .s-gap::before{display:none}
+.s-mk{display:none;position:relative;z-index:1;width:24px;margin:0 -4px;border-radius:5px;background:var(--sc);color:#fff;font-weight:800;font-size:13px;align-items:center;justify-content:center;flex-direction:column;gap:6px;cursor:grab;touch-action:none;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.s-slot.start .s-mk{display:flex}
+.s-slot.first .s-mk{cursor:default;opacity:.9}
+.s-mk .x{display:none;width:18px;height:18px;border-radius:9px;background:rgba(0,0,0,.35);font-style:normal;font-size:12px;line-height:18px;text-align:center}
+.s-mk:hover .x,.s-mk.sel .x{display:block}
+.s-slot.first .s-mk .x{display:none!important}
+.s-mk.sel{outline:3px solid var(--warn);outline-offset:1px;animation:s-blink 1s infinite}
+@keyframes s-blink{50%{outline-color:transparent}}
+.s-card{width:var(--cw);background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--sc);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;position:relative}
+.s-card:hover{border-color:var(--accent);border-top-color:var(--sc)}
+.s-th{aspect-ratio:1/1.414;background:#fff;display:grid;place-items:center;position:relative;overflow:hidden}
+.s-th img{max-width:100%;max-height:100%;display:block;opacity:0;transition:opacity .15s}
+.s-th.ok img{opacity:1}
+.s-th .pn{position:absolute;font-size:20px;font-weight:700;color:#0003}
+.s-th.ok .pn{display:none}
+.s-foot{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:600;padding:3px 0;border-top:1px solid var(--line)}
+.s-foot i{width:8px;height:8px;border-radius:4px;background:var(--sc);flex:none}
+.s-tools{position:absolute;right:3px;top:3px;display:none;gap:3px}
+.s-card:hover .s-tools{display:flex}
+.s-tools button{width:24px;height:24px;border-radius:6px;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:1;padding:0}
+.s-tools button:hover{background:var(--accent);color:var(--accentText)}
+.s-badge{position:absolute;left:3px;bottom:3px;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:8px;background:var(--warn);color:#111;display:none}
+.s-slot.blank .s-badge{display:block}
+.s-slot.rot .s-badge.r{display:block;left:auto;right:3px;background:var(--accent2);color:#fff}
+.s-slot.skip .s-th img,.s-slot.off .s-th img{filter:grayscale(1);opacity:.3}
+.s-slot.skip .s-card,.s-slot.off .s-card{background:var(--panel2)}
+.s-slot.skip .s-th::after{content:'뺌';position:absolute;inset:auto 0 42% 0;text-align:center;font-size:18px;font-weight:800;color:var(--danger);text-shadow:0 0 4px #fff}
+.s-slot.off .s-foot{opacity:.5}
+.s-slot.flash .s-card{animation:s-flash .9s 2}
+@keyframes s-flash{50%{box-shadow:0 0 0 4px var(--accent)}}
+.s-slot.target .s-card{cursor:crosshair}
+.s-empty{width:100%;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--dim);text-align:center;padding:20px}
+.s-empty svg{width:72px;height:72px;stroke:var(--line);fill:none;stroke-width:1.4}
+.s-empty .big{font-size:17px;color:var(--text);font-weight:700}
+.s-empty .tips{font-size:12.5px;line-height:1.8;max-width:480px}
+.s-ghost{position:fixed;z-index:60;pointer-events:none;width:24px;height:70px;border-radius:5px;color:#fff;font-weight:800;display:grid;place-items:center;box-shadow:0 10px 25px rgba(0,0,0,.45);opacity:.9}
+/* 진행 창 */
+.s-prog{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.45);display:grid;place-items:center}
+.s-prog>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;width:min(380px,90vw);box-shadow:var(--shadow)}
+.s-prog .t{margin-bottom:10px;font-weight:700}
+.s-prog .s{margin-top:8px;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-prog .btn{margin-top:12px;float:right}
+.s-view{display:flex;flex-direction:column;align-items:center;gap:8px}
+.s-view canvas{max-width:100%;max-height:70vh;border:1px solid var(--line);background:#fff}
+.s-view .row{justify-content:center;flex-wrap:wrap}
+.s-help h4{margin:14px 0 4px}
+.s-help p,.s-help li{line-height:1.7}
+.s-help ul{margin:4px 0;padding-left:18px}
+.s-chips{display:flex;flex-wrap:wrap;gap:4px}
+.s-chips button{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:2px 9px;font-size:12px}
+.s-chips button:hover{border-color:var(--accent)}
+@media (hover:none){
+  .s-tools{display:flex}
+  .s-mk .x{display:block}
+}
+@media (max-width:760px){
+  html,body{height:auto;min-height:100%}
+  body{overflow:auto}
+  .moa-app{height:auto;min-height:100dvh;overflow:visible}
+  .moa-title{position:sticky;top:0;z-index:50;flex-wrap:wrap;row-gap:4px}
+  .moa-title .lbl,.moa-title .sub{display:none}
+  .s-main{flex-direction:column}
+  .s-side{width:auto;border-right:0;border-bottom:1px solid var(--line)}
+  .s-scroll{overflow:visible}
+  .s-list{max-height:40vh;overflow:auto}
+  .s-center{height:78vh;flex:none}
+  .s-grid{--cw:92px;padding:10px 8px 30px;gap:10px 0}
+  .s-edbar .hint{order:9;flex-basis:100%;margin:2px 0 0}
+  .s-save{position:sticky;bottom:0;z-index:20;box-shadow:0 -4px 14px rgba(0,0,0,.25)}
+  #status2{display:none}
+}
+</style>
+</head>
+<body>
+<div class="moa-app">
+<div class="moa-title">
+  <div class="moa-logo">H</div><h1>HANAI Splitter</h1><span class="sub">큰 PDF를 여러 파일로 나누기</span>
+  <span class="sp"></span>
+  <button class="btn sm" id="bOpen" title="PDF 열기 (Ctrl+O)"><span class="ic" data-i="open"></span><span class="lbl">PDF 열기</span></button>
+  <button class="btn sm" id="bHome" title="열린 PDF를 닫고 처음 화면으로"><span class="ic" data-i="home"></span><span class="lbl">처음으로</span></button>
+  <button class="btn sm" id="bSkin" title="스킨"><span class="ic" data-i="palette"></span><span class="lbl">스킨</span></button>
+  <button class="btn sm" id="bHelp" title="도움말 (F1)"><span class="ic" data-i="help"></span><span class="lbl">도움말</span></button>
+</div>
+<div class="s-main">
+  <aside class="s-side">
+    <div class="s-file"><div class="ic" data-i2="split"></div><div class="grow"><div class="nm" id="fName">PDF를 열어 주세요</div><div class="info" id="fInfo">파일 열기 · 끌어다 놓기</div><div class="lock" id="fLock" hidden></div></div></div>
+    <div class="s-scroll">
+      <div class="s-sec">
+        <h3>나누는 방법</h3>
+        <div class="s-seg" id="modes">
+          <button data-m="equal" title="전체를 정한 개수로 똑같이">균등</button>
+          <button data-m="chunk" title="정한 쪽수마다">쪽수</button>
+          <button data-m="toc" title="PDF 책갈피(목차)의 장마다">책갈피</button>
+          <button data-m="blank" title="빈 쪽(간지)을 경계로">빈 쪽</button>
+          <button data-m="manual" title="쪽 범위를 직접 입력">직접</button>
+        </div>
+        <div class="s-ctl" id="ctl"></div>
+      </div>
+      <div class="s-sec">
+        <h3>구간 <span class="tag" id="secTag">0개</span></h3>
+        <div class="s-listbar"><label class="chk"><input type="checkbox" id="chkAll" checked>모두 저장</label><button class="btn sm" id="bUnskip" title="뺀 쪽을 모두 다시 넣기" hidden></button><button class="btn sm" id="bOne" style="margin-left:0" title="나눈 것을 모두 지우고 한 구간으로">나누기 모두 지우기</button></div>
+        <div class="s-list" id="list"></div>
+      </div>
+    </div>
+    <div class="s-save">
+      <div class="pat"><input type="text" id="pat" title="파일 이름 규칙: {이름} {번호} {시작} {끝} {쪽수} {꼬리표}"><button class="btn sm" id="bPat" title="이름 규칙 넣기·처음대로">규칙</button></div>
+      <div class="prev" id="namePrev"></div>
+      <div class="opts"><label class="chk"><input type="checkbox" id="chkZip">ZIP 하나로 묶기</label><label class="chk" title="쪽 번호 앞을 0으로 채워 자릿수 맞추기 (001-100)"><input type="checkbox" id="chkPad">자릿수 맞추기</label><label class="chk" title="나눈 파일의 쪽 수가 홀수면 끝에 빈 쪽을 하나 넣어 짝수로 (양면 인쇄·제본용)"><input type="checkbox" id="chkEven">홀수면 빈 쪽 넣어 짝수로</label></div>
+      <div class="row2"><button class="btn" id="sDir" title="고른 폴더에 PDF 파일을 바로 저장 (Chrome·Edge)">폴더에 저장</button><button class="btn primary" id="sAll" title="체크한 구간을 저장 (Ctrl+S)">저장</button></div>
+    </div>
+  </aside>
+  <div class="s-center">
+    <div class="s-edbar">
+      <button class="btn" id="eUndo" title="되돌리기 (Ctrl+Z)">↶</button>
+      <button class="btn" id="eRedo" title="다시 실행 (Ctrl+Y)">↷</button>
+      <span class="hint" id="hint"></span>
+      <div class="grp"><input type="number" id="jump" min="1" placeholder="쪽" title="이 쪽으로 가기 (Enter)"><button class="btn" id="eJump">이동</button></div>
+      <div class="grp"><button class="btn" id="eSmall" title="작게 (-)">－</button><span class="cw" id="cwTxt"></span><button class="btn" id="eBig" title="크게 (+)">＋</button></div>
+    </div>
+    <div class="s-grid" id="grid"></div>
+  </div>
+</div>
+<div class="moa-status"><span class="grow" id="status">PDF를 열어 주세요</span><span id="status2"></span></div>
+</div>
+<script src="../lib/pdfjs.js"></script>
+<script src="../lib/pdfjs-worker.js"></script>
+<script src="../lib/pdfjs-data.js"></script>
+<script src="../lib/pdf-lib.min.js"></script>
+<script src="../lib/pako.min.js"></script>
+<script src="../lib/moa-common.js"></script>
+<script src="../lib/moa-zip.js"></script>
+<script src="../lib/moa-pdf.js"></script>
+<script>/* splitter-app.js */
+(function(){
+const $ = id => document.getElementById(id), el = Moa.el;
+const SKEY = 'hanai.splitter.settings';
+const PAT0 = '{이름}_{시작}-{끝}_{꼬리표}';
+const DEF = {mode:'equal', count:5, chunk:50, depth:1, pat:PAT0, pad:true, zip:true, even:false, cw:124, blankTh:0.3, blankSplit:true, blankSkip:true};
+const S = Object.assign({}, DEF, Moa.store.get(SKEY, {}));
+const saveS = () => Moa.store.set(SKEY, S);
+const COLORS = ['#e5484d', '#2f80ed', '#16a34a', '#f59e0b', '#9b5cf6', '#0ea5b7', '#e5489b', '#65a30d'];
+const colorOf = i => COLORS[i % COLORS.length];
+Moa.applyTheme('split');
+document.querySelectorAll('.ic[data-i]').forEach(s => s.innerHTML = Moa.icon(s.dataset.i));
+document.querySelectorAll('[data-i2]').forEach(s => s.innerHTML = Moa.icon(s.dataset.i2));
+
+let D = null;              /* {file, name, base, size, bytes, pdf, n, encrypted, lib, toc:[{page,title,level}], maxLv, ink:Float32Array|null} */
+let secs = [];             /* [{start, inc, label}] — 구간은 시작 쪽으로만 정함 (끝 = 다음 구간 시작 - 1) */
+let skip = new Set();      /* 뺄 쪽 (1부터) */
+let rot = new Map();       /* 쪽 → 더 돌릴 각도 */
+let mode = S.mode, moveSel = -1, undoS = [], redoS = [];
+const grid = $('grid'), list = $('list');
+
+/* ================= 구간 계산 ================= */
+const N = () => D ? D.n : 0;
+const endOf = i => i < secs.length - 1 ? secs[i + 1].start - 1 : N();
+function pagesOf(i){ const a = []; for (let p = secs[i].start; p <= endOf(i); p++) if (!skip.has(p)) a.push(p); return a; }
+function secOfPage(p){ let lo = 0, hi = secs.length - 1; while (lo < hi){ const m = (lo + hi + 1) >> 1; if (secs[m].start <= p) lo = m; else hi = m - 1; } return lo; }
+function normalize(){
+  const n = N();
+  secs.forEach(s => s.start = Math.max(1, Math.min(n, Math.round(s.start) || 1)));
+  secs.sort((a, b) => a.start - b.start);
+  const out = [];
+  for (const s of secs){ if (out.length && out[out.length - 1].start === s.start){ const o = out[out.length - 1]; if (!o.label) o.label = s.label; continue; } out.push(s); }
+  if (!out.length || out[0].start !== 1) out.unshift({start:1, inc:true, label:''});
+  secs = out;
+  for (const p of [...skip]) if (p < 1 || p > n) skip.delete(p);
+}
+const snap = () => JSON.stringify({secs, skip:[...skip], rot:[...rot]});
+function restore(s){ const o = JSON.parse(s); secs = o.secs; skip = new Set(o.skip); const old = rot; rot = new Map(o.rot); moveSel = -1; refreshRot(old); sync(); }
+function edit(fn){ if (!D) return; const before = snap(); fn(); normalize(); if (snap() !== before){ undoS.push(before); if (undoS.length > 80) undoS.shift(); redoS = []; } moveSel = -1; sync(); }
+function undo(){ if (!undoS.length) return Moa.toast('되돌릴 작업이 없습니다'); redoS.push(snap()); restore(undoS.pop()); }
+function redo(){ if (!redoS.length) return; undoS.push(snap()); restore(redoS.pop()); }
+
+/* 경계 옮기기: idx번째 구간의 시작을 p로 (앞뒤 구간이 겹치지 않게 밀어 줌) */
+function moveBoundary(idx, p){
+  if (idx <= 0 || idx >= secs.length || !isFinite(p)) return sync();
+  edit(() => {
+    const n = N(), k = secs.length;
+    secs[idx].start = Math.max(idx + 1, Math.min(n - (k - 1 - idx), p));
+    for (let j = idx - 1; j >= 1; j--) if (secs[j].start >= secs[j + 1].start) secs[j].start = secs[j + 1].start - 1;
+    for (let j = idx + 1; j < k; j++) if (secs[j].start <= secs[j - 1].start) secs[j].start = secs[j - 1].start + 1;
+  });
+}
+function addSplit(p){ if (p <= 1 || p > N()) return; const i = secOfPage(p); if (secs[i].start === p) return; edit(() => secs.splice(i + 1, 0, {start:p, inc:secs[i].inc, label:''})); }
+function removeSplit(i){ if (i <= 0 || i >= secs.length) return; edit(() => { const s = secs.splice(i, 1)[0]; if (!secs[i - 1].label) secs[i - 1].label = s.label; }); }
+function halve(i){ const a = secs[i].start, b = endOf(i); if (b <= a) return; addSplit(Math.floor((a + b + 1) / 2)); }
+
+/* ================= 나누는 방법 ================= */
+function setEqual(cnt){
+  const n = N(), k = Math.max(1, Math.min(n, Math.floor(cnt) || 1));
+  S.count = k; saveS();
+  edit(() => { secs = []; for (let i = 0; i < k; i++) secs.push({start:Math.floor(n * i / k) + 1, inc:true, label:''}); });
+}
+function setChunk(size){
+  const n = N(), z = Math.max(1, Math.min(n, Math.floor(size) || 1));
+  S.chunk = z; saveS();
+  edit(() => { secs = []; for (let p = 1; p <= n; p += z) secs.push({start:p, inc:true, label:''}); });
+}
+function tocItems(depth){
+  const seen = new Set(), out = [];
+  for (const t of D.toc) if (t.level <= depth && !seen.has(t.page)){ seen.add(t.page); out.push(t); }
+  return out;
+}
+function setToc(depth){
+  S.depth = depth; saveS();
+  const items = tocItems(depth); if (!items.length) return;
+  edit(() => {
+    secs = []; if (items[0].page > 1) secs.push({start:1, inc:true, label:'앞부분'});
+    items.forEach(t => secs.push({start:t.page, inc:true, label:t.title}));
+  });
+}
+const isBlank = p => D.ink && D.ink[p] < S.blankTh;
+function setBlank(){
+  if (!D.ink) return;
+  const n = N(), bl = []; for (let p = 1; p <= n; p++) if (isBlank(p)) bl.push(p);
+  edit(() => {
+    if (S.blankSplit){
+      secs = [{start:1, inc:true, label:''}];
+      for (let p = 2; p <= n; p++) if (!isBlank(p) && isBlank(p - 1)) secs.push({start:p, inc:true, label:''});
+      if (secs.length > 1){ let allB = true; for (let p = 1; p < secs[1].start; p++) if (!isBlank(p)){ allB = false; break; } if (allB) secs.splice(1, 1); }
+    }
+    bl.forEach(p => S.blankSkip ? skip.add(p) : skip.delete(p));
+  });
+}
+function rangesText(){ return secs.map((s, i) => { const e = endOf(i); return s.start === e ? '' + e : s.start + '-' + e; }).join(', '); }
+function setManual(txt){
+  let groups; try { groups = MoaPDF.parseRanges(txt, N()); } catch(e){ return Moa.alert(e.message); }
+  if (!groups.length) return Moa.alert('쪽 범위를 입력하세요. 예) 1-10, 11-25, 26-');
+  const rs = groups.map(g => [Math.min(...g) + 1, Math.max(...g) + 1]).sort((a, b) => a[0] - b[0]);
+  const cover = new Set(); rs.forEach(([a, b]) => { for (let p = a; p <= b; p++) cover.add(p); });
+  edit(() => {
+    secs = rs.map(([a]) => ({start:a, inc:true, label:''}));
+    skip = new Set(); for (let p = 1; p <= N(); p++) if (!cover.has(p)) skip.add(p);
+  });
+}
+function chooseMode(m, apply){
+  mode = m; S.mode = m; saveS(); moveSel = -1;
+  if (apply && D){
+    if (m === 'equal') setEqual(S.count);
+    else if (m === 'chunk') setChunk(S.chunk);
+    else if (m === 'toc' && D.toc.length) setToc(Math.min(S.depth, D.maxLv));
+    else if (m === 'blank' && D.ink) setBlank();
+  }
+  renderCtl(); sync();
+}
+$('modes').onclick = e => { const b = e.target.closest('button[data-m]'); if (b && !b.disabled) chooseMode(b.dataset.m, true); };
+
+function stepper(val, onSet, step, max){
+  const inp = el('input', {type:'number', min:1, max, value:val});
+  inp.onchange = () => onSet(+inp.value);
+  inp.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); onSet(+inp.value); } };
+  return el('div', {class:'s-step'},
+    el('button', {title:'줄이기', onclick:() => onSet((+inp.value || 1) - step)}, '－'), inp,
+    el('button', {title:'늘리기', onclick:() => onSet((+inp.value || 1) + step)}, '＋'));
+}
+function renderCtl(){
+  document.querySelectorAll('#modes button').forEach(b => { b.classList.toggle('on', b.dataset.m === mode); b.disabled = !D; });
+  const c = $('ctl'); c.innerHTML = '';
+  if (!D){ c.append(el('small', {style:{marginTop:0}}, 'PDF를 열면 나누는 방법을 고를 수 있습니다.')); return; }
+  const n = N();
+  if (mode === 'equal'){
+    c.append(el('div', {class:'row'}, el('span', {class:'lab'}, '몇 개로 나눌까요'), stepper(secs.length || S.count, setEqual, 1, n)),
+      el('small', null, `전체 ${n}쪽을 똑같은 쪽수로 나눕니다.`));
+  } else if (mode === 'chunk'){
+    c.append(el('div', {class:'row'}, el('span', {class:'lab'}, '몇 쪽씩 나눌까요'), stepper(S.chunk, setChunk, S.chunk >= 20 ? 10 : 1, n)),
+      el('small', null, `예) 50쪽씩 → 1-50, 51-100 … (마지막은 남은 쪽)`));
+  } else if (mode === 'toc'){
+    if (!D.toc.length){ c.append(el('small', {style:{marginTop:0}}, '이 PDF에는 책갈피(목차)가 없습니다. 「빈 쪽」이나 「직접」을 쓰거나, 쪽 사이를 눌러 나누세요.')); return; }
+    const sel = el('select', null, ...Array.from({length:D.maxLv}, (_, i) => el('option', {value:i + 1, selected:i + 1 === Math.min(S.depth, D.maxLv)}, `${i + 1}단계까지 (${tocItems(i + 1).length}개)`)));
+    sel.onchange = () => setToc(+sel.value);
+    c.append(el('div', {class:'row'}, el('span', {class:'lab'}, '책갈피'), el('span', {class:'grow'}), sel,
+      el('button', {class:'btn', onclick:() => setToc(+sel.value)}, '다시 적용')),
+      el('small', null, `책갈피 ${D.toc.length}개를 찾았습니다. 1단계 = 부·장, 2단계 = 절까지. 책갈피 이름이 파일 이름 꼬리표가 됩니다.`));
+  } else if (mode === 'blank'){
+    if (!D.ink){
+      c.append(el('div', {class:'row'}, el('span', {class:'lab'}, '빈 쪽(간지) 찾기'), el('span', {class:'grow'}), el('button', {class:'btn primary', onclick:detectBlank}, '찾기')),
+        el('small', null, '여러 문서를 한꺼번에 스캔하면서 사이에 빈 종이를 끼운 경우, 빈 쪽마다 나누고 빈 쪽은 뺍니다. 모든 쪽을 한 번씩 살펴봅니다.'));
+      return;
+    }
+    const cnt = () => { let k = 0; for (let p = 1; p <= n; p++) if (isBlank(p)) k++; return k; };
+    const v = el('span', {class:'v'}, S.blankTh.toFixed(2) + '%');
+    const found = el('span', {class:'lab'}, `빈 쪽 ${cnt()}개`);
+    const rg = el('input', {type:'range', min:0.02, max:3, step:0.02, value:S.blankTh, title:'글자·그림이 이 비율보다 적으면 빈 쪽으로 봅니다'});
+    rg.oninput = () => { S.blankTh = +rg.value; v.textContent = S.blankTh.toFixed(2) + '%'; found.textContent = `빈 쪽 ${cnt()}개`; markBlank(); };
+    rg.onchange = () => { saveS(); setBlank(); };
+    const ck = (k, t) => { const i = el('input', {type:'checkbox', checked:S[k]}); i.onchange = () => { S[k] = i.checked; saveS(); setBlank(); }; return el('label', {class:'chk'}, i, t); };
+    c.append(el('div', {class:'row'}, found, el('span', {class:'grow'}), el('button', {class:'btn', onclick:() => { D.ink = null; detectBlank(); }}, '다시 찾기')),
+      el('div', {class:'row', style:{marginTop:'6px'}}, el('span', {class:'dim', style:{fontSize:'12px'}}, '민감도'), rg, v),
+      el('div', {class:'row', style:{marginTop:'4px', gap:'14px'}}, ck('blankSplit', '빈 쪽에서 나누기'), ck('blankSkip', '빈 쪽 빼기')),
+      el('small', null, '빈 쪽이 덜 잡히면 민감도를 올리고, 글이 적은 쪽까지 잡히면 내리세요. 노란 「빈 쪽」 표시를 보고 확인하세요.'));
+  } else if (mode === 'manual'){
+    const ta = el('textarea', {placeholder:'예) 1-10, 11-25, 30-'}); ta.value = rangesText();
+    c.append(el('div', {class:'row'}, el('span', {class:'lab'}, '쪽 범위'), el('span', {class:'grow'}), el('button', {class:'btn primary', onclick:() => setManual(ta.value)}, '적용')), ta,
+      el('small', null, '쉼표로 구간을 나눕니다. 「30-」은 30쪽부터 끝까지. 범위에 없는 쪽은 뺍니다. 미리 보기에서 쪽 사이를 눌러도 나눌 수 있습니다.'));
+  }
+}
+
+/* ================= 열기 ================= */
+async function askPw(name, wrong){ return Moa.prompt(wrong ? `암호가 틀렸습니다. 다시 입력하세요 - ${name}` : `암호로 보호된 PDF입니다. 암호를 입력하세요 - ${name}`, '', {type:'password'}); }
+async function openFile(file){
+  if (!file) return;
+  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') return Moa.alert('PDF 파일만 열 수 있습니다: ' + file.name);
+  if (D && (undoS.length) && !await Moa.confirm('지금 나눈 설정을 버리고 새 PDF를 열까요?')) return;
+  const prog = progress('PDF 여는 중', 0); prog.set(0, file.name);
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const pdf = await MoaPDF.load(bytes, wrong => askPw(file.name, wrong));
+    let lib = null, encrypted = false;
+    try { lib = await PDFLib.PDFDocument.load(bytes, {updateMetadata:false}); }
+    catch(e){ encrypted = /encrypt/i.test(e.message) || e.constructor?.name === 'EncryptedPDFError'; if (!encrypted) throw new Error('이 PDF는 나눌 수 없는 형식입니다 (' + e.message + ')'); }
+    reset(true);
+    D = {file, name:file.name, base:file.name.replace(/\.pdf$/i, ''), size:file.size, bytes, pdf, n:pdf.numPages, encrypted, lib, toc:[], maxLv:0, ink:null};
+    prog.set(0, '책갈피(목차) 읽는 중');
+    await readToc();
+    buildGrid();
+    let m = S.mode;
+    if (m === 'toc' && !D.toc.length) m = 'equal';
+    if (m === 'blank' || m === 'manual') m = D.toc.length ? 'toc' : 'equal';
+    if (m === 'equal' || m === 'chunk' || m === 'toc') chooseMode(m, true); else chooseMode('equal', true);
+    undoS = []; redoS = []; sync();
+    $('jump').max = D.n;
+    if (encrypted) Moa.toast('암호가 걸린 PDF는 쪽을 그림으로 바꿔 저장합니다 (글자 선택 안 됨)', 4500);
+  } catch(e){
+    if (e && e.name === 'PasswordException') Moa.toast('암호를 입력하지 않아 열지 않았습니다');
+    else { console.error(e); Moa.alert('PDF를 열 수 없습니다.\n' + (e.message || e)); }
+  } finally { prog.close(); }
+}
+async function readToc(){
+  let ol = null; try { ol = await D.pdf.getOutline(); } catch(e){}
+  const out = [];
+  async function walk(items, lv){
+    for (const it of items || []){
+      let dest = it.dest, page = 0;
+      try {
+        if (typeof dest === 'string') dest = await D.pdf.getDestination(dest);
+        if (Array.isArray(dest) && dest[0] != null) page = typeof dest[0] === 'number' ? dest[0] + 1 : (await D.pdf.getPageIndex(dest[0])) + 1;
+      } catch(e){}
+      if (page >= 1 && page <= D.n) out.push({page, title:cleanName(it.title || '').slice(0, 60), level:lv});
+      if (it.items && it.items.length && lv < 4) await walk(it.items, lv + 1);
+    }
+  }
+  if (ol) await walk(ol, 1);
+  out.sort((a, b) => a.page - b.page || a.level - b.level);
+  D.toc = out; D.maxLv = out.reduce((m, t) => Math.max(m, t.level), 0);
+}
+function reset(silent){
+  gen++; queue.length = 0;
+  thumbs.forEach(t => URL.revokeObjectURL(t.url)); thumbs.clear();
+  if (D && D.pdf) try { D.pdf.destroy(); } catch(e){}
+  D = null; secs = []; skip = new Set(); rot = new Map(); undoS = []; redoS = []; moveSel = -1;
+  if (!silent){ buildGrid(); renderCtl(); sync(); }
+}
+$('bOpen').onclick = async () => { const fs = await Moa.pickFiles({accept:'.pdf,application/pdf', multiple:false}); if (fs.length) openFile(fs[0]); };
+$('bHome').onclick = async () => { if (!D) return; if (undoS.length && !await Moa.confirm('열린 PDF를 닫고 처음 화면으로 갈까요?\n나눈 설정은 사라집니다.')) return; reset(); };
+Moa.enableDrop(fs => { const f = fs.find(f => /\.pdf$/i.test(f.name)); f ? openFile(f) : Moa.toast('PDF 파일을 놓아 주세요'); }, 'PDF를 놓으세요');
+
+/* ================= 미리 보기 (쪽 그림) ================= */
+const thumbs = new Map();   /* p → {url, rot} */
+const queue = []; let running = 0, gen = 0, io = null;
+const slotOf = p => grid.children[p - 1];
+function buildGrid(){
+  if (io) io.disconnect();
+  grid.innerHTML = '';
+  grid.style.setProperty('--cw', S.cw + 'px'); $('cwTxt').textContent = S.cw;
+  if (!D){
+    grid.append(el('div', {class:'s-empty'}, el('div', {html:Moa.icon('split')}), el('div', {class:'big'}, 'PDF를 열거나 이 창에 끌어다 놓으세요'),
+      el('button', {class:'btn primary', onclick:() => $('bOpen').click()}, 'PDF 열기'),
+      el('div', {class:'tips', html:'균등 · 쪽수마다 · <b>책갈피(목차) 장마다</b> · <b>빈 쪽(간지)마다</b> · 직접 입력으로 나눕니다.<br>색 막대를 끌어 경계를 옮기고, 쪽 사이를 누르면 그 자리에서 나눕니다.<br>500쪽이 넘는 큰 PDF도 보이는 쪽만 그려서 가볍게 다룹니다. 파일은 이 기기 안에서만 처리합니다.'})));
+    return;
+  }
+  io = new IntersectionObserver(es => es.forEach(e => {
+    const p = +e.target.dataset.p;
+    if (e.isIntersecting) want(p); else { const k = queue.indexOf(p); if (k >= 0) queue.splice(k, 1); }
+  }), {root:grid, rootMargin:'400px 0px'});
+  const frag = document.createDocumentFragment();
+  for (let p = 1; p <= D.n; p++){
+    const s = el('div', {class:'s-slot' + (p === 1 ? ' first start' : '')},
+      el('div', {class:'s-gap', title:p > 1 ? `${p - 1}쪽과 ${p}쪽 사이에서 나누기` : ''}, el('div', {class:'s-mk'}, el('b', null, ''), el('i', {class:'x', title:'이 나누기 지우기'}, '×'))),
+      el('div', {class:'s-card'},
+        el('div', {class:'s-th'}, el('span', {class:'pn'}, p), el('img', {alt:'', draggable:false}), el('span', {class:'s-badge'}, '빈 쪽'), el('span', {class:'s-badge r'}, '↻')),
+        el('div', {class:'s-foot'}, el('i'), el('span', null, p)),
+        el('div', {class:'s-tools'}, el('button', {class:'t-rot', title:'오른쪽으로 돌리기'}, '↻'), el('button', {class:'t-skip', title:'이 쪽 빼기 / 다시 넣기'}, '✕'))));
+    s.dataset.p = p;
+    frag.append(s); io.observe(s);
+  }
+  grid.append(frag);
+}
+function want(p){ if (!queue.includes(p)) queue.push(p); pump(); }
+function pump(){ while (running < 3 && queue.length){ const p = queue.pop(); running++; renderThumb(p, gen).catch(e => console.warn(e)).finally(() => { running--; pump(); }); } }
+async function renderThumb(p, g){
+  if (!D) return;
+  const r = rot.get(p) || 0, t = thumbs.get(p);
+  if (t && t.rot === r) return;
+  const page = await D.pdf.getPage(p); if (g !== gen) return;
+  const vp = page.getViewport({scale:1, rotation:(page.rotate + r) % 360});
+  const sc = Math.min(260 / vp.width, 368 / vp.height);
+  const {canvas} = await MoaPDF.renderPage(page, sc, r);
+  const blob = await Moa.canvasToBlob(canvas, 'image/jpeg', 0.82);
+  if (g !== gen || !blob) return;
+  if (t) URL.revokeObjectURL(t.url);
+  const url = URL.createObjectURL(blob); thumbs.set(p, {url, rot:r});
+  const s = slotOf(p); if (s){ const img = s.querySelector('img'); img.onload = () => img.parentNode.classList.add('ok'); img.src = url; }
+}
+function refreshRot(old){ const ps = new Set([...old.keys(), ...rot.keys()]); ps.forEach(p => { if ((old.get(p) || 0) !== (rot.get(p) || 0)) want(p); }); }
+function rotate(p, d){ const old = new Map(rot); edit(() => { const v = (((rot.get(p) || 0) + d) % 360 + 360) % 360; v ? rot.set(p, v) : rot.delete(p); }); refreshRot(old); }
+function toggleSkip(p){ edit(() => skip.has(p) ? skip.delete(p) : skip.add(p)); }
+function markBlank(){ if (!D) return; for (let p = 1; p <= D.n; p++) slotOf(p).classList.toggle('blank', !!isBlank(p)); }
+
+/* 화면 전체 맞추기 */
+function sync(){
+  renderList();
+  if (D){
+    let si = 0;
+    for (let p = 1; p <= D.n; p++){
+      if (si + 1 < secs.length && secs[si + 1].start === p) si++;
+      const s = slotOf(p), sc = secs[si];
+      s.style.setProperty('--sc', colorOf(si));
+      const start = sc.start === p;
+      s.classList.toggle('start', start);
+      if (start){ s.querySelector('.s-mk b').textContent = si + 1; s.querySelector('.s-mk').classList.toggle('sel', moveSel === si); s.querySelector('.s-mk').title = si ? `${si + 1}번 구간 시작 — 끌어서 옮기기, 누르면 옮길 쪽 고르기, ×는 지우기` : '1번 구간 (1쪽부터)'; }
+      s.classList.toggle('skip', skip.has(p));
+      s.classList.toggle('off', !sc.inc);
+      s.classList.toggle('rot', !!rot.get(p));
+      s.classList.toggle('blank', !!isBlank(p));
+      s.classList.toggle('target', moveSel > 0 && p > 1);
+    }
+  }
+  const h = $('hint');
+  h.classList.toggle('mv', moveSel > 0);
+  h.textContent = !D ? '' : moveSel > 0 ? `[${moveSel + 1}번 구간] 새로 시작할 쪽을 누르세요 (Esc 취소)` : '색 막대를 끌어 옮기기 · 쪽 사이를 누르면 나누기 · 막대의 ×로 지우기 · 쪽을 누르면 크게 보기';
+  $('eUndo').disabled = !undoS.length; $('eRedo').disabled = !redoS.length;
+  ['sAll', 'sDir', 'eJump', 'jump', 'eSmall', 'eBig', 'bOne', 'chkAll', 'pat', 'bPat', 'chkZip', 'chkPad', 'chkEven'].forEach(k => $(k).disabled = !D);
+  $('sDir').hidden = !window.showDirectoryPicker;
+  $('fName').textContent = D ? D.name : 'PDF를 열어 주세요'; $('fName').title = D ? D.name : '';
+  $('fInfo').textContent = D ? `${D.n}쪽 · ${Moa.fmtBytes(D.size)}${D.toc.length ? ` · 책갈피 ${D.toc.length}개` : ''}` : '파일 열기 · 끌어다 놓기';
+  $('fLock').hidden = !(D && D.encrypted); $('fLock').textContent = '🔒 암호 PDF — 쪽을 그림으로 바꿔 저장합니다(글자 선택 안 됨)';
+  const targets = D ? targetsOf() : [];
+  $('sAll').textContent = !D ? '저장' : targets.length > 1 && S.zip ? `저장 — ${targets.length}개 (ZIP)` : `저장 — ${targets.length}개`;
+  $('namePrev').textContent = targets.length ? '예) ' + fileNames(targets)[0] : '';
+  $('status').textContent = D ? `${D.name} · ${D.n}쪽 · 구간 ${secs.length}개 (저장할 것 ${targets.length}개)${skip.size ? ` · 뺀 쪽 ${skip.size}` : ''}${rot.size ? ` · 돌린 쪽 ${rot.size}` : ''}` : 'PDF를 열어 주세요';
+  $('status2').textContent = D && D.encrypted ? '암호 PDF' : '';
+  if (D && mode === 'manual'){ const ta = $('ctl').querySelector('textarea'); if (ta && document.activeElement !== ta) ta.value = rangesText(); }
+  if (D && mode === 'equal'){ const i = $('ctl').querySelector('.s-step input'); if (i && document.activeElement !== i) i.value = secs.length; }
+}
+
+/* ================= 구간 목록 ================= */
+function renderList(){
+  list.innerHTML = '';
+  $('secTag').textContent = secs.length + '개';
+  if (!D){ $('bUnskip').hidden = true; list.append(el('div', {class:'dim', style:{fontSize:'12px'}}, '아직 구간이 없습니다.')); return; }
+  $('chkAll').checked = secs.every(s => s.inc);
+  $('bUnskip').hidden = !skip.size; $('bUnskip').textContent = `뺀 쪽 ${skip.size}개 넣기`;
+  const k = secs.length, frag = document.createDocumentFragment();
+  secs.forEach((sc, i) => {
+    const a = sc.start, b = endOf(i), pg = pagesOf(i), out = b - a + 1 - pg.length;
+    const chk = el('input', {type:'checkbox', checked:sc.inc, title:'저장할지'}); chk.onchange = () => edit(() => sc.inc = chk.checked);
+    const no = el('button', {class:'no', title:i ? '눌러서 이 구간의 시작 쪽 옮기기' : '첫 쪽 보기'}, i + 1);
+    no.onclick = () => { scrollToPage(a); if (i > 0){ moveSel = moveSel === i ? -1 : i; sync(); } };
+    const ia = el('input', {type:'number', value:a, min:i + 1, max:N() - (k - 1 - i), readOnly:i === 0, title:'시작 쪽'});
+    ia.onchange = () => moveBoundary(i, +ia.value);
+    const ib = el('input', {type:'number', value:b, min:a, max:N() - (k - 1 - i), readOnly:i === k - 1, title:'끝 쪽'});
+    ib.onchange = () => moveBoundary(i + 1, +ib.value + 1);
+    const lbl = el('input', {type:'text', class:'lbl', value:sc.label, placeholder:'꼬리표 (파일 이름에 붙음, 예: 1장_서론)'});
+    lbl.oninput = () => { sc.label = cleanName(lbl.value); updNamePrev(); };
+    lbl.onchange = () => { lbl.value = sc.label; };
+    const box = el('div', {class:'s-rg' + (sc.inc ? '' : ' off') + (moveSel === i ? ' mv' : '')},
+      el('div', {class:'top'}, chk, no, ia, el('span', null, '~'), ib,
+        el('span', {class:'cnt', html:`${pg.length}쪽${S.even && pg.length % 2 ? '<b title="끝에 빈 쪽 1개를 넣어 짝수로 저장"> +빈 쪽</b>' : ''}${out ? ` <b>(${out}쪽 뺌)</b>` : ''}`}),
+        el('span', {class:'acts'},
+          el('button', {title:'이 구간만 저장', onclick:() => saveList([i])}, '저장'),
+          el('button', {title:'더 보기', onclick:e => secMenu(i, e)}, '⋯'))),
+      lbl);
+    box.style.setProperty('--sc', colorOf(i));
+    frag.append(box);
+  });
+  list.append(frag);
+  const m = list.querySelector('.s-rg.mv'); if (m) m.scrollIntoView({block:'nearest'});
+}
+function secMenu(i, e){
+  const a = secs[i].start, b = endOf(i);
+  Moa.menu(e.clientX - 150, e.clientY + 8, [
+    {label:'첫 쪽 크게 보기', onClick:() => viewPage(a)},
+    {label:'반으로 나누기', disabled:b <= a, onClick:() => halve(i)},
+    {label:'앞 구간과 합치기', disabled:i === 0, onClick:() => removeSplit(i)},
+    {label:'뒤 구간과 합치기', disabled:i === secs.length - 1, onClick:() => removeSplit(i + 1)},
+    '-',
+    {label:'뺀 쪽 다시 넣기', disabled:pagesOf(i).length === b - a + 1, onClick:() => edit(() => { for (let p = a; p <= b; p++) skip.delete(p); })},
+    {label:'이 구간만 저장', onClick:() => saveList([i])},
+  ]);
+}
+$('chkAll').onchange = e => edit(() => secs.forEach(s => s.inc = e.target.checked));
+$('bUnskip').onclick = () => edit(() => skip.clear());
+$('bOne').onclick = () => edit(() => { secs = [{start:1, inc:true, label:secs[0] ? secs[0].label : ''}]; });
+
+/* ================= 미리 보기 조작 ================= */
+let drag = null;
+grid.addEventListener('pointerdown', e => {
+  const mk = e.target.closest('.s-mk'); if (!mk || e.button !== 0 || e.target.closest('.x')) return;
+  const slot = mk.closest('.s-slot'), p = +slot.dataset.p, i = secOfPage(p);
+  if (i === 0) return;
+  e.preventDefault();
+  drag = {i, id:e.pointerId, x0:e.clientX, y0:e.clientY, on:false, mk, target:0};
+  try { mk.setPointerCapture(e.pointerId); } catch(_){}
+});
+grid.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.on){ if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return; drag.on = true; grid.classList.add('dragging');
+    drag.ghost = el('div', {class:'s-ghost', style:{background:colorOf(drag.i)}}, drag.i + 1); document.body.append(drag.ghost);
+    drag.scr = setInterval(() => { if (drag && drag.vy) grid.scrollTop += drag.vy; }, 16); }
+  drag.ghost.style.left = (e.clientX - 12) + 'px'; drag.ghost.style.top = (e.clientY - 35) + 'px';
+  const r = grid.getBoundingClientRect(), edge = 50;
+  drag.vy = Math.abs(e.clientY - drag.y0) < 30 ? 0 : e.clientY < r.top + edge ? -14 : e.clientY > r.bottom - edge ? 14 : 0;
+  drag.ghost.hidden = true; const t = document.elementFromPoint(e.clientX, e.clientY); drag.ghost.hidden = false;
+  const s = t && t.closest && t.closest('.s-slot');
+  const p = s ? +s.dataset.p : 0;
+  if (p !== drag.target){ if (drag.target) slotOf(drag.target)?.classList.remove('over'); drag.target = p > 1 ? p : 0; if (drag.target) s.classList.add('over'); }
+});
+function endDrag(e){
+  if (!drag || (e && e.pointerId !== drag.id)) return;
+  const d = drag; drag = null;
+  clearInterval(d.scr); grid.classList.remove('dragging'); if (d.ghost) d.ghost.remove();
+  if (d.target) slotOf(d.target)?.classList.remove('over');
+  if (d.on){ if (d.target && e && e.type === 'pointerup') moveBoundary(d.i, d.target); suppressClick = true; setTimeout(() => suppressClick = false, 300); }
+  else if (e && e.type === 'pointerup'){ moveSel = moveSel === d.i ? -1 : d.i; sync(); suppressClick = true; setTimeout(() => suppressClick = false, 300); }
+}
+let suppressClick = false;
+grid.addEventListener('pointerup', endDrag);
+grid.addEventListener('pointercancel', endDrag);
+grid.addEventListener('click', e => {
+  if (!D || suppressClick) return;
+  const slot = e.target.closest('.s-slot'); if (!slot) return;
+  const p = +slot.dataset.p;
+  if (e.target.closest('.x')){ removeSplit(secOfPage(p)); return; }
+  if (e.target.closest('.t-rot')){ rotate(p, 90); return; }
+  if (e.target.closest('.t-skip')){ toggleSkip(p); return; }
+  if (e.target.closest('.s-mk')) return;
+  if (e.target.closest('.s-gap')){ if (moveSel > 0) moveBoundary(moveSel, p); else addSplit(p); return; }
+  if (e.target.closest('.s-card')){
+    if (moveSel > 0){ if (p > 1) moveBoundary(moveSel, p); return; }
+    if (e.ctrlKey || e.metaKey){ toggleSkip(p); return; }
+    viewPage(p);
+  }
+});
+grid.addEventListener('contextmenu', e => {
+  const slot = e.target.closest('.s-slot'); if (!slot || !D) return;
+  e.preventDefault(); pageMenu(+slot.dataset.p, e.clientX, e.clientY);
+});
+function pageMenu(p, x, y){
+  const i = secOfPage(p), isStart = secs[i].start === p;
+  Moa.menu(x, y, [
+    {label:`${p}쪽 크게 보기`, onClick:() => viewPage(p)},
+    '-',
+    isStart && p > 1 ? {label:'여기 나누기 지우기 (앞 구간과 합치기)', onClick:() => removeSplit(i)} : {label:'이 쪽부터 새 구간 (여기서 나누기)', disabled:p === 1, onClick:() => addSplit(p)},
+    {label:skip.has(p) ? '이 쪽 다시 넣기' : '이 쪽 빼기', hint:'Ctrl+클릭', onClick:() => toggleSkip(p)},
+    {label:'오른쪽으로 돌리기 ↻', onClick:() => rotate(p, 90)},
+    {label:'왼쪽으로 돌리기 ↺', onClick:() => rotate(p, -90)},
+    '-',
+    {label:`이 구간(${i + 1}번)만 저장`, onClick:() => saveList([i])},
+  ]);
+}
+function scrollToPage(p, flash){
+  const s = slotOf(p); if (!s) return;
+  s.scrollIntoView({behavior:'smooth', block:'center'});
+  if (flash){ s.classList.remove('flash'); void s.offsetWidth; s.classList.add('flash'); setTimeout(() => s.classList.remove('flash'), 1900); }
+}
+$('eJump').onclick = () => { const p = +$('jump').value; if (D && p >= 1 && p <= D.n) scrollToPage(p, true); else Moa.toast(`1~${N()} 사이의 쪽 번호를 넣으세요`); };
+$('jump').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); $('eJump').click(); } };
+function cardSize(d){ S.cw = Math.max(74, Math.min(260, S.cw + d)); saveS(); grid.style.setProperty('--cw', S.cw + 'px'); $('cwTxt').textContent = S.cw; }
+$('eSmall').onclick = () => cardSize(-25); $('eBig').onclick = () => cardSize(25);
+$('eUndo').onclick = undo; $('eRedo').onclick = redo;
+
+/* 크게 보기 */
+async function viewPage(p){
+  if (!D) return;
+  const cv = el('canvas'), cap = el('b'), box = el('div', {class:'s-view'});
+  const acts = el('div', {class:'row'});
+  let cur = p;
+  async function show(){
+    cap.textContent = `${cur} / ${D.n}쪽 · ${secOfPage(cur) + 1}번 구간${skip.has(cur) ? ' · 뺀 쪽' : ''}`;
+    const page = await D.pdf.getPage(cur), r = rot.get(cur) || 0;
+    const vp = page.getViewport({scale:1, rotation:(page.rotate + r) % 360});
+    const sc = Math.min((Math.min(innerWidth, 900) - 80) / vp.width, innerHeight * 0.7 / vp.height) * Math.min(2, devicePixelRatio || 1);
+    await MoaPDF.renderPage(page, sc, r, cv);
+    acts.innerHTML = '';
+    const i = secOfPage(cur), isStart = secs[i].start === cur;
+    acts.append(
+      el('button', {class:'btn', disabled:cur <= 1, onclick:() => { cur--; show(); }}, '◀ 앞 쪽'),
+      el('button', {class:'btn', disabled:cur >= D.n, onclick:() => { cur++; show(); }}, '다음 쪽 ▶'),
+      cur > 1 ? el('button', {class:'btn', onclick:() => { isStart ? removeSplit(i) : addSplit(cur); show(); }}, isStart ? '여기 나누기 지우기' : '여기서 나누기') : null,
+      el('button', {class:'btn', onclick:() => { toggleSkip(cur); show(); }}, skip.has(cur) ? '다시 넣기' : '이 쪽 빼기'),
+      el('button', {class:'btn', onclick:() => { rotate(cur, 90); show(); }}, '↻ 돌리기'));
+  }
+  box.append(cap, cv, acts);
+  const onKey = e => { if (e.key === 'ArrowLeft' && cur > 1){ cur--; show(); } else if (e.key === 'ArrowRight' && cur < D.n){ cur++; show(); } };
+  document.addEventListener('keydown', onKey);
+  const pr = Moa.modal({title:'쪽 크게 보기', body:box, width:'min(940px,96vw)', buttons:[]});
+  await show();
+  await pr; document.removeEventListener('keydown', onKey); scrollToPage(cur);
+}
+
+/* ================= 빈 쪽 찾기 ================= */
+async function detectBlank(){
+  if (!D) return;
+  const n = D.n, ink = new Float32Array(n + 1), prog = progress('빈 쪽 찾는 중', n, true);
+  const cv = document.createElement('canvas'), g0 = gen;
+  try {
+    for (let p = 1; p <= n; p++){
+      if (prog.cancelled || g0 !== gen) return;
+      prog.set(p - 1, `${p} / ${n}쪽`);
+      const page = await D.pdf.getPage(p);
+      const vp = page.getViewport({scale:1});
+      await MoaPDF.renderPage(page, 110 / vp.width, 0, cv);
+      const W = cv.width, H = cv.height, d = cv.getContext('2d', {willReadFrequently:true}).getImageData(0, 0, W, H).data;
+      const mx = Math.round(W * 0.06), my = Math.round(H * 0.05);
+      let dark = 0, tot = 0;
+      for (let y = my; y < H - my; y++) for (let x = mx; x < W - mx; x++){
+        const k = (y * W + x) * 4, l = 0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2];
+        tot++; if (l < 170) dark++;
+      }
+      ink[p] = tot ? dark / tot * 100 : 0;
+      page.cleanup && page.cleanup();
+      if (p % 8 === 0) await new Promise(r => setTimeout(r));
+    }
+    D.ink = ink;
+    renderCtl(); setBlank();
+    let k = 0; for (let p = 1; p <= n; p++) if (isBlank(p)) k++;
+    Moa.toast(k ? `빈 쪽 ${k}개를 찾았습니다` : '빈 쪽을 찾지 못했습니다. 민감도를 올려 보세요', 3000);
+  } finally { prog.close(); }
+}
+
+/* ================= 파일 이름 ================= */
+function cleanName(s){ return String(s).replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80); }
+function targetsOf(){ const t = []; secs.forEach((s, i) => { if (s.inc && pagesOf(i).length) t.push(i); }); return t; }
+function fileNames(idx){
+  const pad = (v, w) => S.pad ? String(v).padStart(w, '0') : String(v);
+  const wp = String(N()).length, wn = String(secs.length).length, used = new Map();
+  return idx.map(i => {
+    const pg = pagesOf(i), a = pg[0], b = pg[pg.length - 1], lab = secs[i].label || '';
+    let s = (S.pat || PAT0).replace(/\{(이름|번호|시작|끝|쪽수|꼬리표)\}/g, (_, k) => ({이름:D.base, 번호:pad(i + 1, wn), 시작:pad(a, wp), 끝:pad(b, wp), 쪽수:pg.length, 꼬리표:lab})[k]);
+    s = cleanName(s).replace(/_[_ ]*_/g, '_').replace(/ {2,}/g, ' ').replace(/^[_\-. ]+|[_\-. ]+$/g, '');
+    if (!s) s = D.base + '_' + pad(i + 1, wn);
+    let nm = s + '.pdf', k = 2; const key = () => nm.toLowerCase();
+    while (used.has(key())) nm = `${s} (${k++}).pdf`;
+    used.set(key(), 1);
+    return nm;
+  });
+}
+function updNamePrev(){ const t = D ? targetsOf() : []; $('namePrev').textContent = t.length ? '예) ' + fileNames(t)[0] : ''; }
+$('pat').value = S.pat; $('chkZip').checked = S.zip; $('chkPad').checked = S.pad; $('chkEven').checked = S.even;
+$('chkEven').onchange = () => { S.even = $('chkEven').checked; saveS(); sync(); };
+$('pat').oninput = () => { S.pat = $('pat').value; saveS(); updNamePrev(); };
+$('chkZip').onchange = () => { S.zip = $('chkZip').checked; saveS(); sync(); };
+$('chkPad').onchange = () => { S.pad = $('chkPad').checked; saveS(); updNamePrev(); };
+$('bPat').onclick = e => {
+  const ins = t => { const i = $('pat'), a = i.selectionStart ?? i.value.length, b = i.selectionEnd ?? a; i.value = i.value.slice(0, a) + t + i.value.slice(b); i.focus(); i.setSelectionRange(a + t.length, a + t.length); i.oninput(); };
+  Moa.menu(e.clientX - 160, e.clientY + 10, [
+    {label:'{이름} 원본 파일 이름', onClick:() => ins('{이름}')}, {label:'{번호} 구간 번호', onClick:() => ins('{번호}')},
+    {label:'{시작} 첫 쪽', onClick:() => ins('{시작}')}, {label:'{끝} 끝 쪽', onClick:() => ins('{끝}')},
+    {label:'{쪽수} 쪽 개수', onClick:() => ins('{쪽수}')}, {label:'{꼬리표} 구간 꼬리표', onClick:() => ins('{꼬리표}')},
+    '-',
+    {label:'처음 규칙: 이름_시작-끝_꼬리표', onClick:() => { $('pat').value = PAT0; $('pat').oninput(); }},
+    {label:'번호_꼬리표 (예: 01_1장 서론)', onClick:() => { $('pat').value = '{번호}_{꼬리표}'; $('pat').oninput(); }},
+    {label:'이름 (번호)', onClick:() => { $('pat').value = '{이름} ({번호})'; $('pat').oninput(); }},
+  ]);
+};
+
+/* ================= 저장 ================= */
+function progress(title, total, cancelable){
+  const bar = el('i'), sub = el('div', {class:'s'}), o = {cancelled:false};
+  const btn = cancelable ? el('button', {class:'btn sm', onclick:() => { o.cancelled = true; btn.disabled = true; btn.textContent = '멈추는 중'; }}, '멈추기') : null;
+  const box = el('div', {class:'s-prog'}, el('div', null, el('div', {class:'t'}, title), el('div', {class:'progress'}, bar), sub, btn, el('div', {style:{clear:'both'}})));
+  document.body.append(box);
+  o.set = (i, s) => { bar.style.width = total ? Math.round(i / total * 100) + '%' : '100%'; if (s != null) sub.textContent = s; };
+  o.close = () => box.remove();
+  return o;
+}
+async function buildPdf(i, prog){
+  const pg = pagesOf(i), out = await PDFLib.PDFDocument.create();
+  if (!D.encrypted){
+    const copied = await out.copyPages(D.lib, pg.map(p => p - 1));
+    copied.forEach((page, k) => { const r = rot.get(pg[k]) || 0; if (r) page.setRotation(PDFLib.degrees(((page.getRotation().angle || 0) + r) % 360)); out.addPage(page); });
+  } else {
+    /* 암호 PDF: pdf-lib가 풀 수 없으므로 pdf.js로 그린 그림(150dpi)을 넣음 */
+    const cv = document.createElement('canvas');
+    for (let k = 0; k < pg.length; k++){
+      if (prog && prog.cancelled) throw new Error('cancel');
+      const page = await D.pdf.getPage(pg[k]), r = rot.get(pg[k]) || 0;
+      const vp = page.getViewport({scale:1, rotation:(page.rotate + r) % 360});
+      await MoaPDF.renderPage(page, 150 / 72, r, cv);
+      const jpg = await out.embedJpg(new Uint8Array(await (await Moa.canvasToBlob(cv, 'image/jpeg', 0.88)).arrayBuffer()));
+      out.addPage([vp.width, vp.height]).drawImage(jpg, {x:0, y:0, width:vp.width, height:vp.height});
+    }
+  }
+  /* 홀수 쪽이면 끝에 빈 쪽 (마지막 쪽과 같은 크기) */
+  if (S.even && out.getPageCount() % 2){ const last = out.getPage(out.getPageCount() - 1), sz = last.getSize(), r = (last.getRotation().angle || 0) % 180; out.addPage(r ? [sz.height, sz.width] : [sz.width, sz.height]); }
+  out.setTitle(secs[i].label || D.base); out.setCreator('HANAI Splitter'); out.setProducer('HANAI Splitter (pdf-lib)');
+  return out.save();
+}
+async function buildFiles(idx, prog){
+  const names = fileNames(idx), files = [];
+  for (let k = 0; k < idx.length; k++){
+    if (prog.cancelled) throw new Error('cancel');
+    prog.set(k, `${k + 1} / ${idx.length} · ${names[k]}`);
+    await new Promise(r => setTimeout(r, 10));
+    files.push({name:names[k], data:await buildPdf(idx[k], prog)});
+  }
+  prog.set(idx.length, '마무리하는 중');
+  return files;
+}
+async function saveList(idx, toDir){
+  if (!D) return;
+  idx = idx.filter(i => pagesOf(i).length);
+  if (!idx.length) return Moa.alert('저장할 구간이 없습니다. 구간 목록에서 저장할 구간을 체크하세요.\n(쪽을 모두 뺀 구간은 저장하지 않습니다)');
+  let dir = null;
+  if (toDir){ try { dir = await showDirectoryPicker({id:'hanai-splitter', mode:'readwrite'}); } catch(e){ return; } }
+  const prog = progress(dir ? '폴더에 저장하는 중' : 'PDF 나누는 중', idx.length + 1, true);
+  try {
+    const files = await buildFiles(idx, prog);
+    const pdfBlob = f => new Blob([f.data], {type:'application/pdf'});
+    if (dir){
+      let n = 0;
+      for (const f of files){
+        let nm = f.name; const stem = nm.slice(0, -4);
+        for (let k = 2; ; k++){ try { await dir.getFileHandle(nm); nm = `${stem} (${k}).pdf`; } catch(e){ break; } }
+        const h = await dir.getFileHandle(nm, {create:true}), w = await h.createWritable(); await w.write(pdfBlob(f)); await w.close(); n++;
+      }
+      prog.close(); Moa.toast(`「${dir.name}」 폴더에 ${n}개 저장했습니다`, 3500); return;
+    }
+    if (files.length === 1){ prog.close(); await Moa.saveAs(pdfBlob(files[0]), files[0].name); return; }
+    if (S.zip){
+      prog.set(idx.length, 'ZIP으로 묶는 중');
+      const zip = await MoaZip.writeZip(files.map(f => ({name:f.name, data:f.data, mtime:new Date()})), {level:0});
+      prog.close(); await Moa.saveAs(zip, `${cleanName(D.base)}_나눔_${files.length}개.zip`); return;
+    }
+    prog.close();
+    for (const f of files){ Moa.download(pdfBlob(f), f.name); await new Promise(r => setTimeout(r, 350)); }
+    Moa.toast(`${files.length}개 파일을 내려받았습니다`, 3000);
+  } catch(e){
+    prog.close();
+    if (e && e.message === 'cancel') Moa.toast('저장을 멈췄습니다');
+    else { console.error(e); Moa.alert('저장하지 못했습니다.\n' + (e.message || e)); }
+  }
+}
+$('sAll').onclick = () => saveList(targetsOf());
+$('sDir').onclick = () => saveList(targetsOf(), true);
+
+/* ================= 도움말·단축키 ================= */
+$('bSkin').onclick = e => Moa.themeMenu('split', Math.max(6, e.clientX - 120), e.clientY + 14);
+$('bHelp').onclick = help;
+function help(){
+  Moa.modal({title:'HANAI Splitter 도움말', width:660, body:el('div', {class:'s-help', html:`
+<p>큰 PDF를 여러 개의 PDF 파일로 나눕니다. 파일은 인터넷으로 보내지 않고 이 기기 안에서만 처리합니다. 500쪽이 넘는 PDF도 화면에 보이는 쪽만 그려서 가볍게 다룹니다.</p>
+<h4>1. 나누는 방법 (왼쪽 위)</h4><ul>
+<li><b>균등</b>: 전체를 정한 개수로 똑같이 (예: 5개)</li>
+<li><b>쪽수</b>: 정한 쪽수마다 (예: 50쪽씩)</li>
+<li><b>책갈피</b>: PDF에 든 책갈피(목차)의 장마다. 1단계(부·장)·2단계(절)까지 고를 수 있고, 장 제목이 파일 이름 꼬리표가 됩니다.</li>
+<li><b>빈 쪽</b>: 여러 문서를 한꺼번에 스캔하며 사이에 빈 종이를 끼운 경우, 빈 쪽마다 나누고 빈 쪽은 뺍니다. 민감도로 조절합니다.</li>
+<li><b>직접</b>: 「1-10, 11-25, 30-」처럼 쪽 범위를 입력. 범위에 없는 쪽은 뺍니다.</li></ul>
+<h4>2. 경계 고치기 (가운데 미리 보기)</h4><ul>
+<li>구간마다 색이 다릅니다. <b>색 막대를 끌면</b> 그 구간이 시작하는 쪽이 옮겨집니다(폰은 손가락으로 끌기).</li>
+<li>색 막대를 한 번 누르거나 왼쪽 목록의 번호를 누른 뒤 <b>쪽을 누르면</b> 그 쪽부터 시작하게 옮깁니다.</li>
+<li><b>쪽과 쪽 사이(빈 틈)를 누르면</b> 그 자리에서 새로 나눕니다. 막대의 <b>×</b>는 나누기를 지웁니다(앞 구간과 합침).</li>
+<li>왼쪽 목록에서 시작·끝 쪽 숫자를 고쳐도 됩니다. 겹치지 않게 앞뒤 구간이 따라 움직입니다.</li>
+<li>쪽 위의 <b>✕</b>(또는 Ctrl+클릭)는 그 쪽만 빼기, <b>↻</b>는 돌리기. 오른쪽 단추(폰은 꾹 누르기)로 메뉴.</li>
+<li>쪽을 누르면 크게 보입니다(←/→로 넘기기). 「되돌리기」(Ctrl+Z)로 바로 앞 상태로.</li></ul>
+<h4>3. 저장 (왼쪽 아래)</h4><ul>
+<li>체크한 구간만 저장합니다. 「모두 저장」으로 한꺼번에 켜고 끕니다. 구간마다 「저장」 단추로 하나만 저장할 수도 있습니다.</li>
+<li><b>파일 이름 규칙</b>: {이름} 원본 이름, {번호} 구간 번호, {시작}·{끝} 첫 쪽·끝 쪽, {쪽수}, {꼬리표}. 처음 규칙은 <code>${PAT0}</code> → 예) 사피엔스_001-100_1부 인지혁명.pdf. 꼬리표가 없으면 남는 _는 지웁니다.</li>
+<li><b>홀수면 빈 쪽 넣어 짝수로</b>: 나눈 파일의 쪽 수가 홀수면 끝에 빈 쪽을 하나 넣습니다. 양면 인쇄할 때 다음 파일이 앞장 뒷면에 붙지 않고, 제본할 때도 편합니다(목록에 「+빈 쪽」 표시).</li>
+<li>여러 개는 <b>ZIP 하나로 묶기</b>(끄면 파일마다 내려받기) 또는 <b>폴더에 저장</b>(Chrome·Edge, 고른 폴더에 바로).</li>
+<li>암호가 걸린 PDF는 암호를 넣어 열 수 있지만, 저장할 때 쪽을 그림(150dpi)으로 바꿔 넣습니다(글자 선택·검색 안 됨).</li>
+<li>나눈 파일에는 책갈피·링크가 들어가지 않습니다(쪽 내용·주석은 그대로).</li></ul>
+<h4>단축키</h4>${Moa.shortcutTable([['Ctrl+O', 'PDF 열기'], ['Ctrl+S', '저장'], ['Ctrl+Z / Ctrl+Y', '되돌리기 / 다시 실행'], ['+ / -', '쪽 그림 크게 / 작게'], ['Ctrl+G', '쪽으로 가기'], ['Ctrl+클릭', '그 쪽 빼기 / 넣기'], ['Esc', '경계 옮기기 취소'], ['F1', '도움말']])}`})});
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'F1'){ e.preventDefault(); help(); return; }
+  if (document.querySelector('.moa-modal-bg') || document.querySelector('.s-prog')) return;
+  const ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (ctrl && k === 'o'){ e.preventDefault(); $('bOpen').click(); return; }
+  if (ctrl && k === 's'){ e.preventDefault(); if (D) $('sAll').click(); return; }
+  if (ctrl && k === 'g'){ e.preventDefault(); if (D) $('jump').focus(); return; }
+  const tag = (e.target.tagName || '').toLowerCase(); if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  if (ctrl && (k === 'y' || (k === 'z' && e.shiftKey))){ e.preventDefault(); redo(); return; }
+  if (ctrl && k === 'z'){ e.preventDefault(); undo(); return; }
+  if (e.key === 'Escape' && moveSel >= 0){ moveSel = -1; sync(); return; }
+  if ((e.key === '+' || e.key === '=') && !ctrl){ e.preventDefault(); cardSize(25); }
+  else if (e.key === '-' && !ctrl){ e.preventDefault(); cardSize(-25); }
+});
+
+buildGrid(); renderCtl(); sync();
+window.HanaiSplitter = {get D(){ return D; }, get secs(){ return secs; }, get skip(){ return skip; }, get rot(){ return rot; }, get mode(){ return mode; }, S, openFile, chooseMode, setEqual, setChunk, setToc, setManual, setBlank, detectBlank, addSplit, removeSplit, moveBoundary, toggleSkip, rotate, pagesOf, endOf, fileNames, targetsOf, buildFiles, saveList, undo, redo, progress};
+})();
+</script>
+<script>/* 웹판: 처음 화면 · 기본판 ↔ Plus판 전환 */
+(function(){
+  var plus = /\/plus\//.test(location.pathname), f = location.pathname.split('/').pop() || 'index.html';
+  var t = document.querySelector('.moa-title'); if (!t) return;
+  function b(txt, href, title, ask){ var a = document.createElement('a'); a.className = 'btn sm'; a.textContent = txt; a.href = href; a.title = title; a.style.marginLeft = '6px'; a.style.textDecoration = 'none';
+    if (ask) a.onclick = function(e){ if (!confirm('지금 열려 있는 파일과 작업은 닫힙니다.\n' + (plus ? '기본판' : 'Plus판') + '으로 바꿀까요?')) e.preventDefault(); };
+    t.appendChild(a); }
+  b('처음 화면', './', 'HANAI Tools 처음 화면', true);
+  b(plus ? '기본판으로' : 'Plus판으로', (plus ? '../' : 'plus/') + f, plus ? '같은 프로그램의 기본판을 엽니다' : '같은 프로그램의 Plus판을 엽니다 (7Z·음정·MP3·글자 추출·AI 배경 지우기 등)', true);
+})();
+</script>
+</body>
+</html>

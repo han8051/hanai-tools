@@ -78,6 +78,7 @@ const APPS = [
   {file:'todo.html', name:'HANAI ToDo', color:'linear-gradient(135deg,#22b07d,#3fa9f5)', icon:'todo', desc:'할 일·일정 관리', feats:['날짜별 할 일·글자 색 6가지·완료 체크','매일·매주·매월 반복 등록, 달력·검색','폰·PC 브라우저에 저장, 백업·구글 시트 CSV 가져오기']},
   {file:'books.html', name:'HANAI Books', color:'linear-gradient(135deg,#8b5cf6,#f59e0b)', icon:'books', desc:'책 정리 (PDF 요약)', feats:['PDF·TXT 책을 장별 핵심 문장·키워드·용어로 정리','요약 길이 3단계, 원문 보기, ★·✕로 고치기, 메모','GitHub·폴더에 저장해 다른 기기에서 보기, <b>Claude AI 정리</b>']},
   {file:'crop.html', name:'HANAI Crop', color:'linear-gradient(135deg,#0ea5e9,#22c55e)', icon:'crop', desc:'작품 사진 오려내기', feats:['책상 위 작품 사진에서 종이를 찾아 반듯하게 펴기','1:1·A4 가로/세로 비율, 투명·흰 여백·잘라내기, 계속 적용','학생 이름 붙이기·같은 크기로·JPG/PNG·ZIP·폴더에 저장']},
+  {file:'split.html', name:'HANAI Splitter', color:'linear-gradient(135deg,#f43f5e,#8b5cf6)', icon:'split', desc:'PDF 나누기', feats:['균등·쪽수마다·책갈피(목차) 장마다·빈 쪽마다·직접 입력','색 막대를 끌어 경계 고치기, 쪽 빼기·돌리기, 되돌리기','이름 규칙·꼬리표, ZIP·폴더에 저장, 500쪽 넘는 PDF도 가볍게']},
 ];
 const g = document.getElementById('grid');
 /* ---- 배치 순서: 이 기기·이 브라우저의 localStorage에만 저장 (다른 기기에는 영향 없음) ---- */
@@ -183,7 +184,7 @@ g.addEventListener('pointerup', endDrag);
 g.addEventListener('pointercancel', endDrag);
 g.addEventListener('contextmenu', e => { if (drag && drag.touch) e.preventDefault(); });
 render();
-document.getElementById('skin').onclick = e => Moa.themeMenu('home', e.clientX - 120, e.clientY + 14, k => { ['song','zip','see','pdf','cap','player','photo','code','todo','books','crop'].forEach(x => Moa.store.set('moa.theme.' + x, k)); Moa.store.set('moa.theme', k); });
+document.getElementById('skin').onclick = e => Moa.themeMenu('home', e.clientX - 120, e.clientY + 14, k => { ['song','zip','see','pdf','cap','player','photo','code','todo','books','crop','split'].forEach(x => Moa.store.set('moa.theme.' + x, k)); Moa.store.set('moa.theme', k); });
 </script>
 </body>
 </html>
