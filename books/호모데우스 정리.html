@@ -1,0 +1,819 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>호모데우스 정리</title><style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--dim:#6b7180;--acc:#b4532a;--line:#e5e1d8;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#15171c;--fg:#e6e8ee;--dim:#9aa0ad;--acc:#f0a070;--line:#2c303a;--card:#1c1f26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.8 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:820px;margin:0 auto;padding:28px 18px 80px}
+h1{font-size:26px;line-height:1.35;margin:0 0 12px}
+h2{font-size:21px;margin:44px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--acc)}
+h3{font-size:18px;margin:34px 0 8px;color:var(--acc)}
+p,li{margin:6px 0}
+ul,ol{padding-left:22px}
+blockquote{margin:12px 0;padding:10px 16px;border-left:4px solid var(--acc);background:var(--card);border-radius:0 10px 10px 0}
+blockquote p{margin:0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}
+th{background:var(--card)}
+td:first-child{white-space:nowrap;font-weight:600}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+strong{color:var(--fg);background:linear-gradient(transparent 62%,rgba(240,160,112,.32) 0)}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 18px;font-size:13px;overflow-x:auto;white-space:nowrap;z-index:5}
+nav a{color:var(--dim);text-decoration:none;margin-right:12px}
+nav a:hover{color:var(--acc)}
+@media print{nav{display:none}body{background:#fff;color:#000}}
+@media (max-width:600px){td:first-child{white-space:normal}}
+</style><style>
+.upd{background:#fff3c4;color:#8a5a00;border-radius:4px;padding:0 3px;font-weight:700}
+@media (prefers-color-scheme:dark){.upd{background:#5a4500;color:#ffe08a}}
+.fig{margin:18px 0;padding:14px 10px 10px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.fig svg{width:100%;height:auto;display:block;max-width:560px;margin:0 auto}
+.fig text{fill:var(--fg);font-family:inherit}.fig text.w{fill:#fff}.fig text.dim{fill:var(--dim)}
+.fig figcaption{font-size:13.5px;color:var(--dim);text-align:center;margin-top:8px}
+.term{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;border-bottom:1.5px dashed var(--acc);-webkit-tap-highlight-color:transparent}
+.term:focus{outline:none;background:rgba(240,160,112,.22);border-radius:3px}
+#tip{position:absolute;z-index:50;max-width:min(320px,calc(100vw - 24px));background:var(--fg);color:var(--bg);font-size:14px;line-height:1.6;padding:10px 13px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:none}
+#tip b{display:block;margin-bottom:2px;color:var(--acc)}
+#tip::after{content:"";position:absolute;left:var(--ax,20px);border:7px solid transparent}
+#tip.below::after{top:-14px;border-bottom-color:var(--fg)}#tip.above::after{bottom:-14px;border-top-color:var(--fg)}
+html:not(.js) .term:focus::after{content:attr(data-tip);position:fixed;left:12px;right:12px;bottom:16px;background:var(--fg);color:var(--bg);padding:10px 13px;border-radius:10px;font-size:14px;line-height:1.6;z-index:50}
+</style><style>.lead{font-size:17px;color:var(--dim)}
+.chap{display:inline-block;font-size:12.5px;font-weight:700;color:#fff;background:var(--acc);border-radius:20px;padding:1px 10px;margin-right:6px;vertical-align:2px}
+@media print{
+  @page{size:A4}
+  html,body{background:#fff!important;color:#000}
+  main{max-width:none;padding:0 2mm}
+  .fig,figure,table,blockquote,tr,pre{break-inside:avoid;page-break-inside:avoid}
+  table{display:table;overflow:visible}
+  h2,h3{break-after:avoid;page-break-after:avoid}
+  h2{break-before:auto}
+  p,li{orphans:3;widows:3}
+  .fig{background:#fff}
+  .term{border-bottom:1.2px dashed #b4532a}
+  #tip{display:none!important}
+}
+</style></head><body><nav><a href="#이-노트-읽는-법">이 노트 읽는 법</a><a href="#한-문장으로">한 문장으로</a><a href="#세-줄-요약">세 줄 요약</a><a href="#책의-큰-그림-세-개의-무대">책의 큰 그림 — 세 개의 무대</a><a href="#꼭-알아야-할-단어-12개">꼭 알아야 할 단어 12개</a><a href="#1장-인류의-새로운-의제-굶주림전염병전쟁-다음은">1장. 인류의 새로운 의제 — 굶주림·전염병·전쟁 다음은?</a><a href="#1부-호모-사피엔스-세계를-정복하다">1부. 호모 사피엔스, 세계를 정복하다</a><a href="#2부-호모-사피엔스-세계에-의미를-부여하다">2부. 호모 사피엔스, 세계에 의미를 부여하다</a><a href="#3부-호모-사피엔스-지배력을-잃다">3부. 호모 사피엔스, 지배력을 잃다</a><a href="#전체-흐름-한눈에">전체 흐름 한눈에</a><a href="#처음-읽는-사람이-자주-하는-오해">처음 읽는 사람이 자주 하는 오해</a><a href="#비판적으로-읽을-점">비판적으로 읽을 점</a><a href="#더-생각해-볼-질문">더 생각해 볼 질문</a><a href="#기억해-둘-숫자와-문장">기억해 둘 숫자와 문장</a></nav><main><h1 id="호모-데우스-처음-읽는-사람을-위한-정리">호모 데우스 — 처음 읽는 사람을 위한 정리</h1>
+<ul>
+<li><strong>책:</strong> 『<button class="term" data-tip="'신이 된 인간'. 기술로 몸과 마음을 업그레이드한 미래의 인간." type="button">호모 데우스</button> — 미래의 역사』, 유발 하라리 지음, 김명주 옮김, 김영사 (한국어판 2017년, 원서 2015년)</li>
+<li><strong>지은이:</strong> 이스라엘 히브리 대학교의 역사학 교수. 인류 역사 전체를 한 권에 담은 『사피엔스』로 세계적인 작가가 되었다. 이 책은 『사피엔스』의 다음 편으로, <strong>과거가 아니라 미래</strong>를 다룬다.</li>
+<li><strong>이 노트:</strong> 책을 읽지 않아도 내용 전체를 따라갈 수 있도록 Claude가 11개 장을 순서대로 쉬운 말로 다시 정리했다(2026-12-10). 천천히 읽으면 50~60분쯤 걸린다.</li>
+<li><strong>📌 표시:</strong> 꼭 기억할 핵심 문장이다. <strong>🔎 표시:</strong> 책이 나온 뒤(2016~2026년) 실제로 일어난 일과 비교해 본 부분이다.</li>
+</ul>
+<hr/>
+<h2 id="이-노트-읽는-법">이 노트 읽는 법</h2>
+<ul>
+<li><strong>어려운 말은 처음 나올 때 바로 풀어 쓴다.</strong> 점선 밑줄이 있는 단어는 눌러 보면 뜻이 나온다(인쇄본에서는 「꼭 알아야 할 단어」 표를 보면 된다).</li>
+<li>책은 <strong>3부, 11장</strong>이다. 이 노트도 그 순서를 따른다. 각 장 끝의 「한 줄 정리」만 이어 읽어도 책 전체의 흐름이 잡힌다.</li>
+<li>하라리는 "이렇게 <strong>될 것이다</strong>"라고 예언하지 않는다. "이런 <strong>가능성</strong>이 있으니 미리 생각해 보자"고 말한다. 이 점을 기억하고 읽으면 오해가 적다.</li>
+<li>처음 읽을 때는 그림과 <strong>굵은 글씨</strong>만 따라가도 된다.</li>
+</ul>
+<h2 id="한-문장으로">한 문장으로</h2>
+<blockquote>
+<p>📌 인류는 굶주림·전염병·전쟁을 거의 다스리게 되자 이제 <strong>죽지 않고(불멸), 늘 행복하고, 신처럼 되기(신성)</strong>를 목표로 삼는다. 그런데 그 목표를 이루게 해 줄 과학은 "인간은 <strong><button class="term" data-tip="문제를 풀거나 결정하기 위한 정해진 계산 단계의 묶음." type="button">알고리즘</button></strong>(정해진 계산 절차)일 뿐"이라고 말한다. 그렇다면 우리보다 우리를 더 잘 아는 컴퓨터가 나타날 때, <strong>인간이 세상의 중심이라는 생각(<button class="term" data-tip="신이 아니라 인간의 경험과 감정을 의미와 권위의 원천으로 삼는 믿음." type="button">인본주의</button>)</strong>은 무너지고 <strong>데이터를 숭배하는 새 종교(<button class="term" data-tip="우주를 데이터 흐름으로 보고, 데이터 처리 기여도로 가치를 매기는 새 종교." type="button">데이터교</button>)</strong>가 등장할 수 있다.</p>
+</blockquote>
+<h2 id="세-줄-요약">세 줄 요약</h2>
+<ol>
+<li><strong>새 목표:</strong> 기아·역병·전쟁이 "어쩔 수 없는 운명"에서 "관리할 수 있는 문제"로 바뀌었다. 할 일이 없어진 인류는 <strong>불멸·행복·신성</strong>이라는 새 목표에 도전한다.</li>
+<li><strong>지금의 믿음:</strong> 근대 이후 사람들은 신 대신 <strong>"나의 느낌과 선택"</strong>을 가장 높은 권위로 믿는다. 이것이 <strong><button class="term" data-tip="신이 아니라 인간의 경험과 감정을 의미와 권위의 원천으로 삼는 믿음." type="button">인본주의</button></strong>이며, 민주주의·자유시장·인권이 모두 여기서 나왔다.</li>
+<li><strong>다가올 충돌:</strong> 생명과학은 "<button class="term" data-tip="내 생각과 선택을 내가 자유롭게 결정한다는 믿음." type="button">자유의지</button>란 없고 나는 생화학 <button class="term" data-tip="문제를 풀거나 결정하기 위한 정해진 계산 단계의 묶음." type="button">알고리즘</button>"이라고 말하고, 컴퓨터는 나보다 나를 더 잘 알게 된다. 그러면 권위가 <strong>인간의 느낌 → 데이터와 알고리즘</strong>으로 옮겨 갈 수 있다. 그 끝에서 대부분의 사람은 <strong>'<button class="term" data-tip="경제적·군사적으로 더 이상 필요 없어진 대규모 집단." type="button">쓸모없는 계급</button>'</strong>이 되고, 극소수만 <strong>업그레이드된 초인간(<button class="term" data-tip="'신이 된 인간'. 기술로 몸과 마음을 업그레이드한 미래의 인간." type="button">호모 데우스</button>)</strong>이 될 위험이 있다.</li>
+</ol>
+<hr/>
+<h2 id="책의-큰-그림-세-개의-무대">책의 큰 그림 — 세 개의 무대</h2>
+<p>하라리는 인류 이야기를 <strong>3막짜리 연극</strong>처럼 짠다. 1막은 사피엔스가 어떻게 세계의 주인이 되었는지, 2막은 그 주인이 세계에 어떤 '의미'를 붙였는지, 3막은 그 주인 자리를 어떻게 잃을 수 있는지다.</p>
+<figure class="fig"><svg aria-label="책의 큰 그림" role="img" viewbox="0 0 564 246" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah1" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#4a7bd0" fill-opacity="0.16" height="130" rx="8" stroke="#4a7bd0" stroke-width="1.6" width="160" x="20" y="70"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="100.0" y="120.6">1부 세계를 정복하다</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="100.0" y="142.9">협력 + 허구로</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="100.0" y="159.7">다른 동물을 지배</text><line marker-end="url(#ah1)" stroke="#7d8696" stroke-width="1.8" x1="182" x2="200" y1="135" y2="135"></line><rect fill="#2f9e6e" fill-opacity="0.16" height="130" rx="8" stroke="#2f9e6e" stroke-width="1.6" width="160" x="202" y="70"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="282.0" y="120.6">2부 세계에 의미를 주다</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="282.0" y="142.9">신 → 인간의 감정</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="282.0" y="159.7">(인본주의)</text><line marker-end="url(#ah1)" stroke="#7d8696" stroke-width="1.8" x1="364" x2="382" y1="135" y2="135"></line><rect fill="#8b6ad6" fill-opacity="0.16" height="130" rx="8" stroke="#8b6ad6" stroke-width="1.6" width="160" x="384" y="70"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="464.0" y="120.6">3부 지배력을 잃다</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="464.0" y="142.9">알고리즘이 인간을</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="464.0" y="159.7">더 잘 알게 됨</text><rect fill="#e08a2e" fill-opacity="0.16" height="40" rx="8" stroke="#e08a2e" stroke-width="1.6" width="524" x="20" y="14"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="282.0" y="38.5">서론(1장): 기아·역병·전쟁 다음 목표 = 불멸 · 행복 · 신성</text><text class="dim" font-size="13" font-weight="400" text-anchor="middle" x="282" y="232">과거(사피엔스) ─────────────▶ 미래(호모 데우스? 데이터교?)</text></svg><figcaption>1장에서 새 목표를 세우고, 1·2·3부에서 정복 → 의미 → 상실의 순서로 간다.</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>부</th>
+<th>질문</th>
+<th>핵심 답</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1장 (서론)</td>
+<td>인류의 다음 할 일은?</td>
+<td>불멸·행복·신성</td>
+</tr>
+<tr>
+<td>1부 (2~3장)</td>
+<td>사피엔스는 어떻게 세계를 정복했나?</td>
+<td>수많은 낯선 사람과 <strong>유연하게 협력</strong>하고, 그 협력을 <strong>허구(이야기)</strong>로 묶어서</td>
+</tr>
+<tr>
+<td>2부 (4~7장)</td>
+<td>사피엔스는 세상에 어떤 의미를 부여했나?</td>
+<td>처음엔 신, 지금은 <strong>인간 자신의 감정</strong>(<button class="term" data-tip="신이 아니라 인간의 경험과 감정을 의미와 권위의 원천으로 삼는 믿음." type="button">인본주의</button>)</td>
+</tr>
+<tr>
+<td>3부 (8~11장)</td>
+<td>사피엔스는 어떻게 주도권을 잃을까?</td>
+<td>과학이 <button class="term" data-tip="내 생각과 선택을 내가 자유롭게 결정한다는 믿음." type="button">자유의지</button>를 부정하고, <button class="term" data-tip="문제를 풀거나 결정하기 위한 정해진 계산 단계의 묶음." type="button">알고리즘</button>이 인간보다 인간을 잘 알게 되면서</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="꼭-알아야-할-단어-12개">꼭 알아야 할 단어 12개</h2>
+<table>
+<thead>
+<tr>
+<th>단어</th>
+<th>쉬운 뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><button class="term" data-tip="'신이 된 인간'. 기술로 몸과 마음을 업그레이드한 미래의 인간." type="button">호모 데우스</button></strong></td>
+<td>'신이 된 인간'이라는 뜻의 라틴어. 생명공학·정보기술로 몸과 마음을 업그레이드한 미래의 인간을 가리킨다. 그리스 신화 속 신 정도의 능력을 가진 존재라는 비유다.</td>
+</tr>
+<tr>
+<td><strong><button class="term" data-tip="문제를 풀거나 결정하기 위한 정해진 계산 단계의 묶음." type="button">알고리즘</button></strong></td>
+<td>어떤 문제를 풀거나 결정을 내리기 위한 <strong>정해진 계산 단계의 묶음</strong>. 자판기가 "버튼 누름 → 돈 확인 → 차 한 잔"을 처리하는 절차가 알고리즘이다.</td>
+</tr>
+<tr>
+<td><strong><button class="term" data-tip="신이 아니라 인간의 경험과 감정을 의미와 권위의 원천으로 삼는 믿음." type="button">인본주의</button></strong></td>
+<td>신이 아니라 <strong>인간의 경험과 감정</strong>을 의미와 권위의 원천으로 삼는 믿음. "네 마음이 시키는 대로 해라"가 그 표어다.</td>
+</tr>
+<tr>
+<td><strong><button class="term" data-tip="인본주의의 한 갈래. 개인 한 사람의 느낌과 선택을 최고로 친다." type="button">자유주의</button></strong></td>
+<td>인본주의의 가장 큰 갈래. <strong>개인 한 사람 한 사람의 느낌과 선택</strong>을 최고로 친다. 투표, 소비자의 선택, 인권이 여기서 나온다.</td>
+</tr>
+<tr>
+<td><strong><button class="term" data-tip="많은 사람이 함께 믿어서 존재하는 것. 돈·국가·회사·법." type="button">상호주관적 실재</button></strong></td>
+<td>한 사람의 상상이 아니라 <strong>많은 사람이 함께 믿기 때문에 존재하는 것</strong>. 돈, 국가, 회사, 법이 대표적이다. 모두가 믿기를 멈추면 사라진다.</td>
+</tr>
+<tr>
+<td><strong>허구</strong></td>
+<td>여기서는 '거짓말'이 아니라, 사람들이 함께 믿는 <strong>이야기</strong>를 뜻한다. 신, 국가, 돈이 모두 이런 이야기다.</td>
+</tr>
+<tr>
+<td><strong><button class="term" data-tip="내 생각과 선택을 내가 자유롭게 결정한다는 믿음." type="button">자유의지</button></strong></td>
+<td>내 생각과 선택을 '내'가 자유롭게 결정한다는 믿음. 이 책은 과학이 이것을 부정한다고 본다.</td>
+</tr>
+<tr>
+<td><strong><button class="term" data-tip="순간순간 느끼는 나." type="button">경험하는 자아</button> / <button class="term" data-tip="경험을 나중에 이야기로 정리하고 결정을 내리는 나." type="button">이야기하는 자아</button></strong></td>
+<td>순간순간 느끼는 '나'와, 그 경험을 나중에 <strong>이야기로 정리하는 '나'</strong>. 결정은 대개 이야기하는 자아가 내린다.</td>
+</tr>
+<tr>
+<td><strong><button class="term" data-tip="경제적·군사적으로 더 이상 필요 없어진 대규모 집단." type="button">쓸모없는 계급</button></strong></td>
+<td>일자리를 잃었을 뿐 아니라 <strong>경제적·군사적으로 더 이상 필요 없어진</strong> 대규모 집단. 실업자보다 더 근본적인 위험이다.</td>
+</tr>
+<tr>
+<td><strong><button class="term" data-tip="기술로 인간을 업그레이드하자는 새 종교." type="button">기술 인본주의</button></strong></td>
+<td>인간을 중심에 두되, <strong>기술로 인간을 업그레이드</strong>하자는 새 종교. 결국 호모 데우스를 만들자는 생각이다.</td>
+</tr>
+<tr>
+<td><strong><button class="term" data-tip="우주를 데이터 흐름으로 보고, 데이터 처리 기여도로 가치를 매기는 새 종교." type="button">데이터교</button></strong></td>
+<td>우주를 <strong>데이터의 흐름</strong>으로 보고, 생명체의 가치를 데이터 처리에 얼마나 기여하는지로 판단하는 새 종교. "정보를 흐르게 하라"가 최고 계명이다.</td>
+</tr>
+<tr>
+<td><strong><button class="term" data-tip="인간이 지구 생태계를 바꾸는 가장 큰 힘이 된 시대." type="button">인류세</button></strong></td>
+<td>인간이 지구 생태계를 바꾸는 가장 큰 힘이 된 시대. '사람의 시대'라는 뜻이다.</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="1장-인류의-새로운-의제-굶주림전염병전쟁-다음은">1장. 인류의 새로운 의제 — 굶주림·전염병·전쟁 다음은?</h2>
+<h3 id="오래된-세-가지-숙제가-거의-풀렸다">오래된 세 가지 숙제가 거의 풀렸다</h3>
+<p>수천 년 동안 인류가 매일 아침 펼친 '할 일 목록'의 1·2·3번은 늘 같았다. <strong>기아(굶주림), 역병(전염병), 전쟁</strong>이다. 사람들은 이것을 신의 뜻이나 인간 본성 탓으로 여기며 "세상이 끝나기 전에는 없어지지 않는다"고 믿었다.</p>
+<p>그런데 21세기에 들어서며 놀라운 일이 생겼다. 세 가지가 완전히 사라지지는 않았지만 <strong>"어쩔 수 없는 자연재해"에서 "관리할 수 있는 문제"로</strong> 바뀐 것이다. 지금은 누군가 굶어 죽거나 전염병으로 죽으면 사람들은 "신의 뜻"이 아니라 <strong>"누군가 일을 잘못했다"</strong>고 생각한다.</p>
+<figure class="fig"><svg aria-label="기아 역병 전쟁" role="img" viewbox="0 0 560 232" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah2" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#d05a5a" fill-opacity="0.16" height="52" rx="8" stroke="#d05a5a" stroke-width="1.6" width="150" x="20" y="18"></rect><text font-size="16" font-weight="700" text-anchor="middle" x="95.0" y="38.7">기아</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="95.0" y="61.9">굶주림</text><line marker-end="url(#ah2)" stroke="#7d8696" stroke-width="1.8" x1="176" x2="236" y1="44" y2="44"></line><rect fill="#2f9e6e" fill-opacity="0.16" height="52" rx="8" stroke="#2f9e6e" stroke-width="1.6" width="296" x="244" y="18"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="392.0" y="38.0">관리할 수 있는 문제</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="392.0" y="60.3">과체중 21억 &gt; 영양실조 8.5억</text><rect fill="#d05a5a" fill-opacity="0.16" height="52" rx="8" stroke="#d05a5a" stroke-width="1.6" width="150" x="20" y="84"></rect><text font-size="16" font-weight="700" text-anchor="middle" x="95.0" y="104.7">역병</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="95.0" y="127.9">전염병</text><line marker-end="url(#ah2)" stroke="#7d8696" stroke-width="1.8" x1="176" x2="236" y1="110" y2="110"></line><rect fill="#2f9e6e" fill-opacity="0.16" height="52" rx="8" stroke="#2f9e6e" stroke-width="1.6" width="296" x="244" y="84"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="392.0" y="104.0">관리할 수 있는 문제</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="392.0" y="126.3">원인을 몇 년 안에 찾아냄</text><rect fill="#d05a5a" fill-opacity="0.16" height="52" rx="8" stroke="#d05a5a" stroke-width="1.6" width="150" x="20" y="150"></rect><text font-size="16" font-weight="700" text-anchor="middle" x="95.0" y="170.7">전쟁</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="95.0" y="193.9">폭력</text><line marker-end="url(#ah2)" stroke="#7d8696" stroke-width="1.8" x1="176" x2="236" y1="176" y2="176"></line><rect fill="#2f9e6e" fill-opacity="0.16" height="52" rx="8" stroke="#2f9e6e" stroke-width="1.6" width="296" x="244" y="150"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="392.0" y="170.0">관리할 수 있는 문제</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="392.0" y="192.3">사망 원인 15% → 1%</text><text class="dim" font-size="13" font-weight="400" text-anchor="middle" x="95" y="222">옛날: 신의 뜻·운명</text><text class="dim" font-size="13" font-weight="400" text-anchor="middle" x="392" y="222">지금: 실패하면 '누군가의 잘못'</text></svg><figcaption>세 가지 오래된 숙제는 '운명'에서 '관리할 문제'로 바뀌었다.</figcaption></figure>
+<ul>
+<li><strong>기아:</strong> 1692~1694년 프랑스에서는 인구의 15%인 약 280만 명이 굶어 죽었다. 지금은 반대 문제가 더 크다. <strong>2014년 과체중인 사람은 21억 명, 영양실조인 사람은 8억 5000만 명</strong>이었다. 2010년 굶주림과 영양실조로 죽은 사람은 약 100만 명, <strong>비만으로 죽은 사람은 약 300만 명</strong>이었다.</li>
+<li><strong>역병:</strong> 1520년 아즈텍 제국에 천연두가 퍼지자 두 달 만에 대도시 인구의 최소 3분의 1이 죽었다. 14세기 흑사병은 유라시아 인구의 4분의 1 이상을 앗아 갔다. 지금은 에이즈나 에볼라처럼 새 병이 나와도 몇 년 안에 원인을 찾고 대응한다.</li>
+<li><strong>전쟁:</strong> 고대 농경 사회에서는 사망 원인의 약 15%가 인간의 폭력이었다. 20세기에는 5%, 21세기 초에는 약 1%다. <strong>2012년 전 세계 사망자 약 5600만 명 중 폭력으로 죽은 사람은 62만 명</strong>(전쟁 12만 명, 범죄 50만 명)이었다. 반면 <strong>자살 80만 명, 당뇨병 150만 명</strong>이었다.</li>
+</ul>
+<blockquote>
+<p>📌 "현재 <strong>설탕은 화약보다 위험하다</strong>." 전쟁보다 당뇨병, 테러보다 비만이 더 많은 사람을 죽인다.</p>
+<p>🔎 <strong>책 이후:</strong> 2020년 코로나19 팬데믹으로 수백만 명이 숨졌다. 하지만 1년도 안 되어 백신이 나왔고, 사람들은 "왜 정부가 더 잘 막지 못했나"를 따졌다. 하라리의 주장대로 전염병이 '신의 형벌'이 아니라 '관리 실패'로 받아들여진 셈이다. 다만 우크라이나 전쟁(2022~) 등은 "전쟁이 사라지고 있다"는 낙관이 아직 이르다는 것도 보여 주었다.</p>
+</blockquote>
+<h3 id="그러면-이제-무엇을-할까-새로운-세-가지-목표">그러면 이제 무엇을 할까? — 새로운 세 가지 목표</h3>
+<p>하라리는 성공이 야망을 키운다고 말한다. 굶주림·병·폭력을 다스린 인류는 이제 다음 세 가지에 도전할 것이다.</p>
+<figure class="fig"><svg aria-label="새로운 의제" role="img" viewbox="0 0 560 246" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah3" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#7d8696" fill-opacity="0.16" height="46" rx="8" stroke="#7d8696" stroke-width="1.6" width="200" x="180" y="14"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="280.0" y="31.0">옛 목표 달성</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="280.0" y="53.3">기아·역병·전쟁 관리</text><line marker-end="url(#ah3)" stroke="#7d8696" stroke-width="1.8" x1="280" x2="100" y1="62" y2="96"></line><rect fill="#4a7bd0" fill-opacity="0.16" height="84" rx="8" stroke="#4a7bd0" stroke-width="1.6" width="160" x="20" y="100"></rect><text font-size="16" font-weight="700" text-anchor="middle" x="100.0" y="128.2">① 불멸</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="100.0" y="151.5">죽음 = 기술적 고장</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="100.0" y="168.4">→ 고칠 수 있다</text><line marker-end="url(#ah3)" stroke="#7d8696" stroke-width="1.8" x1="280" x2="280" y1="62" y2="96"></line><rect fill="#e08a2e" fill-opacity="0.16" height="84" rx="8" stroke="#e08a2e" stroke-width="1.6" width="160" x="200" y="100"></rect><text font-size="16" font-weight="700" text-anchor="middle" x="280.0" y="128.2">② 행복</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="280.0" y="151.5">몸의 화학을 바꿔</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="280.0" y="168.4">쾌감을 계속 공급</text><line marker-end="url(#ah3)" stroke="#7d8696" stroke-width="1.8" x1="280" x2="460" y1="62" y2="96"></line><rect fill="#8b6ad6" fill-opacity="0.16" height="84" rx="8" stroke="#8b6ad6" stroke-width="1.6" width="160" x="380" y="100"></rect><text font-size="16" font-weight="700" text-anchor="middle" x="460.0" y="128.2">③ 신성</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="460.0" y="151.5">몸과 마음을</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="460.0" y="168.4">업그레이드</text><text font-size="13.5" font-weight="700" text-anchor="middle" x="280" y="214">치료 → 강화로 조금씩 미끄러진다. 브레이크가 없다.</text><text class="dim" font-size="12.5" font-weight="400" text-anchor="middle" x="280" y="236">생명공학 · 사이보그 공학 · 비유기체 공학</text></svg><figcaption>옛 숙제를 푼 인류의 새 목표 세 가지.</figcaption></figure>
+<p><strong>① 불멸 — 죽음을 '기술적 문제'로 보기</strong></p>
+<ul>
+<li>옛날에는 죽음이 신이 정한 운명이었다. 현대 과학에게 죽음은 <strong>"심장이 멈추거나 암세포가 퍼지는 기술적 고장"</strong>일 뿐이다. 고장이라면 고칠 수 있다.</li>
+<li>구글은 노화를 연구하는 회사 '칼리코'를 세웠고, 실리콘밸리의 부자들은 죽음을 이기는 연구에 투자한다.</li>
+<li>하라리는 2100년쯤 사람이 영원히 살 거라고 보지 않는다. 하지만 <strong>수명을 계속 늘리려는 노력 자체</strong>가 21세기의 경제·정치·과학을 움직일 거라고 본다.</li>
+</ul>
+<p><strong>② 행복 — 몸의 쾌감을 끝없이 공급하기</strong></p>
+<ul>
+<li>우리는 조상보다 훨씬 부유하고 안전한데도 <strong>별로 더 행복하지 않다.</strong> 선진국의 자살률이 오히려 높다.</li>
+<li>이유는 두 가지다. 첫째, 행복은 <strong>기대 수준</strong>에 달려 있어서, 형편이 좋아지면 기대도 함께 올라간다. 둘째, 행복은 결국 <strong>몸속 화학물질(쾌감 호르몬)</strong>이 만드는데, 우리 몸은 쾌감에 금방 익숙해지도록 진화했다.</li>
+<li>그래서 미래에는 사회를 고치기보다 <strong>약물이나 유전자 조작으로 몸의 화학을 바꿔 행복을 만들려는</strong> 시도가 늘 것이다. 이미 많은 사람이 우울증약·각성제를 먹는다.</li>
+</ul>
+<p><strong>③ 신성 — 인간을 신으로 업그레이드하기</strong></p>
+<ul>
+<li>불멸과 행복을 추구하다 보면 자연스럽게 <strong>인간의 몸과 마음을 고치는</strong> 단계로 간다.</li>
+<li>방법은 세 가지다. <strong>생명공학</strong>(유전자를 고친다), <strong><button class="term" data-tip="몸에 기계 장치를 결합한 존재." type="button">사이보그</button> 공학</strong>(몸에 기계를 붙인다), <strong>비유기체 공학</strong>(아예 컴퓨터 속 존재가 된다).</li>
+<li>여기서 '신'이란 전지전능한 하느님이 아니라, 그리스 신화의 신처럼 <strong>보통 사람보다 훨씬 뛰어난 능력</strong>을 가진 존재를 말한다.</li>
+</ul>
+<blockquote>
+<p>📌 하라리의 경고: 이것은 누군가 일부러 계획하는 일이 아니다. 병을 고치려는 작은 발걸음(치료)이 하나씩 쌓이다 보면, 어느새 <strong>정상인을 업그레이드하는 일(강화)</strong>로 넘어간다. <strong>브레이크를 밟을 수 있는 사람이 없다.</strong></p>
+</blockquote>
+<h3 id="지식의-역설-예측하면-미래가-바뀐다">지식의 역설 — 예측하면 미래가 바뀐다</h3>
+<ul>
+<li>날씨 예보는 날씨를 바꾸지 못한다. 그러나 <strong>역사 예측은 역사를 바꾼다.</strong> 마르크스가 "자본가는 혁명으로 무너진다"고 예언하자, 자본가들이 그 책을 읽고 복지제도를 만들어 혁명을 피했다.</li>
+<li>하라리도 마찬가지다. 이 책의 예측은 <strong>"이렇게 된다"가 아니라 "이렇게 될 수 있으니 다른 길을 고민하자"</strong>는 뜻이다.</li>
+</ul>
+<p><strong>한 줄 정리:</strong> 인류의 오래된 적 셋이 '관리할 문제'가 되자, 인류는 <strong>불멸·행복·신성</strong>을 새 목표로 삼는다. 그 끝에는 인간 자신을 바꾸는 일이 기다린다.</p>
+<hr/>
+<h2 id="1부-호모-사피엔스-세계를-정복하다">1부. 호모 사피엔스, 세계를 정복하다</h2>
+<h3 id="2장-인류세-인간과-동물의-관계">2장. 인류세 — 인간과 동물의 관계</h3>
+<p><strong>인간은 지구의 주인이 되었다</strong></p>
+<ul>
+<li>지금 지구 위의 큰 동물(대형 동물)의 무게를 모두 달면 <strong>인간이 약 3억 톤, 가축(소·돼지·양·닭 등)이 약 7억 톤, 야생 동물은 1억 톤도 안 된다.</strong></li>
+<li>야생 늑대는 약 20만 마리뿐인데 개는 4억 마리가 넘는다. 아프리카 물소는 90만 마리인데 가축 소는 15억 마리다.</li>
+</ul>
+<figure class="fig"><svg aria-label="대형 동물의 무게" role="img" viewbox="0 0 560 200" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah4" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="14" font-weight="700" text-anchor="end" x="110" y="46">가축</text><rect fill="#a0703a" fill-opacity="0.55" height="30" rx="4" stroke="#a0703a" stroke-width="1.2" width="322" x="120" y="26"></rect><text font-size="13" font-weight="400" text-anchor="start" x="450" y="47">약 7억 톤</text><text font-size="14" font-weight="700" text-anchor="end" x="110" y="98">인간</text><rect fill="#4a7bd0" fill-opacity="0.55" height="30" rx="4" stroke="#4a7bd0" stroke-width="1.2" width="138" x="120" y="78"></rect><text font-size="13" font-weight="400" text-anchor="start" x="266" y="99">약 3억 톤</text><text font-size="14" font-weight="700" text-anchor="end" x="110" y="150">야생 대형 동물</text><rect fill="#2f9e6e" fill-opacity="0.55" height="30" rx="4" stroke="#2f9e6e" stroke-width="1.2" width="46" x="120" y="130"></rect><text font-size="13" font-weight="400" text-anchor="start" x="174" y="151">1억 톤 미만</text><text class="dim" font-size="13" font-weight="400" text-anchor="middle" x="280" y="190">야생 늑대 약 20만 마리 vs 개 4억 마리 이상</text></svg><figcaption>지구의 대형 동물 무게. 인간과 가축이 야생을 압도한다.</figcaption></figure>
+<ul>
+<li>사피엔스는 이미 수렵채집 시절부터 매머드, 거대 땅늘보 같은 대형 동물을 멸종시켰다. 그 후 농업을 시작하면서 지구 생태계 전체를 바꾸는 가장 큰 힘이 되었다. 이 시대를 <strong><button class="term" data-tip="인간이 지구 생태계를 바꾸는 가장 큰 힘이 된 시대." type="button">인류세</button></strong>라고 부른다.</li>
+</ul>
+<p><strong>농업혁명과 종교 — 동물은 왜 '물건'이 되었나</strong></p>
+<ul>
+<li>수렵채집인들은 동물을 <strong>대화하고 협상하는 상대</strong>로 보았다(<button class="term" data-tip="동물·식물·바위 등 모든 존재에 영혼이 있다고 믿는 생각." type="button">애니미즘</button>: 모든 존재에 영혼이 있다고 믿는 생각).</li>
+<li>농업이 시작되자 인간은 동물을 <strong>소유하고 부리는 재산</strong>으로 바꿨다. 성경 같은 유신론 종교는 "신이 인간에게 동물을 다스리라고 주었다"는 이야기로 이것을 정당화했다.</li>
+<li>하라리는 <strong>현대 축산업의 고통</strong>을 생생하게 보여 준다. 어미 돼지는 몸을 돌릴 수도 없는 좁은 우리에 갇혀 평생 새끼만 낳고, 송아지는 태어나자마자 어미와 떨어진다. 이 동물들은 진화가 만든 <strong>사회적·정서적 욕구</strong>를 그대로 지니고 있다. 몸은 갇혔어도 마음은 여전히 들판을 원한다.</li>
+</ul>
+<p><strong>생명은 <button class="term" data-tip="문제를 풀거나 결정하기 위한 정해진 계산 단계의 묶음." type="button">알고리즘</button>이다 — 책 전체의 열쇠</strong></p>
+<p>이 장에서 하라리는 책 전체에서 가장 중요한 생각 하나를 꺼낸다.</p>
+<blockquote>
+<p>📌 <strong>"유기체는 알고리즘이다."</strong> 감정은 신비한 영혼의 작용이 아니라, 생존과 번식을 위해 진화가 다듬은 <strong>생화학적 계산</strong>이다.</p>
+</blockquote>
+<ul>
+<li>예를 들어 비비원숭이가 바나나를 보았는데 근처에 사자가 있다고 하자. 원숭이의 몸은 순식간에 "배고픔의 정도, 바나나까지의 거리, 사자의 위치, 내 달리기 속도"를 계산해 <strong>"간다/안 간다"</strong>를 결정한다. 우리가 '두려움'이나 '욕심'이라고 부르는 감정이 바로 이 계산 결과다.</li>
+<li>이 생각이 중요한 이유는 3부에서 드러난다. 감정이 계산이라면, <strong>언젠가 컴퓨터가 그 계산을 더 잘할 수도 있기 때문이다.</strong></li>
+</ul>
+<p><strong>한 줄 정리:</strong> 사피엔스는 다른 동물들을 지배하고 그 지배를 종교와 이야기로 정당화했다. 그리고 과학은 동물과 인간 모두를 <strong>생화학 알고리즘</strong>으로 본다.</p>
+<h3 id="3장-인간의-광휘-인간은-정말-특별한가">3장. 인간의 광휘 — 인간은 정말 특별한가?</h3>
+<p>인간이 다른 동물을 마음대로 다뤄도 된다면, <strong>인간에게만 있는 특별한 무엇</strong>이 있어야 한다. 사람들이 자주 내놓는 후보를 하라리는 하나씩 검토한다.</p>
+<figure class="fig"><svg aria-label="인간은 왜 특별한가" role="img" viewbox="0 0 560 222" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah5" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#d05a5a" fill-opacity="0.16" height="48" rx="8" stroke="#d05a5a" stroke-width="1.6" width="200" x="20" y="16"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="120.0" y="44.8">영혼?</text><text font-size="14" font-weight="400" text-anchor="start" x="240" y="46">진화론과 맞지 않는다</text><circle cx="520" cy="40" fill="#d05a5a" r="18"></circle><text class="w" font-size="18" font-weight="700" text-anchor="middle" x="520" y="46.3">✗</text><rect fill="#d05a5a" fill-opacity="0.16" height="48" rx="8" stroke="#d05a5a" stroke-width="1.6" width="200" x="20" y="76"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="120.0" y="104.8">마음(의식)?</text><text font-size="14" font-weight="400" text-anchor="start" x="240" y="106">동물도 느낀다</text><circle cx="520" cy="100" fill="#d05a5a" r="18"></circle><text class="w" font-size="18" font-weight="700" text-anchor="middle" x="520" y="106.3">✗</text><rect fill="#2f9e6e" fill-opacity="0.16" height="48" rx="8" stroke="#2f9e6e" stroke-width="1.6" width="200" x="20" y="136"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="120.0" y="164.8">대규모 유연한 협력</text><text font-size="14" font-weight="400" text-anchor="start" x="240" y="166">수백만 낯선 사람과, 방식을 바꿔 가며</text><circle cx="520" cy="160" fill="#2f9e6e" r="18"></circle><text class="w" font-size="18" font-weight="700" text-anchor="middle" x="520" y="166.3">✓</text><text class="dim" font-size="12.5" font-weight="400" text-anchor="middle" x="280" y="210">벌·개미: 대규모지만 경직 / 침팬지: 유연하지만 소규모 / 사피엔스: 둘 다</text></svg><figcaption>후보를 하나씩 지우면 남는 답: 대규모의 유연한 협력.</figcaption></figure>
+<p><strong>후보 1. 영혼</strong></p>
+<ul>
+<li>영원히 변하지 않고 나눌 수 없는 '영혼'이 있다면, 그것은 <strong>진화론과 맞지 않는다.</strong> 진화는 조금씩 변하는 것들만 만들어 낼 수 있기 때문이다. 눈은 수백만 년에 걸쳐 조금씩 생겼지만, 영혼은 '반쯤 있는' 단계를 상상할 수 없다.</li>
+<li>2012년 갤럽 조사에서 미국인의 15%만이 "인간은 신의 개입 없이 자연선택만으로 진화했다"고 답했다. 많은 사람이 진화론을 불편해하는 이유는, <strong>영혼이 없다는 결론</strong>으로 이어지기 때문이다.</li>
+</ul>
+<p><strong>후보 2. 마음(의식)</strong></p>
+<ul>
+<li>마음이란 고통, 기쁨, 분노, 사랑 같은 <strong>주관적 경험의 흐름</strong>이다. 과학은 아직 뇌의 전기 신호가 어떻게 이런 '느낌'이 되는지 설명하지 못한다. 이것이 과학의 가장 큰 수수께끼다.</li>
+<li>그런데 실험을 보면 <strong>동물도 마음이 있다.</strong> 쥐에게 항우울제를 주면 절망 실험에서 더 오래 버티고, 쥐는 갇힌 동료를 구하려고 초콜릿을 포기하기도 한다. 개와 돼지, 코끼리도 기쁨과 슬픔을 느낀다.</li>
+<li>'영리한 한스'라는 말의 일화도 나온다. 사람들은 이 말이 산수를 한다고 믿었는데, 실은 <strong>사람의 표정과 몸짓을 읽는 능력</strong>이 뛰어났던 것이다. 동물을 과소평가하는 것도 과대평가하는 것도 조심해야 한다는 교훈이다.</li>
+</ul>
+<p><strong>후보 3. 대규모의 유연한 협력 — 진짜 정답</strong></p>
+<blockquote>
+<p>📌 사피엔스가 세계를 지배하는 진짜 이유는 영혼이나 특별한 마음이 아니라, <strong>"수많은 낯선 사람과 유연하게 협력하는 능력"</strong>이다.</p>
+</blockquote>
+<ul>
+<li>벌과 개미도 수천 마리가 협력하지만 <strong>유연하지 않다.</strong> 여왕벌을 몰아내고 공화국을 세울 수 없다. 침팬지는 유연하지만 <strong>서로 아는 소수</strong>끼리만 협력한다.</li>
+<li>사피엔스만이 <strong>수백만 명의 낯선 사람과, 상황에 따라 방식을 바꿔 가며</strong> 협력한다.</li>
+<li>1989년 루마니아 독재자 차우셰스쿠의 몰락이 좋은 예다. 인구 2000만 명이 아무리 불만이 많아도, 그들이 <strong>서로 조직되지 못하는 동안</strong> 독재자는 끄떡없었다. 그러다 한 연설장에서 군중이 한꺼번에 야유를 보내자, 며칠 만에 정권이 무너졌다. 힘은 머릿수가 아니라 <strong>조직된 협력</strong>에서 나온다.</li>
+</ul>
+<p><strong>협력을 가능하게 하는 것 — '의미의 그물망'</strong></p>
+<ul>
+<li>낯선 사람들이 어떻게 협력할까? <strong>같은 이야기를 믿기 때문이다.</strong> 신, 국가, 돈, 인권, 회사 같은 것들이다.</li>
+<li>세상에는 세 종류의 실재가 있다.</li>
+</ul>
+<figure class="fig"><svg aria-label="세 종류의 실재" role="img" viewbox="0 0 560 212" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah6" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#7d8696" fill-opacity="0.16" height="120" rx="8" stroke="#7d8696" stroke-width="1.6" width="170" x="14" y="30"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="99.0" y="75.6">객관적 실재</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="99.0" y="97.9">믿든 말든 존재</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="99.0" y="114.7">중력 · 사자</text><rect fill="#e08a2e" fill-opacity="0.16" height="120" rx="8" stroke="#e08a2e" stroke-width="1.6" width="170" x="196" y="30"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="281.0" y="75.6">주관적 실재</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="281.0" y="97.9">한 사람의 마음속</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="281.0" y="114.7">상상 친구 · 두통</text><rect fill="#8b6ad6" fill-opacity="0.16" height="120" rx="8" stroke="#8b6ad6" stroke-width="1.6" width="170" x="378" y="30"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="463.0" y="75.6">상호주관적 실재</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="463.0" y="97.9">함께 믿어서 존재</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="463.0" y="114.7">돈 · 국가 · 회사</text><circle cx="420" cy="172" fill="#8b6ad6" fill-opacity="0.35" r="10" stroke="#8b6ad6" stroke-width="1.6"></circle><circle cx="460" cy="172" fill="#8b6ad6" fill-opacity="0.35" r="10" stroke="#8b6ad6" stroke-width="1.6"></circle><circle cx="500" cy="172" fill="#8b6ad6" fill-opacity="0.35" r="10" stroke="#8b6ad6" stroke-width="1.6"></circle><line stroke="#8b6ad6" stroke-width="1.4" x1="420" x2="500" y1="172" y2="172"></line><text class="dim" font-size="12" font-weight="400" text-anchor="middle" x="463" y="202">연결된 믿음의 그물</text><text font-size="13" font-weight="700" text-anchor="middle" x="190" y="190">모두가 믿기를 멈추면 → 사라진다</text></svg><figcaption>돈·국가·회사는 '함께 믿어서' 존재하는 상호주관적 실재다.</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>종류</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>객관적 실재</strong></td>
+<td>누가 믿든 말든 존재한다</td>
+<td>중력, 방사능, 사자</td>
+</tr>
+<tr>
+<td><strong>주관적 실재</strong></td>
+<td>한 사람의 믿음과 느낌에 달려 있다</td>
+<td>내 상상 속 친구, 내 두통</td>
+</tr>
+<tr>
+<td><strong><button class="term" data-tip="많은 사람이 함께 믿어서 존재하는 것. 돈·국가·회사·법." type="button">상호주관적 실재</button></strong></td>
+<td><strong>많은 사람이 함께 믿어서</strong> 존재한다</td>
+<td>달러, 대한민국, 삼성전자, 법</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>상호주관적 실재는 '가짜'가 아니라 엄청난 힘을 갖는다. 달러 지폐 한 장은 종이에 불과하지만, 모두가 믿는 한 집도 살 수 있다. 하지만 <strong>모두가 믿음을 거두면</strong> 하루아침에 사라진다. 소련이라는 나라도 그렇게 사라졌다.</li>
+<li>중세 유럽인에게 '십자군'은 목숨을 걸 만큼 생생한 의미였지만, 오늘날 영국인에게는 아무 의미가 없다. <strong>의미는 시대에 따라 생기고 사라지는 그물망</strong>이다.</li>
+</ul>
+<p><strong>한 줄 정리:</strong> 인간이 특별한 이유는 영혼이 아니라 <strong>허구를 함께 믿고 대규모로 협력하는 능력</strong>이다. 그런데 이 능력은 미래에 인간보다 더 잘 협력하는 존재(컴퓨터 네트워크)가 나타나면 의미를 잃을 수 있다.</p>
+<hr/>
+<h2 id="2부-호모-사피엔스-세계에-의미를-부여하다">2부. 호모 사피엔스, 세계에 의미를 부여하다</h2>
+<h3 id="4장-스토리텔러-이야기가-현실을-지배한다">4장. 스토리텔러 — 이야기가 현실을 지배한다</h3>
+<p><strong>문자와 관료제: 이야기에 힘이 실리다</strong></p>
+<ul>
+<li>수렵채집 시절에도 사람들은 이야기를 믿었지만, 그 규모는 작았다. 농업혁명 이후 <strong>문자</strong>가 발명되면서 이야기는 훨씬 큰 힘을 얻었다.</li>
+<li>고대 이집트의 파라오는 실제로는 한 명의 평범한 인간이었지만, 수많은 서기와 관료가 <strong>문서로</strong> 세금을 걷고 운하를 파고 피라미드를 세웠다. 이집트는 '파라오'라는 <strong>허구적 존재를 중심으로 수백만 명이 협력하는 거대한 네트워크</strong>였다.</li>
+<li>문자는 사람들이 실제 세계를 보는 대신 <strong>문서 속 세계를 믿게</strong> 만들었다. 서류에 "이 마을은 밀 100톤을 낸다"고 적히면, 실제로 가뭄이 들어도 서류가 이긴다.</li>
+</ul>
+<p><strong>문서가 현실을 이길 때 생기는 일</strong></p>
+<ul>
+<li>1950년대 중국의 대약진운동 때 지방 관리들은 위에 보고하기 위해 <strong>생산량을 부풀려 적었다.</strong> 중앙 정부는 그 숫자를 믿고 곡식을 더 걷어 갔고, 결과적으로 <strong>수천만 명이 굶어 죽었다.</strong></li>
+<li>유럽 열강이 19세기에 아프리카 지도 위에 자를 대고 국경선을 그었다. 실제 부족이나 강, 산은 고려하지 않았다. 그 국경선은 오늘날까지 분쟁을 낳고 있다.</li>
+<li>학교도 비슷하다. 학생의 실제 배움보다 <strong>시험 점수</strong>가 더 중요해진다. 점수라는 이야기가 실제를 압도한다.</li>
+</ul>
+<figure class="fig"><svg aria-label="문서와 현실" role="img" viewbox="0 0 560 206" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah7" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#4a7bd0" fill-opacity="0.16" height="60" rx="8" stroke="#4a7bd0" stroke-width="1.6" width="150" x="20" y="20"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="95.0" y="44.0">실제 세계</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="95.0" y="66.3">가뭄, 흉작</text><rect fill="#e08a2e" fill-opacity="0.16" height="60" rx="8" stroke="#e08a2e" stroke-width="1.6" width="150" x="390" y="20"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="465.0" y="44.0">문서 속 세계</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="465.0" y="66.3">"밀 100톤 생산"</text><text font-size="14" font-weight="700" text-anchor="middle" x="280" y="46">문서가 이긴다</text><line marker-end="url(#ah7)" stroke="#d05a5a" stroke-width="1.8" x1="372" x2="188" y1="56" y2="56"></line><rect fill="#d05a5a" fill-opacity="0.16" height="56" rx="8" stroke="#d05a5a" stroke-width="1.6" width="300" x="130" y="112"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="280.0" y="134.0">결과: 곡식을 더 걷어 감</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="280.0" y="156.3">대약진운동 — 수천만 명 아사</text><text class="dim" font-size="12.5" font-weight="400" text-anchor="middle" x="280" y="196">허구는 협력을 돕지만, 실제 사람보다 중요해지면 비극이 된다</text></svg><figcaption>문서 속 숫자가 현실을 이길 때 생기는 일.</figcaption></figure>
+<p><strong>허구는 협력을 돕지만, 그 대가도 크다</strong></p>
+<ul>
+<li>허구 덕분에 사람들은 피라미드와 운하를 만들고, 국가와 기업을 세웠다.</li>
+<li>하지만 허구는 <strong>수단이 아니라 목적</strong>이 되기 쉽다. 국가, 신, 돈을 위해 수많은 <strong>진짜 인간이 희생</strong>된다. 국가는 고통을 느끼지 못하고, 돈도 슬퍼하지 않는다. 고통을 느끼는 것은 언제나 실제 사람과 동물이다.</li>
+</ul>
+<blockquote>
+<p>📌 하라리의 시험지: 어떤 이야기가 좋은지 나쁜지 판단할 때는 <strong>"이 결정으로 실제로 고통받는 존재가 있는가?"</strong>를 물어보라. 국가의 영광이나 회사의 실적은 고통을 느끼지 못한다.</p>
+</blockquote>
+<p><strong>한 줄 정리:</strong> 사피엔스는 이야기를 만드는 동물이다. 문자와 관료제는 그 이야기에 거대한 힘을 실었고, 때때로 <strong>이야기가 실제 사람보다 중요해지는</strong> 비극을 낳았다.</p>
+<h3 id="5장-뜻밖의-한-쌍-과학과-종교">5장. 뜻밖의 한 쌍 — 과학과 종교</h3>
+<p><strong>종교란 무엇인가 — 신을 믿는 것이 아니다</strong></p>
+<ul>
+<li>하라리가 말하는 종교는 '신을 믿는 것'이 아니다. <strong>"인간이 만든 것이 아니라고 주장하는 도덕 규범의 체계"</strong>, 즉 사회질서를 정당화하는 큰 이야기다. 이 정의로 보면 공산주의나 <button class="term" data-tip="인본주의의 한 갈래. 개인 한 사람의 느낌과 선택을 최고로 친다." type="button">자유주의</button>도 종교다.</li>
+<li>종교와 <strong>영성(정신적 탐구)</strong>은 다르다. 종교는 "이 길을 따르라"는 지도이고, 영성은 "나는 누구인가"를 찾아 길을 떠나는 여행이다. 그래서 영성 탐구자는 종종 기존 종교와 충돌한다(붓다, 예수, 마르틴 루터 모두 기존 질서에 맞섰다).</li>
+</ul>
+<p><strong>과학과 종교는 서로 싸우기만 하지 않는다</strong></p>
+<ul>
+<li>사람들은 흔히 "과학은 진실을, 종교는 미신을 말한다"고 생각한다. 하라리는 다르게 본다.</li>
+<li>모든 종교의 주장에는 <strong>윤리적 판단</strong>("살인은 나쁘다")과 <strong>사실적 진술</strong>("신은 6일 동안 세상을 만들었다")이 섞여 있다. 과학은 사실 부분은 검증할 수 있지만, <strong>윤리적 판단에는 답을 주지 못한다.</strong></li>
+<li>그래서 과학이 힘을 쓰려면 <strong>어떤 목표를 향해 갈지 정해 주는 종교(이야기)</strong>가 필요하다. 과학자가 연구비를 받으려면 "이 연구는 국가 안보에 좋다" "사람을 살린다" 같은 <strong>가치</strong>를 내세워야 한다.</li>
+</ul>
+<figure class="fig"><svg aria-label="과학과 종교" role="img" viewbox="0 0 560 224" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah8" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><circle cx="170" cy="110" fill="#4a7bd0" fill-opacity="0.16" r="90" stroke="#4a7bd0" stroke-width="1.6"></circle><text font-size="17" font-weight="700" text-anchor="middle" x="170" y="100.4">과학</text><text font-size="12" font-weight="400" text-anchor="middle" x="170" y="120.0">사실 · 힘</text><text font-size="12" font-weight="400" text-anchor="middle" x="170" y="135.6">"어떻게?"</text><circle cx="390" cy="110" fill="#e08a2e" fill-opacity="0.16" r="90" stroke="#e08a2e" stroke-width="1.6"></circle><text font-size="17" font-weight="700" text-anchor="middle" x="390" y="100.4">종교(이야기)</text><text font-size="12" font-weight="400" text-anchor="middle" x="390" y="120.0">가치 · 질서</text><text font-size="12" font-weight="400" text-anchor="middle" x="390" y="135.6">"무엇을 위해?"</text><text font-size="15" font-weight="700" text-anchor="middle" x="280" y="114">근대</text><text class="dim" font-size="12.5" font-weight="400" text-anchor="middle" x="280" y="214">사실 판단은 과학이, 윤리 판단은 종교가 — 둘이 손잡고 문명을 굴린다</text></svg><figcaption>과학과 종교는 서로 다른 질문에 답하는 '뜻밖의 한 쌍'이다.</figcaption></figure>
+<ul>
+<li>예를 들어 중세 교황청은 「콘스탄티누스 대제의 증여문서」를 근거로 유럽 서쪽 땅을 다스릴 권한이 있다고 주장했다. 315년 로마 황제가 교황에게 제국의 서쪽을 넘겨주었다는 문서다. 그런데 15세기 학자 로렌초 발라가 <strong>문서에 쓰인 라틴어를 분석</strong>해 보니, 4세기가 아니라 훨씬 뒤에 쓰인 표현들이었다. 위조였던 것이다. 이처럼 종교의 <strong>'사실적 주장'</strong>은 검증 앞에서 무너질 수 있다.</li>
+<li>반대로 과학이 아무리 발달해도 "인간의 생명은 소중하다" 같은 가치는 실험실에서 증명되지 않는다.</li>
+</ul>
+<blockquote>
+<p>📌 <strong>과학은 힘을, 종교는 질서와 방향을</strong> 준다. 근대 사회는 이 '뜻밖의 한 쌍'이 손잡고 굴러간다. 근대 과학과 짝을 이룬 종교가 바로 다음 장들에서 다룰 <strong><button class="term" data-tip="신이 아니라 인간의 경험과 감정을 의미와 권위의 원천으로 삼는 믿음." type="button">인본주의</button></strong>다.</p>
+</blockquote>
+<p><strong>한 줄 정리:</strong> 과학은 "어떻게"에 답하고, 종교는 "무엇을 위해"에 답한다. 둘은 서로 싸우기도 하지만 <strong>함께 문명을 움직인다.</strong></p>
+<h3 id="6장-근대의-계약-의미를-버리고-힘을-얻다">6장. 근대의 계약 — 의미를 버리고 힘을 얻다</h3>
+<blockquote>
+<p>📌 근대(대략 1500년 이후)의 핵심은 한 장의 계약서다. <strong>"인간은 의미를 포기하는 대가로 힘을 얻는다."</strong></p>
+</blockquote>
+<figure class="fig"><svg aria-label="근대의 계약" role="img" viewbox="0 0 560 212" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah9" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#7d8696" fill-opacity="0.07" height="190" rx="10" stroke="#7d8696" stroke-width="1.2" width="440" x="60" y="14"></rect><text font-size="17" font-weight="700" text-anchor="middle" x="280" y="42">근대의 계약서</text><rect fill="#d05a5a" fill-opacity="0.16" height="92" rx="8" stroke="#d05a5a" stroke-width="1.6" width="170" x="80" y="60"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="165.0" y="91.9">내놓는 것</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="165.0" y="114.7">의미</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="165.0" y="131.6">(신의 큰 계획)</text><rect fill="#2f9e6e" fill-opacity="0.16" height="92" rx="8" stroke="#2f9e6e" stroke-width="1.6" width="170" x="310" y="60"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="395.0" y="91.9">받는 것</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="395.0" y="114.7">힘</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="395.0" y="131.6">(과학 + 성장)</text><line marker-end="url(#ah9)" stroke="#7d8696" stroke-width="1.8" x1="256" x2="304" y1="106" y2="106"></line><text font-size="13.5" font-weight="700" text-anchor="middle" x="280" y="182">빈 의미의 자리 → 인본주의가 채운다</text></svg><figcaption>근대인은 의미를 내주고 힘을 받았다.</figcaption></figure>
+<p><strong>의미를 포기했다는 말은?</strong></p>
+<ul>
+<li>중세 사람들은 세상의 모든 일이 <strong>신의 큰 계획</strong> 안에 있다고 믿었다. 아이가 병으로 죽어도 "신의 뜻이 있겠지"라고 받아들였다. 고통스러웠지만 <strong>의미</strong>는 있었다.</li>
+<li>근대 과학은 그런 큰 계획이 없다고 본다. 세상은 목적 없는 물리 법칙에 따라 움직인다. 우리의 삶은 <strong>의미 없는 우주 속의 한 장면</strong>이다.</li>
+</ul>
+<p><strong>대신 무엇을 얻었나?</strong></p>
+<ul>
+<li>계획이 없다면 <strong>우리가 원하는 대로 세상을 바꿀 수 있다.</strong> 병은 신의 벌이 아니라 고칠 수 있는 문제다. 가난도 운명이 아니라 해결할 과제다.</li>
+<li>그래서 근대인은 끝없이 <strong>성장</strong>을 추구한다.</li>
+</ul>
+<p><strong>은행가가 흡혈박쥐와 다른 이유 — 신용과 성장</strong></p>
+<ul>
+<li>흡혈박쥐도 서로 피를 빌려주고 갚는다. 그러나 박쥐는 <strong>미래가 더 나아질 거라는 믿음</strong>이 없어서 '이자'를 붙이지 못한다.</li>
+<li>근대 이전 사람들도 비슷했다. 파이(세상의 부)가 정해져 있다고 믿었기 때문에, 누가 부자가 되면 다른 누가 가난해져야 했다. 그래서 대출이 어려웠다.</li>
+<li>근대에는 <strong>"내일은 파이가 더 커질 것"</strong>이라는 믿음이 생겼다. 그 믿음으로 은행이 돈을 빌려주고, 기업이 투자하고, 경제가 실제로 커졌다. 이것이 <strong>'기적의 파이'</strong>다.</li>
+<li>자본주의의 최고 계명은 <strong>"성장하라!"</strong>다. 성장은 거의 모든 문제의 해답처럼 여겨진다. 가난도, 갈등도 파이를 키우면 풀린다.</li>
+</ul>
+<p><strong>성장의 한계 — 방주 증후군</strong></p>
+<ul>
+<li>그러나 경제가 영원히 성장할 수 있을까? 자원은 유한하고, 기후 위기는 이미 시작되었다.</li>
+<li>하라리는 부자들이 <strong>"우리만 탈 방주를 만들면 된다"</strong>고 생각하는 것을 '방주 증후군'이라고 부른다. 생태 붕괴가 와도 부자들은 기술로 살아남을 수 있다고 믿는 것이다. 이 생각이야말로 진짜 위험이다.</li>
+<li>또한 성장 경쟁은 <strong>끝없는 경주</strong>다. 어제보다 더 벌고 더 가져야 하므로, 아무리 부유해져도 사람들은 쉬지 못한다.</li>
+</ul>
+<p><strong>그런데 왜 사회가 무너지지 않았나?</strong></p>
+<ul>
+<li>의미 없는 세상에서 힘만 추구하면 사람들은 허무에 빠지고 사회는 혼란스러워질 것 같다. 그런데 그렇지 않았다.</li>
+<li>그 이유는 <strong>새로운 종교가 의미를 다시 채워 주었기 때문이다.</strong> 그것이 바로 다음 장의 <strong>인본주의</strong>다.</li>
+</ul>
+<p><strong>한 줄 정리:</strong> 근대인은 '신의 계획'이라는 의미를 버리고 <strong>성장이라는 힘</strong>을 얻었다. 비어 버린 의미의 자리는 <strong>인본주의</strong>가 채웠다.</p>
+<h3 id="7장-인본주의-혁명-신의-자리에-나를-앉히다">7장. 인본주의 혁명 — 신의 자리에 '나'를 앉히다</h3>
+<p><strong>의미의 원천이 하늘에서 내 마음으로</strong></p>
+<ul>
+<li>중세에는 "무엇이 옳은가?"를 <strong>신(성경, 교회)</strong>에게 물었다. 근대 인본주의는 <strong>"네 마음에 물어라"</strong>라고 답한다.</li>
+</ul>
+<figure class="fig"><svg aria-label="권위의 이동" role="img" viewbox="0 0 560 186" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah10" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#7d8696" fill-opacity="0.16" height="120" rx="8" stroke="#7d8696" stroke-width="1.6" width="180" x="30" y="20"></rect><text font-size="16" font-weight="700" text-anchor="middle" x="120.0" y="57.8">중세</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="120.0" y="81.1">의미와 권위의 원천</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="120.0" y="97.9">= 신</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="120.0" y="114.8">"성경에 물어라"</text><rect fill="#e08a2e" fill-opacity="0.16" height="120" rx="8" stroke="#e08a2e" stroke-width="1.6" width="180" x="350" y="20"></rect><text font-size="16" font-weight="700" text-anchor="middle" x="440.0" y="57.8">근대</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="440.0" y="81.1">의미와 권위의 원천</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="440.0" y="97.9">= 인간의 감정</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="440.0" y="114.8">"네 마음에 물어라"</text><line marker-end="url(#ah10)" stroke="#7d8696" stroke-width="2.4" x1="216" x2="344" y1="80" y2="80"></line><text font-size="13" font-weight="700" text-anchor="middle" x="280" y="70">인본주의 혁명</text><text class="dim" font-size="12.5" font-weight="400" text-anchor="middle" x="280" y="172">투표(유권자) · 시장(고객) · 예술(보는 이) · 윤리(고통받는 이)</text></svg><figcaption>인본주의 혁명: 권위가 하늘에서 내 마음으로 내려왔다.</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>분야</th>
+<th>예전(신 중심)</th>
+<th>지금(인본주의)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>정치</td>
+<td>왕은 신이 정한다</td>
+<td><strong>유권자가 가장 잘 안다</strong> — 투표</td>
+</tr>
+<tr>
+<td>경제</td>
+<td>교회가 공정한 가격을 정한다</td>
+<td><strong>고객이 항상 옳다</strong> — 시장</td>
+</tr>
+<tr>
+<td>예술</td>
+<td>아름다움은 신의 뜻을 따른다</td>
+<td><strong>아름다움은 보는 사람의 눈에 있다</strong></td>
+</tr>
+<tr>
+<td>윤리</td>
+<td>신이 금지하면 나쁘다</td>
+<td><strong>누군가 고통받으면 나쁘다</strong></td>
+</tr>
+<tr>
+<td>교육</td>
+<td>성경을 외워라</td>
+<td><strong>스스로 생각하라</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>결혼을 예로 들어 보자. 중세에는 남편이 바람을 피우면 "신의 계명을 어겼으니 죄"였다. 지금은 "그 일로 <strong>누가 상처받았는가</strong>"를 따진다. 두 사람이 원해서 한 일이라면 죄가 아니라고 보는 사람이 많다. 판단 기준이 <strong>신의 말씀 → 사람의 감정</strong>으로 바뀐 것이다.</li>
+</ul>
+<p><strong>인본주의의 지식 공식</strong></p>
+<ul>
+<li>중세의 공식: <strong>지식 = 경전 × 논리</strong>. 성경에 쓰여 있고 논리적으로 맞으면 참이다.</li>
+<li>과학혁명의 공식: <strong>지식 = 경험적 데이터 × 수학</strong>.</li>
+<li>인본주의의 공식: <strong>지식 = 경험 × 감수성</strong>. 많이 경험하고, 그 경험을 예민하게 느낄수록 지혜로워진다.</li>
+<li>그래서 전쟁 그림도 바뀌었다. 옛 그림은 말을 탄 장군의 영광스러운 모습이었지만, 20세기의 전쟁 그림(오토 딕스의 「전쟁」 등)은 <strong>참호 속 평범한 병사의 공포와 고통</strong>을 그린다. 전쟁의 진실은 장군의 계획이 아니라 병사의 경험에 있다는 것이다.</li>
+</ul>
+<p><strong>인본주의의 세 갈래</strong></p>
+<p>인본주의는 하나의 종교가 아니라 세 개의 분파로 갈라졌고, 20세기 내내 서로 싸웠다.</p>
+<figure class="fig"><svg aria-label="인본주의 세 갈래" role="img" viewbox="0 0 560 200" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah11" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#e08a2e" height="40" rx="8" stroke="#e08a2e" stroke-width="1.6" width="160" x="200" y="10"></rect><text class="w" font-size="15" font-weight="700" text-anchor="middle" x="280.0" y="34.8">인본주의</text><line marker-end="url(#ah11)" stroke="#7d8696" stroke-width="1.8" x1="280" x2="100" y1="52" y2="82"></line><rect fill="#4a7bd0" fill-opacity="0.16" height="78" rx="8" stroke="#4a7bd0" stroke-width="1.6" width="160" x="20" y="86"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="100.0" y="110.9">자유주의</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="100.0" y="133.7">개인의 느낌</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="100.0" y="150.6">→ 자유민주주의</text><text fill="#4a7bd0" font-size="13" font-weight="700" text-anchor="middle" x="100" y="186">승리</text><line marker-end="url(#ah11)" stroke="#7d8696" stroke-width="1.8" x1="280" x2="280" y1="52" y2="82"></line><rect fill="#d05a5a" fill-opacity="0.16" height="78" rx="8" stroke="#d05a5a" stroke-width="1.6" width="160" x="200" y="86"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="280.0" y="110.9">사회주의</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="280.0" y="133.7">집단·평등</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="280.0" y="150.6">→ 공산주의</text><text fill="#d05a5a" font-size="13" font-weight="700" text-anchor="middle" x="280" y="186">1991 붕괴</text><line marker-end="url(#ah11)" stroke="#7d8696" stroke-width="1.8" x1="280" x2="460" y1="52" y2="82"></line><rect fill="#7d8696" fill-opacity="0.16" height="78" rx="8" stroke="#7d8696" stroke-width="1.6" width="160" x="380" y="86"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="460.0" y="110.9">진화론적</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="460.0" y="133.7">강자·우열</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="460.0" y="150.6">→ 나치즘</text><text fill="#7d8696" font-size="13" font-weight="700" text-anchor="middle" x="460" y="186">1945 패배</text></svg><figcaption>20세기는 인본주의 세 분파의 종교전쟁이었다.</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>분파</th>
+<th>무엇을 가장 중요하게 보나</th>
+<th>대표 체제</th>
+<th>표어</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>자유주의적 인본주의</strong></td>
+<td><strong>개인 한 사람의 경험과 선택</strong></td>
+<td>자유민주주의</td>
+<td>"나의 느낌이 최고 권위다"</td>
+</tr>
+<tr>
+<td><strong>사회주의적 인본주의</strong></td>
+<td><strong>다른 사람들의 경험</strong>, 집단의 평등</td>
+<td>공산주의, 사회민주주의</td>
+<td>"나의 느낌보다 우리 모두의 느낌"</td>
+</tr>
+<tr>
+<td><strong>진화론적 인본주의</strong></td>
+<td>경험의 <strong>강함과 우열</strong>, 갈등을 통한 진화</td>
+<td>나치즘</td>
+<td>"더 강한 인간을 만들자"</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>하라리는 재미있는 예를 든다. 같은 베토벤 교향곡, 같은 록 음악을 들어도 세 분파는 해석이 다르다. 자유주의자는 "내가 감동했으니 좋은 음악", 사회주의자는 "억압받는 계급의 목소리를 담았는가", 진화론적 인본주의자는 "우월한 민족의 음악인가"를 따진다.</li>
+</ul>
+<p><strong>인본주의 종교전쟁 — 결국 자유주의가 이겼다</strong></p>
+<ul>
+<li>20세기 전반에는 <strong>진화론적 인본주의(나치)</strong>가 큰 힘을 얻었지만 2차 세계대전 패배로 무너졌다.</li>
+<li>20세기 중반에는 <strong>사회주의</strong>가 기세를 올렸다. 흐루쇼프는 "우리가 당신들을 묻어 주겠다"고 서방에 말했다.</li>
+<li>그런데 사회주의는 <strong>정보 기술의 시대에 적응하지 못했다.</strong> 중앙에서 모든 것을 계획하는 방식은 1970~80년대의 빠른 기술 변화를 따라가지 못했다. 결국 1991년 소련이 무너지고 <strong>자유주의가 승리</strong>했다.</li>
+<li>지금 세계의 대부분은 개인주의, 인권, 민주주의, 자유시장을 기본값으로 받아들인다. 이슬람 근본주의 같은 도전이 있지만, 하라리는 그것들이 <strong>새로운 기술에 대해 별다른 답을 내놓지 못한다</strong>고 본다. 진짜 도전은 다른 곳에서 온다.</li>
+</ul>
+<blockquote>
+<p>📌 19세기 종교들은 증기기관과 철도를 이해하지 못해 밀려났다. 21세기의 진짜 혁명은 <strong>유전공학과 인공지능</strong>에서 일어난다. 그 기술을 이해하는 새 종교가 다음 시대를 이끈다. 그 새 종교는 <strong>중동의 동굴이 아니라 실리콘밸리의 연구실</strong>에서 나올 것이다.</p>
+</blockquote>
+<p><strong>한 줄 정리:</strong> 근대인은 <strong>"네 마음이 시키는 대로 하라"</strong>는 인본주의를 믿는다. 세 갈래 중 <strong>자유주의</strong>가 승리했지만, 이제 그 기반 자체가 흔들리기 시작한다.</p>
+<hr/>
+<h2 id="3부-호모-사피엔스-지배력을-잃다">3부. 호모 사피엔스, 지배력을 잃다</h2>
+<h3 id="8장-실험실의-시한폭탄-자유의지는-없다">8장. 실험실의 시한폭탄 — 자유의지는 없다?</h3>
+<p><button class="term" data-tip="인본주의의 한 갈래. 개인 한 사람의 느낌과 선택을 최고로 친다." type="button">자유주의</button>가 승리한 바로 그 순간, 과학 실험실에서는 자유주의의 기반을 무너뜨리는 발견들이 이어지고 있었다. 자유주의는 <strong>"개인에게는 <button class="term" data-tip="내 생각과 선택을 내가 자유롭게 결정한다는 믿음." type="button">자유의지</button>가 있고, 나는 나눌 수 없는 하나의 자아다"</strong>라는 믿음 위에 서 있다. 생명과학은 둘 다 부정한다.</p>
+<figure class="fig"><svg aria-label="실험실의 시한폭탄" role="img" viewbox="0 0 560 220" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah12" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#4a7bd0" fill-opacity="0.16" height="50" rx="8" stroke="#4a7bd0" stroke-width="1.6" width="240" x="160" y="14"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="280.0" y="33.0">자유주의의 기둥</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="280.0" y="55.3">개인 = 자유의지를 가진 하나의 자아</text><rect fill="#d05a5a" fill-opacity="0.16" height="70" rx="8" stroke="#d05a5a" stroke-width="1.6" width="240" x="20" y="110"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="140.0" y="130.6">① 자유의지는 없다</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="140.0" y="152.9">결정 = 뇌의 생화학 반응</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="140.0" y="169.7">로봇 쥐 · 결정 전 예측</text><rect fill="#d05a5a" fill-opacity="0.16" height="70" rx="8" stroke="#d05a5a" stroke-width="1.6" width="240" x="300" y="110"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="420.0" y="130.6">② 나는 하나가 아니다</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="420.0" y="152.9">경험하는 자아 ≠</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="420.0" y="169.7">이야기하는 자아</text><line marker-end="url(#ah12)" stroke="#d05a5a" stroke-width="1.8" x1="140" x2="230" y1="106" y2="68"></line><line marker-end="url(#ah12)" stroke="#d05a5a" stroke-width="1.8" x1="420" x2="330" y1="106" y2="68"></line><text class="dim" font-size="12.5" font-weight="400" text-anchor="middle" x="280" y="210">생명과학 실험실의 발견이 자유주의의 바닥을 흔든다</text></svg><figcaption>과학의 두 발견이 자유주의의 기둥을 겨눈다.</figcaption></figure>
+<p><strong>① 자유의지는 없다 — 결정은 뇌의 화학반응</strong></p>
+<ul>
+<li>뇌에서 일어나는 일은 <strong>결정론</strong>(앞선 원인에 따라 정해짐)이거나 <strong>무작위</strong>(우연)이거나 둘의 혼합이다. 어느 쪽이든 '자유'는 없다.</li>
+<li>실험에서 뇌 스캐너는 사람이 <strong>스스로 결정했다고 느끼기 몇 초 전에</strong> 어떤 버튼을 누를지 예측할 수 있었다.</li>
+<li>쥐의 뇌에 전극을 꽂아 자극하면, 쥐는 사람이 원하는 대로 왼쪽·오른쪽으로 움직인다. 이 '로봇 쥐'는 자기가 원해서 움직인다고 느낄 것이다.</li>
+<li>사람도 마찬가지다. 경두개 자극 헬멧을 쓴 사람은 집중력이 높아지고 기분이 좋아진다. 우울증 치료에도 쓰인다. <strong>내 감정이 외부 장치로 조종될 수 있다면, 그 감정을 '진정한 나의 목소리'라고 믿을 수 있을까?</strong></li>
+</ul>
+<blockquote>
+<p>📌 "나는 원하는 것을 선택할 수 있다"는 맞을 수 있다. 하지만 <strong>"내가 무엇을 원할지를 내가 선택하지는 않는다."</strong> 욕망은 뇌의 생화학 과정이 만든다.</p>
+</blockquote>
+<p><strong>② 나는 하나가 아니다 — 두 개의 자아</strong></p>
+<ul>
+<li>뇌의 좌반구와 우반구를 잇는 다리를 끊은 환자(분리뇌 환자)를 연구하면, <strong>두 반구가 서로 다른 것을 원하는</strong> 일이 생긴다. 한 손은 옷을 입히려 하고, 다른 손은 벗기려 한다.</li>
+<li>노벨상을 받은 심리학자 대니얼 카너먼의 <strong>찬물 실험</strong>은 더 놀랍다.</li>
+</ul>
+<figure class="fig"><svg aria-label="찬물 실험" role="img" viewbox="0 0 560 190" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah13" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="14" font-weight="700" text-anchor="start" x="20" y="26">1회</text><rect fill="#4a7bd0" fill-opacity="0.5" height="26" rx="4" stroke="#4a7bd0" stroke-width="1.2" width="240" x="60" y="10"></rect><text font-size="12.5" font-weight="400" text-anchor="middle" x="180" y="28">14℃ · 60초</text><text font-size="14" font-weight="700" text-anchor="start" x="20" y="76">2회</text><rect fill="#4a7bd0" fill-opacity="0.5" height="26" rx="4" stroke="#4a7bd0" stroke-width="1.2" width="240" x="60" y="60"></rect><text font-size="12.5" font-weight="400" text-anchor="middle" x="180" y="78">14℃ · 60초</text><rect fill="#2a9bb0" fill-opacity="0.3" height="26" rx="4" stroke="#2a9bb0" stroke-width="1.2" width="120" x="300" y="60"></rect><text font-size="12.5" font-weight="400" text-anchor="middle" x="360" y="78">15℃ · 30초 더</text><text fill="#d05a5a" font-size="13" font-weight="700" text-anchor="start" x="440" y="78">← 80%가 선택</text><rect fill="#7d8696" fill-opacity="0.16" height="70" rx="8" stroke="#7d8696" stroke-width="1.6" width="250" x="20" y="110"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="145.0" y="130.6">경험하는 자아</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="145.0" y="152.9">고통의 총량으로 판단</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="145.0" y="169.7">→ 1회가 낫다</text><rect fill="#e08a2e" fill-opacity="0.16" height="70" rx="8" stroke="#e08a2e" stroke-width="1.6" width="250" x="290" y="110"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="415.0" y="130.6">이야기하는 자아</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="415.0" y="152.9">정점과 끝만 기억</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="415.0" y="169.7">→ 2회가 낫다 (결정권자)</text></svg><figcaption>더 오래 고통받은 2회를 사람들은 '덜 나빴다'고 기억한다.</figcaption></figure>
+<ul>
+<li>1회: 14℃의 찬물에 손을 <strong>60초</strong> 담근다.</li>
+<li>2회: 14℃에 60초 담근 뒤, 물을 아주 조금 데워 15℃에서 <strong>30초 더</strong> 담근다.</li>
+<li>어느 쪽을 다시 하겠냐고 물으면 <strong>80%가 2회(더 긴 고통)를 고른다.</strong></li>
+<li>왜일까? 우리 안에는 두 자아가 있다. <strong><button class="term" data-tip="순간순간 느끼는 나." type="button">경험하는 자아</button></strong>는 순간순간을 느낀다. 그에게는 고통이 더 긴 2회가 분명히 더 나쁘다. 그런데 결정을 내리는 것은 <strong><button class="term" data-tip="경험을 나중에 이야기로 정리하고 결정을 내리는 나." type="button">이야기하는 자아</button></strong>다. 이야기하는 자아는 경험을 전부 더하지 않고, <strong>가장 강렬했던 순간(정점)과 마지막 순간(끝)의 평균</strong>만 기억한다(<button class="term" data-tip="경험 전체가 아니라 가장 강렬한 순간과 마지막 순간으로 기억을 평가하는 경향." type="button">정점-종점 규칙</button>). 2회는 끝이 조금 덜 차가웠으니 더 낫게 기억된다.</li>
+<li>출산도 같다. 출산의 고통은 엄청나지만, 끝에 아기를 안는 기쁨 때문에 이야기하는 자아는 그 경험을 좋게 기억한다. 그래서 둘째를 낳는다.</li>
+</ul>
+<p><strong>이야기하는 자아는 '의미'를 만들어 낸다</strong></p>
+<ul>
+<li>이야기하는 자아는 <strong>이미 치른 희생을 헛되게 만들지 않으려고</strong> 계속 이야기를 만든다.</li>
+<li>1차 세계대전 때 이탈리아는 이손초 강 전투에서 <strong>수십만 명</strong>을 잃고도 거의 아무것도 얻지 못했다. 그런데 정치인과 국민은 "죽은 아들들의 희생을 헛되게 할 수 없다"며 전쟁을 계속했고, 희생은 더 커졌다. 이후 이탈리아는 "희생에 보상하겠다"고 약속한 무솔리니에게 권력을 넘겼다.</li>
+<li>개인도 같다. 실패한 결혼이나 맞지 않는 직장에 이미 많은 것을 쏟았기 때문에 그만두지 못한다.</li>
+</ul>
+<blockquote>
+<p>📌 하라리의 결론: '나'란 하나의 진정한 자아가 아니라 <strong>이야기하는 자아가 끊임없이 지어내는 이야기</strong>다. 국가도, 신도, 돈도 이야기다. 그렇다면 자유주의가 최고 권위로 믿는 <strong>"나의 진정한 느낌"</strong>도 흔들린다.</p>
+</blockquote>
+<p><strong>한 줄 정리:</strong> 과학은 자유의지와 하나의 진정한 자아를 부정한다. 하지만 이 사실만으로 자유주의가 당장 무너지지는 않는다. 사람들이 철학을 바꾸는 것은 <strong>기술이 실제 생활을 바꿀 때</strong>다. 그 기술 이야기가 9장이다.</p>
+<h3 id="9장-중대한-분리-지능과-의식이-갈라진다">9장. 중대한 분리 — 지능과 의식이 갈라진다</h3>
+<p>자유주의가 그동안 이길 수 있었던 이유는 철학이 맞아서가 아니라, <strong>개인에게 자유를 주는 것이 실제로 쓸모 있었기 때문</strong>이다. 산업 시대의 국가는 수많은 노동자와 병사가 필요했고, 그들을 존중해야 했다. 그런데 21세기에는 세 가지 변화가 이 바탕을 무너뜨릴 수 있다.</p>
+<figure class="fig"><svg aria-label="지능과 의식의 분리" role="img" viewbox="0 0 560 200" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah14" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#8b6ad6" fill-opacity="0.16" height="64" rx="8" stroke="#8b6ad6" stroke-width="1.6" width="200" x="20" y="20"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="120.0" y="46.4">지금까지</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="120.0" y="69.1">지능 + 의식 = 늘 함께</text><line marker-end="url(#ah14)" stroke="#7d8696" stroke-width="1.8" x1="226" x2="280" y1="52" y2="52"></line><rect fill="#4a7bd0" fill-opacity="0.16" height="40" rx="8" stroke="#4a7bd0" stroke-width="1.6" width="250" x="290" y="10"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="415.0" y="24.7">지능</text><text font-size="11.5" font-weight="400" text-anchor="middle" x="415.0" y="46.1">문제를 푸는 능력 → 컴퓨터가 앞선다</text><rect fill="#e08a2e" fill-opacity="0.16" height="40" rx="8" stroke="#e08a2e" stroke-width="1.6" width="250" x="290" y="60"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="415.0" y="74.7">의식</text><text font-size="11.5" font-weight="400" text-anchor="middle" x="415.0" y="96.1">느끼는 능력 → 경제는 덜 필요</text><rect fill="#d05a5a" fill-opacity="0.16" height="60" rx="8" stroke="#d05a5a" stroke-width="1.6" width="160" x="20" y="130"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="100.0" y="154.7">쓸모없는 계급</text><text font-size="11.5" font-weight="400" text-anchor="middle" x="100.0" y="176.1">일자리·군사적 가치 상실</text><rect fill="#d05a5a" fill-opacity="0.16" height="60" rx="8" stroke="#d05a5a" stroke-width="1.6" width="160" x="200" y="130"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="280.0" y="154.7">데이터 덩어리</text><text font-size="11.5" font-weight="400" text-anchor="middle" x="280.0" y="176.1">개인 아닌 생화학 장치</text><rect fill="#d05a5a" fill-opacity="0.16" height="60" rx="8" stroke="#d05a5a" stroke-width="1.6" width="160" x="380" y="130"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="460.0" y="154.7">초인간 엘리트</text><text font-size="11.5" font-weight="400" text-anchor="middle" x="460.0" y="176.1">소수만 업그레이드</text><text font-size="13" font-weight="700" text-anchor="middle" x="280" y="120">세 가지 위협</text></svg><figcaption>지능과 의식이 갈라지면 세 가지 위협이 생긴다.</figcaption></figure>
+<p><strong>지능과 의식의 '대분리'</strong></p>
+<ul>
+<li>지금까지 높은 <strong>지능</strong>(문제를 푸는 능력)은 항상 <strong>의식</strong>(느끼는 능력)과 함께 다녔다. 의사, 운전사, 변호사는 모두 느끼는 인간이었다.</li>
+<li>그런데 컴퓨터는 <strong>의식 없이도 지능적일 수 있다.</strong> 택시 기사가 하는 일(길 찾기, 운전)에는 감정이 필요 없다. 그 일만 놓고 보면 의식 없는 <button class="term" data-tip="문제를 풀거나 결정하기 위한 정해진 계산 단계의 묶음." type="button">알고리즘</button>이 더 잘할 수 있다.</li>
+<li>경제와 군대가 필요로 하는 것은 <strong>지능</strong>이지 <strong>의식</strong>이 아니다. 그렇다면 '느끼는 인간'은 점점 덜 필요해진다.</li>
+</ul>
+<p><strong>변화 1. 인간이 경제적·군사적 쓸모를 잃는다 — <button class="term" data-tip="경제적·군사적으로 더 이상 필요 없어진 대규모 집단." type="button">쓸모없는 계급</button></strong></p>
+<ul>
+<li>자율주행차, 진단 AI(IBM 왓슨), 법률 문서를 검토하는 알고리즘, 작곡하는 프로그램(데이비드 코프의 'EMI'는 바흐풍 음악을 작곡해 청중을 속였다)이 등장했다.</li>
+<li>2013년 옥스퍼드 대학 연구는 <strong>미국 일자리의 47%가 20년 안에 자동화될 위험이 높다</strong>고 보았다(텔레마케터 99%, 보험 손해사정인 98%, 스포츠 심판 98% 등).</li>
+<li>새 일자리도 생기겠지만, 그 일은 대부분 높은 전문성을 요구하고 금방 또 자동화될 수 있다. 40대 택시 기사가 가상현실 디자이너로 다시 태어나기는 쉽지 않다.</li>
+<li>그 결과 <strong>'쓸모없는 계급'</strong>이 생길 수 있다. 실업자가 아니라 <strong>아예 고용될 수 없는 사람들</strong>이다. 이들은 기본소득으로 먹고살 수 있을지 몰라도, <strong>무엇을 하며 의미를 찾을지</strong>가 큰 문제다. 하라리는 약물과 컴퓨터 게임이 그 답이 될 수 있다고 우려한다.</li>
+</ul>
+<p><strong>변화 2. 개인이 아니라 '데이터 덩어리'로 다뤄진다</strong></p>
+<ul>
+<li>시스템은 여전히 인간이 필요하겠지만, <strong>한 사람 한 사람의 개인</strong>이 아니라 <strong>데이터를 만들어 내는 생화학 장치</strong>로서 필요하게 된다.</li>
+<li>몸에 붙인 센서가 내 심장 박동, 혈압, 수면을 24시간 기록하고, 알고리즘이 내 병을 나보다 먼저 안다. 그러면 나는 "내 몸은 내가 가장 잘 안다"고 말할 수 없다.</li>
+<li>23andMe 같은 유전자 검사, 구글이 검색어로 독감 유행을 공공 보건 기관보다 빨리 알아낸 사례가 나온다.</li>
+</ul>
+<p><strong>변화 3. 업그레이드된 초인간 엘리트가 등장한다</strong></p>
+<ul>
+<li>생명공학과 컴퓨터가 <strong>소수의 부자에게만</strong> 업그레이드를 제공한다면, 인류는 <strong>생물학적 계급</strong>으로 나뉠 수 있다.</li>
+<li>20세기 의학은 대중을 고쳤다(백신, 항생제로 모두의 평균을 올렸다). 21세기 의학은 <strong>엘리트를 업그레이드</strong>하는 방향으로 갈 수 있다. 부자는 더 오래, 더 똑똑하게, 더 건강하게 산다.</li>
+</ul>
+<p><strong>신탁 → 대리인 → 주권자: 알고리즘이 결정권을 가져가는 3단계</strong></p>
+<figure class="fig"><svg aria-label="신탁 대리인 주권자" role="img" viewbox="0 0 560 240" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah15" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#2a9bb0" fill-opacity="0.16" height="80" rx="8" stroke="#2a9bb0" stroke-width="1.6" width="160" x="20" y="120"></rect><text font-size="16" font-weight="700" text-anchor="middle" x="100.0" y="146.2">① 신탁</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="100.0" y="169.5">묻는 말에 답한다</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="100.0" y="186.4">예) 길 안내</text><line marker-end="url(#ah15)" stroke="#7d8696" stroke-width="1.8" x1="180" x2="202" y1="160" y2="116"></line><rect fill="#4a7bd0" fill-opacity="0.16" height="80" rx="8" stroke="#4a7bd0" stroke-width="1.6" width="160" x="200" y="74"></rect><text font-size="16" font-weight="700" text-anchor="middle" x="280.0" y="100.2">② 대리인</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="280.0" y="123.5">나 대신 처리한다</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="280.0" y="140.4">예) 일정·협상</text><line marker-end="url(#ah15)" stroke="#7d8696" stroke-width="1.8" x1="360" x2="382" y1="114" y2="70"></line><rect fill="#8b6ad6" fill-opacity="0.16" height="80" rx="8" stroke="#8b6ad6" stroke-width="1.6" width="160" x="380" y="28"></rect><text font-size="16" font-weight="700" text-anchor="middle" x="460.0" y="54.2">③ 주권자</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="460.0" y="77.5">알고리즘이 결정한다</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="460.0" y="94.4">결혼·직업·투표</text><text fill="#4a7bd0" font-size="13" font-weight="700" text-anchor="middle" x="110" y="230">결정권: 인간</text><text fill="#8b6ad6" font-size="13" font-weight="700" text-anchor="middle" x="460" y="230">결정권: 알고리즘</text><line marker-end="url(#ah15)" stroke="#7d8696" stroke-width="1.8" x1="190" x2="380" y1="226" y2="226"></line></svg><figcaption>알고리즘은 신탁 → 대리인 → 주권자 순서로 권한을 넓혀 간다.</figcaption></figure>
+<ol>
+<li><strong>신탁(조언자):</strong> 처음에 알고리즘은 묻는 말에 답해 준다. 구글 지도가 "이 길이 빠르다"고 알려 준다. 결정은 내가 한다.</li>
+<li><strong>대리인:</strong> 알고리즘이 나를 대신해 일을 처리한다. 마이크로소프트의 '코타나' 같은 비서가 내 일정을 잡고, 다른 사람의 비서 알고리즘과 협상한다.</li>
+<li><strong>주권자(군주):</strong> 알고리즘이 나보다 나를 더 잘 알게 되면, 결국 <strong>알고리즘이 결정한다.</strong> 누구와 결혼할지, 어떤 직업을 가질지, 누구에게 투표할지까지.</li>
+</ol>
+<ul>
+<li>하라리는 페이스북 연구를 소개한다. 페이스북 '좋아요' 10개만 있으면 알고리즘은 직장 동료보다, 70개면 친구보다, 150개면 가족보다, <strong>300개면 배우자보다</strong> 그 사람의 성격을 더 정확히 예측했다.</li>
+<li>안젤리나 졸리는 유전자 검사에서 유방암 위험이 87%라는 결과를 받고, 아무 증상이 없었지만 <strong>알고리즘의 말을 믿고</strong> 예방 수술을 받았다. 하라리는 이것을 '내 느낌'보다 '데이터'를 믿기 시작한 상징적 사건으로 본다.</li>
+</ul>
+<blockquote>
+<p>📌 자유주의의 기둥 "<strong>유권자가 가장 잘 안다, 고객이 항상 옳다</strong>"는 내가 나를 가장 잘 안다는 전제가 있어야 성립한다. 구글이 나보다 나를 더 잘 안다면, 왜 굳이 내게 물어야 할까?</p>
+<p>🔎 <strong>책 이후:</strong> 2022년 ChatGPT가 공개된 뒤 생성형 AI는 글쓰기, 그림, 코딩, 상담까지 빠르게 퍼졌다. 하라리가 예로 든 '자율주행·진단·작곡'을 넘어, 많은 사람이 이미 일상 결정을 AI에게 묻는다(신탁 단계). 일정 관리와 예약을 대신 처리하는 'AI 에이전트'도 등장하기 시작했다(대리인 단계).</p>
+</blockquote>
+<p><strong>한 줄 정리:</strong> 지능과 의식이 갈라지면 <strong>느끼는 인간의 쓸모가 줄어든다.</strong> 권한은 알고리즘으로 넘어가고, 인류는 쓸모없는 대중과 업그레이드된 소수로 나뉠 수 있다.</p>
+<h3 id="10장-의식의-바다-기술-인본주의">10장. 의식의 바다 — 기술 인본주의</h3>
+<p>자유주의가 흔들리면 그 자리를 무엇이 채울까? 하라리는 실리콘밸리에서 자라는 <strong>두 개의 새로운 종교</strong>를 소개한다. 첫째가 <strong><button class="term" data-tip="기술로 인간을 업그레이드하자는 새 종교." type="button">기술 인본주의</button></strong>, 둘째가 11장의 <strong><button class="term" data-tip="우주를 데이터 흐름으로 보고, 데이터 처리 기여도로 가치를 매기는 새 종교." type="button">데이터교</button></strong>다.</p>
+<p><strong>기술 <button class="term" data-tip="신이 아니라 인간의 경험과 감정을 의미와 권위의 원천으로 삼는 믿음." type="button">인본주의</button> — 인간을 업그레이드하라</strong></p>
+<ul>
+<li>기술 인본주의는 인본주의의 연장선이다. 여전히 <strong>인간이 중심</strong>이지만, "지금의 호모 사피엔스는 할 일을 다 했으니, 기술로 <strong>더 뛰어난 인간(<button class="term" data-tip="'신이 된 인간'. 기술로 몸과 마음을 업그레이드한 미래의 인간." type="button">호모 데우스</button>)</strong>을 만들자"고 말한다.</li>
+<li>특히 <strong>마음을 업그레이드</strong>하려 한다. 그런데 여기에 큰 함정이 있다.</li>
+</ul>
+<p><strong>우리는 마음의 스펙트럼 중 아주 작은 부분만 안다</strong></p>
+<figure class="fig"><svg aria-label="마음의 스펙트럼" role="img" viewbox="0 0 560 190" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah16" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#7d8696" fill-opacity="0.08" height="120" rx="12" stroke="#7d8696" stroke-width="1.2" width="520" x="20" y="30"></rect><text font-size="13" font-weight="700" text-anchor="start" x="30" y="52">모든 가능한 마음 상태</text><rect fill="#2f9e6e" fill-opacity="0.15" height="70" rx="10" stroke="#2f9e6e" stroke-width="1.2" width="300" x="80" y="66"></rect><text font-size="12.5" font-weight="400" text-anchor="start" x="90" y="86">인간의 마음 상태</text><rect fill="#e08a2e" fill-opacity="0.45" height="34" rx="8" stroke="#e08a2e" stroke-width="1.2" width="110" x="170" y="94"></rect><text font-size="13" font-weight="700" text-anchor="middle" x="225" y="116">WEIRD</text><rect fill="#4a7bd0" fill-opacity="0.15" height="70" rx="10" stroke="#4a7bd0" stroke-width="1.2" width="120" x="400" y="66"></rect><text font-size="12.5" font-weight="400" text-anchor="middle" x="460" y="106">동물의 마음</text><text class="dim" font-size="12.5" font-weight="400" text-anchor="middle" x="280" y="178">심리학이 아는 것은 작은 주황색 조각뿐. 지도 없이 업그레이드하면 위험하다.</text></svg><figcaption>우리가 아는 마음은 전체 스펙트럼의 작은 조각이다.</figcaption></figure>
+<ul>
+<li>빛에 비유하면 이해가 쉽다. 전자기파 중 인간 눈에 보이는 가시광선은 아주 작은 띠에 불과하다. 마음도 마찬가지다.</li>
+<li>지금까지 심리학 연구는 대부분 <strong><button class="term" data-tip="서구의·교육받은·산업화된·부유한·민주적인 사회 사람들. 심리학 연구 대상의 대부분." type="button">WEIRD</button> 사람들</strong>(서구의, 교육받은, 산업화된, 부유한, 민주적인 사회 사람들), 그것도 주로 대학생을 대상으로 했다. 수렵채집인의 마음, 명상 수행자의 마음, 동물의 마음, 그리고 <strong>아직 아무도 경험하지 못한 마음 상태</strong>는 거의 모른다.</li>
+<li>우리가 지도도 없이 마음을 업그레이드하면, <strong>경제와 정치가 원하는 방향으로만</strong> 마음을 바꿀 위험이 있다. 군대는 집중력과 공포 억제를, 기업은 생산성을 원한다. 그 과정에서 <strong>깊은 감정, 꿈꾸는 능력, 냄새를 맡는 능력</strong> 같은 것들이 쓸모없다며 퇴화할 수 있다.</li>
+<li>실제로 현대인은 이미 조상보다 냄새를 덜 맡고, 꿈을 덜 꾸고, 주의를 기울이는 능력도 줄었다. 스마트폰 때문에 지금 이 순간에 집중하지 못한다.</li>
+</ul>
+<p><strong>기술 인본주의의 딜레마</strong></p>
+<ul>
+<li>기술 인본주의는 "인간의 의지를 업그레이드한다"고 한다. 그런데 <strong>의지 자체를 바꿀 수 있다면</strong>, 무엇을 기준으로 바꿀지는 누가 정할까?</li>
+<li>인본주의는 "네 마음의 소리를 들어라"였는데, 마음의 소리 자체를 조작할 수 있게 되면 그 명령은 의미를 잃는다.</li>
+</ul>
+<p><strong>한 줄 정리:</strong> 기술 인본주의는 인간을 업그레이드하려 하지만, 그 결과 <strong>인간을 '덜 인간적인' 존재로 다운그레이드</strong>할 수 있다.</p>
+<h3 id="11장-데이터교-정보를-흐르게-하라">11장. 데이터교 — 정보를 흐르게 하라</h3>
+<p><strong>데이터교란?</strong></p>
+<blockquote>
+<p>📌 데이터교는 <strong>"우주는 데이터의 흐름이고, 모든 생명체와 현상의 가치는 데이터 처리에 얼마나 기여하는가로 결정된다"</strong>고 믿는다.</p>
+</blockquote>
+<ul>
+<li>데이터교는 두 학문이 합쳐져 생겼다. <strong>생물학</strong>은 "유기체는 생화학 알고리즘"이라고 말하고, <strong>컴퓨터 과학</strong>은 "전자 알고리즘을 만드는 법"을 안다. 둘이 만나면 <strong>동물과 기계의 벽이 사라진다.</strong> 모두 같은 '데이터 처리 장치'다.</li>
+</ul>
+<p><strong>경제와 정치도 데이터 처리 시스템이다</strong></p>
+<ul>
+<li>데이터교의 눈으로 보면 <strong>자본주의가 공산주의를 이긴 이유</strong>는 도덕이 더 훌륭해서가 아니다. <strong>데이터 처리 방식이 더 좋았기 때문이다.</strong></li>
+</ul>
+<figure class="fig"><svg aria-label="데이터 처리 방식" role="img" viewbox="0 0 560 222" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah17" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="13.5" font-weight="700" text-anchor="middle" x="140" y="22">중앙집중형 (공산주의·독재)</text><circle cx="140" cy="110" fill="#d05a5a" fill-opacity="0.16" r="26" stroke="#d05a5a" stroke-width="1.6"></circle><text font-size="13" font-weight="700" text-anchor="middle" x="140" y="114.5">중앙</text><circle cx="218" cy="110" fill="#7d8696" fill-opacity="0.4" r="9" stroke="#7d8696" stroke-width="1.6"></circle><line stroke="#7d8696" stroke-width="1.4" x1="218" x2="140" y1="110" y2="110"></line><circle cx="195" cy="155" fill="#7d8696" fill-opacity="0.4" r="9" stroke="#7d8696" stroke-width="1.6"></circle><line stroke="#7d8696" stroke-width="1.4" x1="195" x2="140" y1="155" y2="110"></line><circle cx="140" cy="174" fill="#7d8696" fill-opacity="0.4" r="9" stroke="#7d8696" stroke-width="1.6"></circle><line stroke="#7d8696" stroke-width="1.4" x1="140" x2="140" y1="174" y2="110"></line><circle cx="85" cy="155" fill="#7d8696" fill-opacity="0.4" r="9" stroke="#7d8696" stroke-width="1.6"></circle><line stroke="#7d8696" stroke-width="1.4" x1="85" x2="140" y1="155" y2="110"></line><circle cx="62" cy="110" fill="#7d8696" fill-opacity="0.4" r="9" stroke="#7d8696" stroke-width="1.6"></circle><line stroke="#7d8696" stroke-width="1.4" x1="62" x2="140" y1="110" y2="110"></line><circle cx="85" cy="65" fill="#7d8696" fill-opacity="0.4" r="9" stroke="#7d8696" stroke-width="1.6"></circle><line stroke="#7d8696" stroke-width="1.4" x1="85" x2="140" y1="65" y2="110"></line><circle cx="140" cy="46" fill="#7d8696" fill-opacity="0.4" r="9" stroke="#7d8696" stroke-width="1.6"></circle><line stroke="#7d8696" stroke-width="1.4" x1="140" x2="140" y1="46" y2="110"></line><circle cx="195" cy="65" fill="#7d8696" fill-opacity="0.4" r="9" stroke="#7d8696" stroke-width="1.6"></circle><line stroke="#7d8696" stroke-width="1.4" x1="195" x2="140" y1="65" y2="110"></line><text font-size="13.5" font-weight="700" text-anchor="middle" x="420" y="22">분산형 (자본주의·민주주의)</text><line stroke="#4a7bd0" stroke-width="1.4" x1="350" x2="410" y1="60" y2="50"></line><line stroke="#4a7bd0" stroke-width="1.4" x1="350" x2="480" y1="60" y2="70"></line><line stroke="#4a7bd0" stroke-width="1.4" x1="410" x2="480" y1="50" y2="70"></line><line stroke="#4a7bd0" stroke-width="1.4" x1="410" x2="360" y1="50" y2="120"></line><line stroke="#4a7bd0" stroke-width="1.4" x1="480" x2="360" y1="70" y2="120"></line><line stroke="#4a7bd0" stroke-width="1.4" x1="480" x2="430" y1="70" y2="110"></line><line stroke="#4a7bd0" stroke-width="1.4" x1="360" x2="430" y1="120" y2="110"></line><line stroke="#4a7bd0" stroke-width="1.4" x1="360" x2="500" y1="120" y2="130"></line><line stroke="#4a7bd0" stroke-width="1.4" x1="430" x2="500" y1="110" y2="130"></line><line stroke="#4a7bd0" stroke-width="1.4" x1="430" x2="380" y1="110" y2="170"></line><line stroke="#4a7bd0" stroke-width="1.4" x1="500" x2="380" y1="130" y2="170"></line><line stroke="#4a7bd0" stroke-width="1.4" x1="500" x2="460" y1="130" y2="170"></line><line stroke="#4a7bd0" stroke-width="1.4" x1="380" x2="460" y1="170" y2="170"></line><circle cx="350" cy="60" fill="#4a7bd0" fill-opacity="0.45" r="9" stroke="#4a7bd0" stroke-width="1.6"></circle><circle cx="410" cy="50" fill="#4a7bd0" fill-opacity="0.45" r="9" stroke="#4a7bd0" stroke-width="1.6"></circle><circle cx="480" cy="70" fill="#4a7bd0" fill-opacity="0.45" r="9" stroke="#4a7bd0" stroke-width="1.6"></circle><circle cx="360" cy="120" fill="#4a7bd0" fill-opacity="0.45" r="9" stroke="#4a7bd0" stroke-width="1.6"></circle><circle cx="430" cy="110" fill="#4a7bd0" fill-opacity="0.45" r="9" stroke="#4a7bd0" stroke-width="1.6"></circle><circle cx="500" cy="130" fill="#4a7bd0" fill-opacity="0.45" r="9" stroke="#4a7bd0" stroke-width="1.6"></circle><circle cx="380" cy="170" fill="#4a7bd0" fill-opacity="0.45" r="9" stroke="#4a7bd0" stroke-width="1.6"></circle><circle cx="460" cy="170" fill="#4a7bd0" fill-opacity="0.45" r="9" stroke="#4a7bd0" stroke-width="1.6"></circle><text class="dim" font-size="12.5" font-weight="400" text-anchor="middle" x="280" y="212">20세기에는 분산형이 더 잘 처리했다 → 자본주의·민주주의 승리</text></svg><figcaption>데이터교의 눈으로 본 20세기: 처리 방식의 경쟁.</figcaption></figure>
+<ul>
+<li>공산주의는 <strong>중앙집중형</strong>이다. 모스크바의 계획 기관이 전국의 빵 가격을 정했다. 정보가 한곳에 몰려 처리가 느리고 틀리기 쉽다.</li>
+<li>자본주의는 <strong>분산형</strong>이다. 수많은 생산자와 소비자가 각자 정보를 처리하고, 가격이 그 신호를 전달한다. 빵이 부족하면 가격이 올라 빵집이 늘어난다.</li>
+<li>민주주의와 독재도 같다. 민주주의는 분산형 처리, 독재는 중앙집중형 처리다. 20세기에는 분산형이 더 효율적이었다.</li>
+<li>그런데 <strong>기술이 바뀌면 답도 바뀔 수 있다.</strong> 데이터가 너무 많고 빨라져 인간 유권자나 정치인이 처리하지 못하면, 민주주의는 기술의 속도를 따라가지 못하는 낡은 제도가 될 수 있다. 정부는 인터넷이 무엇인지 이해하기도 전에 이미 인터넷이 세상을 바꿔 놓았다.</li>
+</ul>
+<p><strong>인류 역사 = 데이터 처리 시스템의 진화</strong></p>
+<p>데이터교는 인류 역사 전체를 '데이터 처리 시스템의 성능 향상'으로 다시 쓴다.</p>
+<table>
+<thead>
+<tr>
+<th>단계</th>
+<th>일어난 일</th>
+<th>데이터 처리 관점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>인지혁명 (7만 년 전)</td>
+<td>언어와 허구</td>
+<td>처리 장치(인간)들이 <strong>연결</strong>되기 시작</td>
+</tr>
+<tr>
+<td>농업혁명 (1만 2000년 전)</td>
+<td>마을과 도시</td>
+<td>처리 장치의 <strong>수가 늘어남</strong></td>
+</tr>
+<tr>
+<td>문자와 돈의 발명 (5000년 전)</td>
+<td>제국과 교역</td>
+<td>처리 장치 사이의 <strong>연결이 빨라짐</strong></td>
+</tr>
+<tr>
+<td>과학혁명 이후 (500년 전)</td>
+<td>세계 시장</td>
+<td>연결이 <strong>자유로워짐</strong></td>
+</tr>
+<tr>
+<td>인터넷 (현재)</td>
+<td>모든 것의 인터넷</td>
+<td>처리 장치가 <strong>하나의 거대한 시스템</strong>으로</td>
+</tr>
+</tbody>
+</table>
+<p><strong>데이터교의 계명: "모든 것을 연결하고, 기록하고, 공유하라"</strong></p>
+<ul>
+<li>데이터교도는 경험을 <strong>기록하고 공유하지 않으면 의미가 없다</strong>고 느낀다. 여행지에서 풍경을 즐기기보다 사진을 찍어 SNS에 올리는 데 바쁜 모습이 그 예다.</li>
+<li>인본주의의 표어가 <strong>"네 감정에 귀 기울여라"</strong>였다면, 데이터교의 표어는 <strong>"알고리즘에 귀 기울여라"</strong>다.</li>
+<li>"정보의 자유"가 최고 가치가 된다. 데이터교도에게 정보를 막는 것은 죄다. 하라리는 정보의 자유가 <strong>표현의 자유와 다르다</strong>고 지적한다. 표현의 자유는 인간의 권리지만, 정보의 자유는 <strong>인간이 아니라 정보에게 주어지는 권리</strong>다.</li>
+</ul>
+<p><strong>인간은 어디로 가는가?</strong></p>
+<ul>
+<li>데이터교는 처음에는 인간의 건강과 행복을 위해 시작한다. 하지만 인간이 더 이상 가장 효율적인 데이터 처리 장치가 아니게 되면, <strong>인간은 가치를 잃는다.</strong></li>
+<li>하라리는 이렇게 쓴다. 인간이 동물을 다뤘던 방식(쓸모에 따라 가치를 매기는 방식)대로, <strong>알고리즘이 인간을 다룰 수 있다.</strong></li>
+<li>결국 호모 사피엔스는 '만물 인터넷'이라는 거대한 데이터 흐름 속 <strong>작은 잔물결</strong>처럼 사라질 수 있다.</li>
+</ul>
+<figure class="fig"><svg aria-label="데이터 흐름" role="img" viewbox="0 0 560 196" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah18" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><path d="M20 100 C 120 40, 200 160, 300 100 S 480 40, 540 100" fill="none" stroke="#2a9bb0" stroke-width="14"></path><text font-size="14" font-weight="700" text-anchor="middle" x="280" y="40">만물 인터넷 = 거대한 데이터 흐름</text><circle cx="150" cy="104" fill="#e08a2e" fill-opacity="0.6" r="12" stroke="#e08a2e" stroke-width="1.6"></circle><text font-size="12.5" font-weight="700" text-anchor="middle" x="150" y="150">호모 사피엔스</text><text class="dim" font-size="12" font-weight="400" text-anchor="middle" x="150" y="168">(흐름 속 작은 잔물결?)</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="420" y="160">인본주의: "네 감정에 귀 기울여라"</text><text font-size="12.5" font-weight="700" text-anchor="middle" x="420" y="180">데이터교: "알고리즘에 귀 기울여라"</text></svg><figcaption>데이터교에서 인간은 거대한 흐름 속 한 점이 될 수 있다.</figcaption></figure>
+<p><strong>책을 덮으며 하라리가 남기는 세 가지 질문</strong></p>
+<blockquote>
+<p>📌 1. <strong>유기체는 정말 알고리즘일 뿐이고, 생명은 정말 데이터 처리에 불과한가?</strong>
+2. <strong>지능과 의식 중 무엇이 더 가치 있는가?</strong>
+3. <strong>의식은 없지만 지능이 매우 높은 알고리즘이 우리보다 우리 자신을 더 잘 알게 되면, 사회·정치·일상은 어떻게 될까?</strong></p>
+</blockquote>
+<p><strong>한 줄 정리:</strong> 데이터교는 인본주의를 이을 다음 종교 후보다. 데이터교가 승리하면 <strong>인간의 감정과 경험은 더 이상 세상의 중심이 아니다.</strong></p>
+<hr/>
+<h2 id="전체-흐름-한눈에">전체 흐름 한눈에</h2>
+<figure class="fig"><svg aria-label="전체 흐름" role="img" viewbox="0 0 560 120" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah19" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><line stroke="#7d8696" stroke-width="2" x1="30" x2="530" y1="60" y2="60"></line><circle cx="40" cy="60" fill="#4a7bd0" r="8"></circle><text font-size="12" font-weight="700" text-anchor="middle" x="40" y="40">7만 년 전</text><text font-size="12" font-weight="400" text-anchor="middle" x="40" y="86">인지혁명</text><circle cx="136" cy="60" fill="#4a7bd0" r="8"></circle><text font-size="12" font-weight="700" text-anchor="middle" x="136" y="40">1만 2천 년 전</text><text font-size="12" font-weight="400" text-anchor="middle" x="136" y="86">농업혁명</text><circle cx="232" cy="60" fill="#4a7bd0" r="8"></circle><text font-size="12" font-weight="700" text-anchor="middle" x="232" y="40">500년 전</text><text font-size="12" font-weight="400" text-anchor="middle" x="232" y="86">과학혁명</text><text font-size="12" font-weight="400" text-anchor="middle" x="232" y="102">근대 계약</text><circle cx="328" cy="60" fill="#4a7bd0" r="8"></circle><text font-size="12" font-weight="700" text-anchor="middle" x="328" y="40">200년 전</text><text font-size="12" font-weight="400" text-anchor="middle" x="328" y="86">인본주의</text><circle cx="424" cy="60" fill="#8b6ad6" r="8"></circle><text font-size="12" font-weight="700" text-anchor="middle" x="424" y="40">지금</text><text font-size="12" font-weight="400" text-anchor="middle" x="424" y="86">알고리즘</text><circle cx="520" cy="60" fill="#8b6ad6" r="8"></circle><text font-size="12" font-weight="700" text-anchor="middle" x="520" y="40">미래?</text><text font-size="12" font-weight="400" text-anchor="middle" x="520" y="86">호모 데우스</text><text font-size="12" font-weight="400" text-anchor="middle" x="520" y="102">데이터교</text></svg><figcaption>인지혁명에서 데이터교까지 — 책이 그리는 긴 시간선.</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>장</th>
+<th>제목</th>
+<th>한 줄 핵심</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>인류의 새로운 의제</td>
+<td>기아·역병·전쟁 다음은 불멸·행복·신성</td>
+</tr>
+<tr>
+<td>2</td>
+<td><button class="term" data-tip="인간이 지구 생태계를 바꾸는 가장 큰 힘이 된 시대." type="button">인류세</button></td>
+<td>인간이 동물을 지배했다. 생명은 <button class="term" data-tip="문제를 풀거나 결정하기 위한 정해진 계산 단계의 묶음." type="button">알고리즘</button>이다</td>
+</tr>
+<tr>
+<td>3</td>
+<td>인간의 광휘</td>
+<td>인간이 특별한 이유는 영혼이 아니라 대규모 유연한 협력</td>
+</tr>
+<tr>
+<td>4</td>
+<td>스토리텔러</td>
+<td>문자와 관료제로 이야기가 현실을 지배하게 됐다</td>
+</tr>
+<tr>
+<td>5</td>
+<td>뜻밖의 한 쌍</td>
+<td>과학은 힘을, 종교는 방향을 준다</td>
+</tr>
+<tr>
+<td>6</td>
+<td>근대의 계약</td>
+<td>의미를 포기하고 힘(성장)을 얻었다</td>
+</tr>
+<tr>
+<td>7</td>
+<td><button class="term" data-tip="신이 아니라 인간의 경험과 감정을 의미와 권위의 원천으로 삼는 믿음." type="button">인본주의</button> 혁명</td>
+<td>의미의 원천이 신에서 인간의 감정으로. <button class="term" data-tip="인본주의의 한 갈래. 개인 한 사람의 느낌과 선택을 최고로 친다." type="button">자유주의</button>의 승리</td>
+</tr>
+<tr>
+<td>8</td>
+<td>실험실의 시한폭탄</td>
+<td>과학은 <button class="term" data-tip="내 생각과 선택을 내가 자유롭게 결정한다는 믿음." type="button">자유의지</button>와 하나의 자아를 부정한다</td>
+</tr>
+<tr>
+<td>9</td>
+<td>중대한 분리</td>
+<td>지능이 의식에서 분리돼 인간이 쓸모를 잃는다</td>
+</tr>
+<tr>
+<td>10</td>
+<td>의식의 바다</td>
+<td><button class="term" data-tip="기술로 인간을 업그레이드하자는 새 종교." type="button">기술 인본주의</button>는 인간을 업그레이드하다 다운그레이드할 수 있다</td>
+</tr>
+<tr>
+<td>11</td>
+<td><button class="term" data-tip="우주를 데이터 흐름으로 보고, 데이터 처리 기여도로 가치를 매기는 새 종교." type="button">데이터교</button></td>
+<td>데이터 흐름이 최고 가치가 되면 인간은 중심에서 밀려난다</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="처음-읽는-사람이-자주-하는-오해">처음 읽는 사람이 자주 하는 오해</h2>
+<ul>
+<li><strong>"하라리는 이런 미래가 온다고 예언했다."</strong> — 아니다. 그는 서문과 결론에서 여러 번 <strong>"이것은 예언이 아니라 가능성"</strong>이라고 강조한다. 미래를 미리 내다보고 <strong>다른 선택을 하자는 경고</strong>다.</li>
+<li><strong>"하라리는 <button class="term" data-tip="우주를 데이터 흐름으로 보고, 데이터 처리 기여도로 가치를 매기는 새 종교." type="button">데이터교</button>를 지지한다."</strong> — 아니다. 그는 데이터교를 분석할 뿐이다. 오히려 마지막 질문들로 독자가 데이터교를 비판적으로 생각하게 만든다.</li>
+<li><strong>"종교 이야기라서 신앙인에게만 해당된다."</strong> — 하라리는 '종교'를 아주 넓게 쓴다. <button class="term" data-tip="인본주의의 한 갈래. 개인 한 사람의 느낌과 선택을 최고로 친다." type="button">자유주의</button>, 공산주의, 자본주의도 모두 그에게는 종교다. <strong>사람들이 함께 믿는 큰 이야기</strong>라는 뜻이다.</li>
+<li><strong>"허구라는 말은 거짓말이라는 뜻이다."</strong> — 돈, 국가, 인권은 '허구'지만 <strong>엄청난 실제 힘</strong>을 가진다. 하라리는 그것들이 나쁘다고 말하지 않는다. 다만 그것이 <strong>사람이 만든 이야기</strong>라는 사실을 잊으면 안 된다고 말한다.</li>
+<li><strong>"AI가 사람처럼 느끼게 된다는 이야기다."</strong> — 오히려 반대다. 핵심은 <strong>의식(느낌) 없이도 지능이 인간을 앞설 수 있다</strong>는 것이다.</li>
+</ul>
+<h2 id="비판적으로-읽을-점">비판적으로 읽을 점</h2>
+<ul>
+<li><strong>"유기체는 <button class="term" data-tip="문제를 풀거나 결정하기 위한 정해진 계산 단계의 묶음." type="button">알고리즘</button>"이라는 전제:</strong> 하라리는 이것을 과학계의 정설처럼 말하지만, 철학자와 과학자 사이에서는 아직 논쟁 중이다. 의식이 계산으로 다 설명되는지는 누구도 증명하지 못했다. 하라리 스스로도 마지막 질문에서 이 점을 다시 묻는다.</li>
+<li><strong><button class="term" data-tip="내 생각과 선택을 내가 자유롭게 결정한다는 믿음." type="button">자유의지</button> 실험의 해석:</strong> 뇌 스캐너가 결정을 몇 초 먼저 예측한 실험(리벳 실험 계열)은 해석을 두고 반론이 많다. "자유의지는 없다"는 결론은 과학자 전체의 합의가 아니다.</li>
+<li><strong>기아·전쟁 감소의 낙관:</strong> 통계는 대체로 맞지만, 코로나19와 이후의 전쟁, 기후 위기는 <strong>세 숙제가 언제든 다시 돌아올 수 있음</strong>을 보여 준다.</li>
+<li><strong>'<button class="term" data-tip="경제적·군사적으로 더 이상 필요 없어진 대규모 집단." type="button">쓸모없는 계급</button>' 예측:</strong> 지금까지 기술 혁명은 결국 새 일자리를 만들어 왔다. 생성형 AI 이후 일자리가 실제로 어떻게 바뀔지는 아직 결론이 나지 않았다.</li>
+<li><strong>넓은 '종교' 정의:</strong> <button class="term" data-tip="인본주의의 한 갈래. 개인 한 사람의 느낌과 선택을 최고로 친다." type="button">자유주의</button>와 공산주의를 종교라고 부르는 것은 통찰을 주지만, 실제 신앙과 정치 이념의 차이를 지나치게 흐린다는 비판도 있다.</li>
+</ul>
+<h2 id="더-생각해-볼-질문">더 생각해 볼 질문</h2>
+<ol>
+<li>나는 하루에 몇 번이나 <strong><button class="term" data-tip="문제를 풀거나 결정하기 위한 정해진 계산 단계의 묶음." type="button">알고리즘</button>의 추천</strong>(유튜브, 지도, 쇼핑)을 따르고 있을까? 그중 내가 정말 '스스로' 결정한 것은 몇 개일까?</li>
+<li>내 삶에서 <strong>'<button class="term" data-tip="경험을 나중에 이야기로 정리하고 결정을 내리는 나." type="button">이야기하는 자아</button>'</strong>가 이미 치른 희생 때문에 계속 붙잡고 있는 일이 있다면 무엇일까?</li>
+<li>수명을 20년 늘려 주는 치료가 아주 비싸다면, 그것은 <strong>부자만의 특권</strong>이 되어도 괜찮을까?</li>
+<li>의식은 없지만 나보다 똑똑한 기계와, 느끼지만 덜 똑똑한 동물 중 <strong>누구의 이익을 더 존중해야</strong> 할까?</li>
+</ol>
+<h2 id="기억해-둘-숫자와-문장">기억해 둘 숫자와 문장</h2>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2014년 과체중 vs 영양실조</td>
+<td>21억 명 vs 8억 5000만 명</td>
+</tr>
+<tr>
+<td>2012년 사망자</td>
+<td>약 5600만 명 중 폭력 62만, 자살 80만, 당뇨 150만</td>
+</tr>
+<tr>
+<td>폭력 사망 비율</td>
+<td>고대 농경사회 15% → 20세기 5% → 21세기 초 1%</td>
+</tr>
+<tr>
+<td>대형 동물 무게</td>
+<td>인간 3억 톤, 가축 7억 톤, 야생 동물 1억 톤 미만</td>
+</tr>
+<tr>
+<td>일자리 자동화 위험</td>
+<td>미국 일자리의 47% (2013 옥스퍼드 연구)</td>
+</tr>
+<tr>
+<td>페이스북 '좋아요'</td>
+<td>300개면 배우자보다 나를 잘 안다</td>
+</tr>
+<tr>
+<td>찬물 실험</td>
+<td>80%가 더 긴 고통(90초)을 다시 고른다</td>
+</tr>
+<tr>
+<td>근대의 계약</td>
+<td>의미를 포기하고 힘을 얻는다</td>
+</tr>
+<tr>
+<td><button class="term" data-tip="신이 아니라 인간의 경험과 감정을 의미와 권위의 원천으로 삼는 믿음." type="button">인본주의</button> 표어</td>
+<td>"네 감정에 귀 기울여라"</td>
+</tr>
+<tr>
+<td><button class="term" data-tip="우주를 데이터 흐름으로 보고, 데이터 처리 기여도로 가치를 매기는 새 종교." type="button">데이터교</button> 표어</td>
+<td>"<button class="term" data-tip="문제를 풀거나 결정하기 위한 정해진 계산 단계의 묶음." type="button">알고리즘</button>에 귀 기울여라", "정보를 흐르게 하라"</td>
+</tr>
+</tbody>
+</table>
+<p><em>이 노트는 책 내용을 쉽게 풀어 정리한 것이다. 숫자와 사례는 한국어판(2017)을 따랐다. 🔎 표시는 2026년 12월 기준으로 덧붙인 일반적인 배경 설명이며, 책의 주장은 아니다.</em></p></main><div id="tip" role="tooltip"></div><script>
+(function(){document.documentElement.classList.add('js');var tip=document.getElementById('tip'),cur=null;
+function hide(){tip.style.display='none';cur=null}
+function show(b){if(cur===b){hide();return}cur=b;tip.innerHTML='<b></b><span></span>';tip.firstChild.textContent=b.textContent;tip.lastChild.textContent=b.dataset.tip;tip.style.display='block';
+var r=b.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight,sx=window.scrollX,sy=window.scrollY,vw=document.documentElement.clientWidth;
+var left=Math.max(12,Math.min(r.left+r.width/2-tw/2,vw-tw-12)),below=r.top<th+70;
+tip.className=below?'below':'above';tip.style.left=(left+sx)+'px';tip.style.top=(below?r.bottom+10+sy:r.top-th-10+sy)+'px';
+tip.style.setProperty('--ax',Math.max(10,Math.min(r.left+r.width/2-left-7,tw-24))+'px')}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.term');if(b){e.preventDefault();show(b)}else if(!tip.contains(e.target))hide()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')hide()});window.addEventListener('resize',hide);})();
+</script></body></html>
