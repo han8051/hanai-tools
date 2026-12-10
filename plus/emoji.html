@@ -468,7 +468,7 @@ E.polyMask = function(poly, W, H){
 };
 
 /* 종이 가장자리를 따라 그어진 틀 선(활동지 칸 선 등) 지우기:
-   픽셀 85% 이상이 가장자리 띠(긴 변의 6%) 안에 있고, 가로나 세로로 60% 이상 걸친 잉크 덩어리 */
+   픽셀 85% 이상이 가장자리 띠(긴 변의 6%) 안에 있고, 가로나 세로로 40% 이상 걸친 잉크 덩어리 */
 E.dropFrames = function(ink, W, H){
   const N = W * H, L = Math.max(W, H), band = Math.max(3, Math.round(L * .06)), seen = new Uint8Array(N), q = new Int32Array(N);
   let dropped = 0;
@@ -484,7 +484,7 @@ E.dropFrames = function(ink, W, H){
         const m = i + dy + dx; if (m < 0 || m >= N || seen[m] || !ink[m]) continue; seen[m] = 1; q[t++] = m;
       }
     }
-    if (t > 30 && inBand >= t * .85 && (x1 - x0 >= W * .6 || y1 - y0 >= H * .6)){ for (let z = 0; z < t; z++) ink[q[z]] = 0; dropped++; }
+    if (t > 30 && inBand >= t * .85 && (x1 - x0 >= W * .4 || y1 - y0 >= H * .4)){ for (let z = 0; z < t; z++) ink[q[z]] = 0; dropped++; }
   }
   return dropped;
 };
@@ -583,7 +583,7 @@ E.segment = function(an, set, man){
         }
         let best = 0, bj = 0;
         for (let j = 1; j < cand.length; j++){ const dlt = ratio[j] - ratio[j-1]; if (dlt > best){ best = dlt; bj = j; } }
-        r = best > .08 ? cand[bj] : 0;
+        r = best > .08 ? Math.max(cand[bj], cand[1]) : cand[1];   // 색연필 결 사이 아주 작은 틈은 늘 막음
         E._lastRatios = ratio; E._lastCand = cand;
       }
     } else r = Math.round(set.gap / 1000 * L);
@@ -632,10 +632,21 @@ E.segment = function(an, set, man){
   if (fo) for (let i = 0; i < N; i++) if (fo[i]) O[i] = 1;
 
   // 남은 작은 얼룩 덩어리 지우기
+  // 작은 덩어리: 진한 펜 점(말줄임표·느낌표 점)은 남기고, 연한 얼룩만 지움
   if (set.speck && !man.ai){
-    const fg = new Uint8Array(N); for (let i = 0; i < N; i++) fg[i] = O[i] ? 0 : 1;
-    E.dropSmall(fg, W, H, set.holes ? 12 : Math.max(20, Math.round(N * .0004)));
-    for (let i = 0; i < N; i++) if (!fg[i]) O[i] = 1;
+    const min = set.holes ? 12 : Math.max(20, Math.round(N * .0004)), seen = new Uint8Array(N);
+    for (let s0 = 0; s0 < N; s0++){
+      if (O[s0] || seen[s0]) continue;
+      let h = 0, tl = 0, kmax = 0, nearEdge = false; q[tl++] = s0; seen[s0] = 1;
+      const eb = Math.max(3, Math.round(L * .04));
+      while (h < tl){ const i = q[h++], x = i % W, y = (i / W) | 0; if (k[i] > kmax) kmax = k[i];
+        if (x < eb || y < eb || x >= W - eb || y >= H - eb) nearEdge = true;
+        for (let dy = -W; dy <= W; dy += W) for (let dx = -1; dx <= 1; dx++){
+          if (!dx && !dy) continue; if ((dx < 0 && x === 0) || (dx > 0 && x === W - 1)) continue;
+          const m = i + dy + dx; if (m < 0 || m >= N || seen[m] || O[m]) continue; seen[m] = 1; q[tl++] = m; } }
+      // 옆 칸에서 따라 들어온 가장자리 조각은 진해도 지움
+      if (tl < min && (kmax < .35 || tl < Math.max(6, N * .00008) || nearEdge)) for (let z = 0; z < tl; z++) O[q[z]] = 1;
+    }
   }
 
   // 투명도: 바깥 0, 안쪽 255, 경계 바로 바깥 한 줄은 잉크 양으로 부드럽게
