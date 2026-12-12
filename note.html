@@ -2892,6 +2892,12 @@ let all = [], folders = [];
 const list = $('list'), side = $('side'), q = $('q');
 async function refreshHome(){
   [all, folders] = await Promise.all([N.listMeta(), N.folders()]);
+  if (!S.cleanCancel){
+    /* 예전 판 버그: 새 폴더 창에서 취소하면 「취소」 폴더가 생김 → 비어 있는 것만 한 번 정리 */
+    const bad = folders.filter(f => f.name === '취소' && !all.some(m => m.folder === f.id));
+    if (bad.length){ folders = folders.filter(f => !bad.includes(f)); await N.setFolders(folders); }
+    S.cleanCancel = true; N.saveSettings();
+  }
   if (!['all', 'fav', 'trash'].includes(S.folder) && !folders.some(f => f.id === S.folder)) S.folder = 'all';
   renderSide(); renderList();
 }
@@ -2924,15 +2930,17 @@ async function newFolder(){
   const f = {id:C.uid(), name:v.trim()}; folders.push(f); await N.setFolders(folders);
   S.folder = f.id; N.saveSettings(); refreshHome();
 }
-function folderMenu(f, x, y){
-  Moa.menu(x, y, [
-    {label:'이름 바꾸기', onClick:async () => { const v = await N.prompt('폴더 이름', f.name); if (!v || !v.trim()) return; f.name = v.trim(); await N.setFolders(folders); renderSide(); }},
+function folderAct(f, what){ folderItems(f)[what === 'rename' ? 0 : 1].onClick(); }
+function folderMenu(f, x, y){ Moa.menu(x, y, folderItems(f)); }
+function folderItems(f){
+  return [
+    {label:'이름 바꾸기', onClick:async () => { const v = await N.prompt('폴더 이름', f.name); if (!v || !v.trim()) return; f.name = v.trim(); await N.setFolders(folders); renderSide(); renderList(); }},
     {label:'폴더 지우기 (노트는 남김)', onClick:async () => {
       if (!await Moa.confirm(`「${f.name}」 폴더를 지울까요?\n안의 노트는 「모든 노트」에 그대로 남습니다.`)) return;
       for (const m of all.filter(m => m.folder === f.id)){ m.folder = ''; await N.putMeta(m); }
       folders = folders.filter(x => x !== f); await N.setFolders(folders); if (S.folder === f.id) S.folder = 'all'; N.saveSettings(); refreshHome();
     }},
-  ]);
+  ];
 }
 function visible(){
   const s = q.value.trim().toLowerCase();
@@ -2950,6 +2958,13 @@ function renderList(){
   list.className = 'n-list ' + (S.view === 'list' ? 'list' : 'grid');
   list.innerHTML = '';
   const a = visible();
+  const fo = folders.find(f => f.id === S.folder);
+  if (fo){
+    const bar = el('div', {class:'row', style:{gridColumn:'1/-1', gap:'6px', alignItems:'center'}}, el('b', null, '📁 ' + fo.name), el('span', {class:'sp', style:{flex:1}}));
+    const rn = el('button', {class:'btn sm'}, '이름 바꾸기'), dl = el('button', {class:'btn sm danger'}, '폴더 지우기');
+    rn.onclick = () => folderAct(fo, 'rename'); dl.onclick = () => folderAct(fo, 'delete');
+    bar.append(rn, dl); list.append(bar);
+  }
   if (S.folder === 'trash' && a.length){
     const bar = el('div', {class:'row', style:{gridColumn:'1/-1', justifyContent:'space-between'}}, el('span', {class:'dim'}, '휴지통의 노트는 되살리거나 영구히 지울 수 있습니다.'));
     const b = el('button', {class:'btn sm danger'}, '휴지통 비우기'); b.onclick = emptyTrash; bar.append(b); list.append(bar);
