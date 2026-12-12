@@ -191,9 +191,15 @@ section.n-home,section.n-editor{flex:1;display:flex;flex-direction:column;min-he
 .n-presbar .no{font-size:12px;min-width:56px;text-align:center}
 .n-link{position:absolute;z-index:2;width:16px;height:16px;border-radius:50%;background:#1e88e5;color:#fff;font-size:10px;line-height:16px;text-align:center;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 @media (max-width:700px){
+  .moa-modal-bg{padding:8px}
+  .moa-modal{min-width:0;width:100%!important;max-width:100%}
+  .n-opt{min-width:64px;padding:4px}
   .n-ctx{padding:3px 6px;gap:4px}
   .n-ruler{height:56px;margin-top:-28px}
 }
+/* 창이 화면보다 길 때 아래 단추가 가려지지 않게 */
+.moa-modal{max-height:calc(100dvh - 24px)}
+.moa-modal .body{min-height:0}
 /* ---------- 폰 ---------- */
 @media (max-width:700px){
   .moa-title{padding:6px 8px;gap:6px;flex-wrap:wrap}
@@ -907,6 +913,7 @@ N.openPdfBytes = async function(bytes, name){
 };
 N.pdfPageSize = (vp) => {
   let w = vp.width, h = vp.height;
+  if (!(w > 1) || !(h > 1) || !isFinite(w) || !isFinite(h)){ w = 595; h = 842; }
   if (w > 1200 || w < 300){ const s = 595 / w; w *= s; h *= s; }
   return {w:C.r2(w), h:C.r2(h)};
 };
@@ -1256,6 +1263,7 @@ function build(){
 function layout(){
   if (!pages.length) return;
   const avail = Math.max(120, scroller.clientWidth - (isPhone() ? 12 : 40));
+  pages.forEach(p => { if (!(p.w > 1) || !(p.h > 1) || !isFinite(p.w) || !isFinite(p.h)){ p.w = 595; p.h = 842; } });
   const maxW = Math.max(...pages.map(p => p.w));
   fit = Math.min(avail / maxW, isPhone() ? 4 : 1.5);
   scale = fit * zoom;
@@ -1281,7 +1289,7 @@ async function makeBg(p, W, H){
   const ctx = c.getContext('2d'), bg = p.bg || {};
   if (bg.kind === 'pdf'){
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
-    try { const b = await N.pdfBg(bg.asset, bg.index, W); if (b) ctx.drawImage(b, 0, 0, W, H); } catch(e){ console.warn(e); }
+    try { const b = await N.pdfBg(bg.asset, bg.index, W); if (b) ctx.drawImage(b, 0, 0, W, H); } catch(e){ console.warn(e); if (!makeBg.warned){ makeBg.warned = true; Moa.toast('PDF 쪽을 그리지 못했습니다: ' + (e && e.message || e), 5000); } }
   } else if (bg.kind === 'image'){
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
     const a = await N.loadAsset(bg.asset); if (a.bitmap) ctx.drawImage(a.bitmap, 0, 0, W, H);
@@ -2746,7 +2754,8 @@ const C = window.NoteCore, N = window.HanaiNote, S = N.S;
 const $ = id => document.getElementById(id);
 const el = Moa.el;
 const isPhone = () => innerWidth <= 700;
-Moa.applyTheme('note');
+/* 필기 노트는 흰 화면이 기본 (스킨을 직접 고르면 그것을 기억) */
+document.documentElement.dataset.theme = Moa.store.get('moa.theme.note', 'light');
 
 /* ---------- 공통: 진행 창·저장 ---------- */
 N.busy = function(title){
