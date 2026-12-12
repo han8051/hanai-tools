@@ -1118,7 +1118,7 @@ const C = window.NoteCore, N = window.HanaiNote, S = N.S;
 const $ = id => document.getElementById(id);
 const el = Moa.el;
 const ed = $('editor'), stage = $('stage'), scroller = $('scroller'), pagesEl = $('pages'), ov = $('ov'), selBar = $('selBar');
-const octx = ov.getContext('2d', {desynchronized:true}) || ov.getContext('2d');
+const octx = ov.getContext('2d');  /* desynchronized 캔버스는 일부 안드로이드에서 검게 칠해짐 → 쓰지 않음 */
 const isPhone = () => innerWidth <= 700;
 const now = () => performance.now();
 
