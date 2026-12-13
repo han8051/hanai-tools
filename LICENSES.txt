@@ -272,6 +272,11 @@ OR OTHER DEALINGS IN THE SOFTWARE.
     (모델 파일은 staticimgly.com에서 받습니다)
   - tesseract.js (글자 추출) — 위 항목 참고
 
+== HANAI Summary ==
+- 입력 판별, 파일 글자 꺼내기(DOCX·PPTX·HWPX는 브라우저 내장 압축 풀기, PDF는 HANAI PDF와 같은 pdf.js), 자막 정리,
+  결과 화면·기록·내보내기는 HANAI에서 직접 작성한 코드입니다. 「이 기기에서 요약」은 HANAI Books의 정리 엔진을 같이 씁니다.
+  (Plus의 링크·AI 요약은 사용자의 API 키로 Claude API·Gemini API를 부릅니다. 외부 라이브러리를 받지 않습니다.)
+
 == HANAI Emoji ==
 - 배경 나누기(종이 색·조명 추정, 거리 변환으로 끊긴 선 잇기, 바깥에서 채우기), 둘레·선 잇기·눌러 지우기/살리기, 붓,
   스티커 테두리, 캐릭터 중심 맞추기, 움직임 효과, 글자 넣기는 HANAI에서 직접 작성한 코드입니다.

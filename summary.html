@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%237c8cff%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2219%22 font-family=%22Arial%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22white%22%3EH%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hanai-edition" content="basic">
+<title>HANAI Summary - HANAI Tools 링크·글 요약</title>
+<link rel="stylesheet" href="lib/moa.css">
+<style>
+/* HANAI Summary — 링크·글·파일 요약 */
+html,body{height:auto;min-height:100%}
+body{overflow:auto;-webkit-text-size-adjust:100%}
+.moa-title{position:sticky;top:0;z-index:50;flex-wrap:wrap;row-gap:4px}
+.moa-title .sp{flex:1}
+.moa-title .btn svg,.s-ic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.moa-title .ed{font-size:10px;padding:1px 6px;border-radius:9px;background:var(--accent);color:var(--accentText);font-weight:700}
+.s-wrap{max-width:880px;margin:0 auto;padding:16px 16px 60px;display:flex;flex-direction:column;gap:14px}
+.s-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.s-in textarea{width:100%;min-height:92px;max-height:46vh;resize:vertical;font-size:15px;line-height:1.6;font-family:inherit;padding:10px 12px;border-radius:10px;box-sizing:border-box}
+.s-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.s-row .sp{flex:1}
+.s-hint{font-size:13px;color:var(--dim);margin:8px 2px 10px;min-height:20px;line-height:1.6}
+.s-hint b{color:var(--text)}
+.s-hint .warn{color:var(--warn)}
+.s-hint a{color:var(--accent);cursor:pointer;text-decoration:underline}
+.s-seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.s-seg button{border:0;background:var(--panel2);color:var(--dim);padding:7px 13px;font:inherit;font-size:13.5px;cursor:pointer}
+.s-seg button+button{border-left:1px solid var(--line)}
+.s-seg button.on{background:var(--accent);color:var(--accentText);font-weight:700}
+#inp.locked{opacity:.75;cursor:default}
+.s-go.pulse{animation:spulse 1s ease 2}
+@keyframes spulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent)}50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 0%,transparent)}}
+.s-go{padding:9px 22px!important;font-size:15px!important;font-weight:700}
+.s-lab{font-size:12.5px;color:var(--dim)}
+/* 진행 */
+.s-prog{display:flex;gap:12px;align-items:center}
+.s-spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sspin .8s linear infinite;flex:none}
+@keyframes sspin{to{transform:rotate(360deg)}}
+.s-prog .msg{flex:1;line-height:1.5}
+.s-prog .msg small{display:block;color:var(--dim)}
+/* 결과 */
+.s-res h1.s-t{font-size:21px;line-height:1.4;margin:2px 0 6px}
+.s-src{font-size:12.5px;color:var(--dim);word-break:break-all;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.s-src a{color:var(--accent)}
+.s-badges{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 4px}
+.s-badge{font-size:11.5px;padding:2px 8px;border-radius:9px;border:1px solid var(--line);color:var(--dim)}
+.s-badge.acc{color:var(--accent);border-color:var(--accent)}
+.s-badge.warn{color:var(--warn);border-color:var(--warn)}
+.s-tools{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px;padding-top:10px;border-top:1px solid var(--line)}
+.s-yt{position:relative;width:100%;max-width:640px;aspect-ratio:16/9;margin:10px 0 4px;border-radius:10px;overflow:hidden;background:#000}
+.s-yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.s-ytthumb{display:block;max-width:480px;text-decoration:none}
+.s-ytthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}
+.s-ytthumb .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:48px;border-radius:14px;background:#e53935;color:#fff;display:grid;place-items:center;font-size:22px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.s-ytthumb .cap{position:absolute;left:0;right:0;bottom:0;padding:6px 10px;font-size:12px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.s-ytthumb:hover img{opacity:1}
+.s-md{font-size:15px;line-height:1.75;overflow-wrap:anywhere}
+.s-md h2{font-size:17px;margin:22px 0 8px;padding-bottom:4px;border-bottom:2px solid color-mix(in srgb,var(--accent) 55%,transparent)}
+.s-md h3{font-size:15.5px;margin:16px 0 6px;color:var(--accent)}
+.s-md h4{font-size:15px;margin:12px 0 4px}
+.s-md ul,.s-md ol{padding-left:22px;margin:6px 0}
+.s-md li{margin:3px 0}
+.s-md p{margin:7px 0}
+.s-md blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--accent2);background:var(--panel2);border-radius:0 8px 8px 0}
+.s-md code{background:var(--panel2);border:1px solid var(--line);padding:1px 7px;border-radius:8px;font-size:13px;font-family:inherit;display:inline-block;margin:2px 1px}
+.s-md table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto}
+.s-md th,.s-md td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+.s-md th{background:var(--panel2)}
+.s-md a{color:var(--accent)}
+.s-md a.ts{font-variant-numeric:tabular-nums;font-weight:700;text-decoration:none;background:color-mix(in srgb,var(--accent) 14%,transparent);padding:0 6px;border-radius:6px;cursor:pointer}
+.s-err{border-color:var(--danger)}
+.s-err h3{margin:0 0 6px;color:var(--danger);font-size:15px}
+.s-err .msg{white-space:pre-wrap;line-height:1.6}
+/* 기록 */
+.s-hist h2{font-size:15px;margin:0}
+.s-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.s-item{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);cursor:pointer}
+.s-item:hover{border-color:var(--accent)}
+.s-item.on{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.s-item .k{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+.s-item .k.youtube{background:#e53935}.s-item .k.web{background:#1f8fe0}.s-item .k.pdf{background:#d84315}.s-item .k.gdoc{background:#2e7d32}.s-item .k.text{background:#7c5cff}.s-item .k.file{background:#00897b}
+.s-item .tx{flex:1;min-width:0}
+.s-item .tx b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-item .tx span{font-size:11.5px;color:var(--dim)}
+.s-item .more{flex:none}
+.s-empty{color:var(--dim);font-size:13.5px;padding:14px 4px}
+.s-key{display:flex;gap:6px;align-items:center}
+.s-key input{flex:1;min-width:0}
+.s-set{display:flex;flex-direction:column;gap:12px;font-size:13.5px}
+.s-set fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;margin:0}
+.s-set legend{font-weight:700;padding:0 4px}
+.s-set .dim{font-size:12px;line-height:1.7}
+.s-set select{max-width:100%}
+.s-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.s-tag{border:1px solid var(--line);background:var(--panel2);color:var(--dim);border-radius:14px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.s-tag.on{background:var(--accent);color:var(--accentText);border-color:var(--accent);font-weight:700}
+.s-item .k.transcript{background:#c62828}.s-item .k.combo{background:#5e35b1}
+.s-edit{width:100%;box-sizing:border-box;min-height:260px;font:14px/1.6 ui-monospace,Consolas,monospace;padding:10px;border-radius:10px;margin-top:8px}
+.s-qa{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.s-qitem{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel2)}
+.s-qitem .q{display:flex;gap:4px;align-items:flex-start;font-weight:600}
+.s-qitem .q .ibtn{margin-left:auto;opacity:.6}
+.s-qitem .a{font-size:14.5px}
+.s-ask{display:flex;gap:6px}
+.s-ask input{flex:1;min-width:0;padding:8px 10px;border-radius:9px}
+.s-quiz{margin-top:16px;border-top:2px dashed var(--line);padding-top:10px}
+.s-quiz h2{font-size:17px;margin:0}
+.s-quiz .s-md p:has(b:first-child){margin-top:14px}
+#purpose{padding:6px 8px;border-radius:9px;font-size:13px}
+.hidden{display:none!important}
+@media (max-width:640px){
+  .s-wrap{padding:10px 10px 50px;gap:10px}
+  .s-card{padding:11px;border-radius:12px}
+  .moa-title .lbl{display:none}
+  .s-seg button{padding:7px 10px}
+  .s-res h1.s-t{font-size:19px}
+  .s-go{flex:1}
+  .s-quiz .s-row .sp{flex-basis:100%}
+}
+@media print{
+  .moa-title,.s-in,.s-hist,.s-tools,.s-yt{display:none!important}
+  body{background:#fff;color:#000}
+  .s-card{border:0;padding:0}
+}
+</style>
+</head>
+<body>
+<div class="moa-title">
+  <div class="moa-logo">H</div>
+  <h1>HANAI Summary</h1><span class="sub">링크·글 요약</span>
+  <span class="sp"></span>
+  <button class="btn sm" id="bSet" title="AI 키와 모델 설정"><span id="icSet"></span><span class="lbl">설정</span></button>
+  <button class="btn sm" id="bSkin" title="스킨"><span id="icSkin"></span><span class="lbl">스킨</span></button>
+  <button class="btn sm" id="bHelp" title="도움말 (F1)"><span id="icHelp"></span><span class="lbl">도움말</span></button>
+</div>
+
+<div class="s-wrap">
+  <section class="s-card s-in">
+    <textarea id="inp" placeholder="유튜브·기사·문서 링크를 붙여 넣거나, 요약할 글을 붙여 넣으세요.&#10;파일(PDF·TXT·DOCX·PPTX·HWPX·자막)을 여기로 끌어다 놓아도 됩니다." spellcheck="false"></textarea>
+    <div class="s-hint" id="hint"></div>
+    <div class="s-row">
+      <span class="s-lab">요약 정도</span>
+      <div class="s-seg" id="lvl"><button data-l="1" title="세 줄 요약 + 키워드">세 줄</button><button data-l="2" title="세 줄 + 핵심 내용 + 키워드">보통</button><button data-l="3" title="흐름대로 자세히 + 용어 + 생각해 볼 점">자세히</button></div>
+      <select id="purpose" class="hidden" title="요약 용도 — 용도에 맞는 정리를 더 붙입니다 (AI 요약)"></select>
+      <span class="sp"></span>
+      <button class="btn sm" id="bPaste" title="클립보드에서 붙여넣기">붙여넣기</button>
+      <button class="btn sm" id="bFile" title="PDF·TXT·DOCX·PPTX·HWPX·SRT 파일 열기">파일 열기</button>
+      <button class="btn sm" id="bClear" title="입력 칸 비우기">지우기</button>
+      <button class="btn primary s-go" id="bGo" title="요약하기 (Ctrl+Enter)">요약하기</button>
+    </div>
+  </section>
+
+  <section class="s-card hidden" id="prog"></section>
+  <section class="s-card s-res hidden" id="res"></section>
+
+  <section class="s-card s-hist">
+    <div class="s-row">
+      <h2>요약 기록</h2><span class="s-lab" id="hcount"></span>
+      <span class="sp"></span>
+      <input type="search" id="hq" placeholder="기록 찾기" style="width:180px;max-width:46vw">
+      <button class="btn sm" id="bHMenu" title="기록 내보내기·가져오기·모두 지우기">⋯</button>
+    </div>
+    <div class="s-tags hidden" id="htags"></div>
+    <div class="s-list" id="hlist"></div>
+  </section>
+</div>
+
+<script src="lib/moa-common.js"></script>
+<script>/* books-core.js — HANAI Books 정리 엔진 (HANAI Summary의 「이 기기에서 요약」에 같이 씀) (화면과 무관한 계산만: 줄 정리·장 나누기·문장 나누기·핵심 문장 고르기)
+   모든 계산은 이 기기 안에서만 하며 인터넷을 쓰지 않습니다. */
+(function(root){
+'use strict';
+const C = {};
+const HG = /[가-힣]/;
+C.norm = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f­​-‏﻿]/g, '').replace(/\s+/g, ' ').trim();
+
+/* ───────── 1. 쪽별 줄 → 정리된 흐름(flow) ─────────
+   pages: [{lines:[{t, s, g}]}]  t 글자, s 글자 크기, g 앞줄과의 세로 간격(글자 크기 배수)
+   반환: [{p, t, s, g}]  (머리글·바닥글·쪽 번호 제거) */
+C.cleanPages = function(pages){
+  const n = pages.length;
+  const key = t => t.replace(/\d+/g, '#').replace(/\s+/g, '').toLowerCase();
+  const pageNum = /^[\s\-–—·|[\]()]*(\d{1,4}|[ivxlcdm]{1,7})[\s\-–—·|[\]()]*$/i;
+  const cnt = new Map();
+  pages.forEach(pg => {
+    const L = pg.lines, seen = new Set();
+    L.forEach((l, i) => { if (i < 2 || i >= L.length - 2){ const k = key(C.norm(l.t)); if (k && k.length < 90 && !seen.has(k)){ seen.add(k); cnt.set(k, (cnt.get(k) || 0) + 1); } } });
+  });
+  // 본문 글자 크기(대략)
+  const all = []; pages.forEach(pg => pg.lines.forEach(l => all.push(l)));
+  const body = C.bodySize(all.map(l => ({t:l.t, s:l.s})));
+  const thrAll = Math.max(3, n * 0.25);
+  const firstKept = new Set();
+  const out = [];
+  pages.forEach((pg, p) => {
+    const L = pg.lines;
+    L.forEach((l, i) => {
+      const t = C.norm(l.t); if (!t) return;
+      const edge = i < 2 || i >= L.length - 2;
+      if (edge){
+        if (pageNum.test(t)) return;
+        const k = key(t), c = cnt.get(k) || 0;
+        const shortLine = (t.length <= 32 || (l.s && body && l.s < body * 0.92)) && !/[.?!。…]["'”’)]*$/.test(t);   // 머리글은 대개 짧거나 작은 글씨
+        if (n >= 4 && c >= thrAll && shortLine) return;          // 거의 모든 쪽에 있는 머리글·바닥글
+        if (c >= 3 && shortLine){                                              // 몇 쪽마다 되풀이되는 장 머리글
+          const big = l.s && body && l.s >= body * 1.12;
+          if (!big) return;                                       // 작은 글씨 → 머리글로 보고 뺌
+          if (firstKept.has(k)) return;                           // 큰 글씨여도 처음 한 번만 남김
+          firstKept.add(k);
+        }
+      }
+      if (TOC_LINE.test(t)) return;                              // 차례의 "제목 ........ 23" 줄
+      // 줄 끝 쪽 번호가 붙은 경우 (예: "책 제목 23")는 그대로 둠 — 본문일 수도 있음
+      out.push({p, t, s: Math.round((l.s || 0) * 10) / 10, g: Math.round((l.g || 0) * 10) / 10});
+    });
+  });
+  return out;
+};
+
+const TOC_LINE = /(?:\.{4,}|…{2,}|·{4,}|_{4,}|-{5,})\s*\d{1,4}\s*$/;
+C.bodySize = function(flow){
+  const arr = flow.filter(l => l.s > 0).map(l => [l.s, l.t.length]).sort((a, b) => a[0] - b[0]);
+  const tot = arr.reduce((a, b) => a + b[1], 0); let acc = 0;
+  for (const [s, w] of arr){ acc += w; if (acc >= tot / 2) return s; }
+  return 0;
+};
+
+/* ───────── 2. 장 나누기 ───────── */
+C.CH_RE = /^(?:제\s*[0-9一二三四五六七八九十百]+\s*[장부편강화절]|[0-9]{1,2}\s*[장부편강](?:\s|$|[.:·)])|(?:chapter|part|lesson|section)\s*[0-9ivxlc]+\b|(?:CHAPTER|PART)\b|(?:프롤로그|에필로그|들어가며|들어가는\s?말|들어가는\s?글|머리말|머리글|서문|서론|본론|결론|나가며|나오며|맺음말|맺는\s?말|마치며|마치는\s?글|맺는\s?글|여는\s?글|닫는\s?글|부록|감사의\s?말|추천사|추천의\s?글|옮긴이의\s?말|역자\s?후기|작가의\s?말|지은이의\s?말|저자\s?서문|prologue|epilogue|introduction|conclusion|preface|foreword|afterword|appendix|acknowledg(?:e)?ments?)(?:\s|$|[.:·]))/i;
+C.SKIP_RE = /^(?:차\s?례|목\s?차|contents|table of contents|찾아보기|색인|index|참고\s?문헌|참고\s?자료|bibliography|references|미주|주석|주|notes|저작권|copyright|판권|도판\s?출처|이미지\s?출처|그림\s?출처|사진\s?출처|감사의\s?말|acknowledg(?:e)?ments?)\s*$/i;
+const SENT_END_RE = /(?:다|요|죠|까|니다|[.?!。])["'”’)\]]*$/;
+
+function headingLike(t){ return t.length >= 1 && t.length <= 60 && /[가-힣A-Za-z0-9]/.test(t) && !/[,，]$/.test(t); }
+
+/* 큰 글씨 제목 후보 (여러 줄로 이어진 제목은 합침) */
+C.fontHeadings = function(flow, body){
+  const res = [];
+  for (let i = 0; i < flow.length; i++){
+    const l = flow[i];
+    if (!(l.s && body && l.s >= body * 1.25 && headingLike(l.t))) continue;
+    let t = l.t, j = i;
+    while (j + 1 < flow.length && flow[j + 1].p === l.p && Math.abs(flow[j + 1].s - l.s) < 0.6 && (t + flow[j + 1].t).length <= 80 && j - i < 2){ j++; t += ' ' + flow[j].t; }
+    res.push({line:i, end:j, title:t, s:l.s});
+    i = j;
+  }
+  return res;
+};
+
+/* 목차(북마크) 항목 → 흐름의 줄 번호 */
+C.mapOutline = function(flow, outline, depth){
+  const items = (outline || []).filter(o => o.level < depth && o.page != null && o.page >= 0);
+  const firstOfPage = new Map();
+  flow.forEach((l, i) => { if (!firstOfPage.has(l.p)) firstOfPage.set(l.p, i); });
+  const squash = s => s.replace(/[\s\d.·:'"“”‘’()\-–—]/g, '').toLowerCase();
+  const out = [];
+  for (const o of items){
+    let p = o.page, start = null;
+    while (start == null && p < o.page + 3){ if (firstOfPage.has(p)) start = firstOfPage.get(p); else p++; }
+    if (start == null) continue;
+    // 그 쪽 앞부분에서 제목과 같은 줄 찾기
+    const want = squash(o.title).slice(0, 8); let hl = false, end = start;
+    if (want.length >= 2){
+      for (let i = start; i < flow.length && flow[i].p === p && i < start + 12; i++){
+        const sq = squash(flow[i].t);
+        if (sq && (sq.startsWith(want) || want.startsWith(sq.slice(0, 8)) && sq.length >= 2)){
+          start = i; hl = true; end = i;
+          while (end + 1 < flow.length && flow[end + 1].p === p && squash(o.title).includes(squash(flow[end + 1].t)) && squash(flow[end + 1].t).length >= 2 && end - i < 2) end++;
+          break;
+        }
+      }
+    }
+    out.push({start, end: hl ? end : start - 1, title: C.norm(o.title), level: o.level, hl});
+  }
+  return out;
+};
+
+/* mode: auto | outline | heading | font | pages ;  opts: {depth, every}
+   반환: {mode, chapters:[{start, hlEnd, title, level}]}  hlEnd ≥ start 이면 start..hlEnd 줄은 제목(문장에서 뺌) */
+C.chapters = function(flow, outline, mode, opts){
+  opts = opts || {};
+  const body = C.bodySize(flow);
+  const pages = flow.length ? flow[flow.length - 1].p + 1 : 0;
+  const hasOutline = (outline || []).filter(o => o.page != null).length >= 2;
+  let used = mode, list = null;
+  const tryOutline = () => {
+    let depth = opts.depth || 0;
+    if (!depth){ const l0 = outline.filter(o => o.level === 0).length; depth = l0 >= 3 ? 1 : 2; }
+    const m = C.mapOutline(flow, outline, depth);
+    return m.length >= 2 ? m.map(o => ({start:o.start, hlEnd:o.hl ? o.end : -1, title:o.title, level:o.level})) : null;
+  };
+  const tryHeading = () => {
+    const r = [];
+    for (let i = 0; i < flow.length; i++){
+      const t = flow[i].t;
+      if (t.length <= 60 && C.CH_RE.test(t) && !(SENT_END_RE.test(t) && t.length > 25)){
+        // "제1장" 처럼 번호만 있는 줄이면 다음 줄(장 이름)을 이어 붙임
+        let title = t, end = i;
+        const nx = flow[i + 1];
+        if (nx && nx.p === flow[i].p && /^(?:제\s*[0-9一二三四五六七八九十百]+\s*[장부편강화절]|[0-9]{1,2}\s*[장부편강]|(?:chapter|part|lesson|section)\s*[0-9ivxlc]+|chapter|part)[.:]?$/i.test(t) && headingLike(nx.t) && nx.t.length <= 40 && !SENT_END_RE.test(nx.t)){ title = t + ' ' + nx.t; end = i + 1; }
+        if (r.length && r[r.length - 1].title === title) continue;
+        r.push({start:i, hlEnd:end, title, level:0}); i = end;
+      }
+    }
+    // 차례(목차)에 나열된 장 이름 걸러내기: 사이에 본문 없이 3개 이상 잇달아 나오면 차례로 봄
+    const bad = new Set();
+    for (let a = 0; a < r.length; ){
+      let b = a;
+      while (b + 1 < r.length && r[b + 1].start - r[b].hlEnd <= 2) b++;
+      if (b - a >= 2) for (let k = a; k <= b; k++) bad.add(k);
+      a = b + 1;
+    }
+    const f = r.filter((h, k) => !bad.has(k));
+    return f.length >= 2 ? f : null;
+  };
+  const tryFont = () => {
+    const cand = C.fontHeadings(flow, body);
+    if (!cand.length) return null;
+    const buckets = new Map();
+    cand.forEach(c => { const k = Math.round(c.s); if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(c); });
+    const keys = [...buckets.keys()].sort((a, b) => b - a);
+    const maxCnt = Math.max(3, Math.min(80, Math.ceil(pages / 2)));
+    for (const k of keys){
+      let b = buckets.get(k);
+      const byPage = new Map(); b.forEach(h => { const p = flow[h.line].p; byPage.set(p, (byPage.get(p) || 0) + 1); });
+      b = b.filter(h => byPage.get(flow[h.line].p) <= 2);
+      if (b.length >= 2 && b.length <= maxCnt) return b.map(h => ({start:h.line, hlEnd:h.end, title:h.title, level:0}));
+    }
+    return null;
+  };
+  const byPages = () => {
+    const every = opts.every || Math.max(5, Math.ceil(pages / 10));
+    const r = []; let lastP = -1;
+    flow.forEach((l, i) => { if (Math.floor(l.p / every) !== lastP){ lastP = Math.floor(l.p / every); r.push({start:i, hlEnd:-1, title:`${lastP * every + 1}~${Math.min(pages, (lastP + 1) * every)}쪽`, level:0}); } });
+    return r;
+  };
+  if (mode === 'outline') list = hasOutline ? tryOutline() : null;
+  else if (mode === 'heading') list = tryHeading();
+  else if (mode === 'font') list = tryFont();
+  else if (mode === 'pages') list = byPages();
+  else {
+    used = 'outline'; list = hasOutline ? tryOutline() : null;
+    if (!list){ used = 'heading'; list = tryHeading(); }
+    if (!list){ used = 'font'; list = tryFont(); }
+  }
+  if (!list){ used = 'pages'; list = byPages(); }
+  list.sort((a, b) => a.start - b.start);
+  // 같은 줄에서 시작하는 것 정리
+  const u = []; list.forEach(c => { if (!u.length || c.start > u[u.length - 1].start) u.push(c); else if (c.level < u[u.length - 1].level) u[u.length - 1] = c; });
+  list = u;
+  // 첫 장 앞부분 처리
+  if (list.length && list[0].start > 0){
+    let chars = 0; for (let i = 0; i < list[0].start; i++) chars += flow[i].t.length;
+    if (chars >= 400) list.unshift({start:0, hlEnd:-1, title:'시작 부분', level:0});
+    else list[0] = Object.assign({}, list[0], {pre:list[0].start});
+  }
+  if (!list.length && flow.length) list = [{start:0, hlEnd:-1, title:'본문', level:0}];
+  return {mode:used, chapters:list, body};
+};
+
+/* ───────── 3. 줄 → 문단 → 문장 ───────── */
+const ABBR = /(?:\b(?:Mr|Mrs|Ms|Dr|Prof|St|vs|etc|e\.g|i\.e|cf|No|Vol|pp|p|Fig|Inc|Ltd|Co|Jr|Sr)|\b[A-Z])$/;
+C.splitSentences = function(text){
+  const out = []; let start = 0;
+  const ends = '.?!。？！…';
+  for (let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if (ends.indexOf(ch) < 0) continue;
+    let j = i + 1;
+    while (j < text.length && ends.indexOf(text[j]) >= 0) j++;
+    while (j < text.length && /["'”’»)\]」』]/.test(text[j])) j++;
+    if (j < text.length && !/\s/.test(text[j])){ i = j - 1; continue; }
+    const seg = text.slice(start, j);
+    if (ch === '.' && j === i + 1){
+      const before = text.slice(start, i);
+      if (ABBR.test(before)) { i = j - 1; continue; }
+      if (/^\s*[\dA-Za-z가-힣]{1,3}$/.test(before)) { i = j - 1; continue; }      // "1." "가." 번호
+    }
+    if (seg.trim()) out.push([start, j]);
+    start = j; i = j - 1;
+  }
+  if (start < text.length && text.slice(start).trim()) out.push([start, text.length]);
+  // 앞 공백 정리
+  return out.map(([a, b]) => { while (a < b && /\s/.test(text[a])) a++; return [a, b]; });
+};
+
+/* 줄 이음: 한글 줄 끝이 단어 중간에서 잘렸는지(붙여 씀) 띄어 쓴 것인지 책 전체 통계로 판단 */
+C.makeJoiner = function(flow){
+  const cnt = new Map();
+  const add = w => cnt.set(w, (cnt.get(w) || 0) + 1);
+  flow.forEach(l => { const w = l.t.split(' '); for (let k = 1; k < w.length - 1; k++){ const x = w[k].replace(/^[^가-힣]+|[^가-힣]+$/g, ''); if (x && /^[가-힣]+$/.test(x)) add(x); } });
+  const c = w => cnt.get(w) || 0;
+  const lastTok = t => { const m = t.match(/([가-힣]+)$/); return m ? m[1] : null; };
+  const firstTok = t => { const m = t.match(/^([가-힣]+)/); return m ? m[1] : null; };
+  const firstWord = t => (t.match(/^[가-힣]+[^\s]*/) || [''])[0].replace(/[^가-힣]+$/, '');
+  // 1단계: 판단 가능한 줄 끝으로 책의 줄바꿈 방식 추정
+  let glue = 0, space = 0;
+  for (let i = 1; i < flow.length; i++){
+    const a = lastTok(flow[i - 1].t), b = firstTok(flow[i].t); if (!a || !b) continue;
+    if (/\s$/.test(flow[i - 1].t)) continue;
+    const ab = c(a + firstWord(flow[i].t)) + c(a + b), ca = c(a), cb = c(firstWord(flow[i].t));
+    if (ab > 0 && ab >= Math.min(ca, cb)) glue++;
+    else if (ca > 0 && cb > 0) space++;
+  }
+  const glueBook = glue > space * 1.2;
+  C._joinStat = {glue, space};
+  // 음절이 낱말 끝/처음에 오는 비율 (판단할 수 없는 경우에 씀)
+  const occ = new Map(), endc = new Map(), stc = new Map();
+  cnt.forEach((n, w) => { for (let k = 0; k < w.length; k++){ const ch = w[k]; occ.set(ch, (occ.get(ch) || 0) + n); if (k === w.length - 1) endc.set(ch, (endc.get(ch) || 0) + n); if (k === 0) stc.set(ch, (stc.get(ch) || 0) + n); } });
+  // 두 음절 사이: 붙어 나온 횟수 / 띄어 나온 횟수 (줄 안쪽 글자로 셈)
+  const bgl = new Map(), bsp = new Map();
+  flow.forEach(l => { const t = l.t; for (let k = 0; k + 1 < t.length; k++){ const x = t[k]; if (!HG.test(x)) continue; const y = t[k + 1]; if (HG.test(y)){ const q = x + y; bgl.set(q, (bgl.get(q) || 0) + 1); } else if (y === ' ' && HG.test(t[k + 2] || '')){ const q = x + t[k + 2]; bsp.set(q, (bsp.get(q) || 0) + 1); } } });
+  const endP = ch => { const o = occ.get(ch) || 0; return o >= 3 ? (endc.get(ch) || 0) / o : 0.5; };
+  const stP = ch => { const o = occ.get(ch) || 0; return o >= 3 ? (stc.get(ch) || 0) / o : 0.5; };
+  return function(prev, next){
+    if (/-$/.test(prev) && /[A-Za-z]-$/.test(prev) && /^[a-z]/.test(next)) return {cut:1, sep:''};
+    const a = lastTok(prev), b = firstTok(next);
+    if (!a || !b) return {cut:0, sep:' '};
+    const fw = firstWord(next);
+    const ab = c(a + fw) + c(a + b), ca = c(a), cb = c(fw);
+    if (ab > 0 && ab >= Math.min(ca, cb) * 0.5) return {cut:0, sep:''};
+    if (ca > 0 && cb > 0) return {cut:0, sep:' '};
+    const q = a[a.length - 1] + (fw[0] || b[0]), g = bgl.get(q) || 0, sp = bsp.get(q) || 0;
+    if (g + sp >= 2){ const pb = (sp + 0.5) / (g + sp + 1); if (C._dbg) C._dbg.push([a, fw, 'bi', g, sp]); return {cut:0, sep: pb >= 0.5 ? ' ' : ''}; }
+    const pr = (endP(a[a.length - 1]) + stP(fw[0] || b[0])) / 2;
+    if (C._dbg) C._dbg.push([a, fw, pr, glueBook]);
+    return {cut:0, sep: pr >= (glueBook ? 0.55 : 0.38) ? ' ' : ''};
+  };
+};
+
+/* ───────── 4. 낱말(키워드) ───────── */
+const JOSA = ['에서부터','으로부터','이라는','이라고','이라면','이었다','이었던','에서는','에서도','에게서','에게는','으로서','으로써','으로는','으로도','까지는','부터는','하였다','되었다','했었다','입니다','합니다','됩니다','습니다','였다','이다','에서','에게','한테','께서','으로','부터','까지','처럼','보다','마저','조차','라는','라고','이나','이며','이고','과는','와는','하고','하는','하며','하여','해서','했다','한다','하다','하게','하지','해야','했던','하면','된다','되는','되어','되고','된다','적인','적으로','들은','들이','들을','들의','들과','들도','들에','에는','에도','로는','로도','이란','어야','아야','어서','아서','었다','았다','겠다','었던','았던','어도','아도','란','기','지','게','면','서','니','데','은','는','이','가','을','를','의','에','도','만','와','과','로','고','며','나','들','다','요','한','된','할','될','적'].sort((a, b) => b.length - a.length);
+const STOP = new Set(('그는 그가 그를 그의 그에게 그녀 그녀는 그녀가 나는 내가 나를 너는 네가 우리는 저는 제가 이는 이가 그건 이건 저건 만에 말한 말했 조금씩 다들 누군가 무언가 어떤것 것이라 것으로 정도로 때문이다 그것 것이 것은 것을 것도 있다 있는 하는 한다 했다 싶은 않기 않게 않아 너무 어떤 정말 그런 이런  이것 저것 우리 그들 자신 하나 경우 때문 정도 모든 어떤 이런 그런 저런 또한 그리고 그러나 하지만 그래서 따라서 그러면 그런데 위해 대해 대한 통해 관한 관해 있다 없다 있는 없는 있을 없을 있었 있으 아니 않는 않다 않은 않고 같은 같이 다른 많은 많이 가장 매우 정말 바로 다시 이미 아직 이제 지금 여기 거기 어디 무엇 누구 어떻게 얼마 모두 각각 이후 이전 동안 사이 만큼 더욱 특히 결국 물론 역시 과연 아마 대부분 일부 부분 가지 생각 이야기 말했 것이 것은 것을 것이다 수도 이라 이렇게 그렇게 저렇게 그러 이러 어느 이번 다음 지난 통한 위한 따른 대하 관하 그녀 그의 이들 여러 무슨 얼마나 언제 때로 항상 계속 함께 또는 혹은 거의 아주 너무 조금 훨씬 오히려 비록 만약 마치 그냥 이렇 그렇 저렇 되었 하였 했고 하고 했다 한다 된다 되는 하는 있고 있어 있지 없이 없고 이었 였고 것들 그때 이때 당시 오늘 내일 어제 이상 이하 뿐만 아니라 정말로 사실 실제 실제로 단지 그저 우선 먼저 다만 한편 반면 즉 게다가 그러므로 왜냐하면 예를 들어 들어 예컨대 어쨌든 the and for that with this from are was were have has had not but you your his her its they them their what which who will would can could should there here been into than then also more most such some any all one two about our out when where how why these those because very just only other over after before each may might must like page chapter she him its being does did doing done get got make made many much own same so too yet nor off upon per via among between within without through during against under above below while whose whom shall let'.split(/\s+/)));
+C.stem = function(w){
+  if (!HG.test(w)) return w.toLowerCase();
+  for (let r = 0; r < 2; r++){ let hit = false; for (const j of JOSA) if (w.length - j.length >= 2 && w.endsWith(j)){ w = w.slice(0, -j.length); hit = true; break; } if (!hit) break; }
+  return w;
+};
+C.tokens = function(t){
+  const ws = t.match(/[가-힣]+|[A-Za-z][A-Za-z'-]*[A-Za-z]/g) || [];
+  const out = [];
+  for (const w of ws){ const s = C.stem(w); if (s.length >= 2 && !STOP.has(s) && !STOP.has(w.toLowerCase())) out.push(s); }
+  return out;
+};
+
+/* ───────── 5. 준비(무거운 계산): 문장·장·점수 ───────── */
+const CUE = /(핵심은|핵심이다|중요한 것은|중요하다|결론적으로|결론은|요컨대|요약하면|정리하면|다시 말해|다시 말하면|즉,|결국|따라서|그러므로|가장 중요한|기억해야|명심|반드시|원칙|법칙|비결|교훈|in short|in conclusion|the key|most important|therefore|in other words)/i;
+const ANAPH = /^(그래서|그러나|하지만|그런데|또한|그리고|이것은|이는|이것이|그것은|그것이|그는|그녀는|그들은|이처럼|이렇게|그렇게|게다가|반면|한편|또|물론|예를 들어|예컨대|However|But|And|So|This|That|It)\b/;
+const NUM_RE = /\d[\d,.]*\s*(?:%|퍼센트|배|년|명|개|억|만|천|조|달러|원|kg|km|시간|분|초|세|살|위|번째|가지|종|회|권|쪽)/;
+
+C.prepare = function(rec, settings){
+  settings = settings || {};
+  const flow = rec.flow;
+  const user = rec.user || {};
+  const chs = C.chapters(flow, rec.outline, settings.mode || 'auto', {depth:settings.depth, every:settings.every});
+  let list = chs.chapters.map(c => Object.assign({}, c));
+  // 사용자 편집: 합치기
+  const merged = new Set(user.merged || []);
+  list = list.filter((c, i) => i === 0 || !merged.has(c.start));
+  const headLines = new Set();
+  list.forEach(c => { if (c.hlEnd >= c.start) for (let i = c.start; i <= c.hlEnd; i++) headLines.add(i); });
+  // 문단 만들기
+  const join = C.makeJoiner(flow);
+  const paras = []; let cur = null;
+  const flush = () => { if (cur && cur.text.trim()) paras.push(cur); cur = null; };
+  const chStarts = new Set(list.map(c => c.start));
+  for (let i = 0; i < flow.length; i++){
+    const l = flow[i];
+    if (chStarts.has(i)) flush();
+    if (headLines.has(i)){ flush(); continue; }
+    const t = l.t;
+    if (cur){
+      const prevT = flow[i - 1] ? flow[i - 1].t : '';
+      const ended = SENT_END_RE.test(cur.text) || /[:：]$/.test(cur.text);
+      const bigGap = l.g > 1.9 && l.p === flow[i - 1].p;
+      const listItem = /^(?:[•·▪■□○●◆◇▶►\-–*]|\(?\d{1,2}[.)]|[①-⑳])\s/.test(t);
+      const shortPrev = ended && prevT.length < 20 && cur.text.length > 40;
+      if (bigGap || (ended && listItem) || shortPrev || (l.s && flow[i - 1].s && Math.abs(l.s - flow[i - 1].s) > 1.5)) flush();
+    }
+    if (!cur){ cur = {line:i, p:l.p, text:t, lines:[[0, i]]}; continue; }
+    const j = join(cur.text, t);
+    if (j.cut) cur.text = cur.text.slice(0, -1);
+    cur.text += j.sep; cur.lines.push([cur.text.length, i]); cur.text += t;
+  }
+  flush();
+  // 문장
+  const sents = [];
+  const lineAt = (para, off) => { let li = para.lines[0][1]; for (const [o, l] of para.lines){ if (o <= off) li = l; else break; } return li; };
+  paras.forEach((pa, pi) => {
+    pa.s0 = sents.length;
+    C.splitSentences(pa.text).forEach(([a, b], k) => {
+      const t = pa.text.slice(a, b).trim(); if (!t) return;
+      const line = lineAt(pa, a);
+      sents.push({i:sents.length, t, line, p:flow[line].p, para:pi, first:k === 0});
+    });
+    pa.s1 = sents.length;
+  });
+  // 장 범위
+  const chapters = list.map((c, k) => {
+    const end = k + 1 < list.length ? list[k + 1].start : flow.length;
+    const title = (user.titles && user.titles[c.start]) || c.title;
+    const auto = C.SKIP_RE.test(C.norm(title).replace(/^\d+[.)]?\s*/, ''));
+    const ex = user.excl && user.excl[c.start] != null ? !!user.excl[c.start] : auto;
+    return {k, start:c.start, end, title, origTitle:c.title, level:c.level || 0, excluded:ex, autoEx:auto,
+      p0: flow[Math.min(c.start, flow.length - 1)] ? flow[Math.min(c.start, flow.length - 1)].p : 0, p1: flow[Math.max(0, end - 1)] ? flow[Math.max(0, end - 1)].p : 0, sents:[], paras:[], chars:0};
+  });
+  let ci = 0;
+  sents.forEach(s => { while (ci + 1 < chapters.length && s.line >= chapters[ci + 1].start) ci++; s.ch = ci; chapters[ci].sents.push(s.i); chapters[ci].chars += s.t.length; });
+  ci = 0;
+  paras.forEach((pa, pi) => { while (ci + 1 < chapters.length && pa.line >= chapters[ci + 1].start) ci++; chapters[ci].paras.push(pi); });
+  // 낱말 벡터
+  const df = new Map(); const toks = sents.map(s => C.tokens(s.t));
+  toks.forEach(ts => new Set(ts).forEach(w => df.set(w, (df.get(w) || 0) + 1)));
+  const N = Math.max(1, sents.length);
+  const idf = w => Math.log(1 + N / (df.get(w) || 1));
+  sents.forEach((s, i) => {
+    const tf = new Map(); toks[i].forEach(w => tf.set(w, (tf.get(w) || 0) + 1));
+    const v = new Map(); let nn = 0;
+    tf.forEach((c, w) => { const x = (1 + Math.log(c)) * idf(w); v.set(w, x); nn += x * x; });
+    s.v = v; s.n = Math.sqrt(nn) || 1;
+  });
+  // 같은 문장이 여러 번 나오면(되풀이 문구) 감점
+  const dup = new Map(); sents.forEach(s => { const k = s.t.replace(/\s+/g, ''); dup.set(k, (dup.get(k) || 0) + 1); });
+  sents.forEach(s => { s.dup = dup.get(s.t.replace(/\s+/g, '')) > 1; });
+  // 장별 점수
+  chapters.forEach(ch => scoreChapter(ch, sents, df));
+  // 장 키워드: 장 단위 tf-idf
+  const chTf = chapters.map(ch => { const m = new Map(); ch.sents.forEach(i => toks[i].forEach(w => m.set(w, (m.get(w) || 0) + 1))); return m; });
+  const chDf = new Map(); chTf.forEach(m => m.forEach((c, w) => chDf.set(w, (chDf.get(w) || 0) + 1)));
+  const NC = chapters.length;
+  chapters.forEach((ch, k) => {
+    const arr = [];
+    chTf[k].forEach((c, w) => { if (c >= 2) arr.push([w, c * (NC > 1 ? Math.log(1 + NC / chDf.get(w)) : idf(w)) * (w.length >= 3 ? 1.1 : 1)]); });
+    arr.sort((a, b) => b[1] - a[1]);
+    ch.kw = arr.slice(0, 10).map(a => a[0]);
+  });
+  // 책 키워드
+  const bookTf = new Map(); toks.forEach((ts, i) => { if (!chapters[sents[i].ch].excluded) ts.forEach(w => bookTf.set(w, (bookTf.get(w) || 0) + 1)); });
+  const bk = []; bookTf.forEach((c, w) => { if (c >= 3) bk.push([w, c * Math.log(1 + N / df.get(w)) * Math.sqrt((chDf.get(w) || 1) / NC + 0.2), c]); });
+  bk.sort((a, b) => b[1] - a[1]);
+  const bookKw = bk.slice(0, 30).map(a => ({w:a[0], n:a[2]}));
+  // 책 중심 벡터
+  const cen = new Map(); sents.forEach(s => { if (chapters[s.ch].excluded) return; s.v.forEach((x, w) => cen.set(w, (cen.get(w) || 0) + x / s.n)); });
+  let cn = 0; cen.forEach(x => cn += x * x); cn = Math.sqrt(cn) || 1;
+  sents.forEach(s => { let d = 0; s.v.forEach((x, w) => { const y = cen.get(w); if (y) d += x * y; }); s.gc = d / (s.n * cn); });
+  const chars = flow.reduce((a, l) => a + l.t.length, 0);
+  return {mode:chs.mode, body:chs.body, flow, paras, sents, chapters, bookKw, df, N, chars, pages: flow.length ? flow[flow.length - 1].p + 1 : 0};
+};
+
+function cos(a, b){ let d = 0; const [x, y] = a.v.size < b.v.size ? [a, b] : [b, a]; x.v.forEach((v, w) => { const u = y.v.get(w); if (u) d += v * u; }); return d / (a.n * b.n); }
+C.cos = cos;
+
+function scoreChapter(ch, sents, df){
+  const S = ch.sents.map(i => sents[i]); const n = S.length;
+  if (!n){ ch.maxScore = 0; return; }
+  // 중심 벡터
+  const cen = new Map(); S.forEach(s => s.v.forEach((x, w) => cen.set(w, (cen.get(w) || 0) + x / s.n)));
+  let cn = 0; cen.forEach(x => cn += x * x); cn = Math.sqrt(cn) || 1;
+  const cenS = S.map(s => { let d = 0; s.v.forEach((x, w) => { const y = cen.get(w); if (y) d += x * y; }); return d / (s.n * cn); });
+  // TextRank (흔한 낱말은 빼고 희소 행렬로)
+  let pr = new Float64Array(n).fill(1 / n);
+  if (n >= 3 && n <= 2500){
+    const post = new Map(); S.forEach((s, k) => s.v.forEach((x, w) => { if (!post.has(w)) post.set(w, []); post.get(w).push(k); }));
+    const lim = Math.max(8, n * 0.25);
+    const dot = new Map();
+    post.forEach((ks, w) => {
+      if (ks.length < 2 || ks.length > lim) return;
+      for (let a = 0; a < ks.length; a++) for (let b = a + 1; b < ks.length; b++){
+        const ka = ks[a], kb = ks[b], key = ka * 4096 + kb;   // n ≤ 2500
+        dot.set(key, (dot.get(key) || 0) + S[ka].v.get(w) * S[kb].v.get(w));
+      }
+    });
+    const adj = Array.from({length:n}, () => []); const out = new Float64Array(n);
+    dot.forEach((d, key) => { const a = Math.floor(key / 4096), b = key % 4096; const sim = d / (S[a].n * S[b].n); if (sim < 0.04) return; adj[a].push([b, sim]); adj[b].push([a, sim]); out[a] += sim; out[b] += sim; });
+    for (let it = 0; it < 30; it++){
+      const nx = new Float64Array(n).fill(0.15 / n);
+      for (let a = 0; a < n; a++){ if (!out[a]) continue; const share = 0.85 * pr[a] / out[a]; for (const [b, sim] of adj[a]) nx[b] += share * sim; }
+      let tot = 0; for (let a = 0; a < n; a++) tot += nx[a];
+      for (let a = 0; a < n; a++) nx[a] /= tot;
+      pr = nx;
+    }
+  }
+  const mx = arr => { let m = 0; for (const x of arr) if (x > m) m = x; return m || 1; };
+  const prM = mx(pr), ceM = mx(cenS);
+  const titleT = new Set(C.tokens(ch.title));
+  S.forEach((s, k) => {
+    const L = s.t.length;
+    let lenF = L < 15 ? 0.05 : L < 25 ? 0.4 : L < 40 ? 0.8 : L <= 200 ? 1 : L <= 300 ? 0.75 : 0.45;
+    let pen = 1;
+    if (ANAPH.test(s.t)) pen *= 0.85;
+    if (s.dup) pen *= 0.45;
+    if (/\?["'”’)]*$/.test(s.t)) pen *= 0.8;
+    const digits = (s.t.match(/[0-9]/g) || []).length; if (digits / L > 0.25) pen *= 0.3;
+    if (!/[가-힣a-zA-Z]{2}/.test(s.t)) pen *= 0.1;
+    if (!/[.?!。？！…]["'”’)\]]*$/.test(s.t)) pen *= 0.7;        // 문장이 끝나지 않은 조각(표·그림 설명 등)
+    const pos = k === 0 ? 1 : (k === n - 1 ? 0.5 : (s.first ? 0.35 : 0));
+    const cue = CUE.test(s.t) ? 1 : 0;
+    let tt = 0; if (titleT.size){ let h = 0; s.v.forEach((x, w) => { if (titleT.has(w)) h++; }); tt = h / titleT.size; }
+    s.cue = cue;
+    s.score = (0.45 * pr[k] / prM + 0.35 * cenS[k] / ceM + 0.1 * pos + 0.1 * cue + 0.1 * tt) * lenF * pen;
+  });
+  ch.maxScore = Math.max(...S.map(s => s.score)) || 1;
+}
+
+/* ───────── 6. 정리(가벼운 계산): 요약 길이에 따라 문장 고르기 ───────── */
+C.LEVELS = {1:{name:'짧게', ratio:0.035, min:1, max:6, ov:5, q:5}, 2:{name:'보통', ratio:0.08, min:2, max:12, ov:8, q:8}, 3:{name:'자세히', ratio:0.16, min:3, max:28, ov:12, q:12}};
+
+function mmr(cands, k, lam){
+  const chosen = [];
+  const pool = cands.slice();
+  while (chosen.length < k && pool.length){
+    let best = -1, bv = -1e9;
+    for (let a = 0; a < pool.length; a++){
+      let ms = 0; for (const c of chosen){ const x = cos(pool[a].s, c.s); if (x > ms) ms = x; }
+      const v = lam * pool[a].w - (1 - lam) * ms;
+      if (v > bv){ bv = v; best = a; }
+    }
+    const pick = pool.splice(best, 1)[0];
+    if (chosen.some(c => cos(c.s, pick.s) > 0.82)) continue;      // 거의 같은 문장은 건너뜀
+    chosen.push(pick);
+  }
+  return chosen;
+}
+
+C.summarize = function(P, level, user){
+  user = user || {};
+  const L = C.LEVELS[level] || C.LEVELS[2];
+  const hidden = new Set(user.hidden || []), pinned = new Set(user.pinned || []);
+  const good = s => s.t.length >= 18 && s.t.length <= 320 && !hidden.has(s.i);
+  const res = {level, chapters:[]};
+  P.chapters.forEach(ch => {
+    const S = ch.sents.map(i => P.sents[i]);
+    const k = Math.max(L.min, Math.min(L.max, Math.round(S.length * L.ratio)));
+    const cands = S.filter(good).sort((a, b) => b.score - a.score).slice(0, Math.max(k * 4, 20)).map(s => ({s, w:s.score / (ch.maxScore || 1)}));
+    let picked = ch.excluded ? [] : mmr(cands, Math.min(k, cands.length), 0.75).map(c => c.s.i);
+    ch.sents.forEach(i => { if (pinned.has(i) && !picked.includes(i)) picked.push(i); });
+    picked.sort((a, b) => a - b);
+    res.chapters.push({k:ch.k, picks:picked});
+  });
+  const inc = P.chapters.filter(ch => !ch.excluded);
+  // 한눈에 보기
+  const pool = [];
+  res.chapters.forEach(rc => { const ch = P.chapters[rc.k]; if (ch.excluded) return; rc.picks.forEach(i => { const s = P.sents[i]; if (!good(s)) return; pool.push({s, w:(0.55 * s.score / (ch.maxScore || 1) + 0.45 * Math.max(0, s.gc)) * (s.dup ? 0.4 : 1) * (s.cue ? 1.15 : 1)}); }); });
+  const gm = Math.max(...pool.map(p => p.w), 1e-9); pool.forEach(p => p.w /= gm);
+  pool.sort((a, b) => b.w - a.w);
+  const ov = mmr(pool.slice(0, 200), L.ov, 0.7);
+  res.overview = ov.map(c => c.s.i).sort((a, b) => a - b);
+  res.three = mmr(ov.slice(), 3, 0.6).map(c => c.s.i).sort((a, b) => a - b);
+  // 기억할 문장
+  const used = new Set(res.overview);
+  const qc = [];
+  inc.forEach(ch => ch.sents.forEach(i => { const s = P.sents[i]; if (used.has(i) || hidden.has(i) || s.t.length < 20 || s.t.length > 150) return;
+    const quoted = /[“"「『].{8,}[”"」』]/.test(s.t);
+    const w = s.score / (ch.maxScore || 1) * (s.dup ? 0.4 : 1) * (s.cue ? 1.35 : 1) * (quoted ? 1.2 : 1) * (s.t.length <= 100 ? 1.15 : 1) * (pinned.has(i) ? 2 : 1);
+    qc.push({s, w}); }));
+  qc.sort((a, b) => b.w - a.w);
+  res.quotes = mmr(qc.slice(0, 150), L.q, 0.7).map(c => c.s.i).sort((a, b) => a - b);
+  // 숫자로 보는 책
+  const nc = [];
+  inc.forEach(ch => ch.sents.forEach(i => { const s = P.sents[i]; if (hidden.has(i) || s.t.length < 20 || s.t.length > 240 || !NUM_RE.test(s.t)) return; const dg = (s.t.match(/\d/g) || []).length; if (dg / s.t.length > 0.2) return; nc.push({s, w:s.score / (ch.maxScore || 1)}); }));
+  nc.sort((a, b) => b.w - a.w);
+  res.numbers = mmr(nc.slice(0, 100), Math.min(L.q, 10), 0.7).map(c => c.s.i).sort((a, b) => a - b);
+  // 용어 정리
+  res.terms = C.terms(P, hidden, level === 1 ? 8 : level === 2 ? 14 : 22);
+  // 분량
+  let sc = 0; const all = new Set(); res.chapters.forEach(rc => rc.picks.forEach(i => all.add(i))); all.forEach(i => sc += P.sents[i].t.length);
+  res.summaryChars = sc;
+  return res;
+};
+
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+C.terms = function(P, hidden, max){
+  const words = new Set();
+  P.bookKw.forEach(k => words.add(k.w));
+  P.chapters.forEach(ch => { if (!ch.excluded){ ch.kw.slice(0, 5).forEach(w => words.add(w)); C.tokens(ch.title.replace(/^(?:제\s*\d+\s*[장부편절]|\d+\s*[장부편.])\s*/, '')).forEach(w => words.add(w)); } });
+  const out = [];
+  const endRe = /(이다|입니다|말한다|말합니다|뜻한다|뜻합니다|의미한다|의미합니다|가리킨다|일컫는다|부른다|부릅니다)[.。]?["'”’)]*$/;
+  for (const w of words){
+    if (!HG.test(w) && w.length < 3) continue;
+    const re = new RegExp('(?:^|[\\s"“‘\'(「])' + esc(w) + '[가-힣]{0,2}(?:\\([^)]{1,40}\\))?(?:이?란|이라는 것은|라는 것은|이라 함은|은|는)\\s');
+    let best = null, bv = 0;
+    for (const s of P.sents){
+      if (hidden.has(s.i) || P.chapters[s.ch].excluded || s.t.length < 18 || s.t.length > 220) continue;
+      const m = re.exec(s.t); if (!m) continue;
+      const strong = /(이?란|라는 것은|이라 함은)\s/.test(m[0]);
+      if (m.index > (strong ? 14 : 2)) continue;
+      if (!endRe.test(s.t)) continue;
+      let v = 1 + (/(이?란|라는 것은|이라 함은)\s/.test(m[0]) ? 1.5 : 0) + (/(말한다|뜻한다|의미한다|가리킨다|일컫는다|말합니다|뜻합니다|의미합니다)/.test(s.t) ? 1.5 : 0) + (s.t.length <= 120 ? 0.4 : 0) + s.score;
+      if (ANAPH.test(s.t)) v -= 0.5;
+      if (v > bv){ bv = v; best = s; }
+    }
+    if (best && bv >= 2.2) out.push({w, i:best.i, v:bv});
+  }
+  out.sort((a, b) => b.v - a.v);
+  const seen = new Set(); const r = [];
+  for (const o of out){ if (seen.has(o.i)) continue; seen.add(o.i); r.push(o); if (r.length >= max) break; }
+  return r.sort((a, b) => a.w.localeCompare(b.w, 'ko'));
+};
+
+/* 읽는 시간(분): 한국어 약 500자/분 */
+C.minutes = chars => Math.max(1, Math.round(chars / 500));
+C.fmtMin = m => m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ' ' + (m % 60) + '분' : ''}` : `${m}분`;
+
+root.BooksCore = C;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* summary-app.js — HANAI Summary: 링크·글·파일 요약
+   - 기본판: 붙여 넣은 글·파일을 이 기기 안에서 요약 (HANAI Books 정리 엔진, 인터넷 안 씀)
+   - Plus판: 링크 요약 — 유튜브는 Gemini API, 기사·웹 문서·PDF 링크는 Claude API(web fetch)나 Gemini API(URL context)
+   - API 키는 이 기기 브라우저(localStorage)에만 저장하고, 그 회사 API 주소 말고는 보내지 않음.
+     Claude 키는 HANAI Books와 같은 칸(hanai.books.claude.key)을 같이 씀. */
+(function(){
+'use strict';
+const el = Moa.el, C = window.BooksCore;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+const PLUS = (document.querySelector('meta[name="hanai-edition"]') || {}).content === 'plus' || /\/plus\//.test(location.pathname);
+
+Moa.icons.summary = '<path d="M4 5h16M4 10h10M4 15h7"/><path d="M17 13l1.2 2.8L21 17l-2.8 1.2L17 21l-1.2-2.8L13 17l2.8-1.2z"/>';
+Moa.icons.key = '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>';
+Moa.icons.more = '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>';
+Moa.applyTheme('summary');
+$('icSet').innerHTML = Moa.icon(PLUS ? 'key' : 'gear'); $('icSkin').innerHTML = Moa.icon('palette'); $('icHelp').innerHTML = Moa.icon('help');
+
+/* ───────── 설정·키 ───────── */
+const SET = 'hanai.summary.settings', DRAFT = 'hanai.summary.draft';
+const CKEY = 'hanai.books.claude.key', GKEY = 'hanai.gemini.key';
+const CLAUDE_MODELS = {
+  'claude-sonnet-5-5': {name:'Sonnet 5.5 (추천)', inp:2, out:10},
+  'claude-haiku-5-5': {name:'Haiku 5.5 (가장 쌈)', inp:0.10, out:0.50, longAt:100000, inpLong:0.50, outLong:2.50},
+  'claude-opus-5-5': {name:'Opus 5.5 (가장 깊게)', inp:4, out:20},
+};
+const GEMINI_DEFAULT = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+const cfg = () => { const c = Object.assign({level:2, model:'claude-sonnet-5-5', gmodel:'gemini-3.8-flash', web:'auto', text:'ai', krw:1400}, Moa.store.get(SET, {}) || {}); if (!CLAUDE_MODELS[c.model]) c.model = 'claude-sonnet-5-5'; return c; };
+const setCfg = o => Moa.store.set(SET, Object.assign(cfg(), o));
+const getLS = k => { try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } };
+const setLS = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch(e){} };
+const claudeKey = () => getLS(CKEY).trim(), geminiKey = () => getLS(GKEY).trim();
+
+/* ───────── 입력 판별 ───────── */
+const KIND = {youtube:'유튜브 영상', web:'웹 문서·기사', pdf:'PDF 링크', gdoc:'구글 문서', text:'붙여 넣은 글', file:'파일', transcript:'유튜브 스크립트', combo:'종합 정리', multi:'여러 링크'};
+const isText = src => ['text', 'file', 'transcript', 'combo'].includes(src.kind);
+const PURPOSE = {general:'일반', lesson:'수업 자료용', report:'연수·회의 보고용', parent:'학부모 안내용', custom:'내 틀'};
+const KSHORT = {youtube:'YT', web:'WEB', pdf:'PDF', gdoc:'DOC', text:'글', file:'파일', transcript:'스크', combo:'종합'};
+function parseT(v){
+  if (!v) return 0;
+  if (/^\d+$/.test(v)) return +v;
+  const m = v.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
+}
+function youtubeOf(u){
+  const h = u.hostname.replace(/^(www|m|music)\./, '');
+  let id = null;
+  if (h === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
+  else if (h === 'youtube.com' || h === 'youtube-nocookie.com'){
+    if (u.pathname === '/watch') id = u.searchParams.get('v');
+    else { const m = u.pathname.match(/^\/(?:shorts|embed|live|v)\/([\w-]{11})/); if (m) id = m[1]; }
+  }
+  return id && /^[\w-]{11}$/.test(id) ? {id, t:parseT(u.searchParams.get('t') || u.searchParams.get('start'))} : null;
+}
+function classify(raw){
+  const s = String(raw || '').trim();
+  if (!s) return null;
+  const lines = s.split(/\n+/).map(x => x.trim()).filter(Boolean);
+  if (lines.length >= 2 && lines.every(l => /^(https?:\/\/|www\.|youtu\.be\/)\S+$/i.test(l))){
+    const list = lines.map(l => classify(l)).filter(x => x && x.kind !== 'text');
+    if (list.length >= 2) return {kind:'multi', list};
+  }
+  const tr = parseTranscript(s); if (tr) return tr;
+  let one = /^\S+$/.test(s) && /^(https?:\/\/|www\.|youtu\.be\/|(m\.)?youtube\.com\/)/i.test(s) ? s : null;
+  if (!one && s.length <= 300){ const all = s.match(/https?:\/\/[^\s<>"'）)]+/g); if (all && all.length === 1) one = all[0].replace(/[.,;:!?。]+$/, ''); }   // 「이것 요약 https://…」처럼 짧은 말 + 링크 하나
+  if (one){
+    const s = one;
+    let u; try { u = new URL(/^https?:/i.test(s) ? s : 'https://' + s); } catch(e){ u = null; }
+    if (u){
+      const yt = youtubeOf(u);
+      if (yt) return {kind:'youtube', id:yt.id, t:yt.t, url:'https://www.youtube.com/watch?v=' + yt.id, orig:s};
+      const h = u.hostname.replace(/^www\./, '');
+      if (h === 'docs.google.com'){
+        const m = u.pathname.match(/^\/(document|presentation|spreadsheets)\/d\/([\w-]{20,})/);
+        if (m){
+          const fetchUrl = m[1] === 'document' ? `https://docs.google.com/document/d/${m[2]}/export?format=txt` : m[1] === 'presentation' ? `https://docs.google.com/presentation/d/${m[2]}/export/pdf` : `https://docs.google.com/spreadsheets/d/${m[2]}/export?format=csv`;
+          return {kind:'gdoc', sub:m[1], url:u.href, fetchUrl, orig:s};
+        }
+      }
+      if (h === 'drive.google.com'){
+        const m = u.pathname.match(/^\/file\/d\/([\w-]{20,})/) || [null, u.searchParams.get('id')];
+        if (m[1]) return {kind:'gdoc', sub:'file', url:u.href, fetchUrl:`https://drive.google.com/uc?export=download&id=${m[1]}`, orig:s};
+      }
+      if (/\.pdf$/i.test(u.pathname)) return {kind:'pdf', url:u.href, fetchUrl:u.href, orig:s};
+      return {kind:'web', url:u.href, fetchUrl:u.href, orig:s};
+    }
+  }
+  return {kind:'text', text:s};
+}
+/* 유튜브 「스크립트 표시」에서 복사한 글: 「0:05」 줄 + 글 줄 (첫 줄에 영상 링크가 있으면 시간을 눌러 그 장면으로) */
+function parseTranscript(s){
+  let lines = s.replace(/\r/g, '').split('\n').map(x => x.trim()).filter(Boolean);
+  let vid = '';
+  if (/^https?:\/\/\S+$/.test(lines[0] || '')){ try { const y = youtubeOf(new URL(lines[0])); if (y){ vid = y.id; lines = lines.slice(1); } } catch(e){} }
+  const segs = []; let cur = null, nts = 0;
+  for (const l of lines){
+    let m = l.match(/^((?:\d{1,2}:)?\d{1,2}:\d{2})$/);
+    if (m){ nts++; cur = {t:tsSec(m[1]), text:''}; segs.push(cur); continue; }
+    m = l.match(/^((?:\d{1,2}:)?\d{1,2}:\d{2})\s+(.+)$/);
+    if (m){ nts++; cur = {t:tsSec(m[1]), text:m[2]}; segs.push(cur); continue; }
+    if (/^(\d+\s*시간\s*)?(\d+\s*분\s*)?(\d+\s*초)?$/.test(l) || /^\d+ (seconds?|minutes?)/i.test(l)) continue;   // 화면 읽기용 「1분 5초」 줄
+    if (cur) cur.text += (cur.text ? ' ' : '') + l;
+  }
+  const good = segs.filter(x => x.text);
+  if (nts < 5 || good.length < 5 || nts < lines.length * 0.25) return null;
+  return {kind:'transcript', segs:good, vid, url:vid ? 'https://www.youtube.com/watch?v=' + vid : '', text:good.map(x => `[${fmtTs(x.t)}] ${x.text}`).join('\n')};
+}
+/* 어떤 방법으로 요약할지: local(이 기기) / claude / gemini / need-* */
+function plan(src){
+  const c = cfg(), hasC = !!claudeKey(), hasG = !!geminiKey();
+  if (!src) return null;
+  if (src.kind === 'multi') return PLUS ? (src.list.some(x => plan(x) === 'need-gemini' || plan(x) === 'need-key') ? 'need-' + (src.list.some(x => plan(x) === 'need-gemini') ? 'gemini' : 'key') : 'multi') : 'basic-link';
+  if (isText(src)){
+    if (!PLUS || c.text === 'local') return 'local';
+    if (src.scanned) return hasC ? 'claude' : 'need-claude-pdf';
+    if (hasC && c.text !== 'gemini') return 'claude';
+    if (hasG) return 'gemini';
+    return hasC ? 'claude' : 'local';
+  }
+  if (!PLUS) return 'basic-link';
+  if (src.kind === 'youtube') return hasG ? 'gemini' : 'need-gemini';
+  if (c.web === 'gemini') return hasG ? 'gemini' : hasC ? 'claude' : 'need-key';
+  if (c.web === 'claude') return hasC ? 'claude' : hasG ? 'gemini' : 'need-key';
+  return hasC ? 'claude' : hasG ? 'gemini' : 'need-key';
+}
+const engineName = (e, model) => e === 'claude' ? 'Claude ' + ((CLAUDE_MODELS[model] || {}).name || model).replace(/\s*\(.*\)/, '') : e === 'gemini' ? model : '이 기기에서 (무료)';
+
+/* ───────── 파일에서 글자 꺼내기 ───────── */
+const decodeEnt = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(+d)).replace(/&amp;/g, '&');
+async function unzipText(buf, want){
+  const u8 = new Uint8Array(buf), dv = new DataView(buf);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  if (eocd < 0) throw new Error('압축(ZIP) 형식이 아닙니다.');
+  const n = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
+  const out = {};
+  for (let k = 0; k < n; k++){
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl));
+    p += 46 + nl + xl + cl;
+    if (!want(name)) continue;
+    const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+    const data = u8.subarray(start, start + csize);
+    let bytes;
+    if (method === 0) bytes = data;
+    else if (method === 8) bytes = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    else continue;
+    out[name] = new TextDecoder().decode(bytes);
+  }
+  return out;
+}
+const xmlText = (xml, para, tag) => decodeEnt(xml.replace(new RegExp('</' + para + '>', 'g'), '\n').replace(/<[^>]*(?:tab|br)\/>/g, ' ').replace(new RegExp('<(?!/?' + tag + '[\\s>])[^>]*>', 'g'), '').replace(/<[^>]+>/g, '')).replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+const natural = (a, b) => a.localeCompare(b, undefined, {numeric:true});
+let pdfLoading = null;
+function loadPdfLibs(){
+  if (window.MoaPDF && window.pdfjsLib) return Promise.resolve();
+  if (pdfLoading) return pdfLoading;
+  const base = ([...document.scripts].map(s => s.src).find(s => /moa-common\.js/.test(s)) || '').replace(/moa-common\.js.*$/, '');
+  const add = f => new Promise((res, rej) => { const s = document.createElement('script'); s.src = base + f; s.onload = res; s.onerror = () => rej(new Error(f + ' 파일을 불러오지 못했습니다.')); document.head.append(s); });
+  return pdfLoading = (async () => { for (const f of ['pdfjs.js', 'pdfjs-worker.js', 'pdfjs-data.js', 'moa-pdf.js']) await add(f); })().catch(e => { pdfLoading = null; throw e; });
+}
+async function pdfText(file, prog){
+  await loadPdfLibs();
+  const doc = await MoaPDF.load(new Uint8Array(await file.arrayBuffer()), async again => Moa.prompt(again ? '암호가 틀렸습니다. 다시 넣으세요' : '이 PDF는 암호가 걸려 있습니다', '', {type:'password'}));
+  const pages = [];
+  for (let i = 1; i <= doc.numPages; i++){
+    const page = await doc.getPage(i), tc = await page.getTextContent();
+    let line = '', lastY = null; const lines = [];
+    for (const it of tc.items){ if (!('str' in it)) continue; const y = it.transform[5]; if (lastY != null && Math.abs(y - lastY) > 2 && line.trim()){ lines.push(line.trim()); line = ''; } line += it.str; if (it.hasEOL){ if (line.trim()) lines.push(line.trim()); line = ''; } lastY = y; }
+    if (line.trim()) lines.push(line.trim());
+    pages.push(lines.join('\n')); page.cleanup();
+    if (prog) prog(`PDF 글자 읽는 중… ${i} / ${doc.numPages}쪽`);
+  }
+  const n = doc.numPages; try { doc.loadingTask ? doc.loadingTask.destroy() : doc.destroy(); } catch(e){}
+  const text = pages.join('\n\n').trim();
+  return {text, pages:n, scanned: text.replace(/\s/g, '').length < n * 40};
+}
+async function fileToSource(file, prog){
+  const name = file.name, ext = (name.match(/\.([^.]+)$/) || [, ''])[1].toLowerCase();
+  let text = '', extra = {};
+  if (ext === 'pdf'){
+    const r = await pdfText(file, prog); text = r.text; extra = {pages:r.pages, scanned:r.scanned};
+    if (r.scanned){ extra.pdfFile = file; if (file.size > 30 * 1024 * 1024) throw new Error('글자가 없는(스캔) PDF인데 30MB가 넘어 AI에 보낼 수 없습니다.\nHANAI PDF Plus의 「문자 인식」으로 글자를 넣은 뒤 다시 여세요.'); }
+  } else if (ext === 'docx'){
+    const f = await unzipText(await file.arrayBuffer(), n => n === 'word/document.xml'); text = xmlText(f['word/document.xml'] || '', 'w:p', 'w:t');
+  } else if (ext === 'pptx'){
+    const f = await unzipText(await file.arrayBuffer(), n => /^ppt\/slides\/slide\d+\.xml$/.test(n));
+    text = Object.keys(f).sort(natural).map((k, i) => `[${i + 1}번 슬라이드]\n` + xmlText(f[k], 'a:p', 'a:t')).join('\n\n');
+  } else if (ext === 'hwpx'){
+    const f = await unzipText(await file.arrayBuffer(), n => /^Contents\/section\d+\.xml$/.test(n));
+    text = Object.keys(f).sort(natural).map(k => xmlText(f[k], 'hp:p', 'hp:t')).join('\n\n');
+  } else if (ext === 'hwp'){
+    throw new Error('HWP(옛 한글 파일)는 열 수 없습니다.\n한글에서 「다른 이름으로 저장」 → HWPX나 PDF로 저장한 뒤 여세요.');
+  } else if (/^(html?|xhtml)$/.test(ext)){
+    const d = new DOMParser().parseFromString(await Moa.readText(file), 'text/html');
+    d.querySelectorAll('script,style,noscript,nav,header,footer,aside').forEach(e => e.remove());
+    text = (d.body ? d.body.innerText || d.body.textContent : '').replace(/\n{3,}/g, '\n\n');
+    if (!d.body || !d.body.innerText) text = (d.body ? d.body.textContent : '').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n\n');
+    extra.title = (d.title || '').trim();
+  } else if (/^(srt|vtt|smi|sami)$/.test(ext)){
+    text = subtitleText(await Moa.readText(file), ext);
+  } else if (/^(txt|md|markdown|csv|tsv|json|log|text|rtf)$/.test(ext) || (file.type || '').startsWith('text/')){
+    text = await Moa.readText(file);
+  } else throw new Error(`「${name}」은(는) 열 수 없는 형식입니다.\n열 수 있는 파일: PDF, TXT, MD, DOCX, PPTX, HWPX, HTML, SRT·VTT·SMI 자막`);
+  text = text.replace(/\r\n?/g, '\n').replace(/ /g, ' ').trim();
+  if (!text && !extra.scanned) throw new Error(`「${name}」에서 글자를 찾지 못했습니다.`);
+  return Object.assign({kind:'file', name, ext, text, size:file.size}, extra);
+}
+function subtitleText(s, ext){
+  if (ext === 'smi' || ext === 'sami') s = decodeEnt(s.replace(/<br\s*\/?>/gi, ' ').replace(/<sync[^>]*>/gi, '\n').replace(/<[^>]+>/g, ''));
+  const out = []; let last = '';
+  for (let l of s.replace(/\r/g, '').split('\n')){
+    l = l.trim();
+    if (!l || /^WEBVTT/.test(l) || /^\d+$/.test(l) || /-->/.test(l) || /^(NOTE|STYLE|Kind:|Language:)/.test(l)) continue;
+    l = l.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim();
+    if (l && l !== last) out.push(l); last = l;
+  }
+  return out.join(' ').replace(/\s+/g, ' ').replace(/([.?!。])\s/g, '$1\n');
+}
+
+/* ───────── 이 기기에서 요약 (HANAI Books 정리 엔진) ───────── */
+const JOSA = /(을|를|은|는|이|가|의|에|에서|으로|로|와|과|도|만|까지|부터|에게|한테)$/;
+function textToPages(text){
+  const pages = []; let cur = {lines:[]}, chars = 0, blank = false;
+  for (const line of text.split('\n')){
+    if (!line.trim()){ blank = true; continue; }
+    let t = line, s = 10; const m = t.match(/^(#{1,3})\s+(.*)$/); if (m){ t = m[2]; s = 16 - m[1].length * 2; }
+    cur.lines.push({t, s, g: blank ? 2.5 : 1.2}); blank = false; chars += t.length;
+    if (chars >= 1800){ pages.push(cur); cur = {lines:[]}; chars = 0; }
+  }
+  if (cur.lines.length) pages.push(cur);
+  return pages;
+}
+function pick(cands, k, lam){
+  const out = [], pool = cands.slice();
+  while (out.length < k && pool.length){
+    let bi = 0, bv = -1e9;
+    pool.forEach((c, i) => { let sim = 0; out.forEach(o => { const v = C.cos(c.s, o.s); if (v > sim) sim = v; }); const v = lam * c.w - (1 - lam) * sim; if (v > bv){ bv = v; bi = i; } });
+    out.push(pool.splice(bi, 1)[0]);
+  }
+  return out;
+}
+function localSummary(text, level, titleHint, segs){
+  const flow = C.cleanPages(textToPages(text));
+  const P = C.prepare({flow, outline:[], user:{}}, {mode:'auto'});
+  const N = P.sents.length;
+  if (N < 3) throw new Error('글이 너무 짧아 요약할 것이 없습니다. (문장 3개 이상 필요)');
+  const S = C.summarize(P, Math.min(level + (N > 120 ? 0 : 1), 3), {});
+  const ok = s => s.t.length >= 12 && s.t.length <= 320;
+  const maxS = Math.max(...P.sents.map(s => s.score), 1e-9);
+  const cands = P.sents.filter(ok).map(s => ({s, w:0.6 * s.score / maxS + 0.4 * Math.max(0, s.gc || 0) * (s.dup ? 0.4 : 1) + (s.first ? 0.05 : 0)})).sort((a, b) => b.w - a.w).slice(0, 300);
+  const byPos = arr => arr.map(c => c.s).sort((a, b) => a.i - b.i);
+  const three = byPos(pick(cands, 3, 0.65));
+  const coreN = level === 2 ? Math.min(10, Math.max(5, Math.round(N * 0.2))) : Math.min(25, Math.max(8, Math.round(N * 0.35)));
+  const core = level >= 2 ? byPos(pick(cands, coreN, 0.75)) : [];
+  const used = new Set(three.concat(core).map(s => s.i));
+  const kw = P.bookKw.filter(k => !(JOSA.test(k.w) && k.w.length >= 2 && P.bookKw.some(o => o.w !== k.w && k.w.startsWith(o.w)))).filter(k => !/(을|를)$/.test(k.w)).slice(0, level === 1 ? 6 : 10).map(k => k.w);
+  const first = (titleHint || P.sents[0].t).replace(/\s+/g, ' ').trim();
+  const title = titleHint || (flow[0] && flow[0].t.length <= 60 ? flow[0].t : first.slice(0, 40) + (first.length > 40 ? '…' : ''));
+  const L = ['# ' + title, '', '## 세 줄 요약'];
+  three.forEach(s => L.push('- ' + s.t));
+  if (level >= 2){ L.push('', '## 핵심 내용'); core.forEach(s => L.push('- ' + s.t)); }
+  if (segs && segs.length >= 4 && level >= 2){   // 유튜브 스크립트: 시간을 고르게 나눠 구간마다 대표 문장
+    const W = new Map(P.bookKw.map(k => [k.w, Math.log(1 + k.n)]));
+    const parts = Math.min(level === 2 ? 6 : 10, segs.length), per = (segs[segs.length - 1].t - segs[0].t + 1) / parts;
+    L.push('', '## 시간대별 정리');
+    for (let k = 0; k < parts; k++){
+      const t0 = segs[0].t + per * k, t1 = t0 + per;
+      const g = segs.filter(x => x.t >= t0 && (x.t < t1 || k === parts - 1)); if (!g.length) continue;
+      let best = g[0], bv = -1;
+      for (let i = 0; i < g.length; i++){ const u = g.slice(i, i + 2).map(x => x.text).join(' '); let v = 0; W.forEach((w, key) => { if (u.includes(key)) v += w; }); v /= Math.sqrt(Math.max(20, u.length)); if (v > bv){ bv = v; best = {t:g[i].t, text:u}; } }
+      L.push(`- [${fmtTs(best.t)}] ${best.text.slice(0, 160)}${best.text.length > 160 ? '…' : ''}`);
+    }
+  }
+  if (level === 3 && P.chapters.length > 1){
+    L.push('', '## 부분별 정리');
+    S.chapters.forEach(rc => { const ch = P.chapters[rc.k]; if (!rc.picks.length) return; L.push('', '### ' + (ch.title || ('부분 ' + (rc.k + 1)))); rc.picks.slice(0, 8).forEach(i => L.push('- ' + P.sents[i].t)); });
+  }
+  if (level >= 2){
+    const q = S.quotes.filter(i => !used.has(i)).slice(0, level === 2 ? 3 : 6);
+    if (q.length){ L.push('', '## 기억할 문장'); q.forEach(i => { L.push('> ' + P.sents[i].t); L.push(''); }); L.pop(); }
+  }
+  if (level === 3){
+    const nm = S.numbers.filter(i => !used.has(i)).slice(0, 8);
+    if (nm.length){ L.push('', '## 숫자로 보기'); nm.forEach(i => L.push('- ' + P.sents[i].t)); }
+    if (S.terms.length){ L.push('', '## 용어가 나온 문장'); S.terms.slice(0, 12).forEach(t => L.push(`- **${t.w}** — ${P.sents[t.i].t}`)); }
+  }
+  if (kw.length) L.push('', '## 키워드', kw.map(w => '`' + w + '`').join(' '));
+  return {md:L.join('\n'), title, chars:text.length, sents:N};
+}
+
+/* ───────── AI 요약 (Plus) ───────── */
+class AIError extends Error { constructor(msg, kind){ super(msg); this.kind = kind; } }
+function sleep(ms, signal){ return new Promise((res, rej) => { const t = setTimeout(res, ms); if (signal) signal.addEventListener('abort', () => { clearTimeout(t); rej(new DOMException('취소', 'AbortError')); }, {once:true}); }); }
+const SYS = `당신은 HANAI Summary의 요약 도우미입니다. 사용자가 준 자료(웹 문서, 기사, 영상, 글)를 읽고 한국어로 요약합니다.
+- 자료에 있는 내용만 씁니다. 자료에 없는 것은 짐작하거나 지어내지 않습니다.
+- 쉬운 한국어로, 문장은 짧고 분명하게 씁니다. 숫자·이름·근거는 살립니다.
+- 요청한 형식의 Markdown만 출력합니다. 인사말, "요약해 드리겠습니다" 같은 앞뒤 말은 쓰지 않습니다.
+- 자료를 읽지 못했으면(열리지 않음, 로그인·유료 벽, 내용 없음) 다른 말 없이 첫 줄에 "읽지 못함: (이유)"만 씁니다.`;
+function purposeSpec(p){
+  if (p === 'lesson') return ['', '## 수업에 쓰기', '### 학생 눈높이 설명', '(초등 고학년~중학생이 알아들을 쉬운 말로 3~5문장)', '', '### 핵심 개념', '- **(개념)**: (쉬운 뜻) — 3~5개', '', '### 확인 질문', '1. (질문) — 답: (짧은 답)', '2. …', '3. …'];
+  if (p === 'report') return ['', '## 보고용 정리', '### 배경·목적', '(1~3문장)', '', '### 주요 내용', '- (3~6개)', '', '### 우리 학교에 적용할 점', '- (2~4개, 학교 현장에서 실제로 할 수 있는 것)'];
+  if (p === 'parent') return ['', '## 학부모님께 안내', '(학부모가 읽기 쉬운 존댓말 안내문 4~6문장. 어려운 말은 풀어서. 이 부분만 그대로 보내도 되게)'];
+  if (p === 'custom'){ const t = (cfg().customSpec || '').trim(); return t ? ['', '## 맞춤 정리', '(' + t + ')'] : []; }
+  return [];
+}
+function formatSpec(level, kind, purpose){
+  const yt = kind === 'youtube' || kind === 'transcript';
+  const L = ['# (자료의 제목. 원래 제목이 외국어면 한국어로 옮기고 괄호 안에 원래 제목)', '', '## 세 줄 요약', '- (가장 중요한 내용 한 문장)', '- (두 번째로 중요한 내용 한 문장)', '- (세 번째로 중요한 내용 한 문장)'];
+  if (level >= 2) L.push('', '## 핵심 내용', level === 2 ? '- (5~8개 항목. 한 항목에 한두 문장, 구체적으로)' : '- (8~12개 항목. 한 항목에 한두 문장, 구체적으로)');
+  if (yt && level >= 2) L.push('', '## 시간대별 정리', `- [mm:ss] (그 구간에서 다룬 내용. 영상의 실제 시간으로 ${level === 2 ? '5~8' : '10~20'}개. 한 시간이 넘으면 [h:mm:ss])`);
+  if (level === 3) L.push('', '## 흐름대로 자세히', '### (소제목)', '(원래 순서대로, 소제목마다 2~4문단. 예시·사례·근거를 살려서)', '', '## 용어 정리', '| 용어 | 뜻 |', '|---|---|', '| (자료에 나온 중요한 용어) | (자료에 따른 뜻) |', '', '## 생각해 볼 점', '- (2~3개: 자료의 한계나 빠진 관점, 더 알아볼 것, 실제로 쓸 점)');
+  L.push(...purposeSpec(purpose));
+  L.push('', '## 키워드', '`키워드` `키워드` … (5~8개)');
+  return L.join('\n');
+}
+const OUT_TOK = {1:1500, 2:3500, 3:9000};
+/* 자료 부분: 요약·질문·학습지에서 같이 씀 */
+function contextPrompt(src, how){
+  if (src.kind === 'youtube') return '자료: 이 유튜브 영상(말과 화면).';
+  if (isText(src)){
+    if (src.scanned) return `자료: 첨부한 PDF(「${src.name}」).`;
+    const max = how === 'gemini' ? 600000 : 400000;
+    const body = src.text.length > max ? src.text.slice(0, max) + '\n\n(… 글이 길어 여기까지만 보냄)' : src.text;
+    const what = src.kind === 'transcript' ? '유튜브 영상의 스크립트(줄 앞 [시간]은 영상 속 시간)' : src.kind === 'combo' ? '여러 자료의 요약 모음' : src.name ? `파일 「${src.name}」의 내용` : '사용자가 붙여 넣은 글';
+    return `자료: ${what}\n\n<자료>\n${body}\n</자료>`;
+  }
+  const what = src.kind === 'gdoc' ? '구글 문서' : src.kind === 'pdf' ? 'PDF 문서' : '웹 페이지';
+  return `자료: 다음 ${what}. ${how === 'claude' ? 'web_fetch 도구로 ' : ''}가져와 읽으세요.\n${src.fetchUrl}` + (src.fetchUrl !== src.url ? `\n(원래 주소: ${src.url})` : '');
+}
+function userPrompt(src, level, how, purpose){
+  const spec = '\n\n아래 형식 그대로 쓰세요. 괄호 안은 설명이니 내용으로 바꾸세요.' + (purpose === 'parent' ? ' 전체를 학부모도 읽기 쉬운 말로 쓰세요.' : '') + '\n\n' + formatSpec(level, src.kind, purpose);
+  const t = src.kind === 'youtube' && src.t ? ` (사용자가 ${fmtTs(src.t)} 지점 링크를 줬지만, 영상 전체를 요약하세요.)` : '';
+  const tr = src.kind === 'transcript' ? ' 시간대별 정리의 시간은 스크립트의 [시간]을 그대로 쓰세요.' : '';
+  return contextPrompt(src, how) + '\n\n이 자료를 요약하세요.' + t + tr + spec;
+}
+async function claudeCall(body, signal){
+  const key = claudeKey();
+  if (!key) throw new AIError('Claude API 키가 없습니다. 「설정」에서 키를 넣어 주세요.', 'key');
+  let wait = 3000;
+  for (let attempt = 0; ; attempt++){
+    let r;
+    try {
+      r = await fetch('https://api.anthropic.com/v1/messages', {method:'POST', signal, headers:{'content-type':'application/json', 'x-api-key':key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'}, body:JSON.stringify(body)});
+    } catch(e){
+      if (e.name === 'AbortError') throw e;
+      if (attempt < 2){ await sleep(wait, signal); wait *= 2; continue; }
+      throw new AIError('Claude API에 연결하지 못했습니다. 인터넷 연결을 확인하세요.', 'net');
+    }
+    if (r.ok) return await r.json();
+    let msg = ''; try { const j = await r.json(); msg = (j.error && j.error.message) || ''; } catch(e){}
+    if ((r.status === 429 || r.status === 529 || r.status >= 500) && attempt < 3){ const ra = +r.headers.get('retry-after'); await sleep(ra > 0 ? Math.min(ra * 1000, 60000) : wait, signal); wait = Math.min(wait * 2, 30000); continue; }
+    if (r.status === 401) throw new AIError(/CORS|browser/i.test(msg) ? '이 API 조직은 브라우저에서 부르는 것을 막아 두었습니다(조직 설정).\n' + msg : 'Claude API 키가 틀렸거나 지워졌습니다. 「설정」에서 키를 확인하세요.', 'key');
+    if (/credit balance/i.test(msg)) throw new AIError('Claude API 크레딧이 모자랍니다. platform.claude.com의 Billing에서 충전하세요.', 'credit');
+    if (/web.?fetch.*(not enabled|disabled)|not enabled.*web.?fetch/i.test(msg)) throw new AIError('이 API 조직에서 web fetch(웹 가져오기)가 꺼져 있습니다.\nplatform.claude.com → Settings → Capabilities에서 켜거나, 「설정」에서 링크 요약을 Gemini로 바꾸세요.', 'perm');
+    if (r.status === 403) throw new AIError('이 키로는 할 수 없는 요청입니다(권한). ' + msg, 'perm');
+    if (r.status === 404) throw new AIError('모델을 찾을 수 없습니다: ' + body.model + '. 「설정」에서 다른 모델을 고르세요.', 'model');
+    if (r.status === 413) throw new AIError('보낸 자료가 너무 큽니다.', 'big');
+    if (r.status === 429) throw new AIError('요청이 너무 많아 잠시 막혔습니다(사용량 한도). 잠시 뒤 다시 하세요.', 'rate');
+    throw new AIError('Claude API 오류 ' + r.status + (msg ? ': ' + msg : ''), 'api');
+  }
+}
+const FETCH_ERR = {
+  url_not_accessible:'페이지를 가져오지 못했습니다. 로그인이 필요하거나 유료 기사이거나, 사이트가 막아 두었을 수 있습니다.',
+  url_not_allowed:'이 주소는 가져올 수 없게 되어 있습니다(사이트의 robots.txt 차단 등).',
+  unsupported_content_type:'가져올 수 없는 종류의 자료입니다(글·웹 페이지·PDF만 됩니다).',
+  content_too_large:'PDF가 너무 커서(쪽수·용량 한도) 가져오지 못했습니다.',
+  too_many_requests:'가져오기 요청이 너무 많습니다. 잠시 뒤 다시 하세요.',
+  url_too_long:'주소가 너무 깁니다(250자 넘음).',
+  invalid_tool_input:'주소 형식이 잘못되었습니다.',
+  url_not_in_prior_context:'주소를 가져오지 못했습니다(주소 확인 실패).',
+};
+const notRead = md => { const m = String(md).trim().match(/^#*\s*읽지 못함\s*[:：]\s*(.*)/); return m ? m[1].split('\n')[0] : null; };
+async function runClaude(src, level, ctl, opt = {}){
+  const c = cfg(), model = c.model;
+  const content = [];
+  if (src.scanned && src.pdfFile){
+    const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = () => rej(fr.error); fr.readAsDataURL(src.pdfFile); });
+    content.push({type:'document', source:{type:'base64', media_type:'application/pdf', data:b64}, title:src.name});
+  }
+  content.push({type:'text', text:opt.prompt || userPrompt(src, level, 'claude', opt.purpose)});
+  const link = !(isText(src));
+  const body = {model, max_tokens:opt.maxTok || OUT_TOK[level], system:opt.sys || SYS, messages:[{role:'user', content}]};
+  if (link) body.tools = [{type:'web_fetch_20250910', name:'web_fetch', max_uses:3, max_content_tokens:90000}];
+  let all = [], inTok = 0, outTok = 0, stop = '';
+  for (let turn = 0; turn < 5; turn++){
+    ctl.set(opt.msg || (link ? (turn ? 'Claude가 계속 읽는 중…' : 'Claude가 링크를 가져와 읽는 중…') : 'Claude가 읽고 요약하는 중…'));
+    const r = await claudeCall(body, ctl.signal);
+    const u = r.usage || {}; inTok += (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0); outTok += u.output_tokens || 0;
+    all = all.concat(r.content || []); stop = r.stop_reason;
+    if (stop === 'pause_turn'){ body.messages = [body.messages[0], {role:'assistant', content:all}]; continue; }
+    break;
+  }
+  const fr = all.filter(b => b.type === 'web_fetch_tool_result');
+  const got = fr.find(b => b.content && b.content.type === 'web_fetch_result');
+  const errs = fr.filter(b => b.content && /error/.test(b.content.type || '')).map(b => b.content.error_code);
+  const li = all.map(b => b.type).lastIndexOf('web_fetch_tool_result');
+  let md = all.slice(li + 1).filter(b => b.type === 'text').map(b => b.text).join('').trim();
+  const cost = claudePrice(model, inTok, outTok);
+  if (link && !got){ const e = new AIError((FETCH_ERR[errs[0]] || (errs[0] ? '페이지를 가져오지 못했습니다 (' + errs[0] + ').' : 'Claude가 링크를 가져오지 않았습니다.')) + '\n\n· 기사 본문을 복사해서 붙여 넣으면 요약할 수 있습니다.' + (geminiKey() ? '\n· 「설정」에서 링크 요약을 Gemini로 바꿔 다시 해 볼 수도 있습니다.' : ''), 'fetch'); e.cost = cost; throw e; }
+  const nr = notRead(md); if (nr){ const e = new AIError('자료를 읽지 못했습니다: ' + nr + '\n\n· 본문을 복사해서 붙여 넣으면 요약할 수 있습니다.', 'read'); e.cost = cost; throw e; }
+  if (!md) throw new AIError('Claude가 빈 답을 보냈습니다. 다시 해 보세요.', 'empty');
+  const doc = got && got.content.content;
+  return {md, model, inTok, outTok, cost, cut: stop === 'max_tokens', docTitle: doc && doc.title, fetches: fr.length};
+}
+function claudePrice(model, inTok, outTok){
+  const m = CLAUDE_MODELS[model] || CLAUDE_MODELS['claude-sonnet-5-5'];
+  const long = m.longAt && inTok > m.longAt;
+  return (inTok * (long ? m.inpLong : m.inp) + outTok * (long ? m.outLong : m.out)) / 1e6;
+}
+async function geminiCall(model, body, signal, path){
+  const key = geminiKey();
+  if (!key) throw new AIError('Gemini API 키가 없습니다. 「설정」에서 키를 넣어 주세요.', 'key');
+  let wait = 3000;
+  for (let attempt = 0; ; attempt++){
+    let r;
+    try {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}${path || ':generateContent'}`, {method:body ? 'POST' : 'GET', signal, headers:Object.assign({'x-goog-api-key':key}, body ? {'content-type':'application/json'} : {}), body:body ? JSON.stringify(body) : undefined});
+    } catch(e){
+      if (e.name === 'AbortError') throw e;
+      if (attempt < 2){ await sleep(wait, signal); wait *= 2; continue; }
+      throw new AIError('Gemini API에 연결하지 못했습니다. 인터넷 연결을 확인하세요.', 'net');
+    }
+    if (r.ok) return await r.json();
+    let msg = '', status = '', reason = '', retry = 0;
+    try { const j = await r.json(); const er = j.error || {}; msg = er.message || ''; status = er.status || ''; (er.details || []).forEach(d => { if (d.reason) reason = d.reason; if (d.retryDelay) retry = parseFloat(d.retryDelay) || 0; }); } catch(e){}
+    if ((r.status === 500 || r.status === 503 || (r.status === 429 && retry > 0 && retry <= 40)) && attempt < 3){ await sleep(retry > 0 ? retry * 1000 + 500 : wait, signal); wait *= 2; continue; }
+    if (reason === 'API_KEY_INVALID' || /API key not valid/i.test(msg)) throw new AIError('Gemini API 키가 틀렸습니다. 「설정」에서 키를 확인하세요.', 'key');
+    if (r.status === 429) throw new AIError('Gemini 사용 한도에 걸렸습니다(무료 등급은 분당·하루 횟수와 유튜브 하루 8시간 한도가 있습니다).\n잠시 뒤 다시 하거나, 「설정」에서 다른 Gemini 모델을 고르세요.\n' + msg, 'rate');
+    if (r.status === 403) throw new AIError('이 Gemini 키로는 할 수 없는 요청입니다(권한). ' + msg, 'perm');
+    if (r.status === 404) throw new AIError('Gemini 모델을 찾을 수 없습니다: ' + model + '. 「설정」 → 「목록 불러오기」에서 다른 모델을 고르세요.', 'model');
+    const e = new AIError('Gemini API 오류 ' + r.status + (msg ? ': ' + msg : ''), 'api'); e.status = r.status; e.raw = msg; throw e;
+  }
+}
+async function runGemini(src, level, ctl, opt = {}){
+  const model = cfg().gmodel || GEMINI_DEFAULT[0];
+  const parts = [];
+  if (src.kind === 'youtube') parts.push({file_data:{file_uri:src.url}});
+  parts.push({text:opt.prompt || userPrompt(src, level, 'gemini', opt.purpose)});
+  const link = !(isText(src) || src.kind === 'youtube');
+  const body = {systemInstruction:{parts:[{text:opt.sys || SYS}]}, contents:[{role:'user', parts}], generationConfig:{temperature:0.3, maxOutputTokens:Math.max(16384, (opt.maxTok || OUT_TOK[level]) * 3)}};
+  if (link) body.tools = [{url_context:{}}];
+  if (src.kind === 'youtube') body.generationConfig.mediaResolution = 'MEDIA_RESOLUTION_LOW';
+  ctl.set(opt.msg || (src.kind === 'youtube' ? 'Gemini가 영상을 보고 요약하는 중… (긴 영상은 1~3분 걸립니다)' : link ? 'Gemini가 링크를 가져와 읽는 중…' : 'Gemini가 읽고 요약하는 중…'));
+  let j;
+  try { j = await geminiCall(model, body, ctl.signal); }
+  catch(e){
+    if (e.status === 400 && /media.?resolution/i.test(e.raw || '')){ delete body.generationConfig.mediaResolution; j = await geminiCall(model, body, ctl.signal); }
+    else if (e.status === 400 && src.kind === 'youtube' && /video|youtube|file_uri|private|unlisted/i.test(e.raw || '')) throw new AIError('Gemini가 이 영상을 열지 못했습니다. 공개 영상만 요약할 수 있습니다(비공개·일부 공개·연령 제한 영상은 안 됨).\n' + e.raw, 'read');
+    else throw e;
+  }
+  const um = j.usageMetadata || {};
+  const inTok = um.promptTokenCount || 0, outTok = (um.candidatesTokenCount || 0) + (um.thoughtsTokenCount || 0);
+  const cand = (j.candidates || [])[0];
+  if (!cand){ throw new AIError('Gemini가 답을 주지 않았습니다' + (j.promptFeedback && j.promptFeedback.blockReason ? ' (막힘: ' + j.promptFeedback.blockReason + ')' : '') + '.', 'empty'); }
+  const md = ((cand.content && cand.content.parts) || []).filter(p => p.text && !p.thought).map(p => p.text).join('').trim();
+  const fin = cand.finishReason || '';
+  if (!md) throw new AIError(/SAFETY|RECITATION|PROHIBITED|BLOCKLIST/.test(fin) ? 'Gemini가 이 자료의 요약을 거절했습니다 (' + fin + ').' : 'Gemini가 빈 답을 보냈습니다 (' + (fin || '이유 모름') + '). 다시 해 보세요.', 'empty');
+  if (link){
+    const meta = cand.urlContextMetadata || cand.url_context_metadata;
+    const st = meta && (meta.urlMetadata || meta.url_metadata || []).map(m => m.urlRetrievalStatus || m.url_retrieval_status || '');
+    if (st && st.length && st.every(s => s && !/SUCCESS/.test(s))) throw new AIError('Gemini가 페이지를 가져오지 못했습니다 (' + st.join(', ') + ').\n\n· 기사 본문을 복사해서 붙여 넣으면 요약할 수 있습니다.', 'fetch');
+  }
+  const nr = notRead(md); if (nr) throw new AIError('자료를 읽지 못했습니다: ' + nr + (src.kind === 'youtube' ? '\n\n· 공개 영상인지 확인하세요.' : '\n\n· 본문을 복사해서 붙여 넣으면 요약할 수 있습니다.'), 'read');
+  return {md, model, inTok, outTok, cost:null, cut: fin === 'MAX_TOKENS'};
+}
+
+/* ───────── 기록 (IndexedDB hanai-summary) ───────── */
+const DB = Moa.idb('hanai-summary', ['items', 'src']);
+let items = [], curId = null;
+async function loadItems(){ try { items = (await DB.all('items')) || []; } catch(e){ items = []; } items.sort((a, b) => b.at - a.at); renderHist(); }
+async function saveItem(it){ const k = items.findIndex(x => x.id === it.id); if (k >= 0) items[k] = it; else items.unshift(it); renderHist(); try { await DB.set('items', it.id, it); } catch(e){ Moa.toast('기록을 저장하지 못했습니다: ' + e.message, 3500); } }
+async function delItem(id){ items = items.filter(x => x.id !== id); renderHist(); try { await DB.del('items', id); await DB.del('src', id); } catch(e){} if (curId === id){ curId = null; $('res').classList.add('hidden'); } }
+const newId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const LVN = {1:'세 줄', 2:'보통', 3:'자세히'};
+let tagFilter = '';
+function histList(){
+  const q = $('hq').value.trim().toLowerCase();
+  return items.filter(it => (!tagFilter || (it.tags || []).includes(tagFilter)) && (!q || (it.title + ' ' + (it.src || '') + ' ' + (it.tags || []).join(' ') + ' ' + it.md).toLowerCase().includes(q)));
+}
+function renderHist(){
+  const q = $('hq').value.trim().toLowerCase();
+  const list = histList(), filtered = !!(q || tagFilter);
+  $('hcount').textContent = items.length ? `${items.length}개` + (filtered ? ` 중 ${list.length}개` : '') : '';
+  // 태그 줄
+  const tags = new Map(); items.forEach(it => (it.tags || []).forEach(t => tags.set(t, (tags.get(t) || 0) + 1)));
+  if (tagFilter && !tags.has(tagFilter)) tagFilter = '';
+  const tb = $('htags'); tb.innerHTML = '';
+  if (tags.size){
+    tb.append(el('button', {class:'s-tag' + (tagFilter ? '' : ' on'), onclick:() => { tagFilter = ''; renderHist(); }}, '전체'));
+    [...tags].sort((a, b) => a[0].localeCompare(b[0], 'ko')).forEach(([t, n]) => tb.append(el('button', {class:'s-tag' + (t === tagFilter ? ' on' : ''), onclick:() => { tagFilter = t === tagFilter ? '' : t; renderHist(); }}, `# ${t} ${n}`)));
+  }
+  const canCombo = PLUS && filtered && list.length >= 2;
+  if (canCombo) tb.append(el('button', {class:'btn sm', style:{marginLeft:'auto'}, title:'보이는 요약들을 묶어 공통점·다른 점·종합 정리를 만듭니다 (AI)', onclick:() => combine(list.slice(0, 12))}, `보이는 ${Math.min(list.length, 12)}개 종합 정리`));
+  tb.classList.toggle('hidden', !tags.size && !canCombo);
+  const box = $('hlist'); box.innerHTML = '';
+  if (!list.length){ box.append(el('div', {class:'s-empty'}, items.length ? '찾는 기록이 없습니다.' : '아직 요약한 것이 없습니다. 위에 링크나 글을 넣고 「요약하기」를 누르세요. 요약은 이 기기 브라우저에 저장됩니다.')); return; }
+  const shown = filtered ? list.slice(0, 300) : list.slice(0, histMax);
+  shown.forEach(it => {
+    const row = el('div', {class:'s-item' + (it.id === curId ? ' on' : ''), title:it.url || it.src || '', onclick:() => showResult(it)},
+      el('div', {class:'k ' + it.kind}, KSHORT[it.kind] || '?'),
+      el('div', {class:'tx'}, el('b', null, it.title || '(제목 없음)'), el('span', null, `${Moa.fmtDate(it.at).slice(0, 16)} · ${LVN[it.level] || ''}${it.purpose && it.purpose !== 'general' ? ' · ' + PURPOSE[it.purpose] : ''} · ${engineName(it.engine, it.model)}${(it.tags || []).length ? ' · ' + it.tags.map(t => '#' + t).join(' ') : ''}${it.quiz ? ' · 학습지' : ''}${(it.qa || []).length ? ` · 질문 ${it.qa.length}` : ''}`)),
+      el('button', {class:'ibtn more', title:'메뉴', html:Moa.icon('more'), onclick:e => { e.stopPropagation(); itemMenu(it, e.clientX, e.clientY); }}));
+    box.append(row);
+  });
+  if (shown.length < list.length && !filtered) box.append(el('button', {class:'btn sm', style:{alignSelf:'center', marginTop:'4px'}, onclick:() => { histMax += 30; renderHist(); }}, `더 보기 (${list.length - shown.length}개 더)`));
+}
+async function editTags(it){
+  const v = await Moa.prompt('태그 (쉼표로 나눠 쓰기, 예: 수업, 연수)', (it.tags || []).join(', '));
+  if (v == null) return;
+  it.tags = [...new Set(v.split(/[,，#]/).map(t => t.trim()).filter(Boolean).map(t => t.slice(0, 20)))].slice(0, 10);
+  await saveItem(it); if (curId === it.id) showResult(it, true);
+}
+let histMax = 20;
+function itemMenu(it, x, y){
+  Moa.menu(x - 150, y, [
+    {label:'열기', onClick:() => showResult(it)},
+    it.url ? {label:'원문 열기', onClick:() => window.open(it.url, '_blank', 'noopener')} : null,
+    it.url ? {label:'링크를 입력 칸에 넣기', onClick:() => { setInput(it.url); }} : null,
+    {label:'태그 붙이기…', onClick:() => editTags(it)},
+    {label:'Markdown 복사', onClick:() => copyText(it.md)},
+    '-',
+    {label:'이 기록 지우기', onClick:async () => { if (await Moa.confirm(`「${it.title}」 요약을 지울까요?`)) delItem(it.id); }},
+  ].filter(Boolean));
+}
+function histMenu(e){
+  Moa.menu(e.clientX - 200, e.clientY + 8, [
+    {label:'기록 내보내기 (.json)', onClick:() => { if (!items.length) return Moa.toast('기록이 없습니다'); Moa.download(new Blob([JSON.stringify({app:'HANAI Summary', version:1, items}, null, 1)], {type:'application/json'}), `HANAI Summary 기록 ${Moa.fmtDate(Date.now()).slice(0, 10)}.json`); }},
+    {label:'기록 가져오기 (.json)…', onClick:async () => { const f = await Moa.pickFiles({accept:'.json', multiple:false}); if (f && f[0]) importHist(f[0]); }},
+    '-',
+    {label:'기록 모두 지우기', onClick:async () => { if (!items.length) return; if (await Moa.confirm(`요약 기록 ${items.length}개를 모두 지울까요? 되돌릴 수 없습니다.`)){ await DB.clear('items'); await DB.clear('src'); items = []; curId = null; $('res').classList.add('hidden'); renderHist(); } }},
+  ]);
+}
+async function importHist(file){
+  try {
+    const j = JSON.parse(await Moa.readText(file));
+    const arr = (j && j.items) || [];
+    let n = 0;
+    for (const it of arr){ if (!it || !it.id || typeof it.md !== 'string') continue; const old = items.find(x => x.id === it.id); if (old && old.at >= it.at) continue; await DB.set('items', it.id, it); n++; }
+    await loadItems(); Moa.toast(`기록 ${n}개를 가져왔습니다`);
+  } catch(e){ Moa.alert('기록 파일을 읽지 못했습니다.\n' + e.message); }
+}
+
+/* ───────── 결과 보여 주기 ───────── */
+function inline(t){
+  return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>')
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\[((?:\d{1,2}:)?\d{1,2}:\d{2})\]/g, (m, t) => `<a class="ts" data-t="${tsSec(t)}">${t}</a>`);
+}
+function tsSec(t){ return t.split(':').reduce((a, b) => a * 60 + (+b), 0); }
+function fmtTs(s){ s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); }
+function mdToHtml(md){
+  const out = []; let list = null, table = null, inCode = false;
+  const endList = () => { if (list){ out.push('</' + list + '>'); list = null; } };
+  const endTable = () => { if (table){ out.push('</table>'); table = null; } };
+  for (const ln of String(md).replace(/\r\n?/g, '\n').split('\n')){
+    if (/^```/.test(ln)){ endList(); endTable(); out.push(inCode ? '</pre>' : '<pre>'); inCode = !inCode; continue; }
+    if (inCode){ out.push(esc(ln)); continue; }
+    if (/^\s*\|.*\|\s*$/.test(ln)){
+      endList();
+      const cells = ln.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue;
+      if (!table){ out.push('<table><tr>' + cells.map(c => '<th>' + inline(c) + '</th>').join('') + '</tr>'); table = 1; }
+      else out.push('<tr>' + cells.map(c => '<td>' + inline(c) + '</td>').join('') + '</tr>');
+      continue;
+    }
+    endTable();
+    let m;
+    if ((m = ln.match(/^(#{1,6})\s+(.*)$/))){ endList(); out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); }
+    else if ((m = ln.match(/^\s*[-*•]\s+(.*)$/))){ if (list !== 'ul'){ endList(); out.push('<ul>'); list = 'ul'; } out.push('<li>' + inline(m[1]) + '</li>'); }
+    else if ((m = ln.match(/^\s*(\d+)[.)]\s+(.*)$/))){ if (list !== 'ol'){ endList(); out.push('<ol>'); list = 'ol'; } out.push(`<li value="${m[1]}">` + inline(m[2]) + '</li>'); }
+    else if ((m = ln.match(/^>\s?(.*)$/))){ endList(); out.push('<blockquote>' + inline(m[1]) + '</blockquote>'); }
+    else if (/^(-{3,}|\*{3,})\s*$/.test(ln)){ endList(); out.push('<hr>'); }
+    else if (ln.trim()){ endList(); out.push('<p>' + inline(ln) + '</p>'); }
+    else endList();
+  }
+  endList(); endTable(); if (inCode) out.push('</pre>');
+  return out.join('\n');
+}
+/* 제목 줄(# …) 떼기 */
+function splitTitle(md){
+  const lines = String(md).replace(/^\s+/, '').split('\n');
+  const m = lines[0] && lines[0].match(/^#\s+(.+)$/);
+  return m ? {title:m[1].trim(), body:lines.slice(1).join('\n').replace(/^\s+/, '')} : {title:'', body:String(md)};
+}
+const fmtUsd = d => '$' + (d < 0.01 ? d.toFixed(4) : d.toFixed(3));
+const fmtKrw = d => '약 ' + Math.max(1, Math.round(d * cfg().krw)).toLocaleString('ko-KR') + '원';
+function costText(it){
+  if (it.engine === 'local') return '무료 · 인터넷 안 씀';
+  const tok = `입력 ${(it.inTok || 0).toLocaleString()} · 출력 ${(it.outTok || 0).toLocaleString()} 토큰`;
+  if (it.engine === 'claude' && it.cost != null) return `${fmtUsd(it.cost)} (${fmtKrw(it.cost)}) · ${tok}`;
+  return tok + ' · 무료 등급이면 0원';
+}
+function showResult(it, keep){
+  curId = it.id; renderHist();
+  const box = $('res'); box.className = 's-card s-res'; box.innerHTML = '';
+  const {title, body} = splitTitle(it.md);
+  box.append(el('h1', {class:'s-t'}, it.title || title || '요약'));
+  const src = el('div', {class:'s-src'});
+  if (it.url) src.append(el('span', null, KIND[it.kind] + ' ·'), el('a', {href:it.url, target:'_blank', rel:'noopener'}, it.url.length > 90 ? it.url.slice(0, 88) + '…' : it.url));
+  else src.append(el('span', null, KIND[it.kind] + (it.src ? ' · ' + it.src : '') + (it.chars ? ` · ${it.chars.toLocaleString()}자` : '')));
+  box.append(src);
+  box.append(el('div', {class:'s-badges'},
+    el('span', {class:'s-badge acc'}, LVN[it.level] || ''),
+    it.purpose && it.purpose !== 'general' ? el('span', {class:'s-badge acc'}, PURPOSE[it.purpose]) : null,
+    it.edited ? el('span', {class:'s-badge'}, '고침') : null,
+    el('span', {class:'s-badge'}, engineName(it.engine, it.model)),
+    el('span', {class:'s-badge'}, costText(it)),
+    it.secs ? el('span', {class:'s-badge'}, `${it.secs}초`) : null,
+    el('span', {class:'s-badge'}, Moa.fmtDate(it.at).slice(0, 16)),
+    it.cut ? el('span', {class:'s-badge warn', title:'답이 길어 끝이 잘렸을 수 있습니다. 「자세히」 대신 「보통」으로 해 보세요.'}, '끝이 잘림') : null));
+  let yt = null;
+  /* PC 파일(file://)로 열면 브라우저가 Referer를 보내지 않아 유튜브가 끼워 넣은 영상을 막음(오류 153)
+     → 웹(http/https)에서만 영상을 끼우고, 파일로 열었을 때는 썸네일을 누르면 유튜브 창에서 재생 */
+  const canEmbed = /^https?:$/.test(location.protocol);
+  const ytUrl = t => `https://www.youtube.com/watch?v=${it.vid}` + (t ? `&t=${t}s` : '');
+  if (it.vid){
+    if (canEmbed){
+      yt = el('div', {class:'s-yt'}, el('iframe', {src:`https://www.youtube-nocookie.com/embed/${it.vid}?rel=0`, title:'유튜브 영상', allow:'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture', allowFullscreen:true, referrerpolicy:'strict-origin-when-cross-origin'}));
+    } else {
+      yt = el('a', {class:'s-yt s-ytthumb', href:ytUrl(0), target:'hanai-yt', rel:'noopener', title:'유튜브에서 재생'},
+        el('img', {src:`https://i.ytimg.com/vi/${it.vid}/hqdefault.jpg`, alt:'', loading:'lazy'}),
+        el('span', {class:'play'}, '▶'),
+        el('span', {class:'cap'}, '누르면 유튜브에서 재생 · 아래 시간을 누르면 그 장면부터'));
+    }
+    box.append(yt);
+  }
+  const md = el('div', {class:'s-md', html:mdToHtml(body)});
+  md.addEventListener('click', e => {
+    const a = e.target.closest('a.ts'); if (!a) return;
+    e.preventDefault();
+    const t = +a.dataset.t;
+    if (yt && !canEmbed){ window.open(ytUrl(t), 'hanai-yt'); }
+    else if (yt){ yt.querySelector('iframe').src = `https://www.youtube-nocookie.com/embed/${it.vid}?rel=0&autoplay=1&start=${t}`; yt.scrollIntoView({behavior:'smooth', block:'center'}); }
+    else if (it.url) window.open(it.url + (it.url.includes('?') ? '&' : '?') + 't=' + t + 's', '_blank', 'noopener');
+  });
+  box.append(md);
+  const tools = el('div', {class:'s-tools'},
+    el('button', {class:'btn sm', title:'요약 글을 복사 (Markdown)', onclick:() => copyText(it.md)}, '복사'),
+    el('button', {class:'btn sm primary', title:'따로 열어 보는 웹 문서(.html)로 저장 — 브라우저로 열면 됨', onclick:() => saveHtml(it)}, 'HTML 저장'),
+    el('button', {class:'btn sm primary', title:'인쇄용 PDF — 인쇄 창에서 「PDF로 저장」 (Ctrl+P)', onclick:() => printIt(it)}, 'PDF 저장'),
+    el('button', {class:'btn sm', title:'Markdown·텍스트로 저장', onclick:e => exportMenu(it, e)}, '다른 형식 ▾'),
+    el('button', {class:'btn sm', title:'요약 글을 직접 고치거나 내 메모를 덧붙이기', onclick:() => editMode(it, md, tools)}, '고치기'),
+    PLUS ? el('button', {class:'btn sm', title:'이 자료로 문제(객관식·OX·빈칸·서술형)와 정답을 만들기 (AI)', onclick:() => quizDialog(it)}, it.quiz ? '학습지 다시' : '학습지 만들기') : null,
+    it.kind !== 'combo' ? el('button', {class:'btn sm', title:'요약 정도를 바꿔 다시 요약', onclick:e => redoMenu(it, e)}, '다시 요약 ▾') : null,
+    el('button', {class:'btn sm', title:'태그 붙이기 (기록에서 태그로 모아 보기)', onclick:() => editTags(it)}, (it.tags || []).length ? it.tags.map(t => '#' + t).join(' ') : '＋태그'),
+    it.url ? el('a', {class:'btn sm', href:it.url, target:'_blank', rel:'noopener', style:{textDecoration:'none'}}, '원문 열기') : null,
+    el('span', {style:{flex:1}}),
+    el('button', {class:'btn sm', title:'이 기록 지우기', onclick:async () => { if (await Moa.confirm(`「${it.title}」 요약을 지울까요?`)) delItem(it.id); }}, '지우기'));
+  box.append(tools);
+  box.append(qaBox(it));
+  if (it.quiz) box.append(quizBox(it));
+  box.classList.remove('hidden');
+  if (!keep) box.scrollIntoView({behavior:'smooth', block:'start'});
+}
+/* ── 고치기 ── */
+function editMode(it, md, tools){
+  const ta = el('textarea', {class:'s-edit', spellcheck:false}); ta.value = it.md;
+  const bar = el('div', {class:'s-tools'},
+    el('button', {class:'btn sm primary', onclick:async () => { const v = ta.value.trim(); if (!v) return Moa.toast('비어 있습니다'); it.md = v; const st = splitTitle(v); if (st.title) it.title = st.title.slice(0, 200); it.edited = true; await saveItem(it); showResult(it, true); Moa.toast('고친 내용을 저장했습니다'); }}, '저장'),
+    el('button', {class:'btn sm', onclick:() => showResult(it, true)}, '취소'),
+    el('button', {class:'btn sm', title:'맨 끝에 「## 내 메모」 칸을 넣기', onclick:() => { if (!/^## 내 메모/m.test(ta.value)) ta.value = ta.value.replace(/\s*$/, '') + '\n\n## 내 메모\n- '; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }}, '내 메모 칸 넣기'),
+    el('span', {class:'s-lab'}, 'Markdown: ## 제목, - 항목, **굵게**'));
+  md.replaceWith(ta); tools.replaceWith(bar);
+  ta.style.height = Math.min(window.innerHeight * 0.7, Math.max(260, ta.scrollHeight + 10)) + 'px'; ta.focus();
+}
+/* ── 이어서 질문하기 ── */
+function qaBox(it){
+  const wrap = el('div', {class:'s-qa'});
+  (it.qa || []).forEach((x, k) => wrap.append(el('div', {class:'s-qitem'},
+    el('div', {class:'q'}, el('b', null, 'Q. '), x.q, el('button', {class:'ibtn', title:'이 질문 지우기', onclick:async () => { it.qa.splice(k, 1); await saveItem(it); showResult(it, true); }}, '✕')),
+    el('div', {class:'s-md a', html:mdToHtml(x.a)}))));
+  wrap.querySelectorAll('a.ts').forEach(a => a.onclick = e => { e.preventDefault(); const t = +a.dataset.t; if (it.vid) window.open(`https://www.youtube.com/watch?v=${it.vid}&t=${t}s`, 'hanai-yt'); });
+  if (PLUS){
+    const inp = el('input', {type:'text', placeholder:'이 자료에 대해 더 물어보기 (예: 3번 내용을 더 자세히, 예시만 뽑아 줘)', maxlength:1000});
+    const go = () => { const q = inp.value.trim(); if (q) askAI(it, q); };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing){ e.preventDefault(); go(); } });
+    wrap.append(el('div', {class:'s-ask'}, inp, el('button', {class:'btn sm primary', onclick:go}, '묻기')));
+  }
+  return wrap;
+}
+function aiEngineFor(it, src){
+  const hasC = !!claudeKey(), hasG = !!geminiKey();
+  if (src.kind === 'youtube') return hasG ? 'gemini' : null;
+  if (it.engine === 'gemini' && hasG) return 'gemini';
+  if (hasC) return 'claude';
+  return hasG ? 'gemini' : null;
+}
+const SYS_ASK = `당신은 HANAI Summary의 도우미입니다. 사용자가 준 자료와 그 요약을 바탕으로 한국어로 답합니다.
+- 자료에 있는 내용을 근거로 씁니다. 자료에 없는 것은 "자료에 없습니다"라고 밝히고, 짐작은 짐작이라고 씁니다.
+- 쉬운 한국어로, 필요한 만큼만 씁니다. Markdown만 출력하고 인사말·앞뒤 말은 쓰지 않습니다.
+- 자료를 읽지 못했으면 다른 말 없이 첫 줄에 "읽지 못함: (이유)"만 씁니다.`;
+async function aiExtra(it, label, buildPrompt, maxTok){
+  if (busy) return Moa.toast('다른 작업 중입니다');
+  const src = await itemSource(it);
+  const eng = aiEngineFor(it, src);
+  if (!eng) return settingsDialog(src.kind === 'youtube' ? 'gemini' : 'claude', src.kind === 'youtube' ? '유튜브 영상에 대해 묻거나 학습지를 만들려면 Gemini API 키가 필요합니다.' : 'AI 키가 필요합니다. Claude나 Gemini 키를 넣으세요.');
+  const ac = new AbortController(); busy = ac; $('bGo').disabled = true;
+  const pg = showProg(label, it.title); pg.stopBtn.onclick = () => ac.abort();
+  $('prog').scrollIntoView({behavior:'smooth', block:'nearest'});
+  try {
+    const opt = {prompt:contextPrompt(src, eng) + '\n\n' + buildPrompt(src), maxTok, sys:SYS_ASK, msg:label};
+    const r = eng === 'claude' ? await runClaude(src, 2, {signal:ac.signal, set:t => pg.set(t)}, opt) : await runGemini(src, 2, {signal:ac.signal, set:t => pg.set(t)}, opt);
+    const cost = eng === 'claude' ? r.cost : null;
+    it.extraCost = (it.extraCost || 0) + (cost || 0);
+    pg.done(); hideProg();
+    return {md:r.md.trim(), cost, eng, model:r.model, cut:r.cut};
+  } catch(e){
+    pg.done(); hideProg();
+    if (e.name !== 'AbortError') Moa.alert(e.message || String(e), label.replace(/…$/, '') + ' — 오류'); else Moa.toast('멈췄습니다');
+    return null;
+  } finally { busy = null; $('bGo').disabled = false; }
+}
+async function askAI(it, q){
+  const prev = (it.qa || []).slice(-6).map(x => `질문: ${x.q}\n답: ${x.a}`).join('\n\n');
+  const r = await aiExtra(it, '질문에 답하는 중…', src => `[이 자료의 요약]\n${src.fromSummary ? '(위 자료가 요약입니다)' : it.md.slice(0, 20000)}\n` + (prev ? `\n[앞서 나눈 질문과 답]\n${prev}\n` : '') + `\n[새 질문]\n${q}\n\n위 자료를 근거로 답하세요. 제목(#)은 쓰지 마세요.` + (it.vid ? ' 관련 장면이 있으면 [mm:ss]로 시간을 붙이세요.' : ''), 3000);
+  if (!r) return;
+  it.qa = (it.qa || []).concat({q, a:r.md, at:Date.now(), cost:r.cost});
+  await saveItem(it); showResult(it, true);
+  const last = $('res').querySelector('.s-qitem:last-of-type'); if (last) last.scrollIntoView({behavior:'smooth', block:'center'});
+}
+/* ── 학습지 ── */
+async function quizDialog(it){
+  const qs = Moa.store.get('hanai.summary.quiz', {n:10, types:['mc', 'ox', 'blank', 'essay'], who:'중학생'}) || {};
+  const TYPES = {mc:'객관식(4지선다)', ox:'OX', blank:'빈칸 채우기', essay:'서술형'};
+  const n = el('select', null, [5, 10, 15, 20].map(v => el('option', {value:v, selected:v === +qs.n}, v + '문항')));
+  const who = el('select', null, ['초등 저학년', '초등 고학년', '중학생', '고등학생', '성인(연수)'].map(v => el('option', {value:v, selected:v === qs.who}, v)));
+  const checks = Object.entries(TYPES).map(([k, t]) => { const c = el('input', {type:'checkbox', value:k, checked:(qs.types || []).includes(k)}); return {k, c, row:el('label', {style:{marginRight:'12px'}}, c, ' ' + t)}; });
+  const body = el('div', {class:'s-set'},
+    el('div', {class:'s-row'}, el('label', null, '문항 수 ', n), el('label', null, '대상 ', who)),
+    el('div', null, ...checks.map(x => x.row)),
+    el('div', {class:'dim'}, '자료(영상·글)와 요약을 바탕으로 문제와 정답·해설을 만듭니다. PDF로 뽑으면 정답은 마지막 쪽에 따로 나옵니다.'));
+  const v = await Moa.modal({title:'학습지 만들기', body, width:480, buttons:[{label:'취소', value:null}, {label:'만들기', primary:true, value:'go'}]});
+  if (v !== 'go') return;
+  const types = checks.filter(x => x.c.checked).map(x => x.k);
+  if (!types.length) return Moa.toast('문제 종류를 하나 이상 고르세요');
+  const o = {n:+n.value, types, who:who.value}; Moa.store.set('hanai.summary.quiz', o);
+  const fmt = {mc:'**번호.** 문제\n① 보기 ② 보기 ③ 보기 ④ 보기', ox:'**번호.** (O, X) 문장', blank:'**번호.** 빈칸이 ( ________ ) 들어간 문장', essay:'**번호.** (서술형) 질문'};
+  const r = await aiExtra(it, '학습지를 만드는 중…', () => `[이 자료의 요약]\n${it.md.slice(0, 20000)}\n\n위 자료로 ${o.who}용 학습지를 만드세요. 문항 ${o.n}개, 종류: ${types.map(k => TYPES[k]).join(', ')} (종류를 고루 섞되 쉬운 것부터).\n자료에 있는 내용으로만 문제를 내고, 정답이 하나로 분명하게 만드세요.\n\n아래 형식 그대로 Markdown으로 쓰세요(다른 말 없이):\n# 학습지: (자료 제목)\n(학습 목표 한 문장)\n\n## 문제\n${types.map(k => fmt[k]).join('\n\n')}\n(문항마다 빈 줄로 나누고, 번호는 1부터 차례로. 목록 기호(-)는 쓰지 말 것)\n\n## 정답과 해설\n**1.** 정답 — 해설 한 문장\n(서술형은 예시 답안)`, 6000);
+  if (!r) return;
+  it.quiz = {md:r.md, at:Date.now(), opt:o, cost:r.cost};
+  await saveItem(it); showResult(it, true);
+  const q = $('res').querySelector('.s-quiz'); if (q) q.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function quizParts(it){
+  const md = it.quiz.md, k = md.search(/^##\s*정답/m);
+  return {q:k >= 0 ? md.slice(0, k) : md, a:k >= 0 ? md.slice(k) : ''};
+}
+function quizBox(it){
+  const {q, a} = quizParts(it);
+  const ans = el('div', {class:'s-md hidden', html:mdToHtml(a)});
+  return el('div', {class:'s-quiz'},
+    el('div', {class:'s-row'}, el('h2', null, '학습지'), el('span', {class:'s-lab'}, `${it.quiz.opt.n}문항 · ${it.quiz.opt.who}`), el('span', {class:'sp'}),
+      el('button', {class:'btn sm primary', title:'학습지 PDF (정답은 마지막 쪽)', onclick:() => printQuiz(it)}, '학습지 PDF'),
+      el('button', {class:'btn sm', onclick:() => Moa.saveAs(new Blob([quizHtml(it)], {type:'text/html'}), safeName(it.title) + ' 학습지.html')}, 'HTML 저장'),
+      el('button', {class:'btn sm', onclick:e => { ans.classList.toggle('hidden'); e.target.textContent = ans.classList.contains('hidden') ? '정답 보기' : '정답 숨기기'; }}, '정답 보기'),
+      el('button', {class:'btn sm', title:'학습지 지우기', onclick:async () => { if (await Moa.confirm('학습지를 지울까요?')){ delete it.quiz; await saveItem(it); showResult(it, true); } }}, '지우기')),
+    el('div', {class:'s-md', html:mdToHtml(q.replace(/^#\s+.*\n?/, ''))}), ans);
+}
+function quizHtml(it, forPrint){
+  const {q, a} = quizParts(it);
+  const css = 'body{max-width:800px;margin:0 auto;padding:26px 20px;font:15.5px/1.85 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#1d2233;background:#fff}h1{font-size:23px;margin:0 0 4px}.who{display:flex;gap:28px;border:1px solid #cfd5e0;border-radius:8px;padding:8px 14px;margin:10px 0 16px;font-size:14px}h2{font-size:18px;border-bottom:2px solid #1f8fe0;padding-bottom:3px;margin-top:22px}p{margin:6px 0}p:has(b:first-child){margin-top:16px}.ans{margin-top:30px}'
+    + '@page{size:A4;margin:15mm 14mm}@media print{body{padding:0;max-width:none;font-size:12pt}.ans{break-before:page}p{break-inside:avoid;orphans:3;widows:3}h1,h2{break-after:avoid}}';
+  const qh = mdToHtml(q).replace(/<h1>(.*?)<\/h1>/, '<h1>$1</h1><div class="who"><span>학년 반 번호: ______________</span><span>이름: ______________</span></div>');
+  return '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(safeName(it.title)) + ' 학습지</title><style>' + css + '</style></head><body>' + qh + (a ? '<section class="ans">' + mdToHtml(a) + '</section>' : '') + '</body></html>';
+}
+function printQuiz(it){ printHtml(quizHtml(it, true), safeName(it.title) + ' 학습지'); }
+/* ── 종합 정리 ── */
+async function combine(list){
+  if (busy) return Moa.toast('다른 작업 중입니다');
+  const hasC = !!claudeKey(), hasG = !!geminiKey();
+  if (!hasC && !hasG) return settingsDialog('claude', '종합 정리에는 Claude나 Gemini API 키가 필요합니다.');
+  if (!(await Moa.confirm(`요약 ${list.length}개를 묶어 공통점·다른 점·종합 정리를 만들까요?\n(각 요약 글만 AI에 보냅니다)`, '종합 정리'))) return;
+  const text = list.map((it, k) => `### 자료 ${k + 1}: ${it.title}\n(출처: ${it.url || it.src || KIND[it.kind]})\n\n${splitTitle(it.md).body}`).join('\n\n---\n\n');
+  const src = {kind:'combo', text, from:list.map(x => x.id)};
+  const prompt = contextPrompt(src, hasC ? 'claude' : 'gemini') + `\n\n위 ${list.length}개 자료를 함께 읽고 종합 정리하세요. 아래 형식 그대로 쓰세요. 괄호 안은 설명입니다.\n\n# (묶은 자료들의 공통 주제)\n\n## 한눈에\n- (세 줄로 종합)\n\n## 공통점\n- (여러 자료가 함께 말하는 것)\n\n## 다른 점·서로 다른 관점\n- (자료마다 다르거나 부딪치는 부분. 자료 번호를 밝혀서)\n\n## 종합 정리\n(3~6문단)\n\n## 자료별 한 줄\n- **자료 1 (제목)**: 한 줄\n\n## 키워드\n\`키워드\` …`;
+  const ac = new AbortController(); busy = ac; $('bGo').disabled = true;
+  const pg = showProg('종합 정리를 만드는 중…', `요약 ${list.length}개`); pg.stopBtn.onclick = () => ac.abort();
+  try {
+    const level = 3, t0 = Date.now();
+    const r = hasC ? Object.assign(await runClaude(src, level, {signal:ac.signal, set:t => pg.set(t)}, {prompt, maxTok:6000, msg:'Claude가 종합 정리하는 중…'}), {engine:'claude'}) : Object.assign(await runGemini(src, level, {signal:ac.signal, set:t => pg.set(t)}, {prompt, maxTok:6000, msg:'Gemini가 종합 정리하는 중…'}), {engine:'gemini'});
+    const st = splitTitle(r.md);
+    const it = {id:newId(), at:Date.now(), kind:'combo', level, purpose:'general', engine:r.engine, model:r.model || '', md:r.md, title:(st.title || '종합 정리').slice(0, 200), url:'', vid:'', src:`요약 ${list.length}개`, chars:text.length, inTok:r.inTok || 0, outTok:r.outTok || 0, cost:r.cost == null ? null : r.cost, cut:!!r.cut, secs:Math.max(1, Math.round((Date.now() - t0) / 1000)), tags:tagFilter ? [tagFilter] : [], qa:[], from:src.from};
+    await saveItem(it); try { await DB.set('src', it.id, {kind:'combo', text}); } catch(e){}
+    pg.done(); hideProg(); showResult(it);
+  } catch(e){ pg.done(); hideProg(); if (e.name === 'AbortError') Moa.toast('멈췄습니다'); else showError(e, src); }
+  finally { busy = null; $('bGo').disabled = false; }
+}
+async function copyText(t){ try { await navigator.clipboard.writeText(t); Moa.toast('복사했습니다'); } catch(e){ const ta = el('textarea', {style:{position:'fixed', opacity:0}}); ta.value = t; document.body.append(ta); ta.select(); try { document.execCommand('copy'); Moa.toast('복사했습니다'); } catch(_){ Moa.alert('복사하지 못했습니다.'); } ta.remove(); } }
+const safeName = s => String(s || '요약').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/\s+/g, ' ').trim().slice(0, 80) || '요약';
+function fullMd(it){
+  const {body} = splitTitle(it.md);
+  const head = ['# ' + (it.title || '요약'), '', '> ' + [KIND[it.kind], it.url || it.src || '', LVN[it.level] + ' 요약', engineName(it.engine, it.model), Moa.fmtDate(it.at).slice(0, 16)].filter(Boolean).join(' · '), ''];
+  let b = body;
+  if (it.vid) b = b.replace(/\[((?:\d{1,2}:)?\d{1,2}:\d{2})\](?!\()/g, (m, t) => `[${t}](https://www.youtube.com/watch?v=${it.vid}&t=${tsSec(t)}s)`);
+  return head.join('\n') + '\n' + b + '\n' + qaMd(it);
+}
+function qaMd(it){
+  if (!(it.qa || []).length) return '';
+  return '\n## 더 물어본 것\n\n' + it.qa.map(x => `**Q. ${x.q.replace(/\n/g, ' ')}**\n\n${x.a}`).join('\n\n') + '\n';
+}
+function toHtml(it, forPrint){
+  const {body} = splitTitle(it.md);
+  let b = body + '\n' + qaMd(it);
+  if (it.vid) b = b.replace(/\[((?:\d{1,2}:)?\d{1,2}:\d{2})\](?!\()/g, (m, t) => `[${t}](https://www.youtube.com/watch?v=${it.vid}&t=${tsSec(t)}s)`);
+  const meta = [KIND[it.kind], LVN[it.level] + ' 요약', engineName(it.engine, it.model), Moa.fmtDate(it.at).slice(0, 16)].filter(Boolean).map(esc).join(' · ');
+  const src = it.url ? `<a href="${esc(it.url)}">${esc(it.url)}</a>` : esc(it.src || '');
+  const thumb = it.vid ? `<a class="yt" href="https://www.youtube.com/watch?v=${it.vid}"><img src="https://i.ytimg.com/vi/${it.vid}/hqdefault.jpg" alt=""><span>▶</span></a>` : '';
+  const css = 'body{max-width:820px;margin:0 auto;padding:28px 20px 40px;font:15.5px/1.8 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#1d2233;background:#fbfbfd}'
+    + 'h1{font-size:25px;line-height:1.4;margin:0 0 6px}.meta{color:#667;font-size:13px;margin-bottom:4px}.src{font-size:13px;word-break:break-all;margin-bottom:14px}'
+    + 'h2{margin-top:28px;border-bottom:2px solid #1f8fe0;padding-bottom:4px;font-size:19px}h3{margin-top:22px;font-size:16px;color:#1f6fb0}'
+    + 'blockquote{border-left:3px solid #6a5cff;margin:8px 0;padding:4px 12px;background:#f1f3f9}code{background:#eef1f6;padding:1px 7px;border-radius:8px;font-family:inherit;font-size:13.5px;display:inline-block;margin:2px 1px}'
+    + 'li{margin:4px 0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid #dde2ea;padding:6px 9px;text-align:left;vertical-align:top}th{background:#f3f5fa}a{color:#1f6fb0}'
+    + '.yt{position:relative;display:block;max-width:420px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;margin:6px 0 10px}.yt img{width:100%;height:100%;object-fit:cover}.yt span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#e53935;color:#fff;border-radius:12px;padding:6px 18px;font-size:20px}'
+    + '.foot{color:#999;font-size:12px;margin-top:36px}'
+    + '@page{size:A4;margin:15mm 14mm}@media print{body{background:#fff;max-width:none;padding:0;font-size:12pt;line-height:1.65}a{color:#1d2233;text-decoration:none}.yt{max-width:260px}h1,h2,h3{break-after:avoid;page-break-after:avoid}.sec,.sub,p,li,blockquote,table,tr,.yt{break-inside:avoid;page-break-inside:avoid}p,li{orphans:3;widows:3}.sec{margin-bottom:2px}}';
+  return '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(safeName(it.title)) + ' 요약</title><style>' + css + '</style></head><body>'
+    + `<h1>${esc(it.title || '요약')}</h1><div class="meta">${meta}</div>` + (src ? `<div class="src">${src}</div>` : '') + thumb
+    + groupSections(mdToHtml(b)) + '\n<p class="foot">HANAI Summary로 요약함' + (forPrint ? '' : ' · ' + esc(Moa.fmtDate(Date.now()).slice(0, 16)) + ' 저장') + '</p></body></html>';
+}
+/* 인쇄 때 내용이 쪽 사이에서 갈리지 않게: ## 묶음(section)·### 묶음(div.sub)으로 감싸고 CSS로 「쪽 안에서 나누지 않기」 */
+function groupSections(html){
+  const parts = html.split(/(?=<h2>)/);
+  return parts.map(p => {
+    if (!p.startsWith('<h2>')) return p;
+    const sub = p.split(/(?=<h3>)/).map((q, i) => i && q.startsWith('<h3>') ? '<div class="sub">' + q + '</div>' : q).join('');
+    return '<section class="sec">' + sub + '</section>';
+  }).join('');
+}
+/* PDF: 요약만 담은 인쇄용 페이지를 숨은 틀에서 인쇄 → 인쇄 창에서 「PDF로 저장」. 파일 이름 = 제목 요약 */
+function printIt(it){ printHtml(toHtml(it, true), safeName(it.title) + ' 요약'); }
+function printHtml(html, name){
+  const fr = el('iframe', {style:{position:'fixed', right:0, bottom:0, width:'0', height:'0', border:0, visibility:'hidden'}});
+  const old = document.title;
+  fr.srcdoc = html;
+  fr.onload = () => {
+    const img = fr.contentDocument.querySelector('.yt img');
+    const go = () => { document.title = name; try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch(e){ Moa.alert('인쇄 창을 열지 못했습니다. 「HTML 저장」으로 연 뒤 Ctrl+P를 누르세요.'); } setTimeout(() => { document.title = old; fr.remove(); }, 1500); };
+    if (img && !img.complete){ img.onload = img.onerror = go; setTimeout(go, 2500); } else go();
+  };
+  document.body.append(fr);
+  Moa.toast('인쇄 창에서 「대상: PDF로 저장」을 고르세요', 3500);
+}
+function saveHtml(it){ Moa.saveAs(new Blob([toHtml(it)], {type:'text/html'}), safeName(it.title) + ' 요약.html'); }
+function toTxt(it){ return fullMd(it).replace(/^#{1,6}\s+/gm, '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1').replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '$1').replace(/^>\s?/gm, '  ').replace(/^\|?\s*-{2,}.*$/gm, ''); }
+function exportMenu(it, e){
+  const n = safeName(it.title);
+  Moa.menu(e.clientX - 60, e.clientY + 10, [
+    {label:'웹 문서 (.html)', onClick:() => saveHtml(it)},
+    {label:'PDF (인쇄 창에서 PDF로 저장)', onClick:() => printIt(it)},
+    '-',
+    {label:'Markdown (.md)', onClick:() => Moa.saveAs(new Blob(['\ufeff' + fullMd(it)], {type:'text/markdown'}), n + ' 요약.md')},
+    {label:'텍스트 (.txt)', onClick:() => Moa.saveAs(new Blob(['\ufeff' + toTxt(it).replace(/\n/g, '\r\n')], {type:'text/plain'}), n + ' 요약.txt')},
+  ]);
+}
+function redoMenu(it, e){
+  const items2 = [1, 2, 3].map(l => ({label:LVN[l] + (l === it.level ? ' (지금)' : ''), onClick:() => redo(it, l)}));
+  Moa.menu(e.clientX - 60, e.clientY + 10, items2);
+}
+/* 기록 항목의 원래 자료: 저장한 글 → 링크 → (없으면) 요약 글 */
+async function itemSource(it, strict){
+  try { const s = await DB.get('src', it.id); if (s) return s; } catch(e){}
+  if (it.url && it.kind !== 'transcript') return classify(it.url);
+  if (strict && it.kind !== 'combo') return null;
+  return {kind:'text', text:it.md, name:'', fromSummary:true};
+}
+async function redo(it, level){
+  const src = await itemSource(it, true);
+  if (!src) return Moa.alert('원래 글이 저장되어 있지 않아 다시 요약할 수 없습니다.\n글을 다시 붙여 넣고 요약하세요.');
+  setLevel(level);
+  run(src);
+}
+
+/* ───────── 실행 ───────── */
+let busy = null, picked = null;   // picked: 연 파일(입력 칸 대신)
+function setInput(v){ picked = null; $('inp').value = v; saveDraft(); updateHint(); $('inp').focus(); }
+function saveDraft(){ try { sessionStorage.setItem(DRAFT, $('inp').value); localStorage.setItem(DRAFT, $('inp').value.slice(0, 20000)); } catch(e){} }
+function curSource(){ return picked || classify($('inp').value); }
+function setLevel(l){ setCfg({level:l}); [...$('lvl').children].forEach(b => b.classList.toggle('on', +b.dataset.l === l)); }
+function updateHint(){
+  const src = curSource(), h = $('hint');
+  if (!src){ h.innerHTML = PLUS ? '<b>유튜브</b> 링크는 Gemini, <b>기사·웹 문서·PDF·구글 문서</b> 링크는 Claude(또는 Gemini)가 요약합니다. 글과 파일은 AI나 이 기기에서 요약합니다.' : '글을 붙여 넣거나 파일을 열면 <b>이 기기 안에서</b> 요약합니다(인터넷 안 씀, 무료). 링크 요약은 <a id="toPlus">Plus판</a>에서 됩니다(API 키 필요).'; bindHint(); return; }
+  const p = plan(src), c = cfg();
+  if (src.kind === 'multi'){
+    const nYt = src.list.filter(x => x.kind === 'youtube').length;
+    h.innerHTML = `<b>링크 ${src.list.length}개</b>${nYt ? ` (유튜브 ${nYt}개)` : ''} → 차례로 하나씩 요약해서 기록에 넣습니다` + (p === 'multi' ? '' : p === 'basic-link' ? ' · <span class="warn">링크 요약은 Plus판에서 됩니다.</span> <a id="toPlus">Plus판으로 열기</a>' : ' · <span class="warn">' + (p === 'need-gemini' ? '유튜브가 있어 Gemini API 키가 필요합니다.' : 'API 키가 필요합니다.') + '</span> <a id="hKey">키 넣기</a>');
+    bindHint(); return;
+  }
+  const what = src.kind === 'transcript' ? `<b>유튜브 스크립트</b> ${src.segs.length}줄 · ${fmtTs(src.segs[src.segs.length - 1].t)}까지${src.vid ? ' · 영상 링크 있음(시간을 누르면 그 장면)' : ' · 첫 줄에 영상 링크를 넣으면 시간을 눌러 그 장면을 볼 수 있음'}` : src.kind === 'file' ? `<b>파일</b> 「${esc(src.name)}」 · ${src.text.length.toLocaleString()}자${src.pages ? ` · ${src.pages}쪽` : ''}${src.scanned ? ' · <span class="warn">글자가 없는 스캔 PDF</span>' : ''}` : src.kind === 'text' ? `<b>글</b> ${src.text.length.toLocaleString()}자` : `<b>${KIND[src.kind]}</b>${src.kind === 'gdoc' ? ' (「링크가 있는 모든 사용자」 공개 문서만 됩니다)' : ''}`;
+  const how = {
+    local:'→ 이 기기에서 요약 (무료' + (PLUS && (isText(src)) ? ', 「설정」에서 AI로 바꿀 수 있음' : '') + ')',
+    claude:`→ ${engineName('claude', c.model)}로 요약`,
+    gemini:`→ Gemini(${esc(c.gmodel)})로 요약`,
+    'need-gemini':'→ <span class="warn">유튜브 요약에는 Gemini API 키가 필요합니다.</span> <a id="hKey">키 넣기</a> · 또는 영상의 「스크립트」를 복사해 붙여 넣으세요',
+    'need-key':'→ <span class="warn">링크 요약에는 Claude나 Gemini API 키가 필요합니다.</span> <a id="hKey">키 넣기</a>',
+    'need-claude-pdf':'→ <span class="warn">스캔 PDF는 Claude API 키가 있어야 읽을 수 있습니다.</span> <a id="hKey">키 넣기</a>',
+    'basic-link':'→ <span class="warn">링크 요약은 Plus판에서 됩니다(API 키 필요).</span> <a id="toPlus">Plus판으로 열기</a> · 또는 본문을 복사해 붙여 넣으세요',
+  }[p] || '';
+  h.innerHTML = what + ' ' + how + (PLUS && p === 'local' && (c.purpose || 'general') !== 'general' ? ' · 용도는 AI 요약에만 적용' : '') + (picked ? ' · <a id="hUnpick">파일 닫기</a>' : '');
+  bindHint();
+}
+function bindHint(){
+  const k = $('hKey'); if (k) k.onclick = () => settingsDialog();
+  const t = $('toPlus'); if (t) t.onclick = () => { saveDraft(); location.href = /\/plus\//.test(location.pathname) ? location.href : (location.protocol === 'file:' ? '../HANAI Tools Plus/HANAI Summary.html' : 'plus/' + (location.pathname.split('/').pop() || 'summary.html')); };
+  const u = $('hUnpick'); if (u) u.onclick = () => { picked = null; $('inp').value = ''; setLocked(false); updateHint(); };
+}
+/* 파일을 연 동안 입력 칸은 읽기 전용(disabled로 하면 그 위에 끌어다 놓은 파일이 무시됨) */
+function setLocked(v){ const t = $('inp'); t.readOnly = v; t.classList.toggle('locked', v); }
+async function openFiles(files){
+  const f = files && files[0]; if (!f) return;
+  if (busy) return Moa.toast('요약하는 중입니다');
+  const pg = showProg('파일을 읽는 중…', f.name);
+  try {
+    const src = await fileToSource(f, m => pg.set(m));
+    picked = src; $('inp').value = `[파일] ${src.name}\n\n` + src.text.slice(0, 3000) + (src.text.length > 3000 ? '\n…' : '');
+    setLocked(true); hideProg(); updateHint();
+    Moa.toast(`「${src.name}」을(를) 열었습니다 — 「요약하기」를 누르세요`, 3500);
+    $('inp').scrollIntoView({behavior:'smooth', block:'center'}); const g = $('bGo'); g.classList.remove('pulse'); void g.offsetWidth; g.classList.add('pulse');
+    if (files.length > 1) Moa.toast('파일은 한 번에 하나씩 요약합니다. 첫 파일만 열었습니다.', 3000);
+  } catch(e){ hideProg(); Moa.alert(e.message || String(e), '파일을 열지 못했습니다'); }
+}
+function showProg(msg, sub){
+  const box = $('prog'); box.innerHTML = ''; box.classList.remove('hidden');
+  const m = el('div', {class:'msg'}, msg, el('small', null, sub || ''));
+  const stop = el('button', {class:'btn sm'}, '멈추기');
+  box.append(el('div', {class:'s-prog'}, el('div', {class:'s-spin'}), m, stop));
+  const t0 = Date.now(); let base = msg;
+  const iv = setInterval(() => { m.firstChild.textContent = base + ` (${Math.round((Date.now() - t0) / 1000)}초)`; }, 1000);
+  return {set(t){ base = t; m.firstChild.textContent = t; }, sub(t){ m.lastChild.textContent = t || ''; }, stopBtn:stop, done(){ clearInterval(iv); }, t0};
+}
+function hideProg(){ $('prog').classList.add('hidden'); $('prog').innerHTML = ''; }
+function transcriptPlain(segs){
+  const out = []; let cur = '';
+  for (const x of segs){ cur += (cur ? ' ' : '') + x.text.trim(); if (cur.length >= 80 || /[.?!。]$/.test(cur)){ out.push(/[.?!。]$/.test(cur) ? cur : cur + '.'); cur = ''; } }
+  if (cur) out.push(cur + '.');
+  return out.join('\n');
+}
+/* 하나 요약해서 기록에 저장 → 기록 항목을 돌려줌 */
+async function summarizeOne(src, level, purpose, p, ctl){
+  const id = newId(), t0 = Date.now();
+  let r;
+  if (p === 'local'){
+    await new Promise(res => setTimeout(res, 30));
+    const text = src.kind === 'transcript' ? transcriptPlain(src.segs) : src.text;
+    r = Object.assign(localSummary(text, level, src.kind === 'file' ? (src.title || src.name.replace(/\.[^.]+$/, '')) : '', src.kind === 'transcript' ? src.segs : null), {engine:'local', model:''});
+  }
+  else if (p === 'claude') r = Object.assign(await runClaude(src, level, ctl, {purpose}), {engine:'claude'});
+  else r = Object.assign(await runGemini(src, level, ctl, {purpose}), {engine:'gemini'});
+  const st = splitTitle(r.md);
+  const it = {id, at:Date.now(), kind:src.kind, level, purpose:p === 'local' ? 'general' : (purpose || 'general'), engine:r.engine, model:r.model || '', md:r.md, title:(st.title || r.title || r.docTitle || src.name || '요약').replace(/^\((.*)\)$/, '$1').slice(0, 200),
+    url:src.url || '', vid:src.id || src.vid || '', src:src.name || '', chars:src.text ? src.text.length : 0, inTok:r.inTok || 0, outTok:r.outTok || 0, cost:r.cost == null ? null : r.cost, cut:!!r.cut, secs:Math.max(1, Math.round((Date.now() - t0) / 1000)), tags:[], qa:[]};
+  if (src.from) it.from = src.from;
+  await saveItem(it);
+  if (isText(src) && src.text && src.text.length <= 2000000){ try { await DB.set('src', id, {kind:src.kind, text:src.text, name:src.name, title:src.title, segs:src.segs, vid:src.vid, url:src.url}); } catch(e){} }
+  return it;
+}
+async function run(srcIn){
+  if (busy) return;
+  const src = srcIn || curSource();
+  if (!src) { $('inp').focus(); return Moa.toast('링크나 글을 넣으세요'); }
+  const level = cfg().level || 2, purpose = PLUS ? cfg().purpose || 'general' : 'general';
+  const p = plan(src);
+  if (p === 'basic-link'){
+    if (await Moa.confirm('링크 요약은 Plus판에서 됩니다(Claude·Gemini API 키 필요).\nPlus판으로 열까요? 넣은 링크는 그대로 옮겨 갑니다.', '링크 요약')) { saveDraft(); $('toPlus') ? $('toPlus').click() : (location.href = 'plus/summary.html'); }
+    return;
+  }
+  if (/^need-/.test(p)) return settingsDialog(p === 'need-gemini' ? 'gemini' : 'claude', p === 'need-gemini' ? '유튜브 영상 요약에는 Gemini API 키가 필요합니다.' : p === 'need-claude-pdf' ? '글자가 없는 스캔 PDF는 Claude가 그림으로 읽어야 합니다. Claude API 키를 넣으세요.' : '링크를 요약하려면 Claude나 Gemini API 키가 필요합니다.');
+  const ac = new AbortController();
+  busy = ac; $('bGo').disabled = true; $('res').classList.add('hidden');
+  const multi = src.kind === 'multi';
+  const pg = showProg(p === 'local' ? '이 기기에서 요약하는 중…' : '요약을 시작합니다…', multi ? `링크 ${src.list.length}개` : src.url || src.name || `${src.text.length.toLocaleString()}자`);
+  pg.stopBtn.onclick = () => ac.abort();
+  try {
+    if (!multi){
+      const it = await summarizeOne(src, level, purpose, p, {signal:ac.signal, set:t => pg.set(t)});
+      pg.done(); hideProg(); showResult(it);
+      return;
+    }
+    const done = [];
+    for (let k = 0; k < src.list.length; k++){
+      const one = src.list[k], pre = `[${k + 1}/${src.list.length}] `;
+      pg.set(pre + '요약하는 중…'); pg.sub(one.url);
+      try { done.push({src:one, it:await summarizeOne(one, level, purpose, plan(one), {signal:ac.signal, set:t => pg.set(pre + t)})}); }
+      catch(e){ if (e.name === 'AbortError') throw e; done.push({src:one, err:e}); }
+    }
+    pg.done(); hideProg(); showBatch(done);
+  } catch(e){
+    pg.done(); hideProg();
+    if (e.name === 'AbortError'){ Moa.toast('멈췄습니다'); }
+    else showError(e, src);
+  } finally { busy = null; $('bGo').disabled = false; }
+}
+function showBatch(done){
+  const ok = done.filter(d => d.it).length;
+  const box = $('res'); box.className = 's-card s-res'; box.innerHTML = '';
+  box.append(el('h1', {class:'s-t'}, `링크 ${done.length}개 중 ${ok}개를 요약했습니다`), el('div', {class:'s-src'}, '제목을 누르면 그 요약을 엽니다. 요약은 모두 아래 「요약 기록」에도 들어 있습니다.'));
+  const list = el('div', {class:'s-list', style:{marginTop:'10px'}});
+  done.forEach(d => list.append(d.it
+    ? el('div', {class:'s-item', onclick:() => showResult(d.it)}, el('div', {class:'k ' + d.it.kind}, KSHORT[d.it.kind]), el('div', {class:'tx'}, el('b', null, '✔ ' + d.it.title), el('span', null, d.src.url)))
+    : el('div', {class:'s-item', style:{cursor:'default'}}, el('div', {class:'k', style:{background:'var(--danger)'}}, '!'), el('div', {class:'tx'}, el('b', null, '✘ ' + d.src.url), el('span', null, String(d.err.message || d.err).split('\n')[0])))));
+  box.append(list); box.classList.remove('hidden');
+  box.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function showError(e, src){
+  const box = $('res'); box.className = 's-card s-err'; box.innerHTML = '';
+  box.append(el('h3', null, '요약하지 못했습니다'), el('div', {class:'msg'}, e.message || String(e)));
+  if (e.cost) box.append(el('div', {class:'s-lab', style:{marginTop:'6px'}}, `이번 시도에 쓴 비용: ${fmtUsd(e.cost)} (${fmtKrw(e.cost)})`));
+  const row = el('div', {class:'s-tools'});
+  if (e.kind === 'key' || e.kind === 'model' || e.kind === 'perm') row.append(el('button', {class:'btn sm primary', onclick:() => settingsDialog(/Gemini/.test(e.message) ? 'gemini' : 'claude')}, '설정 열기'));
+  row.append(el('button', {class:'btn sm', onclick:() => run(src)}, '다시 해 보기'));
+  if (src.url) row.append(el('a', {class:'btn sm', href:src.url, target:'_blank', rel:'noopener', style:{textDecoration:'none'}}, '원문 열기'));
+  box.append(row); box.classList.remove('hidden');
+  box.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ───────── 설정 창 ───────── */
+function keyRow(id, val, ph){
+  const inp = el('input', {type:'password', id, value:val, placeholder:ph, autocomplete:'off', spellcheck:false});
+  const eye = el('button', {class:'btn sm', type:'button', title:'보이기/숨기기', onclick:() => { inp.type = inp.type === 'password' ? 'text' : 'password'; }}, '보기');
+  return {row:el('div', {class:'s-key'}, inp, eye), inp};
+}
+async function settingsDialog(focus, note){
+  if (!PLUS){
+    return Moa.modal({title:'설정', body:el('div', {class:'s-set'},
+      el('div', {html:'기본판은 <b>이 기기 안에서만</b> 요약합니다. 인터넷을 쓰지 않고 API 키도 필요 없습니다.<br><br>유튜브·기사·문서 <b>링크 요약</b>과 <b>AI 요약</b>(Claude·Gemini)은 <b>Plus판</b>에서 됩니다.'})),
+      buttons:[{label:'닫기', value:null}, {label:'Plus판으로', primary:true, onClick:() => { saveDraft(); location.href = location.protocol === 'file:' ? '../HANAI Tools Plus/HANAI Summary.html' : 'plus/summary.html'; }}]});
+  }
+  const c = cfg();
+  const ck = keyRow('setCK', claudeKey(), 'sk-ant-…'), gk = keyRow('setGK', geminiKey(), 'AIza…');
+  const cm = el('select', {id:'setCM'}, Object.entries(CLAUDE_MODELS).map(([k, m]) => el('option', {value:k, selected:k === c.model}, `${m.name} — 입력 $${m.inp} / 출력 $${m.out} (100만 토큰당)`)));
+  const gmList = [...new Set([c.gmodel].concat(GEMINI_DEFAULT, (Moa.store.get('hanai.summary.gmodels', []) || [])))].filter(Boolean);
+  const gm = el('select', {id:'setGM'}, gmList.map(k => el('option', {value:k, selected:k === c.gmodel}, k)));
+  const web = el('select', {id:'setWeb'}, [['auto', '자동 (Claude 키가 있으면 Claude, 없으면 Gemini)'], ['claude', 'Claude'], ['gemini', 'Gemini']].map(([v, t]) => el('option', {value:v, selected:c.web === v}, t)));
+  const txt = el('select', {id:'setTxt'}, [['ai', 'AI로 (Claude 먼저, 없으면 Gemini)'], ['gemini', 'AI로 (Gemini 먼저)'], ['local', '이 기기에서 (무료, 인터넷 안 씀)']].map(([v, t]) => el('option', {value:v, selected:c.text === v}, t)));
+  const krw = el('input', {type:'number', id:'setKrw', value:c.krw, min:500, max:5000, step:10, style:{width:'90px'}});
+  const cRes = el('span', {class:'s-lab'}), gRes = el('span', {class:'s-lab'});
+  const testC = el('button', {class:'btn sm', type:'button', onclick:async () => {
+    const k = ck.inp.value.trim(); if (!k) return cRes.textContent = '키를 넣으세요';
+    if (!/^sk-ant-/.test(k)) return cRes.textContent = /^apikey_/.test(k) ? '✘ 이것은 키의 ID(이름표)입니다. 키를 새로 만들 때 한 번만 보이는 sk-ant-…를 넣으세요' : '✘ Claude 키는 sk-ant-로 시작합니다';
+    cRes.textContent = '확인 중…';
+    try { const r = await fetch('https://api.anthropic.com/v1/messages/count_tokens', {method:'POST', headers:{'content-type':'application/json', 'x-api-key':k, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'}, body:JSON.stringify({model:cm.value, messages:[{role:'user', content:'안녕'}]})});
+      cRes.textContent = r.ok ? '✔ 연결됨' : r.status === 401 ? '✘ 키가 틀렸습니다' : r.status === 404 ? '✘ 모델 없음' : '✘ 오류 ' + r.status; } catch(e){ cRes.textContent = '✘ 연결 실패'; }
+  }}, '연결 시험');
+  const loadG = async (test) => {
+    const k = gk.inp.value.trim(); if (!k) return gRes.textContent = '키를 넣으세요';
+    gRes.textContent = test ? '확인 중…' : '목록 받는 중…';
+    try {
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {headers:{'x-goog-api-key':k}});
+      if (!r.ok){ let m = ''; try { m = (await r.json()).error.message; } catch(e){} gRes.textContent = /API key not valid/i.test(m) || r.status === 400 ? '✘ 키가 틀렸습니다' : '✘ 오류 ' + r.status; return; }
+      const j = await r.json();
+      const names = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /^models\/gemini/.test(m.name) && !/(tts|image|live|embed|audio|robotics|computer)/i.test(m.name)).map(m => m.name.replace(/^models\//, ''));
+      if (names.length){ Moa.store.set('hanai.summary.gmodels', names); const cur = gm.value; gm.innerHTML = ''; [...new Set([cur].concat(names))].forEach(n => gm.append(el('option', {value:n, selected:n === cur}, n))); }
+      gRes.textContent = `✔ 연결됨 · 모델 ${names.length}개` + (names.length && !names.includes(gm.value) ? ` (지금 고른 ${gm.value}은 목록에 없음)` : '');
+    } catch(e){ gRes.textContent = '✘ 연결 실패'; }
+  };
+  const body = el('div', {class:'s-set'},
+    note ? el('div', {style:{color:'var(--warn)', fontWeight:700}}, note) : null,
+    el('fieldset', null, el('legend', null, 'Claude (기사·웹 문서·PDF 링크, 글 요약)'),
+      ck.row, el('div', {class:'s-row'}, cm), el('div', {class:'s-row'}, testC, cRes, el('span', {class:'sp'}), el('button', {class:'btn sm', type:'button', onclick:() => { ck.inp.value = ''; }}, '키 지우기')),
+      el('div', {class:'dim', html:'· <b>platform.claude.com</b> → Billing에서 크레딧 충전 → API Keys → Create Key. (Claude 앱 구독과는 따로입니다)<br>· HANAI Books의 AI 정리와 <b>같은 키를 같이</b> 씁니다. 기사 한 편 요약은 보통 수십 원입니다.'})),
+    el('fieldset', null, el('legend', null, 'Gemini (유튜브 영상 요약, 링크·글 요약)'),
+      gk.row, el('div', {class:'s-row'}, gm), el('div', {class:'s-row'}, el('button', {class:'btn sm', type:'button', onclick:() => loadG(true)}, '연결 시험·목록 불러오기'), gRes, el('span', {class:'sp'}), el('button', {class:'btn sm', type:'button', onclick:() => { gk.inp.value = ''; }}, '키 지우기')),
+      el('div', {class:'dim', html:'· <b>aistudio.google.com</b> → Get API key → Create API key. <b>무료 등급</b>으로 쓸 수 있습니다(분당·하루 횟수 한도, 유튜브는 하루 8시간까지).<br>· 공개 유튜브 영상만 됩니다(비공개·일부 공개 안 됨). 모델이 없어졌다는 오류가 나면 「목록 불러오기」로 다른 Flash 모델을 고르세요.'})),
+    el('fieldset', null, el('legend', null, '무엇으로 요약할지'),
+      el('label', null, '기사·웹 문서 링크: ', web), el('label', null, '붙여 넣은 글·파일: ', txt), el('label', null, '환율 (1달러 =) ', krw, ' 원')),
+    el('div', {class:'dim', style:{fontSize:'12px', lineHeight:'1.7'}, html:'🔒 키는 <b>이 기기 브라우저에만</b> 저장되고 GitHub에는 올라가지 않습니다. 각 회사 API 주소(api.anthropic.com, generativelanguage.googleapis.com) 말고는 보내지 않습니다. 여러 사람이 쓰는 컴퓨터에서는 다 쓴 뒤 키를 지우세요.'}));
+  const v = await Moa.modal({title:'설정 — AI 키와 모델', body, width:560, buttons:[{label:'취소', value:null}, {label:'저장', primary:true, value:'save'}]});
+  if (v !== 'save') return;
+  const ckv = ck.inp.value.trim();
+  if (ckv && !/^sk-ant-/.test(ckv) && !(await Moa.confirm((/^apikey_/.test(ckv) ? '넣은 값(apikey_…)은 키의 ID(이름표)라서 쓸 수 없습니다.\nplatform.claude.com → API Keys → Create Key로 새 키를 만들고, 그때 한 번만 보이는 sk-ant-… 키를 복사해 넣으세요.' : 'Claude 키는 보통 sk-ant-로 시작합니다. 넣은 값이 맞는지 확인하세요.') + '\n\n그래도 이대로 저장할까요?', 'Claude 키 확인'))) return settingsDialog(focus, note);
+  setLS(CKEY, ck.inp.value.trim()); setLS(GKEY, gk.inp.value.trim());
+  setCfg({model:cm.value, gmodel:gm.value, web:web.value, text:txt.value, krw:Math.max(500, +krw.value || 1400)});
+  Moa.toast('저장했습니다'); updateHint();
+  if (focus === undefined) return;
+}
+
+/* ───────── 도움말 ───────── */
+function helpDialog(){
+  Moa.modal({title:'HANAI Summary 도움말', width:620, body:`<div style="font-size:13.5px;line-height:1.75">
+<b>무엇을 하나요?</b><br>유튜브·기사·문서 링크나 글을 넣으면 요약해 줍니다. 요약은 <b>세 줄 / 보통 / 자세히</b> 중에서 고릅니다.<br><br>
+<b>넣을 수 있는 것</b><br>
+· <b>유튜브 링크</b> (watch, youtu.be, shorts) — ${PLUS ? 'Gemini가 영상을 직접 보고 요약, 시간대별 정리를 누르면 그 장면부터 재생' : 'Plus판에서'}<br>
+· <b>기사·웹 문서·PDF 링크</b> — ${PLUS ? 'Claude(web fetch)나 Gemini가 가져와 요약. 로그인·유료 기사, 화면을 스크립트로 그리는 사이트는 안 될 수 있음 → 본문을 복사해 붙여 넣으세요' : 'Plus판에서'}<br>
+· <b>구글 문서·슬라이드·시트 링크</b> — 「링크가 있는 모든 사용자」로 공개된 것만${PLUS ? '' : ' (Plus판)'}<br>
+· <b>글 붙여넣기</b>, <b>파일</b>: PDF, TXT, MD, DOCX, PPTX, HWPX, HTML, 자막(SRT·VTT·SMI). HWP는 한글에서 HWPX나 PDF로 저장해서 여세요.<br>
+· <b>유튜브 스크립트</b>: 영상 아래 「…더보기 → 스크립트 표시」의 글을 복사해 붙여 넣으면 알아보고 시간대별 정리까지 만듭니다(키 없어도 됨). 첫 줄에 영상 링크를 넣으면 시간을 눌러 그 장면을 봅니다.<br>
+· <b>여러 링크</b>: 한 줄에 하나씩 붙여 넣으면 차례로 하나씩 요약합니다${PLUS ? '' : ' (Plus판)'}.<br><br>
+<b>결과에서</b><br>
+· 고치기: 요약을 직접 고치고 「내 메모」를 덧붙임 · ＋태그: 기록을 태그로 모아 보기<br>
+${PLUS ? '· 용도: 일반 / 수업 자료용 / 연수·회의 보고용 / 학부모 안내용 / 내 틀 — 용도에 맞는 정리를 더 붙임<br>· 더 물어보기: 결과 아래 칸에 질문 → 자료를 다시 보고 답함<br>· 학습지 만들기: 문항 수·대상·종류(객관식·OX·빈칸·서술형)를 골라 문제와 정답 — PDF는 정답이 마지막 쪽<br>· 종합 정리: 기록을 태그나 찾기로 거른 뒤 「보이는 N개 종합 정리」 → 공통점·다른 점·종합<br>' : ''}<br>
+<b>이 기기에서 요약 (무료)</b><br>HANAI Books의 정리 엔진으로 중요한 문장을 골라 냅니다. 인터넷을 쓰지 않고 글을 새로 쓰지는 않습니다(원래 문장을 뽑음).<br><br>
+${PLUS ? `<b>AI 요약과 API 키</b><br>· 「설정」에서 각자 자기 키를 넣습니다. 키는 이 기기 브라우저에만 저장되고 GitHub(웹판 코드)에는 들어가지 않습니다.<br>· Claude: platform.claude.com (유료 크레딧, 기사 한 편 수십 원) · Gemini: aistudio.google.com (무료 등급 있음)<br>· 요약마다 쓴 토큰과 비용이 결과 위에 나옵니다.<br><br>` : ''}
+<b>기록</b><br>요약은 이 기기 브라우저에 저장됩니다(기본판·Plus판이 같이 봄). 다른 컴퓨터로 옮기려면 기록 ⋯ → 내보내기/가져오기.<br><br>
+${Moa.shortcutTable([['Ctrl+Enter', '요약하기'], ['Ctrl+O', '파일 열기'], ['Ctrl+S', '지금 결과를 Markdown으로 저장'], ['Ctrl+P', '지금 결과를 PDF로 (인쇄 창)'], ['Esc', '요약 멈추기'], ['F1', '도움말']])}
+</div>`});
+}
+
+/* ───────── 연결 ───────── */
+$('bGo').onclick = () => run();
+$('bClear').onclick = () => { picked = null; setLocked(false); setInput(''); };
+$('bFile').onclick = async () => { const f = await Moa.pickFiles({accept:'.pdf,.txt,.md,.markdown,.docx,.pptx,.hwpx,.hwp,.html,.htm,.srt,.vtt,.smi,.csv,text/*', multiple:false}); if (f && f.length) openFiles(f); };
+$('bPaste').onclick = async () => { try { const t = await navigator.clipboard.readText(); if (t){ setLocked(false); setInput(t.trim()); } else Moa.toast('클립보드가 비어 있습니다'); } catch(e){ Moa.toast('붙여넣기 권한이 없습니다. 입력 칸에서 Ctrl+V 하세요', 3000); $('inp').focus(); } };
+$('bSet').onclick = () => settingsDialog();
+/* PC 파일(file://)판: 제목 줄에 판 바꾸기 단추 (웹판은 웹 스크립트가 넣음) */
+if (location.protocol === 'file:'){
+  const to = PLUS ? '../HANAI Tools/HANAI Summary.html' : '../HANAI Tools Plus/HANAI Summary.html';
+  const b = el('button', {class:'btn sm', id:'bEd', title:PLUS ? '기본판(이 기기에서만 요약)으로 열기 — 입력한 글은 그대로' : 'Plus판(링크·AI 요약)으로 열기 — 입력한 글은 그대로', onclick:() => { saveDraft(); location.href = to; }}, PLUS ? '기본판으로' : 'Plus판으로 ▶');
+  $('bSet').before(b);
+}
+$('bSkin').onclick = e => Moa.themeMenu('summary', Math.max(6, e.clientX - 120), e.clientY + 14);
+$('bHelp').onclick = helpDialog;
+$('bHMenu').onclick = histMenu;
+$('hq').oninput = renderHist;
+[...$('lvl').children].forEach(b => b.onclick = () => setLevel(+b.dataset.l));
+if (PLUS){
+  const ps = $('purpose'); ps.classList.remove('hidden');
+  const fill = () => { const cur = cfg().purpose || 'general'; ps.innerHTML = ''; Object.entries(PURPOSE).forEach(([k, v]) => ps.append(el('option', {value:k, selected:k === cur}, k === 'general' ? '용도: 일반' : k === 'custom' ? '내 틀' + (cfg().customSpec ? '' : ' (만들기…)') : v))); ps.append(el('option', {value:'__edit'}, '내 틀 고치기…')); };
+  ps.onchange = async () => {
+    let v = ps.value;
+    if (v === '__edit' || (v === 'custom' && !cfg().customSpec)){
+      const t = await Moa.prompt('요약에 덧붙일 「내 틀」을 쓰세요\n예: 수업에 쓸 활동 아이디어 3개와 준비물을 정리해 줘', cfg().customSpec || '');
+      if (t != null) setCfg({customSpec:t.trim()});
+      v = t != null && t.trim() ? 'custom' : (cfg().purpose || 'general');
+    }
+    setCfg({purpose:v}); fill(); updateHint();
+  };
+  fill();
+}
+let ht = null;
+$('inp').addEventListener('input', () => { clearTimeout(ht); ht = setTimeout(() => { saveDraft(); updateHint(); }, 150); });
+$('inp').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); run(); } });
+document.addEventListener('keydown', e => {
+  if (e.key === 'F1'){ e.preventDefault(); helpDialog(); }
+  else if (e.key === 'Escape' && busy){ busy.abort(); }
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o'){ e.preventDefault(); $('bFile').click(); }
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p'){ const it = items.find(x => x.id === curId); if (it && !$('res').classList.contains('hidden')){ e.preventDefault(); printIt(it); } }
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'){ e.preventDefault(); const it = items.find(x => x.id === curId); if (it) Moa.saveAs(new Blob(['﻿' + fullMd(it)], {type:'text/markdown'}), safeName(it.title) + ' 요약.md'); else Moa.toast('저장할 요약이 없습니다'); }
+  else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && document.activeElement !== $('inp')){ e.preventDefault(); run(); }
+});
+/* 파일 끌어다 놓기 — PC 파일(file://)로 연 페이지에서는 Chrome의 webkitGetAsEntry().file()이 보안 오류로 실패해서
+   Moa.enableDrop(폴더까지 읽는 방식)으로는 반응이 없었음 → 놓는 순간 dataTransfer.files를 바로 씀 */
+(function(){
+  let hint = null, depth = 0;
+  const hasFiles = e => [...((e.dataTransfer && e.dataTransfer.types) || [])].includes('Files');
+  const hide = () => { depth = 0; if (hint){ hint.remove(); hint = null; } };
+  window.addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); depth++; if (!hint){ hint = el('div', {class:'dropzone-hint'}, '여기에 놓으면 파일을 엽니다'); document.body.append(hint); } });
+  window.addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); try { e.dataTransfer.dropEffect = 'copy'; } catch(_){} });
+  window.addEventListener('dragleave', () => { if (--depth <= 0) hide(); });
+  window.addEventListener('drop', async e => {
+    const dt = e.dataTransfer; if (!dt) return;
+    e.preventDefault(); hide();
+    let files = [...(dt.files || [])];
+    if (!files.length){ try { files = await Moa.collectDropped(dt); } catch(err){ files = []; } }
+    if (files.length) openFiles(files); else Moa.toast('파일을 읽지 못했습니다. 「파일 열기」 단추로 열어 보세요', 3500);
+  });
+})();
+/* 다른 앱이나 링크로 넘겨받기: summary.html#url=... 또는 ?url=... */
+(function init(){
+  const q = new URLSearchParams(location.search), hs = new URLSearchParams(location.hash.slice(1));
+  const given = q.get('url') || hs.get('url') || q.get('text') || hs.get('text');
+  let d = given; if (!d){ try { d = sessionStorage.getItem(DRAFT) || localStorage.getItem(DRAFT) || ''; } catch(e){ d = ''; } }
+  $('inp').value = d || '';
+  setLevel(cfg().level || 2);
+  updateHint(); loadItems();
+  window.addEventListener('storage', e => { if (e.key === GKEY || e.key === CKEY || e.key === SET) updateHint(); });
+})();
+window.HanaiSummary = {parseTranscript, transcriptPlain, quizHtml, combine, askAI, classify, plan, localSummary, fileToSource, mdToHtml, toHtml, run, cfg, items:() => items, showResult, subtitleText};
+})();
+</script>
+<script>/* 웹판: 처음 화면 · 기본판 ↔ Plus판 전환 */
+(function(){
+  var plus = /\/plus\//.test(location.pathname), f = location.pathname.split('/').pop() || 'index.html';
+  var t = document.querySelector('.moa-title'); if (!t) return;
+  function b(txt, href, title, ask){ var a = document.createElement('a'); a.className = 'btn sm'; a.textContent = txt; a.href = href; a.title = title; a.style.marginLeft = '6px'; a.style.textDecoration = 'none';
+    if (ask) a.onclick = function(e){ if (!confirm('지금 열려 있는 파일과 작업은 닫힙니다.\n' + (plus ? '기본판' : 'Plus판') + '으로 바꿀까요?')) e.preventDefault(); };
+    t.appendChild(a); }
+  b('처음 화면', './', 'HANAI Tools 처음 화면', true);
+  b(plus ? '기본판으로' : 'Plus판으로', (plus ? '../' : 'plus/') + f, plus ? '같은 프로그램의 기본판을 엽니다' : '같은 프로그램의 Plus판을 엽니다 (7Z·음정·MP3·글자 추출·AI 배경 지우기 등)', true);
+})();
+</script>
+</body>
+</html>
