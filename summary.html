@@ -109,6 +109,10 @@ body{overflow:auto;-webkit-text-size-adjust:100%}
 .s-quiz .s-md p:has(b:first-child){margin-top:14px}
 #purpose{padding:6px 8px;border-radius:9px;font-size:13px}
 .hidden{display:none!important}
+/* 창(설정 등)이 화면보다 길 때 아래 「저장」 단추가 화면 밖(폰 주소창·키보드 아래)으로 밀리지 않게: 몸통만 스크롤 */
+.moa-modal{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+.moa-modal .body{min-height:0}
+.moa-modal footer{flex:none}
 @media (max-width:640px){
   .s-wrap{padding:10px 10px 50px;gap:10px}
   .s-card{padding:11px;border-radius:12px}
@@ -116,6 +120,8 @@ body{overflow:auto;-webkit-text-size-adjust:100%}
   .s-seg button{padding:7px 10px}
   .s-res h1.s-t{font-size:19px}
   .s-go{flex:1}
+  .moa-modal-bg{padding:8px}
+  .moa-modal{min-width:0;width:100%}
   .s-quiz .s-row .sp{flex-basis:100%}
 }
 @media print{
@@ -1770,6 +1776,8 @@ async function settingsDialog(focus, note){
     el('fieldset', null, el('legend', null, '무엇으로 요약할지'),
       el('label', null, '기사·웹 문서 링크: ', web), el('label', null, '붙여 넣은 글·파일: ', txt), el('label', null, '환율 (1달러 =) ', krw, ' 원')),
     el('div', {class:'dim', style:{fontSize:'12px', lineHeight:'1.7'}, html:'🔒 키는 <b>이 기기 브라우저에만</b> 저장되고 GitHub에는 올라가지 않습니다. 각 회사 API 주소(api.anthropic.com, generativelanguage.googleapis.com) 말고는 보내지 않습니다. 여러 사람이 쓰는 컴퓨터에서는 다 쓴 뒤 키를 지우세요.'}));
+  // 키 칸에서 Enter = 저장 (폰에서 키보드가 아래 단추를 가릴 때)
+  body.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.target.tagName === 'INPUT'){ e.preventDefault(); const sv = [...document.querySelectorAll('.moa-modal footer button')].find(x => x.textContent.trim() === '저장'); if (sv) sv.click(); } });
   const v = await Moa.modal({title:'설정 — AI 키와 모델', body, width:560, buttons:[{label:'취소', value:null}, {label:'저장', primary:true, value:'save'}]});
   if (v !== 'save') return;
   const ckv = ck.inp.value.trim();
