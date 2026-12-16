@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light" data-orig-bold="on">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>시대예보: 핵개인의 시대 - 읽기용 축약본</title>
+  <style>
+    :root {
+      --bg: #faf8f4;
+      --surface: #ffffff;
+      --surface-alt: #f2efe9;
+      --text: #1f1f1f;
+      --text-muted: #66635d;
+      --border: #e4dfd6;
+      --accent: #204e68;
+      --accent-soft: rgba(32, 78, 104, 0.1);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      --font-size: 18px;
+      --line-height: 1.85;
+      --sidebar-w: 310px;
+      --font-body: "Noto Serif KR", "HCR Batang", "Batang", Georgia, serif;
+      --font-ui: "Pretendard", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    }
+
+    html[data-theme="sepia"] {
+      --bg: #f4ecd8;
+      --surface: #fbf5e6;
+      --surface-alt: #eadfc5;
+      --text: #3b2f23;
+      --text-muted: #766654;
+      --border: #dfd1b4;
+      --accent: #6e4526;
+      --accent-soft: rgba(110, 69, 38, 0.12);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #141619;
+      --surface: #1c1f24;
+      --surface-alt: #252930;
+      --text: #e2e4e9;
+      --text-muted: #98a0ad;
+      --border: #2d323b;
+      --accent: #6fb1d6;
+      --accent-soft: rgba(111, 177, 214, 0.14);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    html[data-font="sans"] {
+      --font-body: "Pretendard", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    }
+
+    html[data-orig-bold="on"] .orig-sent {
+      font-weight: 700;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .progress-wrap {
+      position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 120;
+    }
+    .progress-bar {
+      height: 100%; width: 0%; background: var(--accent); transition: width 0.08s linear;
+    }
+
+    .topbar {
+      position: fixed; top: 3px; left: 0; right: 0; height: 54px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px; z-index: 100; backdrop-filter: blur(8px);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .icon-btn {
+      appearance: none; border: 1px solid var(--border); background: var(--surface-alt);
+      color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 13px;
+      font-weight: 600; cursor: pointer; display: inline-flex; align-items: center;
+      gap: 5px; white-space: nowrap; transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .icon-btn:hover { border-color: var(--accent); }
+    .icon-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .book-mini-title { font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .current-chapter-pill { font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: none; }
+    @media (min-width: 768px) { .current-chapter-pill { display: inline; } }
+    .topbar-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .sidebar {
+      position: fixed; top: 57px; left: 0; bottom: 0; width: var(--sidebar-w);
+      background: var(--surface); border-right: 1px solid var(--border);
+      overflow-y: auto; padding: 18px 14px 40px; z-index: 95;
+      transform: translateX(0); transition: transform 0.25s ease;
+    }
+    .sidebar-backdrop {
+      display: none; position: fixed; inset: 57px 0 0 0; background: rgba(0, 0, 0, 0.45); z-index: 90;
+    }
+    body.sidebar-closed .sidebar { transform: translateX(-100%); }
+    @media (max-width: 1023px) {
+      .sidebar { transform: translateX(-100%); box-shadow: var(--shadow); }
+      body.sidebar-open-mobile .sidebar { transform: translateX(0); }
+      body.sidebar-open-mobile .sidebar-backdrop { display: block; }
+    }
+
+    .toc-header {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+      color: var(--text-muted); margin: 0 8px 12px; padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .toc-link {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 10px; border-radius: 8px; color: var(--text); text-decoration: none;
+      font-size: 13.5px; line-height: 1.4; margin-bottom: 4px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .toc-link:hover { background: var(--surface-alt); }
+    .toc-link.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+    .toc-meta { font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
+
+    .main-wrap { padding-top: 76px; padding-bottom: 90px; transition: padding-left 0.25s ease; }
+    @media (min-width: 1024px) {
+      body:not(.sidebar-closed) .main-wrap { padding-left: var(--sidebar-w); }
+    }
+
+    .reader-container { max-width: 740px; margin: 0 auto; padding: 20px 22px; }
+    @media (min-width: 768px) { .reader-container { padding: 32px 44px; } }
+
+    .book-hero {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 36px 28px; margin-bottom: 44px; box-shadow: var(--shadow); text-align: center;
+    }
+    .book-hero .badge {
+      display: inline-block; background: var(--accent-soft); color: var(--accent);
+      font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; margin-bottom: 14px;
+    }
+    .book-hero h1 {
+      font-family: var(--font-body); font-size: clamp(24px, 4.5vw, 34px);
+      margin: 0 0 8px; letter-spacing: -0.02em;
+    }
+    .book-hero .subtitle { color: var(--text-muted); font-size: 15px; margin: 0 0 14px; }
+    .book-hero .author { font-size: 14px; font-weight: 600; margin-bottom: 20px; }
+    .hero-stats {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 18px;
+      font-size: 13px; color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 16px;
+    }
+
+    .chapter { margin-bottom: 64px; scroll-margin-top: 74px; }
+    .chapter-header { margin-bottom: 26px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .chapter-part-tag { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+    .chapter-header h2 {
+      font-family: var(--font-body); font-size: clamp(21px, 3vw, 27px);
+      margin: 0 0 8px; line-height: 1.35; letter-spacing: -0.015em;
+    }
+    .chapter-stats { font-size: 12.5px; color: var(--text-muted); }
+
+    .chapter-body {
+      font-family: var(--font-body); font-size: var(--font-size);
+      line-height: var(--line-height); word-break: keep-all; overflow-wrap: break-word;
+    }
+    .chapter-body p { margin: 0 0 1.25em; text-align: justify; }
+    .chapter-body h3 {
+      font-family: var(--font-ui); font-size: 1.12em; font-weight: 700;
+      color: var(--accent); margin: 2em 0 0.8em; padding-left: 10px;
+      border-left: 3px solid var(--accent); line-height: 1.4;
+    }
+    .chapter-body h4 { font-family: var(--font-ui); font-size: 1.02em; font-weight: 700; margin: 1.5em 0 0.6em; }
+    .chapter-body blockquote {
+      margin: 1.4em 0; padding: 12px 18px; background: var(--surface-alt);
+      border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; color: var(--text-muted);
+    }
+    .chapter-body blockquote p:last-child { margin-bottom: 0; }
+    .chapter-body ul { margin: 1em 0 1.4em; padding-left: 1.4em; }
+    .chapter-body li { margin-bottom: 0.45em; }
+    .chapter-body hr { border: none; border-top: 1px solid var(--border); margin: 2em auto; width: 40%; }
+
+    .floating-top {
+      position: fixed; right: 18px; bottom: 20px; width: 42px; height: 42px;
+      border-radius: 50%; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); box-shadow: var(--shadow); cursor: pointer; font-size: 16px;
+      display: flex; align-items: center; justify-content: center; opacity: 0;
+      pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 80;
+    }
+    .floating-top.visible { opacity: 1; pointer-events: auto; }
+    .floating-top:hover { transform: translateY(-2px); border-color: var(--accent); }
+
+    @media (max-width: 540px) {
+      .hide-sm { display: none; }
+      .topbar { padding: 0 10px; }
+      .icon-btn { padding: 5px 8px; font-size: 12px; }
+    }
+    @media print {
+      .progress-wrap, .topbar, .sidebar, .sidebar-backdrop, .floating-top { display: none !important; }
+      .main-wrap { padding: 0 !important; }
+      .reader-container { max-width: none; padding: 0; }
+      body { background: #fff !important; color: #111 !important; }
+      .chapter { break-before: page; }
+      .chapter-header, h3, h4 { break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn" id="tocToggleBtn" type="button" title="목차 열기/닫기">☰ <span class="hide-sm">목차</span></button>
+      <span class="book-mini-title">시대예보: 핵개인의 시대</span>
+      <span class="current-chapter-pill" id="currentChapterPill"></span>
+    </div>
+    <div class="topbar-controls">
+      <button class="icon-btn active" id="origBoldBtn" type="button" title="원문 문장 볼드체 켜기/끄기">원문 볼드</button>
+      <button class="icon-btn" id="fontDecBtn" type="button" title="글자 작게">A-</button>
+      <button class="icon-btn" id="fontIncBtn" type="button" title="글자 크게">A+</button>
+      <button class="icon-btn" id="fontFamilyBtn" type="button" title="서체 전환 (명조/고딕)">명조</button>
+      <button class="icon-btn" id="themeBtn" type="button" title="테마 전환 (라이트/세피아/다크)">라이트</button>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="toc-header">목차 · 책 p.9~334 · 약 129분</div>
+    <a class="toc-link" href="#ch-00" data-target="ch-00"><span>프롤로그. 쪼개지는, 흩어지는, 홀로 서는</span><span class="toc-meta">p.9~23</span></a>
+<a class="toc-link" href="#ch-01" data-target="ch-01"><span>제1장. K는 대한민국이 아니다</span><span class="toc-meta">p.24~86</span></a>
+<a class="toc-link" href="#ch-02" data-target="ch-02"><span>제2장. 코파일럿은 퇴근하지 않는다</span><span class="toc-meta">p.87~150</span></a>
+<a class="toc-link" href="#ch-03" data-target="ch-03"><span>제3장. 채용이 아니라 영입</span><span class="toc-meta">p.151~210</span></a>
+<a class="toc-link" href="#ch-04" data-target="ch-04"><span>제4장. 효도의 종말, 나이듦의 미래</span><span class="toc-meta">p.211~264</span></a>
+<a class="toc-link" href="#ch-05" data-target="ch-05"><span>제5장. 핵개인의 출현</span><span class="toc-meta">p.265~324</span></a>
+<a class="toc-link" href="#ch-06" data-target="ch-06"><span>에필로그. 인정 강박, 경쟁하지 않는 사회를 위하여</span><span class="toc-meta">p.325~334</span></a>
+  
+<a class="toc-link" href="#ch-summary" data-target="ch-summary"><span>부록. 1쪽 핵심 요약</span><span class="toc-meta">1쪽</span></a>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <main class="main-wrap">
+    <div class="reader-container">
+      <section class="book-hero">
+        <div class="badge">읽기용 축약본</div>
+        <h1>시대예보: 핵개인의 시대</h1>
+        <p class="subtitle">세상의 모든 각자가 맞이할 미래 (읽기용 축약본)</p>
+        <div class="author">송길영 지음</div>
+        <div class="hero-stats">
+          <span>책 페이지 <strong>p.9~334</strong></span>
+          <span>원문 대비 <strong>43.3%</strong></span>
+          <span>약 <strong>64,706자</strong> (원문 149,275자)</span>
+          <span>예상 독서 시간 약 <strong>129분</strong></span>
+        </div>
+      </section>
+      <article class="chapter" id="ch-00" data-title="프롤로그. 쪼개지는, 흩어지는, 홀로 서는">
+  <header class="chapter-header">
+    <div class="chapter-part-tag">원서 9~23쪽</div>
+    <h2>프롤로그. 쪼개지는, 흩어지는, 홀로 서는</h2>
+    <div class="chapter-stats">약 2,944자 · 원문 대비 43.0% · 읽기 6분</div>
+  </header>
+  <div class="chapter-body">
+<h3>지능화와 고령화, 변화의 두 축</h3>
+<p><span class="orig-sent">제가 이 글을 쓰는 장소는 고속철의 객실입니다.</span> <span class="orig-sent">불과 몇 시간 안에 국토를 연결하는 안락한 자리에서 열차 내 인터넷 환경으로 글을 쓸 수 있게 된 것은 현대의 선물입니다.</span> <span class="orig-sent">하지만 이러한 편리의 반대편에는 온라인 예매로 인해 현금을 들고도 표를 구할 수 없는 노인들이 있습니다.</span> <span class="orig-sent">매표소를 서성이는 그들의 모습에서 새로운 공정함에 배려받지 못하는 그늘을 보게 됩니다.</span></p>
+<p><span class="orig-sent">모든 것을 스스로 해나가는 사회에서 타자에 대한 도움과 배려는 어느 지점에 있어야 할까요?</span> <span class="orig-sent">삶의 다양한 문제에 누가 도움을 줄 수 있고 어떤 도움을 줄 수 있는지, 그리고 그가 그만큼의 역량을 갖고 있음을 우리는 어떻게 가늠할 수 있을까요?</span> <span class="orig-sent">이 책은 그 질문에서 출발합니다.</span> <span class="orig-sent">&#x27;지능화&#x27;와 &#x27;고령화&#x27;, 이 둘이 만들어내는 나선은 앞으로 사회가 자연스럽게 변화해 나가는 방향을 읽을 중요한 축입니다.</span></p>
+<p>예전에는 구청에서 민원서류를 떼고 은행에서 고지서를 처리했으며, 모르는 것은 선생님께, 전셋집은 복덕방 할아버지께 도움을 구했습니다. 이제는 전자정부 플랫폼과 오픈 뱅킹, 생성형 AI가 결합된 인강, 부동산 중개 플랫폼이 그 역할을 대신합니다. <span class="orig-sent">다 같이 봄 여름 가을 노동하고 농한기에 효도 여행을 함께하던 단선적 삶에서 K대리와 P과장이 각자 스코틀랜드와 베트남으로 휴가를 가는, 선택지가 늘어난 다채로운 삶으로 분화하고 있는 것입니다.</span> <span class="orig-sent">이처럼 다양해진 삶에서 누군가가 모든 분야의 권위를 갖기는 어렵습니다.</span> <span class="orig-sent">현명한 우리는 다양한 사람들로의 분산 처리를 통해 권위자의 아웃소싱을 도모합니다.</span></p>
+<h3>권위자의 아웃소싱과 의탁된 의사결정</h3>
+<p><span class="orig-sent">그간 권위를 갖는 사람의 요건으로 첫 번째 경험, 두 번째 연륜, 세 번째 전문성 정도를 꼽았습니다.</span> <span class="orig-sent">그런데 한때는 옳았을 수도 있는 그 탐색과 선택의 기준이 계속해서 정답이 될 수는 없습니다.</span> 산업이 분화되어 있고 세상은 계속 바뀌는 탓에 지인의 경험 역시 제한적이기 때문입니다. <span class="orig-sent">그럼에도 그들을 찾았던 이유는 &#x27;적어도 나보다는 더 낫기 때문&#x27;이었습니다.</span> 게다가 과거 정보의 비대칭에 기반하던 영역마저 AI와 온라인 연결의 결합으로 대체되는 변화가 목전에 와 있습니다.</p>
+<p>그럼에도 우리는 정보를 원할 때 여전히 가까운 친구나 지인의 입소문을 먼저 찾는 편향을 갖고 있습니다. 정작 어느 누구도 그 분야의 전문가가 아니며 본인이 입증하지 않았는데도, 우리는 지금까지 소문의 소문이 만들어낸 거대한 힘에 휘둘려 왔습니다.</p>
+<p><span class="orig-sent">이처럼 우리는 자신도 모르게 의사결정을 상대에게 의탁하려 듭니다.</span> <span class="orig-sent">이런 행위가 커지면 계명이 되는 것이고, 작게는 &#x27;꿀팁&#x27;이 되는 것인데 이 안에 &#x27;권위&#x27;라고 불리는 시스템이 자리 잡고 있는 것은 아닐까요?</span> 그렇다면 우리를 휘두르던 그 힘의 실체, 그 권위가 정당한지 살펴보아야 합니다. <span class="orig-sent">그 권위가 유효한 전문성의 카테고리를 넘어서지는 않는지도 생각해 보아야 합니다.</span></p>
+<h3>정당한 인정과 핵개인의 도래</h3>
+<p><span class="orig-sent">권위는 인정을 기반으로 합니다.</span> <span class="orig-sent">수용자가 인정하지 않으면 권위는 성립되지 않습니다.</span> <span class="orig-sent">권위를 유지하려는 사람도, 권위를 찾는 사람도 원하는 것은 합당한 인정입니다.</span> <span class="orig-sent">정당한 인정이 권위의 출발점인 것입니다.</span></p>
+<p><span class="orig-sent">위로부터 아래로 억압적인 기제로 유지되던 권위주의 시대를 지나 이제 개인이 상호 네트워크의 힘으로 자립하는 새로운 개인의 시대가 도래했습니다.</span> <span class="orig-sent">그 배경에는 여러 가지 원인이 있습니다.</span> 그중에서 첫째는 개인이 발휘할 수 있는 힘이 강해졌기 때문입니다. <span class="orig-sent">이것이 바로 지능화의 결과입니다.</span> <span class="orig-sent">누구나 디지털 도구와 AI의 도움으로 이전에는 혼자서 할 수 없던 일들을 해낼 수 있게 되었습니다.</span> 둘째는 집단과 기성의 문법이 발휘할 수 있는 힘이 약해졌기 때문입니다. <span class="orig-sent">청년기에 열심히 일하고 조직에 헌신해 노후 준비를 하고 은퇴를 맞이한다는 예전 생애주기 모델은 지금과 같은 고령화 사회에서 더 이상 작동하지 않습니다.</span> <span class="orig-sent">50대, 60대 이후 언제까지 더 길어질지 모르는 100세 이상의 생애주기에서 사람들은 조직의 직급이나 지위보다 각자 개인의 역량과 생존을 고민하기 시작했습니다.</span> <span class="orig-sent">또한 조직의 테두리와 가족의 울타리를 벗어난 중장년들 역시 새로운 개인주의적 삶을 고민해야 하는 시대가 도래했습니다.</span> <span class="orig-sent">이것이 고령화가 장기적으로 변화시키는 개인에 관한 인식입니다.</span></p>
+<p><span class="orig-sent">이러한 변화 속, 자연스럽게 기존에 힘을 발휘하던 권위가 쪼개지고 융합되는 과정, 새로운 인정 시스템을 통해 권위가 창조되고 보존되는 과정을 다양한 층위에서 관찰해 보았습니다.</span> <span class="orig-sent">효도의 종말과 협력 가족의 진화, AI 최적화 시스템 속에서 기존에 없던 존재인 새로운 개인으로 살아가게 될 것임을 예견합니다.</span> 이 책에서는 이러한 새로운 개인을 &#x27;핵개인&#x27;이라 정의합니다. <span class="orig-sent">그들이 어떤 사회구조적 변화의 맥락 속에서 탄생하고, 핵개인들의 연대가 새로운 삶의 방식을 어떻게 모색하고 합의해 나가는지 살펴보고자 합니다.</span></p>
+<h3>내 삶을 대비하는 시대예보</h3>
+<p><span class="orig-sent">이러한 핵개인의 시대에서 각자의 생존을 위해 필요한 언어력과 다양성의 포용, 그리고 현명하게 나이 드는 방법에 관해, 생활의 현장에서 관측한 우리 삶의 생생한 발견을 여러분과 나눠보고자 합니다.</span> <span class="orig-sent">그 발견을 탐색하는 틀은 핵개인이 속해 있는 사회적 기반에서 시작하여 핵개인이 앞으로 취해야 할 무장, 앞으로 지녀야 할 태세, 앞으로 획득해야 할 자립, 이렇게 세 가지를 검토한 후에 마지막으로 이들의 출현과 다가올 미래에 대한 공언으로 마무리하고자 합니다.</span></p>
+<p><span class="orig-sent">기후 변화가 지난 천년의 기상 메커니즘을 벗어나는 일이 점점 더 잦아지고 있습니다.</span> <span class="orig-sent">매일 뉴스에서 빠지지 않는 일기예보가 무색할 정도로 급변하며 하루 앞을 예측하기 어려운 시대입니다만, 그럼에도 불구하고 우리는 종종 그것이 맞지 않더라도 준비와 대비를 위해 귀를 기울입니다.</span> <span class="orig-sent">비유하자면 이는 단순히 비를 피하기 위한 정도의 준비가 아닙니다.</span> <span class="orig-sent">누군가에게는 생업과 생명이 달려 있을 만큼 중요한 일입니다.</span> <span class="orig-sent">이제 옷차림을 위해 한 철의 기상을 알려주는 일기예보보다, 내 삶을 대비하기 위한 더 큰 호흡의 &#x27;시대예보&#x27;를 시작합니다.</span></p>
+  </div>
+</article>
+<article class="chapter" id="ch-01" data-title="제1장. K는 대한민국이 아니다">
+  <header class="chapter-header">
+    <div class="chapter-part-tag">원서 24~86쪽</div>
+    <h2>제1장. K는 대한민국이 아니다</h2>
+    <div class="chapter-stats">약 12,724자 · 원문 대비 42.3% · 읽기 25분</div>
+  </header>
+  <div class="chapter-body">
+<p><span class="orig-sent">잊지 말아야 합니다.</span> <span class="orig-sent">어떤 것도 반드시 지켜야 하는 것은 아님을 모든 것은 우리가 지금 만들어나가고 있음을</span></p>
+<h3>K 프리미엄, 국적은 사라지고 스타일은 남아</h3>
+<p><span class="orig-sent">“오늘 밤, 당신들은 모두 용서받았습니다(Tonight, you are all forgiven).” 윤여정 배우가 아카데미 시상식에서 말했습니다.</span> <span class="orig-sent">&#x27;유정&#x27;이나 &#x27;영&#x27;으로 자신의 이름을 잘 발음하지 못하는 유럽 사람들에게 용서해 주겠다고 시작한 수상 소감은 감동적이었습니다.</span> 이 장면을 보며 예전 영어 회화 수업 첫 시간에 캐나다 교포 선생님이 영어 이름을 만들어 오라고 했던 기억이 떠올랐습니다. <span class="orig-sent">이제는 한국어 발음 그대로의 이름으로 활동하는 K팝 스타가 많아졌습니다.</span> <span class="orig-sent">상대의 편의에 맞추지 않고, 있는 그대로의 우리를 보여줄 만큼 우리에 대한 세계인의 이해와 경험이 늘어났다는 것이 새삼 느껴집니다.</span></p>
+<p>햄버거와 청바지를 선망하던 우리에게 문화의 선진국은 언제나 서양이었으나, 1990년대 &lt;서편제&gt;에서 시작한 우리 것에 대한 재발견과 함께 해외 거주 &#x27;교포 연예인&#x27;들이 한국 무대에 진출해 색다른 문화를 전해주었습니다. 그들이 한국 문화에 완전히 섞이기까지는 시간이 걸렸는데, 2001년 해외 출신의 인기 아이돌 멤버가 연애사를 두고 기자회견에서 “나 서른두 살이에요. OK? 서른두 살이면 여자친구 있어야죠.”라고 토로한 일은 공개 연애에 대한 인식을 바꾸는 기점이 되었습니다. <span class="orig-sent">등장인물과 당사자들이 변화하면서 대중문화는 다른 양상으로 빠르게 전환됩니다.</span> <span class="orig-sent">우리가 생각하는 기준과 가치관이 이렇듯 빠르게 변화하고 있다면 K의 함의 역시 고정된 것이라 보기 어렵습니다.</span> <span class="orig-sent">최근 K드라마, K무비, K컬처가 뜬다고 하는데, 그 K의 정체, 그 범주를 새롭게 정의해야 합니다.</span></p>
+<h3>K, 메인스트림이 되다</h3>
+<p>팬데믹 초기 할리우드의 주류 스튜디오도 모두 멈췄던 때에, 한국의 스튜디오들은 촬영을 활발히 이어가며 &lt;오징어 게임&gt;이라는 전무후무한 성공과 에미상 수상을 이루어냈습니다. &lt;기생충&gt;과 &lt;미나리&gt;에 이어 이렇게 많은 사람이 관심을 가진 작품이 나오는 걸 보니 확실히 K컬처의 힘이 대단하다는 것이 피부로 느껴집니다. 음악계 역시 싸이의 &lt;강남스타일&gt;에 이어 BTS가 팬덤과의 오랜 교류를 주춧돌 삼아 세계적인 스타가 되었고, 구찌, 크리스찬 디올, 루이비통, 버버리 같은 글로벌 럭셔리 기업들도 K로 시작하는 스타들을 통해 전 세계 소비자와 소통할 수 있음을 이해하기 시작했습니다.</p>
+<p><span class="orig-sent">여기서 무엇보다 중요한 것은 대중들에게 K가 어떻게 수용되는지 관찰하고, 그 반응을 통해 K의 범주를 사려 깊게 설정해 나가는 것입니다.</span> <span class="orig-sent">K컬처에 경계선이 있을까?</span> <span class="orig-sent">꼭 국적이 한국이어야 할까요?</span> <span class="orig-sent">가족 중 누군가가 한국인이면 될까요?</span> <span class="orig-sent">아니면 동양계 외모를 갖고 있으면 되는 걸까요?</span> <span class="orig-sent">이 모든 질문에 대한 답은 미리 정해진 것이 아니라 우리 마음속에 있습니다.</span> 최근 K팝 그룹 내 외국 국적 멤버들을 두고 아시안까지는 수용하지만 백인 혼혈은 낯설어하는 반응도 보입니다. 그런데 1990년대 외국 출신 한국 가수들이 팝 문화에 영향을 끼쳤듯이, 지금 우리가 생각한 K의 범주 또한 가변적이고 확장 가능한 것이라 이해할 수 있습니다.</p>
+<p>미국에서는 동양계 사람에게 “Where are you from?”이라 묻고, “From California”라고 답해도 재차 “Where are you really from?”이라 물은 뒤 “My mother is from Korea”라는 대답을 듣고서야 “I love K-pop”, “I love kimchi” 같은 상투적인 반응을 보이곤 합니다. <span class="orig-sent">눈치채셨겠지만 이것은 일종의 교묘한 인종 차별입니다.</span> 모두가 이민자인 땅에서 뒤늦게 온 동양인에 대한 차별은 이렇듯 예의 바른 잔인함으로 표현되는 것 같습니다.</p>
+<p>한편 &lt;미나리&gt;, &lt;파친코&gt;, 《H마트에서 울다》 등의 작품에는 어느 땅에도 아름답게 뿌리내리는 코리안 디아스포라의 생명력이 녹아 있습니다. <span class="orig-sent">한국 출신의 이들이 펼쳐내는 정착과 유랑의 역사가 K콘텐츠로 인정받는 것을 보면 K가 꼭 대한민국은 아닌 것 같습니다.</span> 온라인의 &#x27;K테스트&#x27; 역시 제육볶음, 닭갈비, 삼겹살 등을 두고 모두 밥을 볶아 먹을 수 있다는 정답을 통해 정서와 공감을 확인합니다. <span class="orig-sent">결국 K테스트는 &#x27;너도 우리와 같은 사람이냐&#x27;를 묻고 있는 것과 같습니다.</span></p>
+<h3>K의 오리지널리티는 From Korea가 아닌 Made by Korean</h3>
+<p><span class="orig-sent">모든 상황을 종합하면 K가 적어도 &#x27;국가&#x27;는 아니라는 것을 이해할 수 있습니다.</span> <span class="orig-sent">최소한 문화이고 사람입니다.</span> <span class="orig-sent">우리가 동질성을 느끼는 부분은 바로 &#x27;한국 엄마&#x27;를 공유하는 정서에서 오는 것입니다.</span> 엄마의 국적이 한국이라서가 아니라, 엄마로부터 한국식 삶의 양식과 정서를 물려받았다는 것입니다. <span class="orig-sent">해외에서 성공한 연예인들이 시상대에 오르면 한국의 팬들과 가족에게 고맙다고 하지 &#x27;나의 조국 대한민국&#x27;에 영예를 돌리지는 않는 것과 같습니다.</span></p>
+<p>BTS가 새로운 K의 전형을 만들어냈다면 K컬처는 계속 변화하는 흐름 속에 있습니다. <span class="orig-sent">적어도 확실한 것은 K의 공감이 확장된다는 것입니다.</span> 현재 한국에 살고 있는 법률적, 문화적 공동체를 넘어 다른 대륙에서의 경험과 전 세계에서 선발된 멤버들이 섞이며 기존의 &#x27;신토불이(身土不二)&#x27;를 넘어섭니다. 고려인, 조선족, 자이니치, 그리고 귀화인까지 K의 범주는 너무나 넓습니다. <span class="orig-sent">새로운 K는 &#x27;대한민국&#x27;이라는 국가의 물리적 존재에 머무르지만은 않을 것입니다.</span> <span class="orig-sent">무엇보다 중요한 것은 그 K가 전 세계 사람들의 마음을 움직일 만큼 &#x27;세련되다&#x27;라는 것입니다.</span> <span class="orig-sent">그렇기 때문에 원하는 사람들이 늘어나며 더 많은 사람들에게 수용될 것입니다.</span></p>
+<p><span class="orig-sent">그렇다면 이제부터 해야 할 일은 K를 국가에 가두지 않고, 좀 더 열린 상태에서 새로운 인자를 수용하려는 마음을 갖는 것입니다.</span> <span class="orig-sent">이를 위해서 해야 하는 일은 지키는 것이 아니라 개방성을 갖추는 일입니다.</span> <span class="orig-sent">박제하듯 문화재처럼 보존하고 전승하는 것에 머무르지 않고 지금도 새롭게 합의되고 확장되며 만들어지는 과정을 일상화하는 것이 필요합니다.</span> 한국 출신 멤버가 전혀 없는 그룹이 한국 밖에서 결성되는 지금, 당신의 K는 대한민국입니까? K를 국가와 동일한 범주로 바라본다면 서운함으로 다가올지도 모르겠습니다. <span class="orig-sent">하지만 확장된 K는 오히려 더 큰 품을 가질 수 있습니다.</span></p>
+<h3>&#x27;서울러&#x27;라는 소속감 혹은 구별 짓기</h3>
+<p><span class="orig-sent">세계 속 K가 새롭게 정의되어야 하기에, 이 땅의 정주자 입장에서의 K도 다시 생각해 보게 됩니다.</span> <span class="orig-sent">이제 점점 더 국가보다 내가 사는 도시가 중요해지고 있습니다.</span> 나라를 위해 아이를 낳아야 한다는 말에 새 세대는 공감하지 않습니다. 외국인은 편리한 시스템과 치안을 보며 &#x27;한국은 선진국&#x27;이라 치켜세우지만, 정작 이 땅에 살고 있는 한국인은 경쟁과 스트레스로 인해 &#x27;헬조선&#x27;이라 자조하곤 했습니다. 한국 안에서도 도시를 중심으로 생활권이 쪼개지며 뉴욕, 파리, 런던, 상하이, 도쿄, 서울처럼 나라보다 도시의 이름에서 익숙한 열망을 읽어냅니다. <span class="orig-sent">자신이 사는 도시의 특색을 과시하며 &#x27;로컬 프라이드&#x27;를 느끼는 것이 삶의 즐거움으로 자리 잡고 있는 것입니다.</span></p>
+<h3>나의 세계관이 나의 경계</h3>
+<p><span class="orig-sent">오랫동안 형성되어 온 &#x27;국가는 내가 살아가는 세계관&#x27;이라는 정서가 희미해지고 있습니다.</span> 중국, 미국 등 강대국과의 관계 속에서 형성되던 세계관이 국제적 교류와 발전을 거치며 확장되었고, 이제는 &lt;가디언즈 오브 갤럭시&gt;나 &#x27;마블 시네마틱 유니버스&#x27;, 게임 &#x27;리니지&#x27;처럼 지구와 중력의 한계를 넘어 멀티 유니버스로 확대되었습니다. <span class="orig-sent">&#x27;나의 몸&#x27;은 중력과 위경도의 경계로 제한된 지표면의 물리적 국가에 있지만, &#x27;나의 세계&#x27;는 분할하며 세계관 또한 나눠지고 있습니다.</span> <span class="orig-sent">무중력 멀티버스의 시민이 되어가는 자신에게 물리적 국가는 베이스캠프 또는 정거장 정도로 역할이 제한될 수 있습니다.</span></p>
+<p>엔터테인먼트 산업이 그토록 &#x27;세계관 만들기&#x27;에 몰두하는 이유가 여기 있습니다. <span class="orig-sent">새로운 시대의 개인들은 국가가 아니라 자기만의 &#x27;세계관&#x27;을 선택해서 살기를 원합니다.</span> <span class="orig-sent">상황이 이러하니 국가주의 세계관에만 머무른 시각으로는 여러 세계관을 동시에 가진 복수의 정체성을 가진 핵개인들과 소통할 수 없습니다.</span> 집단의 생존에서 개인의 소중함으로, 나아가 각자의 세계가 다변화되는 전환이 숨 가쁘게 진행되면서 상호 이해의 길은 멀고도 험해 보입니다.</p>
+<h3>&#x27;국가 부도&#x27;의 기억</h3>
+<p><span class="orig-sent">혹자는 국가주의에서 개인주의로 넘어가는 시점을 1997년 IMF 경제 위기 때라고 보기도 합니다.</span> &#x27;나라가 망했다&#x27;라는 헤드라인은 보호와 안정의 보루로 믿던 국가가 무너졌다는 심리적 충격과 상흔을 남겼습니다. 환란의 와중에 &#x27;국채 보상 운동&#x27;을 떠올리며 장롱 속 금을 팔아 동참했지만, 굳게 믿었던 토대가 흔들리는 경험은 세계관에 균열을 만들기 시작했습니다. 그다음의 기전으로 나오는 반응은 &#x27;나라를 운영하던 당신들은 무엇을 했나&#x27;라고 묻는 것입니다. <span class="orig-sent">그리고 &#x27;국가가 그토록 허술한 것이었다면, 이제 내 살길은 내가 찾아야겠구나&#x27;라는 &#x27;각자도생(各自圖生)&#x27;의 결심이 고개를 들었습니다.</span></p>
+<h3>각자의 선택, 도시 국가</h3>
+<p>그렇게 각자도생으로 무장한 개인들은 더 많은 기회와 일자리가 있는 서울로 몰려들었습니다. 한 건축가는 균형 발전에 관한 질문에 “서울은 부산과 경쟁하는 것이 아니라 도쿄나 상하이 또는 뉴욕과 경쟁하게 될 것입니다.”라고 답했습니다. 디지털 노마드들은 국경을 넘어 여러 도시를 오가며 살고, 첨단 기술 시대에 많은 국가가 &#x27;숙련 노동자 비자&#x27;나 투자 이민 세제 혜택을 내세워 인재를 갈구합니다. 위생과 소비, 문화의 혜택을 중시하는 사람들은 국가가 아니라 뉴욕, 런던, 파리 같은 도시들을 선택합니다.</p>
+<p>한국에서도 정체성을 도시나 훨씬 작은 단위에 귀속시키려는 움직임이 &#x27;서울러&#x27;라는 표현으로 구체화됩니다. 이 단어는 서울에 살기를 희망하며 스스로를 &#x27;지방러&#x27;라 부르는 이들이 더 많이 언급합니다. 나아가 “어디 사세요?”라는 질문에 분당 사람들은 성남이라 하지 않고, 판교 사람들은 분당이라 하지 않으며, 서판교는 반드시 서판교라 합니다. 물리적 주소와 달리 심리적 위계는 역순인 셈입니다. <span class="orig-sent">국경의 문화적 윤곽이 희미해질수록 더 디테일한 &#x27;구별짓기&#x27; 체계가 생겨났습니다.</span></p>
+<p>도시 안에서도 핫 플레이스 단위로 공간을 세밀화시키는 이유는 소속감과 준거 집단에 대한 열망일 것입니다. <span class="orig-sent">국가와 국적은 태어나는 순간 나의 의지와 상관없이 정해지지만 그들은 내가 살아갈 도시만큼은 내가 선택하는 자기 결정권의 영역 안에 있는 것이라 믿습니다.</span> 뉴요커의 라이프를 선망하던 서울 사람들은 시차 없이 동일한 라이프 스타일을 수입해 &#x27;서울러의 삶&#x27;으로 치환합니다. <span class="orig-sent">이런 이유로 서울과 뉴욕이 다양성, 역동성으로 경쟁하는 현실이 도래한 것입니다.</span> <span class="orig-sent">미래의 국가는 도시국가가 될 것이라는 학자들의 연구도 깊이 고민해 보아야 합니다.</span></p>
+<h3>&#x27;오리너구리&#x27;를 포용할 수 있는 세계</h3>
+<p><span class="orig-sent">오리너구리가 &#x27;오리너구리과&#x27; 동물이라는 것을 아시나요?</span> 호랑이는 고양이과, 표범속, 호랑이종에 속하지만 오리너구리는 오리너구리과, 오리너구리, 오리너구리종입니다. <span class="orig-sent">오리너구리는 다른 동물과의 분류에 속하지 않는 자기만의 계통을 가진 종입니다.</span> <span class="orig-sent">오리너구리는 부리가 있는데 헤엄을 치고, 알을 낳는데 젖을 먹입니다.</span> <span class="orig-sent">이 경우 처음의 분류 기준들에 부합하지 않습니다.</span> <span class="orig-sent">그래서 오리너구리과가 되었던 것입니다.</span> <span class="orig-sent">우리는 새로운 대상을 발견하면 그들을 우리가 만든 분류의 틀에 가두고 구분 짓는 일에 익숙합니다.</span> <span class="orig-sent">하지만 분류당하는 당사자의 입장에서 보면 분류란 외부에서 규정짓는 시각에 불과합니다.</span> <span class="orig-sent">그들 스스로는 신기하지도, 기괴하지도, 이상하지도 않은 그 자신일 뿐입니다.</span> <span class="orig-sent">개개인의 특성이 다양화되고 모두가 오롯한 자신으로 정체성을 표현하는 지금의 시대입니다.</span> <span class="orig-sent">오리너구리의 존재는 우리 사회가 받아들여야 하는 다양성의 의미를 다시금 돌아보게 합니다.</span></p>
+<p><span class="orig-sent">국내 엔터테인먼트 산업의 선두주자 SM엔터테인먼트의 M&amp;A 건이 화제가 된 일이 있습니다.</span> 하이브가 매수 의사를 표명하자 팬들은 독과점으로 다양성을 해쳐 K팝 생태계가 단일화돼 쇠락의 길을 걷게 될 것이라며 반대했습니다. 그들이 든 반면교사는 자니스 독점으로 다양성이 부재해 세계화에 실패한 J팝의 폐해였습니다. <span class="orig-sent">독점은 미래의 싹을 모두 사라지게 만들어 생태계를 위협합니다.</span> <span class="orig-sent">다양한 음악이 있어야 판이 바뀌었을 때 살아남을 수 있습니다.</span> <span class="orig-sent">K팝을 생태계로 바라보고 문제를 제기했던 팬덤의 일침은 단일하게 우수해지는 것보다 그 안에서 다양한 스펙트럼이 생기는 것이 중요하다는 사실을 시장에 환기시켰습니다.</span></p>
+<h3>&#x27;다양성 담론&#x27;에 대한 &#x27;능력주의&#x27;의 반작용</h3>
+<p>유명 대학의 이름이 새겨진 &#x27;과잠&#x27;에 출신 고등학교와 &#x27;메디컬 스쿨&#x27;까지 적으며 계급을 높이는 현상은 &#x27;나는 노력했으니까 드러낼 수 있다&#x27;라는 메리토크라시(meritocracy)의 함정을 보여줍니다. <span class="orig-sent">대니얼 마코비츠의 책 《엘리트 세습》의 원제는 &#x27;메리토크라시의 함정(The Meritocracy Trap)&#x27;입니다.</span> <span class="orig-sent">유명 대학 입학생의 부모들이 상대적으로 소득분위가 높다는 것은 이미 데이터로 증명되었습니다.</span> <span class="orig-sent">그렇기 때문에 그가 &#x27;내 능력&#x27;이라고 규정한 것에는 이미 여러 혜택이 포함되어 있습니다.</span> <span class="orig-sent">성취의 기준이 금전에 의한 보상으로만 측정될 수 있는 것은 아닙니다.</span> <span class="orig-sent">우리는 수직적 능력주의의 함정에서 벗어나 수평적 사고의 다양성을 고민하는 것이 더 중요한 시점에 와 있습니다.</span> <span class="orig-sent">저성장 사회에서는 모든 영역에서 생태계 관점의 지속성을 고민해야 하기 때문입니다.</span></p>
+<p><span class="orig-sent">한 사회 안에서 다양성에 관한 수치는 한 집단 안에서 얼마나 다양한 개체가 존재하느냐와 각각의 개체가 얼마나 균형 있게 분포하느냐의 총량으로 다뤄집니다.</span> &#x27;우리도 있어요, 장애인 한 분&#x27;이라거나 ESG 기준에 맞추려 이사회의 성다양성을 위해 여성 이사를 한 명만 뽑는 식의 최소한으로 시늉만 한 다양성은 충분한 목소리를 반영할 수 없습니다. <span class="orig-sent">적정한 숫자가 있어야 목소리를 내고 다양성이 활성화되기 때문입니다.</span> 매슈 사이드의 《다이버시티 파워》는 다양성이 있으면 왼쪽, 오른쪽, 가운데를 넓게 탐색해 보고 더 나은 답을 얻을 수 있다고 이야기합니다. 당장은 업무 갈등이 생기고 통합이 어려워지는 문제가 있지만, 시간이 지날수록 창의성이 발현되고 만족도가 올라갑니다. <span class="orig-sent">AI의 도입이 가속화될수록 무모한 실행을 근면하게만 수행하는 인간보다 똑똑하고 창의적인 사고를 하는 인간이 더 필요합니다.</span> <span class="orig-sent">정해진 일은 AI가 잘합니다.</span> <span class="orig-sent">이해 충돌을 조정해서 더 나은 해결책을 만드는 것이 다양성 사회의 창의성입니다.</span></p>
+<p><span class="orig-sent">조직 내에서 구성원의 다양성을 확보한다 해도 대화 순서의 평등성, 친화적인 분위기, 팀원 각자의 특장점을 융합적으로 활용할 수 있는 노력이 없다면 명목적 다양성은 유명무실합니다.</span> <span class="orig-sent">결과가 좋지 못한 프로젝트를 맡은 P차장이 시말서를 써야 한다면 누가 새로운 시도를 할까요?</span> <span class="orig-sent">칭찬은 개인에게 해야 하고 책임은 같이 져야 합니다.</span> <span class="orig-sent">칭찬은 집단으로 받고 책임은 개인이 지는 구조에서는 먼저 나서는 사람이 바보가 됩니다.</span> <span class="orig-sent">이처럼 다양성의 이점도 조직의 문화가 바뀌어야 실효적으로 작동합니다.</span> <span class="orig-sent">형평성이 먼저, 포용성이 그다음, 마지막이 다양성입니다.</span> <span class="orig-sent">다양성은 형평성과 포용성을 바탕으로 맺은 열매입니다.</span> <span class="orig-sent">포용성이 가지를 드리우지 않으면 다양성이라는 열매를 맺을 수 없습니다.</span> <span class="orig-sent">어떤 집단이든 소수자가 일정한 규모 이상의 자리를 차지할 때 그들만의 목소리를 내면서 변화가 시작됩니다.</span> 자리를 부족하게 두고 서로 경쟁시키는 &#x27;의자 뺏기 게임&#x27; 구조나 일방적인 순환 발령처럼 전문성을 쌓을 기회를 빼앗으면 불안이 커져 새로운 대상에 대한 포용성을 발휘하기도 어려워집니다.</p>
+<p><span class="orig-sent">교류는 다양성을 위해 매우 중요합니다.</span> 수많은 선박이 오가는 항구는 차별하는 순간 교역이 위축되기에 다양성이 자연스럽게 보존됩니다. 반면 한국은 지리적으로는 반도이지만 휴전선으로 막혀 있어 공간 지각적으로 섬에 가깝습니다. 게다가 과거에는 해외여행을 금지했기 때문에 교류 경험이 제한적이었고, 1989년에야 해외여행이 전면 자유화되었습니다. <span class="orig-sent">실전과 경험으로 익히지 못하면 단순 분류에 의한 피상적 사고를 하게 됩니다.</span> 주어진 전제를 바탕으로 결론을 도출하는 연역과 달리, 구체적 사례를 관찰한 다음에 조심스럽게 법칙을 만들어 나가는 귀납이 바로 빅데이터와 AI 시대의 머신러닝 방식입니다. <span class="orig-sent">다양성 시대에 맞는 인간의 태세를 정해야 합니다.</span> <span class="orig-sent">&#x27;오리너구리&#x27;를 수용하는 것뿐 아니라 본인이 &#x27;오리너구리&#x27;가 되는 것을 주저하지 말아야 합니다.</span> <span class="orig-sent">경계를 버리고, 감각을 벼리는 것이 필요합니다.</span></p>
+<h3>무주군 이장 필리핀댁 김조이 씨, 정상 가족, 확장된 가족</h3>
+<p><span class="orig-sent">눈을 들어 넓게 보면 우리 삶에는 이미 다양한 변화들이 펼쳐지고 있습니다.</span> <span class="orig-sent">전라북도 무주군의 이장은 필리핀댁 김조이 씨입니다.</span> 젊은 사람이 급격히 줄어든 마을에서 어르신들의 추천을 받아 70%의 찬성으로 뽑혔습니다. <span class="orig-sent">지역 인구가 급감하며 세계 여러 나라에서 온 사람들이 그 자리를 메워주고 있습니다.</span> K팝 그룹도 멤버 구성 자체가 이미 다국적이며, 다음 세대는 이미 전 세계와 교류하고 있습니다.</p>
+<p>미국 드라마 〈모던 패밀리〉는 다국적 재혼 가정과 입양한 딸을 둔 동성 부부 가족 등 세 가족이 하나의 큰 가족을 이루며 삶의 다양성을 제시합니다. <span class="orig-sent">그런데 한국은 인구구조의 급격한 변화라는 심각한 문제를 풀어야 한다면서도 &#x27;출생&#x27;은 반드시 결혼을 전제로 이야기합니다.</span> 프랑스는 혼외 출생자가 60%가 넘는 반면 한국과 일본은 3%가 채 되지 않습니다. 출생률을 높이기 위해 정책이 결혼을 장려하는 방향으로만 일원화한다면 그 결과는 나아지기 어렵습니다. <span class="orig-sent">결혼은 할 수도, 안 할 수도 있습니다.</span> <span class="orig-sent">두 번 또는 그 이상 할 수도 있습니다.</span> <span class="orig-sent">모두 다 개인의 선택입니다.</span> <span class="orig-sent">결혼하지 않고 아이를 낳을 수 있다는 생각의 수용이 요구되는 시점입니다.</span> <span class="orig-sent">오랫동안 우리들의 머릿속을 지배해 온 것이 지금은 불편한 단어로 인식하는 &#x27;정상 가정&#x27;이라는 환상입니다.</span> 엄마 아빠와 아이 둘의 모습에서 벗어난 형태를 &#x27;결손 가정&#x27;이라는 폭력적인 표현으로 부르던 시대의 압력을 받고 자란 우리 모두가 피해자입니다. <span class="orig-sent">이혼하는 순간 우리 아이들이 사회적으로 냉대를 받지 않을까 고민해야 한다면 그 시스템 속에서 우리 모두의 행복은 결코 도모하기 어려운 일이 됩니다.</span> <span class="orig-sent">결혼을 선택하든 그렇지 않든, 그것은 개인의 자유입니다.</span></p>
+<h3>&#x27;국민교육헌장&#x27;의 공허한 메아리</h3>
+<p><span class="orig-sent">회사에 충성하고 국가에 충성하는 것은 그 나름의 가치가 분명 있으나 이제 확실한 것은 충성이라는 개념 자체가 예전의 밀도가 아니라는 사실입니다.</span> <span class="orig-sent">과거에는 &#x27;우리는 민족 중흥의 역사적 사명을 띠고 이 땅에 태어났다&#x27;로 시작하는 국민교육헌장을 다 외워야 집에 보내주던 시절이 있었습니다.</span> 2001년부터 2008년까지 교육부의 명칭이 &#x27;교육인적자원부&#x27;였듯 국민을 주체성을 지닌 개인이 아니라 국가를 위한 자원으로 보는 국가주의적 흔적은 지금도 여러 곳에 남아 있습니다.</p>
+<p>그러나 국가주의는 분명 쇠락하고 있습니다. 자원 배분의 중심이 국가에서 기업 등 다른 주체로 분산되었고 국경을 넘어 부가가치가 창출되는 일이 잦아졌습니다. <span class="orig-sent">현대화 속에 개인의 자아가 각성하며 국가 혹은 집단에 대한 충성이 각자의 주체적 삶으로 그 동기부여가 개별화되기도 했습니다.</span> <span class="orig-sent">글로벌 이동의 활성화 속에 행정 조직은 국민을 소비자로 설정하고 누수 없는 서비스 설계에 총력을 기울일 수밖에 없는 것입니다.</span></p>
+<p>한편 혹독한 식민지 경험과 전쟁을 치른 한국은 경쟁에 최적화되어 위기 때마다 공동체의 규칙과 협력을 우선하는 태도를 보이기도 했습니다. 하지만 사회를 일사불란하게 움직이도록 갖춰왔던 계급, 명령, 권위의 체계는 우리 인식 속에 계층적 사고를 형성시켰습니다. &#x27;네가 죽어야 내가 사는&#x27; 서바이벌 구조는 〈오징어 게임〉이라는 드라마에서 처절하게 보여준 바 있습니다. 일본의 교육학자 아마노 이쿠오가 《제국대학》에서 설명했듯, 교육과 일자리를 연결하는 국가 주도의 시스템 속에서 학벌은 인생 전체의 등급을 결정하는 막강한 기준이 되고 말았습니다. 환갑의 나이에도 학력고사 수학 문제를 틀리는 악몽을 꾼다는 한 대학 교수의 이야기처럼 그 당시의 시험 트라우마가 지금도 우리를 압도하고 있습니다. <span class="orig-sent">다른 이에게 무엇인가 이로운 것을 주는 행위를 사회적 성취라 정의한다면, 학력은 사회적 성취의 단계에서 필요한 준비일 뿐 그 자체가 성취라 보긴 어렵습니다.</span> <span class="orig-sent">권위의 명패를 벗어 던지고 일신하며 나아가는 이들에게 학위의 끝인 졸업은 새로운 시작을 의미합니다.</span></p>
+<h3>권위주의 잔혹사</h3>
+<p>집단주의의 폭력은 교문 앞에서 교복과 명찰을 검사받으며 선도부 선배와 몽둥이를 든 선생님에게 혼나던 중학교 시절에서 시작했다고 기억하는 분들도 많습니다. 〈친구〉나 〈말죽거리 잔혹사〉 같은 영화에서 구조적 폭력에 순응하지 않는 캐릭터가 대리만족의 상징이었던 것처럼, 웹툰 〈송곳〉에서는 탈권위를 위한 저항을 주체적으로 실행하는 인물들을 찾아볼 수 있습니다. 하지만 청년들은 천정부지로 올라간 집값 때문에 결혼을 포기하거나 가상화폐에 올인하고, 본인의 의사 표현이 전체 의사결정에 영향을 주지 못하는 것에 좌절하며 사회 참여에 냉담함을 보이기도 합니다. <span class="orig-sent">지금 사회를 움직이는 젊은 세대의 성향과 가치관을 이해하기 위해서라도 그 반대항에 있는 권위주의의 형태들을 분해해서 살펴볼 필요가 있습니다.</span></p>
+<p><span class="orig-sent">서양의 개인주의가 인간다움, 인본주의의 연장선에서 발현되었다면, 한국의 개인주의는 권위주의의 반대 역학으로 돌출되었습니다.</span> 1995년의 한 신문 기사에는 &#x27;개인주의 팽배로 사회 붕괴 우려&#x27;라는 문장이 나올 만큼 당시 개인주의자는 악당의 다른 표현이었습니다. <span class="orig-sent">20여 년이 지나 우리는 이제 건강한 개인주의가 모두에게 도움이 된다는 논의를 자연스럽게 나누고 있습니다.</span> 이는 더 선진화된 것이 아니라 개인이 힘을 더 갖게 된 것뿐입니다. 집단으로 작동하던 생산 모둠의 집합 시스템이 개인 중심의 플랫폼 사회로 바뀌고 굴뚝 산업이 IT 산업으로 전환되면서 한 사람 한 사람의 힘이 커지게 된 것입니다. 따라서 젊은 층은 자신들의 번영과 생명력을 제한하는 그 모든 것을 &#x27;권위적&#x27;이라고 느낍니다. <span class="orig-sent">앞으로의 핵개인들은 &#x27;권위적이다&#x27;라는 말 자체를 더욱 혐오의 감정으로 받아들일 확률이 높습니다.</span> 그렇다면 과거와 현재, 내가 살고 있는 터전과 미래를 이해하며 어떤 문화를 남기고 새롭게 수용할 것인지 냉철히 고민해야 합니다. <span class="orig-sent">어떤 것도 반드시 지킬 것은 없다는 사실을, 모든 것은 우리가 지금 만들어 나가고 있다는 명제를 잊지 말아야 합니다.</span></p>
+<h3>언어 습관이 조직의 운명을 바꾼다</h3>
+<p>20대 도반들과 스터디를 하던 중 &#x27;양성평등&#x27; 문제를 이야기하자고 했다가 바로 제동이 걸린 일이 있습니다. 남성, 여성 외에 퀴어의 스펙트럼이 넓은데 양성이라는 편협한 범주 대신 그냥 &#x27;성평등&#x27;이라고 해야 한다는 설명이었습니다. <span class="orig-sent">언어에는 바뀐 세계의 질서가 담겨 있습니다.</span> <span class="orig-sent">임직원은 구성원으로, 채용은 영입으로 표현하는 것은 조직이 더 수평적인 관계로 나아가고 있다는 것을 의미합니다.</span></p>
+<p>이마트의 노브랜드가 햄버거 사업을 시작할 때 내세운 모델 한현민 씨를 두고 &#x27;한국 브랜드가 왜 외국인을 모델로 쓰느냐&#x27;는 논란이 일었습니다. 한국에서 태어나 한국어를 구사하는 한국인이었는데도 말입니다. <span class="orig-sent">우리가 생각하는 &#x27;우리&#x27;라는 범주가 매우 좁다는 것을 알게 된 사건입니다.</span> <span class="orig-sent">이렇게 기준이 엄격했던 이유는 &#x27;무엇이든 한 가지로 통일해야 좋다&#x27;라는 획일과 효율의 강박이 한국인의 가치 규범으로 자리 잡아 왔기 때문입니다.</span> 중국음식점에 가면 부장님이 &#x27;마음대로 시켜&#x27; 하고는 &#x27;나는 짜장면&#x27;이라고 선창해 눈치를 보며 짜장면을 시키고, 종업원마저 메뉴의 통일을 종용합니다. 먹고 싶은 것도 마음대로 먹을 수 없었던 이유는 &#x27;개인&#x27;이 중요하지 않다고 생각했기 때문입니다. <span class="orig-sent">&quot;네가 뭐가 중요해, &#x27;우리&#x27;가 중요하지.&quot;</span></p>
+<h3>관점의 재정의, 언어의 현행화</h3>
+<p>집단주의적 사고가 힘을 얻은 이유는 효율이 최고의 기준이었기 때문입니다. <span class="orig-sent">우리는 본인의 욕망을 표출하는 것을 금기시하며 살았습니다.</span> <span class="orig-sent">신입 환영 회식에서 부장이 &#x27;소주 한잔하겠나?&#x27;라고 물었을 때 &#x27;저는 하이볼이요!&#x27;라고 하면 부장님의 안색이 변합니다.</span> L부장은 지금껏 20년간 자신의 욕망을 드러내지 못한 채 상급자의 취향에 맞추는 것을 직장인의 도리라고 여겨왔기에 젊은 사람이 주저 없이 자신의 욕망을 표출하는 풍경이 낯선 것입니다.</p>
+<p><span class="orig-sent">먹고 싶은 것도 고르지 못한 사회는 단일화된 사회입니다.</span> <span class="orig-sent">그리고 단일화된 사회는 필연적으로 배타적이 됩니다.</span> <span class="orig-sent">&#x27;우리&#x27;를 이야기하는 순간 &#x27;우리가 아닌 사람들&#x27;을 백안시합니다.</span> <span class="orig-sent">하지만 이제는 교류의 대상이 넓어지고 이를 인식한 핵개인들이 다양성을 원하고 있기에 다양성을 배제한 채 말하는 순간 새로운 세대와의 커뮤니케이션에 벽이 생깁니다.</span> <span class="orig-sent">다양성에 관한 이해가 없으면 혐오와 차별이 생깁니다.</span> 사회적 소수자, 성 정체성, 장애인, 연령, 외국인, 지방, 그리고 노동 분야의 계약 형태에 이르기까지 공정치 못한 처우와 차별이 여전히 존재합니다. <span class="orig-sent">소수자의 존재를 불편하게 여기고 사고와 시야에서 배제한 것이 지금까지 우리의 방식이었습니다.</span> 이동권이 확보되지 않아 거리에 장애인이 보이지 않거나, 외국인을 보면 &#x27;미국 사람&#x27;이라고 부르며 국적과 문화, 유전적 기원의 다양한 세부 구성 요소를 보지 못하는 것도 같은 맥락입니다.</p>
+<p><span class="orig-sent">언어 표현은 현행화를 게을리하면 다음 세대의 혐오를 받습니다.</span> &#x27;유니섹스(unisex)&#x27;라는 말은 &#x27;성 구분 자체를 하지 말자&#x27;는 &#x27;젠더리스(genderless)&#x27;로 진화합니다. 과거에는 영화 〈300〉의 주인공들처럼 근육과 활동성이 뛰어난 남성을 이상적으로 규정했다면 요즘은 화장품 광고 모델로 남성이 등장하고 여성이 근육을 뽐내는 것도 각광받습니다. 사회 문화적으로 성에 대한 고정관념과 역할에 대한 족쇄가 풀리면서 &#x27;남성적&#x27;, &#x27;여성적&#x27;이라는 표현도 꺼려지고 있습니다. <span class="orig-sent">더 나아가 젠더리스라는 말조차 구분을 전제로 한다는 의견도 있으니 표현은 끊임없이 현행화해야 합니다.</span> <span class="orig-sent">관행적 표현과 차별적 인식을 형성할 수 있는 언어를 새로운 표현으로 대체해야 합니다.</span> <span class="orig-sent">익숙한 표현일지라도 변화한 사회에 맞추어 낯설게 바라보고 세심하게 언어를 재정의할수록 계속 새로운 세계가 열립니다.</span></p>
+  </div>
+</article>
+<article class="chapter" id="ch-02" data-title="제2장. 코파일럿은 퇴근하지 않는다">
+  <header class="chapter-header">
+    <div class="chapter-part-tag">원서 87~150쪽</div>
+    <h2>제2장. 코파일럿은 퇴근하지 않는다</h2>
+    <div class="chapter-stats">약 12,218자 · 원문 대비 43.5% · 읽기 24분</div>
+  </header>
+  <div class="chapter-body">
+<p><span class="orig-sent">당신의 모든 일상이 포트폴리오가 되는 시대가 왔습니다.</span> <span class="orig-sent">전 지구인이 경쟁자입니다.</span></p>
+<h3>출퇴근 없는 AI 동료</h3>
+<p>&quot;시간을 지켜야지. <span class="orig-sent">계약 조건이 그랬으니까.&quot; 오래전 대기업에 다니던 친구는 아침 일찍 출근하기 위해 서둘러 저녁 모임을 파했습니다.</span> 사내방송국이 지각자를 인터뷰해 아침 방송에 내보낼 정도였지만, 퇴근 시간은 당연히 넘기는 일이 비일비재했습니다. <span class="orig-sent">이제는 어느 조직에서든 일과 삶의 균형이라는 목표를 추구하며 친구의 일화는 먼 과거의 이야기가 되었습니다.</span></p>
+<p><span class="orig-sent">첫닭이 울 때, 첫서리가 내릴 무렵 모이자는 기준은 농경이나 목축 사회에서나 통했습니다.</span> 산업화로 큰 공장이 돌기 시작하고 표준시가 정의되면서, 근대인은 설비가 있는 장소에 물리적으로 동일한 시간에 모여 함께 일하고 헤어지는 일에 적응해 왔습니다. <span class="orig-sent">그 일하는 주기에 생체시계를 맞춰간 것입니다.</span> <span class="orig-sent">일어나서 잠들 때까지 깨어 있는 시간 대부분을 직장에서 보냈습니다.</span> <span class="orig-sent">이 시스템 속에서 본질적으로 파는 것은 개인의 시간입니다.</span></p>
+<h3>AI와 합을 맞춘 완전체 개인</h3>
+<p><span class="orig-sent">그런데 만약 파는 것의 본질이 시간이 아닌 다른 무엇으로 대체되었다면, 시간이 아니라 지능을 판다면 개인은 언제 어디에 있어도 무방합니다.</span> <span class="orig-sent">더 이상 시간과 장소가 중요한 변수가 아니기 때문입니다.</span> <span class="orig-sent">그렇다면 이제 시간은 누가 팔고 있을까요?</span> 바로 로봇입니다.</p>
+<p><span class="orig-sent">생성형 AI가 세상을 떠들썩하게 만들면서 주목받은 단어가 있습니다.</span> <span class="orig-sent">바로 코파일럿입니다.</span> 항공업에서 부조종사의 역할을 일컫는 이 단어가 주목받은 것은 AI가 강력한 부조종사의 임무를 맡을 것이라는 희망 때문입니다. <span class="orig-sent">기존의 인간 코파일럿은 나와 같은 생체 리듬으로 움직이지만 AI 기반의 코파일럿은 그렇지 않습니다.</span> <span class="orig-sent">AI는 퇴근하지 않고 잠도 자지 않습니다.</span> <span class="orig-sent">AI 코파일럿은 노동량에 비례해도 월급이 월 100달러를 넘지 않습니다.</span> <span class="orig-sent">무엇보다 코파일럿은 손오공의 머리카락처럼 계속해서 복사해 낼 수 있습니다.</span></p>
+<p>최근 대기업에서는 팀장 직급의 스트레스 지수가 유난히 높습니다. 팀원들은 정시에 퇴근하지만 경영진은 여전히 6시 무렵 긴급한 일을 지시합니다. &quot;팀장님, 내일까지 부탁해요.&quot; 혼자 밤을 새우는 팀장님에게 야근이 가능한 코파일럿은 6시 이후 유일한 동료입니다.</p>
+<p><span class="orig-sent">문제는 팀장님이 코파일럿과의 협력에 익숙해지면 다른 매니저들의 업무가 하나둘씩 줄어들고 결국 혼자 일하는 구조로 정착될 수 있다는 것입니다.</span> <span class="orig-sent">코파일럿은 승진을 요구하지도 않고 급여 인상이나 보너스를 요구하지도 않습니다.</span> <span class="orig-sent">회식도 점심시간도 필요 없고 노조에 가입하지도 않습니다.</span> <span class="orig-sent">지속적인 인플레이션으로 인한 급여 현실화 등 인간 노동자가 처우 개선을 요구할수록 자동화의 속도는 빨라집니다.</span> <span class="orig-sent">그리고 그 자동화는 결국 각자 혼자서 엄청난 일을 하는 사람, 다시 말해 &#x27;AI 디렉터&#x27;로서 인간의 진화를 추동합니다.</span> <span class="orig-sent">AI와 합을 맞춘 완전체 개인과 조직은 이후 어떤 관계를 형성하게 될지 생각해 보아야 합니다.</span></p>
+<h3>&#x27;자리&#x27;가 아니라 &#x27;일&#x27;을 보다</h3>
+<p><span class="orig-sent">충주시 유튜브 운영을 맡고 있는 공무원은 &#x27;업의 진정성&#x27;을 생각하게 하는 흥미로운 사례입니다.</span> 사람들은 왜 더 높은 자리나 민간 기업으로 가지 않느냐고 묻지만, 그의 대답은 한결같습니다. <span class="orig-sent">&quot;제가 충주를 되게 좋아한다.</span> 애향심이 있다. <span class="orig-sent">(...) 지금 제가 하는 일이 충주를 잘 알리는 일이지 않냐.</span> <span class="orig-sent">그런 면에서 보람이 크다.&quot;</span></p>
+<p><span class="orig-sent">이 대답에 공감하지 못하는 사람들이 있다면 &#x27;지방자치단체의 주무관&#x27;이라는 직책보다 이 사람을 직급만으로 판단하기 때문입니다.</span> <span class="orig-sent">&#x27;○급 공무원&#x27;이라는 수직적 위계로 한 사람의 정체성을 파악하면 상승 이동만이 다음 단계처럼 인식됩니다.</span> <span class="orig-sent">일이 아니라 자리를 보면 &#x27;일자리&#x27;의 범위는 급격히 줄어듭니다.</span> <span class="orig-sent">우주선의 카운트다운처럼 9, 8, 7, 6, 5, 4, 3, 2, 1 줄어드는 숫자를 따라가는 것과 같습니다.</span> <span class="orig-sent">직급이 높아질수록 더 빨리 시야에서 사라지는 그 숫자에 핵개인들은 더는 집착하지 않습니다.</span> <span class="orig-sent">AI와 합을 맞춘 핵개인은 &#x27;자리&#x27;가 아닌 &#x27;일&#x27;을 봅니다.</span> <span class="orig-sent">나의 성장과 공동체의 공감, 다시 말해 사회적 기여가 동반되는 일자리는 쉽게 사라지지 않습니다.</span></p>
+<h3>기계가 좋아서가 아니라 사람이 불편해서</h3>
+<p>팬데믹 시기 집에서 일하기 힘든 직장인들이 카페로 출근했다가 카페 주인과 신경전을 벌이곤 했습니다. <span class="orig-sent">이처럼 대면으로 인한 난감함은 모둠살이 종에게 축복인 동시에 곤란입니다.</span> 이때 대안으로 떠오른 것이 키오스크와 로봇 바리스타가 있는 무인 로봇 카페입니다.</p>
+<p>최근 늘어나는 1인 창업의 요인은 세 가지입니다. <span class="orig-sent">첫째 자동화 비대면 기술의 범용화, 둘째 무인 서비스 경험의 누적, 셋째 숨겨진 요인인 관계 맺기를 힘들어하는 사람들입니다.</span> 배달앱 초기에도 앱이 좋은 게 아니라 전화가 싫어 &quot;나는 주소를 말할 때 긴장해&quot;라고 고백하던 사람들이 대안을 반겼습니다. &#x27;콜 포비아(전화 공포증)&#x27; 밈처럼 달리기할 때보다 전화벨이 울릴 때 심장 박동이 더 빨라지는 시대입니다.</p>
+<p>조직에서 가장 끔찍한 공포는 &#x27;팀장님, 개인 시간 침해, 전화&#x27;가 동시에 찾아오는 금요일 밤의 전화입니다. 프랑스와 이탈리아가 업무시간 외 연락을 금지하는 &#x27;연결되지 않을 권리&#x27;를 법으로 제정한 것도, 최소한 전화하지 말라는 이야기입니다. <span class="orig-sent">그렇다면 AI 채팅, AI 에이전트 서비스에 수요가 몰릴 수밖에 없습니다.</span> 이렇게 콜 포비아 트렌드는 나비효과처럼 전 세계 수많은 사람들의 협업 방식을 바꾸게 됩니다.</p>
+<h3>비인격이라 인격적으로 응대하는 로봇</h3>
+<p>식당의 주문 태블릿과 키오스크는 인건비를 절감하고 무례한 고객을 원천 차단하며 주문 실수의 분쟁도 없앱니다. 물론 디지털 격차로 소외되는 노인들을 위해 키오스크 연습 앱 등으로 돕는 노력도 필요합니다.</p>
+<p>한편 최신 호텔의 물품 배달 로봇은 샤워 가운만 입고 만나도 부담이 없고, 발달장애나 자폐 스펙트럼 장애 연구에서도 같은 이야기를 반복해야 하는 돌봄에 유용합니다. <span class="orig-sent">아무리 인격적으로 훌륭한 이들이라 할지라도 같은 이야기를 무한정 반복하기는 힘들기 때문입니다.</span> <span class="orig-sent">역설적이게도 로봇은 인간이 아니기에 비인격적이고, 때문에 언제 어디서나 일관된 응대가 가능합니다.</span> <span class="orig-sent">물론 로봇이 비인간이라고 해도 함부로 대하지 말아야 한다는 것을 가르쳐야 합니다.</span> <span class="orig-sent">로봇이 인간과 같은 위상이라서가 아니라 인간에게도 이러한 폭력성을 전이할 수 있음을 두려워하는 것과 같습니다.</span></p>
+<h3>잠도 안 자고 화도 안 내고 영어도 잘하는 로봇</h3>
+<p>로봇 종업원은 관계를 요구하지 않고 1인 손님에게 눈치 주지도 않으며, 이제 홀 서빙을 넘어 주방까지 넘보고 있습니다. <span class="orig-sent">인간이 요리에 숙련되기까지는 긴 시간 수련이 필요하지만 로봇은 데이터만 전송하면 됩니다.</span> <span class="orig-sent">인류는 로봇의 시간 경쟁력을 당해낼 재간이 없습니다.</span></p>
+<p><span class="orig-sent">인플레이션으로 사회적 비용이 올라가는 이상 기계화는 피할 수 없습니다.</span> 권리를 주장하지 않는 로봇은 기업 부담이 훨씬 적고 여러 언어도 구사합니다. 유해 조류를 쫓는 전자 허수아비는 물론 치매 노인 돌봄에서도 감정이 제거된 로봇이 섬세한 케어를 지속할 수 있습니다. <span class="orig-sent">한편으로는 돌봄 로봇, 서빙 로봇이 보편화되면 이제 &#x27;인간 서비스&#x27;가 다시 프리미엄 시장이 될 것입니다.</span></p>
+<p><span class="orig-sent">로봇의 핵심은 물리적, 정서적 행위의 자동화입니다.</span> <span class="orig-sent">AI의 핵심은 지능적, 창조적 활동의 자동화입니다.</span> <span class="orig-sent">결국 인간은 창조적 활동, 지능적 활동, 육체적 활동, 정서적 활동 그 모든 영역에서 로봇, AI와 함께하게 될 운명입니다.</span></p>
+<h3>이심전심, 심심상인, AI 비서</h3>
+<p>택시를 탄 노인이 &quot;기사 양반! &#x27;전설의 고향&#x27; 갑시다.&quot;라고 말하면, 나이 든 기사가 &#x27;예술의전당&#x27;으로 가준다는 농담이 있습니다. <span class="orig-sent">대충 이야기해도 똑똑하게 이해한다는 미담입니다.</span></p>
+<p><span class="orig-sent">AI가 이런 &#x27;인간적인&#x27; 배려를 할 수 있다면 믿으시겠습니까?</span> <span class="orig-sent">기존의 소프트웨어는 어렵지만 최근 개발되는 AI는 이런 세심한 배려를 할 수 있습니다.</span> <span class="orig-sent">여러분이 문제를 잘 정리하지 못해도 AI가 찰떡같이 마음을 읽고 해결책을 제시한다는 것입니다.</span> 사용법을 배우는 데 오랜 시간이 들던 회계처리 소프트웨어도 이제는 재무적 문제를 질의하면 시스템이 해결책을 제안합니다. 지금까지는 비서들이 다 해주던 고위직 임원만 이런 편의를 누렸지만, 앞으로는 우리 모두 세심한 AI 비서의 도움을 받을 수 있을 것입니다.</p>
+<h3>사진 한 장만 던지면 AI가 다 해주는</h3>
+<p>갑자기 일주일의 휴가를 받는다면 어떨까요? 과거의 패키지 투어는 새벽 전세기에 빡빡한 일정과 의무적인 쇼핑 등 관광 컨베이어 벨트에 올라탔다 내려오는 것과 같습니다. <span class="orig-sent">이제 AI가 그 컨베이어 벨트를 해체해서 재조립합니다.</span> AI는 지치지 않고 잠도 자지 않으며 온갖 비행기표와 호텔을 비교해 아침 바다 조깅 코스, 현지어 요가 강좌, 비건 레스토랑까지 오직 나만을 위한 상품을 저렴하게 만들어냅니다.</p>
+<p><span class="orig-sent">여러분의 주방에도 만만치 않은 변화가 일어납니다.</span> 생성형 AI에 &#x27;플러그인&#x27;이 결합되면 음식 사진 한 장만 넣어도 레시피가 나오고 주문 시스템에 연결되어 재료 주문이 자동으로 들어갑니다. <span class="orig-sent">이제는 사진 한 장만 던지면 AI가 다 해줄 수 있습니다.</span> <span class="orig-sent">그러면 지금의 온라인 쇼핑몰은 사용자와의 접점을 잃게 됩니다.</span> <span class="orig-sent">그다음에는 대행자가 오히려 권한자를 초월하는 일이 벌어질 수 있습니다.</span> <span class="orig-sent">왕이 어려서 대비마마가 수렴청정을 하면 그 대비마마가 실권을 갖게 됩니다.</span> <span class="orig-sent">내가 소비 주체라도 AI의 트레이닝이 더 우수해지면, AI가 상권을 만들어낼 수 있습니다.</span> <span class="orig-sent">알고리즘이 인간보다 더 시장을 쥐고 흔드는 것입니다.</span></p>
+<h3>온종일 AI와 대화하고 의논하고</h3>
+<p><span class="orig-sent">조직에서는 중간관리자가 사라집니다.</span> 개발팀에서는 팀장도 코딩을 하며, 업무 진척도와 일정은 협업 툴이 관리합니다. 개인이 AI의 도움으로 업무를 처리하고 조직이 프로세스를 자동화하면서, 이제는 엑셀도 결재도 스스로 시스템에 접속해 해결합니다. 코딩 역시 &#x27;구구단 구현해줘!&#x27; 명령하면 생성형 AI가 파이썬으로 코드를 바로 내놓습니다.</p>
+<p><span class="orig-sent">결국 온종일 AI와 대화하며 일하고 나면 AI는 대화할 때 내가 전달한 정보를 기반으로 나에 관해 더 깊게 학습할 것입니다.</span> <span class="orig-sent">그다음 나만의 컴포넌트(프로그램에서 재사용이 가능한 각각의 독립된 모듈)가 만들어지면, 이를 기반으로 더 정교한 인풋과 아웃풋이 나올 것입니다.</span> <span class="orig-sent">나와 AI의 상호작용을 통해 누구보다 나를 잘 이해하는 동료가 생성될 수 있습니다.</span></p>
+<p><span class="orig-sent">이렇듯 기술의 보급과 AI의 확산은 사람과 사람의 소통을 대체할 뿐만 아니라, 사람과 대화하며 협업하는 것보다 더욱 진보된 편리를 가져올 수 있습니다.</span> <span class="orig-sent">이것은 나 자신에게 맞춤형 비서가 생기는 일인 동시에 내가 가르치며 육성해야 하는 보조자가 생기는 일입니다.</span> <span class="orig-sent">오랜 시간 당신이 데이터를 입력하고, 사고의 체계를 나누며, 능력과 선호를 전수받은 AI는, 당신의 판단 논리와 사고방식을 습득하여 말하지 않아도 이해하는 이심전심 심심상인의 든든한 아군으로 성장할 것입니다.</span></p>
+<h3>작가는 사라지고 장르만 남는다</h3>
+<p>&quot;미래가 없는 거야. <span class="orig-sent">결국 모든 건 AI가 할 거라고.&quot;</span></p>
+<p><span class="orig-sent">마이크로소프트는 프로젝트 &#x27;넥스트 렘브란트&#x27;를 통해 존재하지 않던 초상화를 네덜란드의 거장 렘브란트 스타일로 구현해낸 바 있습니다.</span> <span class="orig-sent">유튜브에는 뉴진스의 히트곡을 세계적인 팝스타 브루노 마스가 멋들어지게 한국어로 부른 클립이 올라왔습니다.</span> <span class="orig-sent">기계 학습이 결과물을 학습해서 그 안에 반복되는 유사성을 뽑아낸 것이라면, 향후 작가들도 장르가 될 수 있는 사람과 그렇지 않은 사람으로 나눠질 수 있습니다.</span></p>
+<p><span class="orig-sent">그런데 뉴진스-브루노 마스 클립이 인기를 끌고 광고와 함께 소비되면 그 상업적 성과는 누구의 몫일까요?</span> <span class="orig-sent">첫 번째는 노래의 저작권을 갖고 있는 작곡가, 그다음은 음색과 창법이라는 고유성을 보유한 브루노 마스에게 분배되지 않을까 추측합니다.</span> <span class="orig-sent">이미 캐나다 가수 그라임스는 &quot;내 목소리를 사용해 AI가 생성한 성공적인 노래에 대해 50% 로열티를 분할하겠다&quot;라고 했습니다.</span></p>
+<p><span class="orig-sent">그렇다면 뉴진스의 노래를 AI가 이미 사망한 가수 스타일로 모사했다면 그 저작권은 어떻게 될까요?</span> 예를 들어 고 김광석 씨의 스타일로 AI 곡이 만들어진다면, 우리가 그의 목소리와 창법으로 인식하는 양상은 김광석 자기만의 스타일로 존재했었기 때문입니다. <span class="orig-sent">어떤 사람과도 구별되는 김광석 특유의 서정적인 음색과 유랑자적인 무드, 그 고유함이 환금되는 것입니다.</span> <span class="orig-sent">앞으로 가수들은 살아있는 가수들이 아니라 이미 사망한 레전드 가수와 경쟁해야 할지 모릅니다.</span> <span class="orig-sent">엘비스 프레슬리와 존 레넌이 신곡을 발표하고 BTS, 뉴진스와 겨루는 세상이 올 수도 있습니다.</span></p>
+<p><span class="orig-sent">이런 변화 속에서 어떻게 혁신이 동력을 잃지 않을 수 있을까 생각해 봅니다.</span> <span class="orig-sent">&#x27;거인의 어깨에 올라선다&#x27;라는 말은 겸허한 표현이 아니라 기술과 과학의 발달사를 그대로 반영하는 비유입니다.</span> <span class="orig-sent">이러한 연구의 동력은 사회적 인정과 안정된 보상 체계입니다.</span> <span class="orig-sent">만약 정보의 정수만 모사되고 보상은 이루어지지 않는다면 새로운 지식과 창작물이 생성될 동인이 유지될 수 있을까요?</span> <span class="orig-sent">부가가치의 분배 시스템을 어떻게 합의해야 인류의 지혜가 끊기지 않고 생성될까요?</span> <span class="orig-sent">고민이 필요한 지점입니다.</span></p>
+<h3>K대리와 N대리, 그리고 AI 대리의 경쟁</h3>
+<p><span class="orig-sent">AI를 통한 자동화에서 가장 강력한 효용은 속도입니다.</span> K대리보다 더 싼 곳을 대안으로 찾는 것이 글로벌 오프쇼어링(offshoring)의 원리입니다. <span class="orig-sent">베트남의 N대리가 &#x27;제가 한국의 K대리보다 더 싸게 할게요&#x27; 하면 일은 넘어갑니다.</span> <span class="orig-sent">가격은 비교우위가 있는 쪽이 이기는 게임입니다.</span> <span class="orig-sent">그런데 K대리에게 시키면 2주가 걸리는 일을 생성형 AI가 즉시 해낸다면?</span> <span class="orig-sent">N대리는 알아보지도 않을 것입니다.</span> <span class="orig-sent">실행 시간으로 보면 무조건 기계가 인간보다 유리합니다.</span></p>
+<p>정보 기반 의사결정을 하거나 수많은 서류 업무가 뒤따르는 산업에서, 비용 절감 차원이 아니라 속도 우위가 갖는 경쟁력 때문에라도 K대리, N대리는 더 이상 일을 받을 수 없게 됩니다. <span class="orig-sent">인간이라는 특수성은 속도 면에서는 걸림돌입니다.</span> <span class="orig-sent">인간은 밥도 먹고 잠도 자야 하기 때문입니다.</span> <span class="orig-sent">2023년 골드만삭스의 보고서에 의하면 자동화로 인해 전 세계 3억 개 정도의 일자리가 위협받지만, 동시에 매년 7%의 GDP가 상승한다고 합니다.</span></p>
+<h3>사람 10명 + 로봇 경비견 1만 대</h3>
+<p>생성형 AI의 도래 이전, 자동화의 접근은 대부분 소비를 위한 추천 부분에 집중돼 있었지만, 이번의 혁신은 생산 분야를 총망라합니다. 일부에서 AI의 사용을 금지하는 정책을 촉구하기도 하지만, 다른 경쟁 집단이 이를 동시다발적으로 수용하지 않는다면 이런 지역적 약속은 실효성이 없습니다. <span class="orig-sent">철기시대와 석기시대의 싸움처럼 명분의 문제가 아니라 생존의 문제이기 때문입니다.</span> <span class="orig-sent">결국 AI 협업은 실행하지 않고는 아무것도 할 수 없는 필수불가결한 요소가 될 것입니다.</span></p>
+<p><span class="orig-sent">지금껏 우리가 아는 지능은 사람 사이의 협력을 전제로 한 것이었습니다.</span> <span class="orig-sent">그 전제가 무너지고 있으니 새로운 규칙, 새로운 패러다임이 필요합니다.</span> <span class="orig-sent">일본 후지산 중턱에 있는 공작기계 회사의 공장은 밤이 되면 불을 끄지만 어둠 속에서도 기계는 혼자 돌아갑니다.</span> 보스턴 다이내믹스(Boston Dynamics)의 로봇 경비견 스팟(Spot)은 밤새도록 쉬지 않고 공장 구석구석을 다니며 경비를 섭니다. <span class="orig-sent">이처럼 협업 대상이 인간이 아닌 지능화된 개체가 된다면 더 이상 조직 구성원의 숫자와 조직의 생산성이 비례하지 않게 됩니다.</span> <span class="orig-sent">하지만 사람 10명과 로봇 경비견 1만 대를 사용하는 회사라면 그 규모를 결코 작다고 할 수 없습니다.</span> <span class="orig-sent">그리고 다양한 개체와 상호작용하고 높은 차원의 문제 정의가 가능한 10명이야말로 생산성이 높은 &#x27;고급 인력&#x27;이라고 할 수 있을 것입니다.</span></p>
+<h3>생성형 AI는 영어를 좋아해</h3>
+<p><span class="orig-sent">국가별 데이터 축적과 언어권에 따르는 학습 데이터의 물량을 전제하면, 상대적으로 영어권 정보의 체계화가 더 우위에 서게 됩니다.</span> <span class="orig-sent">결과가 더 잘 생성되는 언어로 움직이다 보면 결국 세계 최고의 강력한 프로그래밍 언어는 영어가 될 것이라는 말이 온라인 게시판에 올라오고 있습니다.</span> <span class="orig-sent">반면 어떤 언어를 사용하든 개념 표현을 가장 논리적으로 깊게 해낼 수 있는 사람이 번역 소프트웨어의 도움으로 더 큰 성과를 낼 수 있다는 주장도 있습니다.</span> <span class="orig-sent">어떤 경우든 직관적인 착상을 논리적인 전개로 세밀하게 표현하는 역량, 즉 언어 능력이 인간이 아닌 지능 개체와 협업하는 데 소중한 자질이 된다는 것입니다.</span></p>
+<p>뿐만 아닙니다. <span class="orig-sent">생성형 AI와의 협업은 인간 능력의 순위를 계속 재조정하게 될 것입니다.</span> <span class="orig-sent">이전에 뛰어난 능력이라고 평가받던 것들의 중요성이 줄고, 하찮게 여겨지던 행동이 높은 평가를 받게 됩니다.</span> <span class="orig-sent">예를 들어 묵묵한 인내와 지구력보다 없던 개념을 생각해내는 엉뚱함이 주목받는 식입니다.</span> <span class="orig-sent">단순한 근면함과 순응성은 이제 진화 과정에서 덜 중요해집니다.</span> <span class="orig-sent">답이 있는 문제는 AI가 풀 것이고, 인간은 답이 없는 문제를 고민하는 역할로 분업이 이루어질 터이기 때문입니다.</span></p>
+<h3>연결이 먼저, 지능화는 그다음</h3>
+<p><span class="orig-sent">여러 애플리케이션이 AI와 결합되면, 첫째로 창작의 품이 줄어듭니다.</span> <span class="orig-sent">둘째로 이를 기반으로 기존의 다른 자동화 프로세스를 재사용하기 시작합니다.</span> <span class="orig-sent">챗GPT가 나온 뒤 점점 더 많은 사람들이 컴퓨터를 켜면 바로 코파일럿 프롬프트를 실행하니, 구글 크롬에 웹 브라우저를 빼앗겼던 윈도의 본격적인 반격이 시작되었다 할 수 있습니다.</span> <span class="orig-sent">운영체제는 개인에게 환경의 접점이면서 사고 체계의 정점입니다.</span> <span class="orig-sent">영화 &lt;어벤저스&gt; 시리즈를 보면 아이언맨이 플라잉 슈트를 입고 날 수 있는 이유는 사실상 AI 비서 자비스 덕분입니다.</span> <span class="orig-sent">자비스 없는 아이언맨은 불완전한 히어로라는 것을 깨닫게 됩니다.</span> <span class="orig-sent">뿐만 아니라 창의적인 사람에게 AI 기반 환경은 자본의 한계에 발목 잡히지 않고 비상할 수 있는 활주로입니다.</span></p>
+<p>플러그인과 API를 통해 각자의 모듈을 연결해 공유할 수 있는 세상이 오면서, 협업의 대상과 주체가 같은 조직에 머무르지 않고 인류의 크기로 확대되었습니다. <span class="orig-sent">그렇다면 여기서 중요하게 보아야 할 포인트는 지능화보다는 연결성입니다.</span> 일회성 라이선스에서 매달 사용료를 지불하는 구독경제 모델로 진화했듯, 모든 산업 분야에서 부가가치 상승의 수순은 비슷합니다. <span class="orig-sent">첫 번째 전제가 연결성, 두 번째 전제가 지능화입니다.</span></p>
+<h3>주말 오후, 2시간 만에 쇼핑몰을 개업하다</h3>
+<p><span class="orig-sent">&quot;라떼는 말이야, 10페이지 홈페이지 개발비가 1억 5,000만 원이었어.&quot;</span></p>
+<p><span class="orig-sent">지금은 누구나 오픈소스 프레임워크를 이용하여 2시간 만에 쇼핑몰 홈페이지를 만들 수 있습니다.</span> <span class="orig-sent">과거에는 온라인에서 물건을 팔려면 웹서버를 설치하고, 데이터베이스 프로그램을 연결해야 했습니다.</span> <span class="orig-sent">이전까지의 유통 사업은 물류, 결제, 온라인 관리 등의 기반이 있는 거대 조직들이 주도했다면, 이제는 누구나 무자본으로 편리하게 자기 가게를 차릴 수 있습니다.</span> <span class="orig-sent">그러니까 우리는 주말 오전 2시간만 시간을 내면, 자기 명의의 쇼핑몰을 개업할 수 있는 &#x27;오픈소스 소사이어티&#x27; 시대를 살고 있는 것입니다.</span></p>
+<p><span class="orig-sent">&#x27;오픈소스 소사이어티&#x27;의 열려 있음과 공유 기능은 시장 참여자들에게 크나큰 축복입니다.</span> <span class="orig-sent">많은 참여자가 집단지성을 이뤄낸 시스템은 &#x27;현행화와 진화&#x27; 두 관점에서 모두 유연하고 유리합니다.</span> <span class="orig-sent">이 세계에서 소프트웨어 업데이트는 마치 유기체의 생명 현상처럼 자연스럽게 일어나고 있습니다.</span></p>
+<h3>최신화와 현행화, L부장에게도</h3>
+<p><span class="orig-sent">이러한 추세로 보면 &#x27;중앙에서 관리할 수 있다&#x27;라는 생각은 더 급속히 낡은 패러다임이 될 것입니다.</span> <span class="orig-sent">지금 세상이 바뀌는 속도를 보면 환경 변화를 인지하고, 해결책을 내고, 적응하는 3단계가 거의 동시에 이루어지고 있습니다.</span> <span class="orig-sent">각자 완성된 지능을 갖춘 핵개인들이 분산된 권력의 형태로 세포처럼 퍼져 있기에, 매번 몰아치는 변화의 파도에 더 빨리 올라타고 더 최적화된 해결책을 내고 있는 것입니다.</span></p>
+<p><span class="orig-sent">자율성과 재량권을 갖는 핵개인들의 세포 조직은 중세 시대 상인 연합인 길드처럼 수평적인 최적화 형태를 선호합니다.</span> <span class="orig-sent">이런 구조 속에서는 실무를 맡지 않는 직무가 빠르게 사라집니다.</span> 형식적인 서열 관계가 와해되면 관리로 &#x27;자리보전하던 L부장&#x27;의 의자는 빠지게 되는 것입니다.</p>
+<p><span class="orig-sent">전문성 없이 권위 시스템의 일부 역할을 수행하고 있는 L부장이 중요하게 생각하는 것은 현상 유지이지 변화와 적응이 아닙니다.</span> <span class="orig-sent">하지만 젊은 구성원들, 지금 시대의 핵개인들은 효율을 전제로 하지 않는 명목상의 권위를 &#x27;권위적&#x27;이라 규정합니다.</span> <span class="orig-sent">L부장은 현상 유지를 원하는 &#x27;권위적인 상사&#x27;인가, 전문성과 포용력을 갖춘 &#x27;현명한 권위자&#x27;인가 계속 묻습니다.</span> <span class="orig-sent">최신화는 가장 최근의 버전을 뜻합니다.</span> <span class="orig-sent">현행화는 환경에 맞춘 자기 갱신의 과정 그 자체입니다.</span></p>
+<h3>인류에겐 축복이지만, 당신에겐 재앙일 수도</h3>
+<p><span class="orig-sent">&quot;AI는 인간이 시키는 일만 반복할 뿐이야.&quot; &quot;AI는 창의적인 일을 할 수 없어.&quot; 과연 그럴까요?</span> <span class="orig-sent">AI는 이미 인간의 창의성을 극대화시켜 결과물을 생성하는 도구로 쓰이고 있습니다.</span> 나아가 AI는 여러분이 AI에게 무엇을 시켜야 하는지 먼저 힌트를 주고, 무엇을 알고 무엇을 모르는지를 바탕으로 제안도 해줍니다.</p>
+<p>세금신고 환급 도움 서비스인 &#x27;삼쩜삼&#x27;을 예로 들어보겠습니다. 종합소득세나 원천징수 같은 용어부터 막막한 사람들에게 삼쩜삼은 &quot;당신은 혹시 3.3% 제하고 돈을 받습니까? 돌려받을 게 있으면 받아드리겠습니다&quot;라며 클릭을 유도합니다. <span class="orig-sent">환급이라는 단어의 뜻을 모르는 사람들에게 서비스를 확대한 것입니다.</span> <span class="orig-sent">여기에 담긴 교훈은, AI는 여러분이 그것이 무엇인지 몰라도 돌봐줄 것이라는 점입니다.</span> <span class="orig-sent">바로 그 점이 무서운 것입니다.</span></p>
+<p><span class="orig-sent">문제 해결 1.0은 내가 문제를 정의하고 전문가가 해결을 도와주는 것입니다.</span> <span class="orig-sent">문제 해결 2.0은 내가 문제를 정의하고 해결에 필요한 것을 파악해서 직접 해결하는 것입니다.</span> <span class="orig-sent">문제 해결 3.0은 내가 문제를 제기하고 AI가 문제 인식과 정의, 해결을 도와주는 것입니다.</span> <span class="orig-sent">가장 큰 시장은 &#x27;문제를 정의하지 못하는 사람에게도 해결책을 제공해 주는 시장&#x27;입니다.</span> AI가 이 3.0 시장으로 들어오는 순간부터 정보의 비대칭성이 무력화되고, 고유 언어로 보호되던 업계 내부자의 카르텔이 깨지기 시작합니다. 자신의 시장과 전문성 보호를 위해 공개하지 않던 고급 노하우들이 월 수십 달러에 불과한 생성형 AI에 의해 대거 방출되기 시작한 것입니다. <span class="orig-sent">이것은 축복일까요, 재앙일까요?</span> <span class="orig-sent">인류에게는 축복이고 나에겐 재앙일 수 있습니다.</span></p>
+<p><span class="orig-sent">이제 워드 프로세서나 엑셀 자격증 정도로는 취직이 쉽지 않을 것입니다.</span> <span class="orig-sent">인간의 지난한 노동이 끝나가고 있는 것입니다.</span> <span class="orig-sent">숱한 &#x27;복사와 붙여넣기&#x27;가 끝나가고 있는 것입니다.</span> <span class="orig-sent">큰 재난으로도 다가올 수 있는 급격한 환경 변화를 자신만의 기회이자 스스로의 축복으로 변화시키는 방법의 기본은, 시대의 큰 흐름을 읽고 그 안에서 끊임없이 자신을 현행화하는 것입니다.</span></p>
+<h3>재앙을 축복으로 만드는 연금술</h3>
+<p><span class="orig-sent">과거에는 주어진 일을 숙련하고, 쉬지 않으며, 문제없이 해내면 우수 사원으로 뽑히던 시기가 있었습니다.</span> <span class="orig-sent">이제 반복된 일은 AI와 로봇이 합니다.</span> <span class="orig-sent">L매니저가 엑셀 시트를 정비하는 일을 하루에 10건 할 수 있다면, M매니저는 숙련하여 30건 할 수 있을지도 모릅니다.</span> 프로그래밍을 익힌 N매니저가 자동화시킨다면 3,000건도 할 수 있고, 업무 자체를 혁신하고자 하는 O매니저가 그 엑셀이 필요 없도록 전체 프로세스를 바꾼다면 수백만 시간을 절약하게 됩니다. <span class="orig-sent">이처럼 앞으로 일을 잘하는 사람은 일을 열심히 하거나 숙련하는 사람이 아니라, 일을 없애는 사람이 될 것입니다.</span></p>
+<p>내 일이 일을 없애는 것이라면, 그렇게 하나둘씩 없애다 보면 조직 내에 없앨 일이 더 이상 남지 않게 되는 것은 아닐까요? <span class="orig-sent">하지만 조직이 외부와의 경쟁에 놓인 상황이라면 혁신은 일상적으로 요구됩니다.</span> <span class="orig-sent">그렇다면 일을 잘한다는 것의 의미는 숙련에 머무르지 않습니다.</span> <span class="orig-sent">앞으로의 과업은 지금의 일을 지켜내는 데에 있지 않고, 새로운 기술을 발판으로 파괴적 혁신을 해 나가야 한다는 사실을 빠르게 인정하고 변화에 적응하는 것입니다.</span></p>
+<p><span class="orig-sent">마찬가지로 현재의 직업 역시 미래의 직업과 같을 수 없습니다.</span> <span class="orig-sent">직업의 생멸 속도가 가파른 현대에는 지금 자신의 직업을 선택하는 것보다, 현재의 경험과 이력을 쌓으면서 미래의 선택을 준비하는 것이 옳습니다.</span> <span class="orig-sent">이때 각자가 취해야 할 자세는 새로운 기술과 시도를 두려워하지 않고 실행에 옮기는 것입니다.</span></p>
+<p><span class="orig-sent">예전에 아랍과 유럽에서 성행했던 연금술은 결국 금을 만들지 못했지만, 그 꿈을 이루고자 노력한 수많은 사람들의 시도는 화학이라는 학문의 발전으로 이어져 근대의 풍요를 이루는 근간이 되었습니다.</span> <span class="orig-sent">마찬가지로 일상의 수고로움을 없애려 연금술 같은 완전 자동화의 꿈을 시도하는 이들은 그 과정에서 혁신의 열매를 얻겠지만, 이를 전설의 엘도라도로 치부하며 항해조차 시작하지 않는 이들은 영영 그 혜택의 지분을 얻지 못할 것입니다.</span></p>
+<p><span class="orig-sent">우리는 미래에 관해서 잘 모릅니다.</span> <span class="orig-sent">그렇기 때문에 미래를 만들기 위한 노력을 더욱 게을리하지 말아야 합니다.</span> <span class="orig-sent">AI와 자동화 역시 원인과 결과로 우리에게 다가오지만 우리에게 참여의 여지가 있기에 재앙이 될 것인가 축복이 될 것인가는 각자의 선택에 달려 있습니다.</span> <span class="orig-sent">장마철 일기예보를 외면하고 하천 길로 나서는 무모한 산책객이 되지 않기 위해서라도, &#x27;시대예보&#x27;에 귀 기울여 생존의 기술로 무장한 뒤 새로운 시도에 나서야 합니다.</span></p>
+  </div>
+</article>
+<article class="chapter" id="ch-03" data-title="제3장. 채용이 아니라 영입">
+  <header class="chapter-header">
+    <div class="chapter-part-tag">원서 151~210쪽</div>
+    <h2>제3장. 채용이 아니라 영입</h2>
+    <div class="chapter-stats">약 12,175자 · 원문 대비 43.2% · 읽기 24분</div>
+  </header>
+  <div class="chapter-body">
+<p><span class="orig-sent">사람들이 기대하는 것은 당신만의 서사입니다.</span> <span class="orig-sent">당신이 그 일을 얼마나 사랑하는지, 그 기여가 얼마만큼 치열했는지.</span></p>
+<h3>대학은 입학만, 졸업 혹은 창업은 당신의 선택</h3>
+<p><span class="orig-sent">틸 펠로십(Thiel Fellowship)은 실리콘밸리의 투자자로 유명한 피터 틸이 만든 청년 장학 프로그램입니다.</span> <span class="orig-sent">만 22세 이전의 청년이 지원할 수 있으며 젊은 창업가들에게 10만 달러와 함께 네트워킹과 멘토링을 제공합니다.</span> <span class="orig-sent">대학을 중퇴하는 것이 조건입니다.</span> <span class="orig-sent">&quot;교실에 앉아 있는 것보다 새로운 것을 만들고 싶어 하는 젊은 사람들에게 10만 달러를 주겠다&quot;라는 피터 틸의 메시지는 현실에서 중요한 변화를 이끌어냈습니다.</span> <span class="orig-sent">2022년 어도비가 약 28조 원에 인수한 웹 기반 디자인 협업 툴 피그마의 창업자 딜런 필드는 2012년 브라운 대학교를 중퇴하고 틸 펠로십을 받은 대표적 인물 중 한 명입니다.</span></p>
+<h3>근원적 회의, 자기 결정권</h3>
+<p>많은 사람들이 대학 입학과 교육 과정에서 불만을 토로합니다. <span class="orig-sent">그 중심에는 내 삶의 의사 결정을 내가 하지 않았다는 정서가 깔려 있습니다.</span> <span class="orig-sent">가장 큰 문제는 특별한 근거 없이 서로 &#x27;이 계통이 뜬다&#x27;라는 알맹이 없는 정보를 전파했다는 것입니다.</span> <span class="orig-sent">청년들은 떠밀리듯 &#x27;뜨는 과&#x27;에 입학했습니다.</span></p>
+<p><span class="orig-sent">&quot;나는 의견을 준 것일 뿐 네가 판단한 너의 인생이야.</span> <span class="orig-sent">그러니까 네가 선택한 길은 네 책임이야.&quot; 이렇게 사전에 안전장치를 걸었다 해도 상하관계의 역학 속에서 자식은 부모의 의견을 거스르기 힘듭니다.</span> <span class="orig-sent">그렇기 때문에 자식은 힘들고 원하는 대로 되지 않을 때 근원적 회의가 고개를 듭니다.</span> <span class="orig-sent">&quot;이 길은 내가 선택한 게 아니야.</span> <span class="orig-sent">엄마가 가라고 해서 갔는데…&quot; 억울한 것입니다.</span> <span class="orig-sent">자신의 삶을 주체적으로 선택하지 않았기 때문입니다.</span></p>
+<p>세칭 헬리콥터 부모들은 자식을 위해 치열하게 살지만, 근본적으로 자식을 나와 다른 독립된 인격체로 생각하지 않는다는 게 맹점입니다. <span class="orig-sent">이렇게 되면 타인의 인생을 나의 인생으로 착각하고 통제를 합리화하게 됩니다.</span> <span class="orig-sent">이런 논리가 조직으로 확장되면 더욱 문제가 커집니다.</span> <span class="orig-sent">어떤 기업이 &#x27;여러분은 우리의 식구이고 회사는 여러분의 집입니다&#x27;라는 식의 메시지를 보낸다면 이는 구성원을 자율적이고 독립적인 인간으로 상정하지 않고 있다는 것입니다.</span></p>
+<p><span class="orig-sent">이 이야기는 근원적으로 교육 시스템의 철학과 맞닿아 있습니다.</span> <span class="orig-sent">한국 교육을 담당하고 있는 사람들의 목표가 스무 살까지여서는 곤란합니다.</span> <span class="orig-sent">무엇보다 우리 사회가 시작점을 자꾸 목표로 생각하는 경향이 있음에 주의해야 합니다.</span> <span class="orig-sent">대학은 진지한 고민의 시작점에 불과합니다.</span> <span class="orig-sent">그런데 그것을 목표점이자 종료 지점으로 착각한다면, 대학 입학을 결승선으로 인식하고 진학을 준비한 사람들은 입학 후 그것이 출발점에 불과하다는 것을 알고 허무해질 수밖에 없습니다.</span></p>
+<h3>길잡이도 몰랐던 길</h3>
+<p><span class="orig-sent">극도로 분업화되면 궁극의 목표를 잊기 쉽습니다.</span> <span class="orig-sent">꿈이 아니라 단기의 목표만을 상정하면 애초에 이것을 왜 했어야 하는지를 잊기 십상입니다.</span> <span class="orig-sent">역사학자 유발 하라리는 세상이 복잡해지고 각자가 그만큼 역할을 나누다 보니, 어느 누구도 전체를 볼 수 없게 되었다는 이야기를 합니다.</span> <span class="orig-sent">그는 이런 이유로 앞으로 우리의 미래는 더 위험해질 것이라 경고합니다.</span></p>
+<p><span class="orig-sent">문제는 하나 더 있습니다.</span> <span class="orig-sent">이런 복잡한 세상 속 어떤 길잡이들은 본인들도 잘 모르는 길로 타인을 이끌곤 합니다.</span> 직업 체험 센터에서 아이들이 소방관이나 택배 기사 일을 재미있어하면 부모들이 와서 그 시간을 줄여달라 하고, 치과의사 같은 전문직 체험 시간을 늘려달라고 주문한다고 합니다. <span class="orig-sent">직업에 귀천을 두는 것도 편협하지만 근본적 문제는 미래 직업의 분류가 어떻게 될지 모르는데 그것을 지금 가르칠 수 있다고 생각하는 것입니다.</span> <span class="orig-sent">이 모든 광경이 장님이 장님을 이끌고 간 결과입니다.</span> <span class="orig-sent">부모들은 먼저 살았다는 이유 때문에 아는 척해야 하는 책무에 놓여 있다고 믿었던 것입니다.</span></p>
+<p><span class="orig-sent">그렇다면 지금부터 부모가 해야 할 일은 &#x27;나도 잘 몰라, 함께 고민하며 탐색해 보자&#x27;라고 하는 것입니다.</span> <span class="orig-sent">입시 과정과 사교육은 고도화되었는데 입시 후의 대학 생활과 진로에 대한 논의는 유예되었습니다.</span> <span class="orig-sent">행위는 전문화되었으나 목표는 전문화되지 않은 것입니다.</span> <span class="orig-sent">그렇기에 이제는 과거와 현재의 단서만으로 미래를 단정 지어 진로와 교육을 이야기할 것이 아니라, 사회 변화와 다가올 미래를 제대로 고민해 보아야 합니다.</span></p>
+<h3>월드 리그의 끝은 다시 로컬이 될지도</h3>
+<p>동네 과외와 보습학원으로 시작된 사교육은 인터넷 강의의 대중화로 산업화되었고, 해외 유명 대학 출신의 이력을 내세운 스타 강사들이 정점에 자리 잡았습니다. <span class="orig-sent">시장은 &#x27;학벌의 인플레이션&#x27;에 반응합니다.</span></p>
+<p>미국 펜실베이니아 주립대 사회학과 샘 리처드 교수가 수업 도중 중국 출신 유학생 6명에게 왜 미국에 왔냐고 묻자 &quot;미국은 대학 가기가 쉬워서요&quot;라는 놀라운 답이 돌아왔습니다. 그 정도 유명 대학을 나와도 중국에서 취업하면 월급 100만 원 내외를 받지만, 무슨 차를 타느냐는 질문에 그들은 &#x27;포르쉐&#x27;라고 답했습니다. <span class="orig-sent">이미 부유한 환경에서 얻은 우월한 지위를 유지하기 위해 학벌을 추가하고 있는 것이 드러납니다.</span> <span class="orig-sent">우월함을 입증하기 위한 불필요한 경쟁은 점점 과열됩니다.</span> <span class="orig-sent">그리고 이 경우 학벌이라는 타이틀 역시 나의 미래를 위해 필요한 지혜를 얻기 위함이 아니라 상대와 나를 구별 짓기 위한 표식과 같습니다.</span></p>
+<p><span class="orig-sent">기본적으로 권위 자체를 목표나 목적으로 삼지 않아야 온전히 인정받을 수 있습니다.</span> <span class="orig-sent">권위를 획득하려는 순간 또 한 번의 함정에 빠질 수가 있습니다.</span> <span class="orig-sent">사람들은 학교에 진학하기 위한 노력이 곧 그들의 실력을 대변한다는 서사적 장치에 다소 중독되어 있습니다.</span> <span class="orig-sent">하지만 간판에서 보여지는 것만큼 실력이 기대에 미치지 못한다면 누군가는 그 불일치에 더욱 화가 날 수도 있습니다.</span> <span class="orig-sent">자신의 일을 열심히 하기 때문에 멋있어 보이는 것일 뿐, 그가 &#x27;멋있음&#x27;을 추구하는 순간부터 멋있지 않은 것처럼 말입니다.</span></p>
+<h3>수많은 대기업 퇴사자는 어디로 갔을까</h3>
+<p><span class="orig-sent">2008년 글로벌 경제위기 이후 모 대기업 그룹사 입사시험이 포스트 수능시험처럼 여겨지던 시기가 있었습니다.</span> <span class="orig-sent">대기업은 대학 졸업자들의 경쟁의 종점이자 새로운 학벌이었습니다.</span> <span class="orig-sent">치열한 토너먼트를 뚫고 대기업 명함을 받는 순간 고액 연봉으로 안정적인 가정을 꾸리고, 훈장 같은 사원증을 목에 건 채 평생 보호구역에서 살 수 있을 것만 같았습니다.</span> <span class="orig-sent">하지만 세상은 순식간에 방향을 틀었습니다.</span> <span class="orig-sent">수능이 마지막 시험도, 대기업 입사가 마지막 관문도 아닌 세상으로 변화한 것입니다.</span></p>
+<h3>플랫폼 위에 우뚝 서다</h3>
+<p>일본 사회에는 &#x27;사축&#x27;이라는 신조어가 있습니다. <span class="orig-sent">사축은 회사와 가축을 합친 말로, 자의와 무관하게 회사의 가축처럼 길들어져 일에 온몸을 갈아 넣는 직장인을 가리킵니다.</span> <span class="orig-sent">한국에서도 &#x27;회사 인간&#x27;의 삶을 돌아보는 것이 새로운 변화의 흐름입니다.</span> <span class="orig-sent">코로나 이후 &#x27;대퇴사&#x27;는 새로운 물결이 되었고, 퇴사자들은 &#x27;직장인에서 직업인으로&#x27;라는 구호를 외치며 각자의 정체성 재정립을 도모하였습니다.</span> <span class="orig-sent">대기업이라는 소속이, 회사원이라는 정체성이, 자기 삶의 종점이 아니라는 걸 자각한 것입니다.</span></p>
+<p><span class="orig-sent">2021년에 발간한 제 책 《그냥 하지 말라》에서 많은 분들이 공감한 문장은 다음과 같습니다.</span> <span class="orig-sent">&#x27;미래 인간의 업은 콘텐츠 크리에이터거나 플랫폼 프로바이더거나&#x27;</span></p>
+<p><span class="orig-sent">넷플릭스는 투자사, 배급사, 극장, 수출, 수입, 현지 극장에 이르는 전통적 영화 산업의 가치 사슬을 모두 수렴해 하나의 플랫폼 안에 구축해 넣었습니다.</span> 국내 식품 대기업과 온라인 유통 플랫폼의 겨루기만 보아도 플랫폼 기업의 달라진 위상을 확인할 수 있습니다. 플랫폼의 힘에 기존의 역학이 흔들리는 풍경입니다. <span class="orig-sent">현재 한국의 화장품 브랜드 수가 1만 개가 넘는 것도 생산은 OEM이나 ODM 기업에서 하고, 판매는 유통 플랫폼 기업에서 하는 덕분입니다.</span> <span class="orig-sent">이러한 변화 덕에 누구나 대기업과 같은 시장에서 경쟁하는 동등한 생산자가 될 수 있는 시대가 온 것입니다.</span></p>
+<h3>플랫폼과 크리에이터의 시대</h3>
+<p><span class="orig-sent">개인이 콘텐츠 크리에이터로서 자신의 미래를 그려보는 시점에, 조직에서는 어떤 새로운 역학을 만들어가고 있는지 살펴보아야 합니다.</span> <span class="orig-sent">조직의 위계 서열에 적응해 온 인간은 자신의 존재 가치 증명을 위해서라도 본능적으로 일을 복잡하게 만드는 법입니다.</span> <span class="orig-sent">넷플릭스 출신인 도반 L에게서 흥미로운 이야기를 들었습니다.</span> <span class="orig-sent">L이 본 넷플릭스는 일이 늘어나는 걸 막기 위해 매니저들이 존재하는 것 같았다고 합니다.</span> <span class="orig-sent">어떤 일을 할 때마다 끊임없이 &#x27;이게 진짜 필요한 일이야?</span> <span class="orig-sent">이게 정말 해야 되는 일이야?&#x27;를 까다롭게 물어본다는 것입니다.</span></p>
+<p><span class="orig-sent">낭비 없는 촘촘한 조직일수록 구성원들이 일을 시작할 때와 진행할 때 &#x27;필터링&#x27;과 &#x27;피드백&#x27;을 매우 정교하게 합니다.</span> 필터링은 모든 업무를 관성으로 수행하는 것이 아니라 체로 거르듯 불필요한 업무를 줄이는 과정이고, 피드백은 변화의 동인들을 함께 돌아본 후에 새로운 방안을 수립해 보는 것입니다. <span class="orig-sent">최상위 책임자에게도, 말단 담당자에게도 핵심을 추출하고 시선을 재조정해주는 고도의 &#x27;필터링 지능&#x27;이 필요합니다.</span> <span class="orig-sent">그리고 그 역할이 바로 지금 시점에서 요구되는 새로운 리더의 역할입니다.</span></p>
+<p><span class="orig-sent">&#x27;필터링 지능&#x27;의 탑재와 함께 관계도 재정립되어야 합니다.</span> <span class="orig-sent">기업과 구성원의 장기협약 관계는 더 이상 유효하지 않습니다.</span> <span class="orig-sent">지금 기업은 일종의 &#x27;플랫폼 프로바이더&#x27;로, 구성원은 &#x27;콘텐츠 크리에이터&#x27;로 모습을 바꾸는 과정에 있습니다.</span> <span class="orig-sent">그렇게 되면 기존의 가치관인 &#x27;인재 육성&#x27;은 큰 의미를 가지기 어렵습니다.</span></p>
+<h3>&quot;부장님께 혼나요?&quot;</h3>
+<p><span class="orig-sent">한편 여전히 많은 영역에서 서로의 역할에 대한 기대치가 교차하고, 서로의 책무에 대한 오해가 뒤섞입니다.</span> <span class="orig-sent">부모와 상급자에게 종속되어 심리적 자립을 이루지 못한 성인들은 &#x27;부장님께 혼나요&#x27;를 중얼거립니다.</span> <span class="orig-sent">&#x27;부장님께 혼나요&#x27;의 출발은 &#x27;선생님께 혼나요&#x27;였고, &#x27;선생님께 혼나요&#x27;의 출발은 &#x27;엄마한테 혼나요&#x27;였습니다.</span> <span class="orig-sent">자율성의 기반이 없는 개인은 매우 위험합니다.</span> <span class="orig-sent">의존적인 사람은 나와 상대의 관계가 항구적일 것이라고 착각합니다.</span></p>
+<p><span class="orig-sent">권위 빅뱅으로 탄생한 핵개인은 자기 삶의 결정권을 가진 성인입니다.</span> <span class="orig-sent">과거에 기관이나 조직만 제공할 수 있었던 교육과 훈련을 온전히 스스로 해낼 수 있는 시대가 되었습니다.</span> <span class="orig-sent">자체 역량 강화가 가능한 시대에 스승은 유튜브이고, 그것을 돕는 조교는 AI입니다.</span> <span class="orig-sent">기업은 앞으로 더 노골적으로 &#x27;가능성 있는 신입&#x27;이 아닌 &#x27;처음부터 완성된 숙련자&#x27;를 모시게 될 것입니다.</span> <span class="orig-sent">신입사원이라는 용어 자체가 사라질 날도 머지않았습니다.</span> <span class="orig-sent">기업의 다음 고민은 완성된 숙련자로서의 새로운 개인들, 그들의 연합체로서의 조직에 어떻게 새로운 형태의 소속감과 공통의 정체성을 부여하는지가 될 것입니다.</span></p>
+<h3>개인의 유동성, 조직의 역동성</h3>
+<p><span class="orig-sent">&quot;지금 다니는 회사에서 몇 년간 일하셨나요?&quot; 근속 연한은 근로자와 조직의 관계, 나아가 그 사회의 유동성을 보여주는 확실한 데이터입니다.</span> <span class="orig-sent">일반 근로자 기준을 보면 OECD 평균 근속 연한이 9.5년인 데에 비해 한국은 5.6년입니다.</span> <span class="orig-sent">오래 다닌다는 것은 &#x27;옮기지 않겠다&#x27;라는 것뿐 아니라 &#x27;옮길 수 없다&#x27;라는 것과도 연결될 수 있습니다.</span> <span class="orig-sent">거꾸로 개인의 이직 유동성이 커지면 조직은 더 존중하고 더 배려하고 처우 개선을 고민하게 됩니다.</span> <span class="orig-sent">구성원이 늘 잠재적으로 다른 곳에 갈 수 있기 때문입니다.</span> <span class="orig-sent">결국 개인의 유동성과 조직의 역동성은 같은 이야기입니다.</span></p>
+<p><span class="orig-sent">역동성이 커지면 권위가 액상화됩니다.</span> <span class="orig-sent">몸값에 거품처럼 끼여 있던 충성도도 빠집니다.</span> <span class="orig-sent">실제로 최근에 혁신을 주도하는 기업의 조직도에 변화가 보입니다.</span> <span class="orig-sent">전업 관리자가 사라지고 있습니다.</span> <span class="orig-sent">전통적인 관료제 모델은 현업에서 업무를 배우며 생기는 오류나 미숙함을 경험 있는 관리자가 교정해 주는 방식이었지만, 지금은 처음부터 전문성을 가진 사람들이 조직에 들어옵니다.</span> <span class="orig-sent">기업들도 &#x27;공개 채용&#x27;이 아닌 &#x27;인재 영입&#x27;으로 구성원을 찾는 형식을 바꾸고 있습니다.</span></p>
+<p><span class="orig-sent">&#x27;인재는 영입하는 것이지 육성하는 것이 아니다.&#x27; 이런 흐름에 따라 리더의 역할 변화도 분명해집니다.</span> <span class="orig-sent">작업 공정이 시스템에 의해 실시간으로 투명하게 보일수록 &#x27;무임승차자&#x27;와 &#x27;군림하는 사람&#x27;은 더욱 설 자리를 잃게 됩니다.</span> <span class="orig-sent">훈수만 두고 결과물만 취하려는 구성원이나 &#x27;20년 차 나이테&#x27;를 관록의 증거로 들이대는 관리자는 숨을 곳이 없습니다.</span> <span class="orig-sent">지금 시대는 경험이 아니라 지혜가 자산입니다.</span> <span class="orig-sent">환경 변화가 빠르면 경험이 독이 되는 경우가 허다합니다.</span> <span class="orig-sent">생성형 AI로 빠르게 학습하며 새롭게 적응하는 구성원들은 &#x27;내가 해봐서 아는데&#x27;라는 상급자의 말을 소음으로 믿고 거릅니다.</span> <span class="orig-sent">지혜의 원료는 네트워크상에 있기에 딱딱한 권위의 액상화는 점점 더 가속화될 것입니다.</span></p>
+<p><span class="orig-sent">그렇다면 대중에게 울림을 주는 서사의 핵심은 목표가 아니라 의미입니다.</span> <span class="orig-sent">수치화된 업적만으로는 존경을 이끌어내지 못합니다.</span> <span class="orig-sent">구성원들이 기대하는 것은 당신만의 서사입니다.</span> <span class="orig-sent">당신이 그 일을 얼마나 사랑하는지, 그 기여가 얼마만큼 치열했는지.</span> <span class="orig-sent">그 맥락이 있다면 꽤 괜찮은 선배 직업인으로 마땅한 존경을 받을 것입니다.</span></p>
+<h3>보상은 지금 당장 주세요</h3>
+<p><span class="orig-sent">혁신 기업에서는 한 사람 한 사람이 다 소중합니다.</span> <span class="orig-sent">그 한 사람이 &#x27;없으면 안 되는 사람&#x27;으로 조직이 구성되기 때문입니다.</span> <span class="orig-sent">&#x27;적당한 사람을 뽑아서 교육시키겠다&#x27;가 아니라 &#x27;이미 재능 있는 사람을 모셔온다&#x27;가 기업의 변화된 입장입니다.</span> <span class="orig-sent">이 경우 보상은 &#x27;지금 바로&#x27; 이루어져야 합니다.</span> <span class="orig-sent">그러나 이미 완성된 인재를 모셔온다면 지금의 시장가치로 연체 없이 보상을 지불해야 합니다.</span></p>
+<p><span class="orig-sent">더욱이 그 한 사람 한 사람은 남의 회사 사정을 속속들이 알고 있습니다.</span> <span class="orig-sent">직장인들의 익명 커뮤니티 블라인드에서 유사 업종 사람들이 조우했을 때 그들의 정보는 서로를 때리는 세속적인 채찍이 됩니다.</span> <span class="orig-sent">새로운 세대들이 보상에 대해서 정확한 설명을 요구하는 것은 &#x27;회사와의 협상에 유리한 고지에 서고 싶다&#x27;는 전략적 야심과 동시에 &#x27;조직에 계속 남아 있어야 할 납득할 만한 명분을 만들어달라&#x27;는 간절한 당부이기도 합니다.</span> <span class="orig-sent">무엇보다 핵개인들은 자신의 현재 위치를 확인하고 싶어 합니다.</span></p>
+<p><span class="orig-sent">대기업이든 중소기업이든 역사가 길면 그 역사를 만든 예전 권위자들의 목소리가 잦아들기 전까지 혁신은 어렵다는 탄식도 있습니다.</span> <span class="orig-sent">그에 비하면 신생 조직은 적층된 서열이 없기에 비교적 쉽게 보상체계를 설계할 수 있습니다.</span></p>
+<h3>권위는 전역변수가 아닌 지역변수</h3>
+<p><span class="orig-sent">다양한 조직 문화와 보상 체계가 혼재합니다만 방향성만은 분명합니다.</span> <span class="orig-sent">첫째는 관리와 위계는 효력을 다했다는 것이고, 둘째는 피드백 공동체를 만들어 서로 도움을 주고받아야 한다는 것입니다.</span> <span class="orig-sent">가령 우리 회사 구매 시스템의 역사를 알고 있는 L부장님은 구매 시스템의 재설계 회의 시간에 그 분야의 권위를 가질 수 있습니다.</span> <span class="orig-sent">그 시간 외에는 스스로 권위의식에서 도망쳐야 합니다.</span> <span class="orig-sent">회사의 새로운 마케팅 방안에 대한 기획회의라면 L부장님보다 더 조예가 깊은 다른 구성원들이 권위자로 나설 것이기 때문입니다.</span></p>
+<p><span class="orig-sent">충성심이란 말은 &#x27;평생직장&#x27;처럼 다음 세대는 전혀 감조차 못 잡는 희귀 단어가 될 가능성이 높습니다.</span> <span class="orig-sent">지나간 권위는 스스로 과감히 내려놓아야 출구가 열립니다.</span> <span class="orig-sent">&#x27;권위의 보존&#x27;은 인위적으로 설계하는 것이 아니라 공동체가 자연스럽게 인정하고 결정하는 것에 가깝습니다.</span> <span class="orig-sent">당연한 이야기지만 권위에 연연하지 않고 소탈하게 기여를 현행화할 때, 권위는 그 영향력의 유효기간을 갱신합니다.</span></p>
+<h3>캘빈 클라인 모델이 상위 1% 프로그래머</h3>
+<p><span class="orig-sent">이제는 복수의 정체성을 갖고 다른 분야에서 동시에 활동하는 사람들을 어렵지 않게 볼 수 있습니다.</span> <span class="orig-sent">린제이 스콧은 캘빈클라인, 프라다, 루이비통 같은 세계적 브랜드의 무대에 선 프로 모델입니다.</span> <span class="orig-sent">어느 날 그가 인스타그램에서 파이썬, C++, 자바, MIPS, 오브젝티브-C를 이용해 프로그램을 코딩할 수 있다고 밝히자 해당 게시물에 그의 코딩 능력을 비웃는 악플들이 달렸습니다.</span> 그러자 린제이 스콧은 다음과 같은 댓글을 달았습니다. <span class="orig-sent">&quot;나는 &#x27;스택 오버플로(Stack Overflow)&#x27;에서 2만 7,481포인트를 쌓았고, &#x27;레이 웬더리치(Ray Wendelich)&#x27;에서 iOS 튜토리얼 팀원으로 있지.&quot; 린제이 스콧의 포인트는 상위 1%에 해당합니다.</span></p>
+<p><span class="orig-sent">개발자들은 깃허브(GitHub) 프로필로 자신을 증명하고 오픈소스 프로젝트에 참여해서 기여의 결과가 공유되는 것으로 명예를 얻습니다.</span> <span class="orig-sent">플랫폼에서 쌓은 포트폴리오는 객관적입니다.</span> <span class="orig-sent">그리고 누구나 참여할 수 있기에 동네의 숨은 고수라도 전 세계적 플랫폼에서 실력을 인증할 수 있습니다.</span> <span class="orig-sent">불안정한 국가의 화폐는 유사시에 환금이 어렵지만 기축 화폐는 그 가치가 보존되듯이, 글로벌 플랫폼을 통해 자신의 역량을 증명하는 일이 훨씬 더 유리해진 것입니다.</span></p>
+<h3>모든 일상이 포트폴리오, 글로벌 계급장만 남는다</h3>
+<p><span class="orig-sent">만화 &lt;드래곤볼&gt;에는 상대의 전투력을 측정할 수 있는 스카우터라는 기계가 등장합니다.</span> <span class="orig-sent">마찬가지로 구글 학술검색 서비스가 나오면서 논문의 피인용지수가 실시간으로 투명하게 전 세계에 공개되기 시작했습니다.</span> <span class="orig-sent">전 지구적으로 자료의 수집과 이동이 투명해지면, 전 지구인이 서로 경쟁자입니다.</span></p>
+<p><span class="orig-sent">과정의 해상도가 높아지면 개인의 삶도 영향을 크게 받습니다.</span> <span class="orig-sent">&#x27;내가 해봐서 다 아는데&#x27;로 퉁치는 태도로 일관한다면 전 지구인의 업적과 자기 역량이 비교되며 초라해질 수밖에 없습니다.</span> <span class="orig-sent">결국 글로벌 계급장만 남습니다.</span> <span class="orig-sent">이전에 제가 출간한 책에서 &#x27;당신의 모든 것이 메시지&#x27;라고 했던 것처럼 &#x27;당신의 모든 일상이 포트폴리오&#x27;가 되는 시대가 당도했습니다.</span></p>
+<p><span class="orig-sent">요즘 스타트업 분야에서는 본명보다 닉네임이 더 중요하다고 합니다.</span> <span class="orig-sent">예전에는 회사의 타이틀과 처우가 선택의 주요 조건이었다면, 이제는 존경받는 개발자가 다니고 있다는 이유로 이직을 고민하는 사람들이 늘고 있다는 것입니다.</span> <span class="orig-sent">우리는 지금 국적지의 여권 이름보다 협업 도메인에서 불리는 닉네임이 더 큰 명성을 갖는, 그런 시대를 살아갑니다.</span></p>
+<h3>두 가지 언어를 정교하게 쓰는 능력</h3>
+<p><span class="orig-sent">앞으로 AI와 쾌적하게 소통하기 위해서는 영어와 모국어, 두 가지 언어를 정교하게 구사하는 언어 능력이 무엇보다 중요해질 것입니다.</span> <span class="orig-sent">지식의 도구이자 장벽이 바로 언어이기 때문입니다.</span> <span class="orig-sent">어려운 전문 용어로 장벽을 세운 업종의 경우 장벽이 무너지면 그 산업과 전문가의 권위도 함께 무너집니다.</span></p>
+<p>법률 분야를 예로 들면, &#x27;청부 살인&#x27;은 &#x27;살인 교사&#x27;로 번역될 때에만 법률행위의 출발점이 됩니다. <span class="orig-sent">이렇게 변호사 수임료 중 상당 부분이 일상의 사건을 법률 용어로 번역하는 비용입니다.</span> <span class="orig-sent">그런데 AI가 그 번역 행위를 대신해 준다면 변호사는 그만큼의 부가가치를 유지하기 어려울 수 있습니다.</span> <span class="orig-sent">경제 잡지 &lt;포브스&gt;는 AI에 의해 가장 큰 영향을 받는 직종으로 법률 서비스와 금융산업, 그리고 미디어 및 마케팅 산업을 꼽았습니다.</span> <span class="orig-sent">특정 산업의 통역가들은 발등에 불이 떨어진 격입니다.</span> <span class="orig-sent">동일한 역량을 지닌 전문가들 중에서도 일상 업무와 전문 지식을 체계화하고 축적해 AI 시스템과 협업할 수 있는 이들이 더 많은 기회를 얻을 것입니다.</span></p>
+<h3>좁은 문, &#x27;하이엔드&#x27;에 길이 있다</h3>
+<p><span class="orig-sent">조직에서도 이쪽과 저쪽을 부드럽게 연결하는 사람, 복잡하고 어려운 말을 쉽고 간결하게 해주는 &#x27;통역자&#x27;가 뜰 것입니다.</span> <span class="orig-sent">이제 수직적 관리자를 뜻했던 &#x27;매니저&#x27;의 자리는 점점 사라지고, 수평적 조력자를 뜻하는 &#x27;퍼실리테이터(facilitator)&#x27;의 역할이 부상할 것입니다.</span></p>
+<p><span class="orig-sent">생산 라인에 로봇을 투입할수록 기업은 소비자 기호에 맞춘 다품종 소량 생산을 실현할 수 있습니다.</span> 인건비가 상승하고 소비자의 취향이 고급화되는 추세 속에서 한국 기업들이 선택할 답은 간단합니다. <span class="orig-sent">&#x27;소량을 만들고 단가를 높이고 세계로 가야 한다.&#x27;</span></p>
+<p><span class="orig-sent">예전 상식으로 보면 좋은 품질의 낮은 가격이 최고의 경쟁력이었습니다.</span> <span class="orig-sent">하지만 지금은 아닙니다.</span> <span class="orig-sent">생존의 기본 욕구가 채워지면 저렴한 것을 사기보다 선망을 채워주는 물건을 삽니다.</span> <span class="orig-sent">그 욕구를 채워주는 것이 바로 브랜드입니다.</span> <span class="orig-sent">샤넬은 매년 가격을 올리고, 올릴수록 더 잘 팔립니다.</span> <span class="orig-sent">그들이 파는 것은 선망입니다.</span> <span class="orig-sent">하이엔드는 개별성과 고유성이 교차되는 장소입니다.</span> <span class="orig-sent">그러니 기업도 개인도 여기서 돌파구를 찾아보아야 합니다.</span></p>
+<h3>투명사회의 생존법</h3>
+<p>직장 인증 기반 익명 소통 커뮤니티인 블라인드에는 기업별 추석 선물 리스트부터 회사별 연차에 따른 연봉, 성과급 레벨까지 상세하게 공개됩니다. 과거에도 동기끼리 숫자를 비교하곤 했지만, 이제는 우리 회사뿐 아니라 다른 산업 분야와도 치열하게 비교가 이뤄집니다.</p>
+<p><span class="orig-sent">각자의 업의 선택은 가치관에 따른 열망의 결과임에도 인간인지라 수평 비교의 오류를 피할 수 없습니다.</span> <span class="orig-sent">강아지와 고양이를 비교하는 우를 범하는 것입니다.</span> <span class="orig-sent">정성적 지표는 제거하고 금전적 보상만 비교해서 각자의 업에 대한 긍지와 자부심에 상처를 입는 일도 벌어지곤 합니다.</span> <span class="orig-sent">그야말로 &#x27;그 정도밖에 못 받고 있었어?&#x27;라고 알게 되면 그동안 만족했던 삶이 불만과 의심으로 변하는 것은 순식간입니다.</span></p>
+<h3>공무원 vs 대기업, 투명 사회의 엑셀 인생</h3>
+<p>몇 년 전 만 18세에 9급 공무원으로 취업한 사람의 스무 살부터 정년까지 40년 급여표가 엑셀로 정리되어 공유되었습니다. <span class="orig-sent">이렇게 인생을 엑셀의 숫자와 표로 단순화하면 그 인생을 미리 살아버린 것과 같은 감상이 듭니다.</span> <span class="orig-sent">인생의 모든 것이 표의 행과 열 속에서 비교 가능한 숫자로 환원될 수 있다는 시각이 문제입니다.</span> <span class="orig-sent">뿐만 아니라 급여는 대기업과 비교하고, 근무 요건은 공무원과 비교하며, 수많은 기준으로 나의 우위와 열위를 확인하면 불행감은 더욱 극대화됩니다.</span></p>
+<p><span class="orig-sent">&#x27;투명한 블라인드 세상&#x27;에 공개된 &#x27;표 속의 숫자들&#x27;이 일하는 마음에 이토록 흠집을 낸다면, 다른 관점도 열어봐야 합니다.</span> <span class="orig-sent">드라마 &lt;미스터 션샤인&gt;을 보면 &#x27;고씨 가문&#x27;에서 일하는 구성원들은 하나같이 높은 자부심을 갖고 있습니다.</span> <span class="orig-sent">직장인에게 소속감과 명분은 사실 돈보다 더 근본적인 동기부여입니다.</span> <span class="orig-sent">자신의 일이 사회에 공헌하고 있다는 대의명분이 빈약하고, 그 안에서 자신이 성장한다는 서사가 희미할 때, 숫자의 무한 비교에 매달리게 되는 것입니다.</span> <span class="orig-sent">숫자에는 모든 것을 빨아들이는 엄청난 흡인력이 있기 때문입니다.</span></p>
+<h3>도망칠 곳이 없는 변화</h3>
+<p><span class="orig-sent">한때 기업의 입사 동기는 둘도 없는 협력자이자 연대의 대상이었습니다.</span> <span class="orig-sent">기업의 피를 몸속에 주입하는 것 같다는 신입사원 연수원의 집단 교육, 거기서 묶인 동기생끼리 끌어주고 밀어주는 그룹이 형성되는 것도 한국 기업만의 독특한 현상으로 보입니다.</span></p>
+<p><span class="orig-sent">하지만 이제 창업자, 리더, 입사 동기 등 이들의 모든 연결을 묶고 푸는 관계의 열쇠는 충성심이 아닌 자부심이어야 합니다.</span> <span class="orig-sent">회사의 사회적 가치에 대한 자부심, 또는 어떤 결과를 함께 도출해 내고 있다는 구체적 협력자로서의 자부심, 그런 것들이 서로를 대하는 중요한 준거라는 것입니다.</span></p>
+<p><span class="orig-sent">투명화는 수평적 문화와 원활한 소통의 전제 조건이므로 중요하지만, 그렇게 투명하게 공유되는 실질적 보상이 열악하다면 구성원들에게 동기가 부여될 수 없습니다.</span> <span class="orig-sent">100원 대 130원의 비교라면 감내할 수 있지만, 100원 대 500원의 비교라면 그때부터는 분노, 허탈, 각성이 시작됩니다.</span> <span class="orig-sent">모두가 고개를 들어 널리 보고 듣는 상황에서 &#x27;투명 사회&#x27;의 역동을 도외시하는 것은 위협으로부터 도망치기 위해 고개만 모래 속에 파묻는 타조와 같습니다.</span></p>
+<h3>당신은 영입 대상입니까</h3>
+<p><span class="orig-sent">임직원이 구성원으로, 채용이 영입으로 바뀌면 어떤 일이 일어날까요?</span> <span class="orig-sent">채용을 영입이라 바꾼다 해도 상호 역학이나 체계가 변화하지 않으면 소용이 없습니다.</span></p>
+<p>한국의 연예기획사는 재능 있는 사람을 10대에 이미 선발하여 연습생이라는 시스템으로 육성합니다. <span class="orig-sent">엘리트 중심의 육성은 오래 기울인 노력 대비 성공 확률이 높지 않을 수 있습니다.</span> <span class="orig-sent">무엇보다 가장 큰 변화는 제작 시스템이 경량화되고 접근성이 좋아졌다는 것입니다.</span></p>
+<h3>뽑아주다 vs 모셔오다</h3>
+<p><span class="orig-sent">한 12살 래퍼는 작사, 작곡, 편곡, 연주, 실연, 녹화, 편집, 배포가 모두 혼자서 가능합니다.</span> <span class="orig-sent">기획사는 이렇게 이미 완성된 사람, 특히 이미 대중적 접점에서 성과를 낸 사람을 발굴해 더 큰 규모의 프로젝트를 제안하는 것이 더욱 안전합니다.</span> <span class="orig-sent">문제는 이미 완성되어 팬을 보유한 사람이 왜 기획사와 함께 일을 해야 하는지 설득해야 하는 논리가 빈약할 수 있다는 것입니다.</span></p>
+<p><span class="orig-sent">그렇다면 개인이 영입 대상이 되기 위한 전략은 명료합니다.</span> <span class="orig-sent">세상에 접점을 만들고 사람들에게 인정받아 증거를 획득하는 것입니다.</span> <span class="orig-sent">깃허브 스코어와 롤 티어처럼 크든 작든 특정 도메인의 애호와 조예가 있는 동료들에게 꾸준한 성과를 인정받는 것이 중요합니다.</span> <span class="orig-sent">본인의 자산을 객관화할 수 있다면 더 이상 채용의 일방적 조건에 맞춰 조직에 자신을 설득할 필요가 없습니다.</span></p>
+<p><span class="orig-sent">그렇다면 이미 자산을 갖고 있는 사람은 어떤 조직에 들어가고 싶어 할까요?</span> <span class="orig-sent">큰 기회와 새로운 경험을 얻고, 이를 통해 자신이 보유한 자산이 더 큰 순증을 할 수 있도록 지렛대를 제공해 줄 수 있는 곳입니다.</span> <span class="orig-sent">무엇보다 조직에게는 &#x27;뽑아준다&#x27;라는 시혜의 자세가 아니라 &#x27;모셔온다&#x27;라는 겸허한 자세가 요구됩니다.</span> <span class="orig-sent">새로운 관계 정립은 &#x27;채용&#x27;이 아니라 &#x27;영입&#x27;입니다.</span> <span class="orig-sent">그렇기에 육성과 개발이 아닌 지원과 격려로 인사의 역할이 재정의될 것입니다.</span></p>
+  </div>
+</article>
+<article class="chapter" id="ch-04" data-title="제4장. 효도의 종말, 나이듦의 미래">
+  <header class="chapter-header">
+    <div class="chapter-part-tag">원서 211~264쪽</div>
+    <h2>제4장. 효도의 종말, 나이듦의 미래</h2>
+    <div class="chapter-stats">약 10,660자 · 원문 대비 43.3% · 읽기 21분</div>
+  </header>
+  <div class="chapter-body">
+<p><span class="orig-sent">오래가고 함께 가는 공존의 전제는 타자화를 멈추는 것입니다.</span></p>
+<h3>아버지를 고용한 딸, 가녀장의 시대</h3>
+<p><span class="orig-sent">엄한 아버지와 자상한 어머니라는 가족상은 유교 문화 안에서 우리 사회의 오랜 기준점이 되어왔습니다.</span> <span class="orig-sent">하지만 변화한 시대에서 아버지의 권위는 어떻게 되고 있을까요?</span> <span class="orig-sent">작가 이슬아의 소설 《가녀장의 시대》는 이런 변화를 담고 있습니다.</span> 경제적으로 성공한 딸과 사회 문화적 여유를 가지지 못한 부모의 관계는 통상 부모 봉양이라는 《심청전》의 서사를 기반으로 흐릅니다. <span class="orig-sent">&#x27;첫딸은 살림 밑천&#x27;이라는 폭력적 표현이 난무하던 시기의 가치관에서 교육받은 딸들은 가족의 안녕을 자기 삶의 우선순위에서 첫 번째로 여기기도 합니다.</span></p>
+<p><span class="orig-sent">소설 《가녀장의 시대》는 이 역학을 부정합니다.</span> <span class="orig-sent">자신의 부모(父母)를 모부(母父)라고 부르고, 딸이 가장이 되고 출판사 사장이 되어 어머니는 정규직 사원으로, 아버지는 비정규직 사원으로 고용해서 함께 생활하는 구도를 만듭니다.</span> 각자의 근무 성과에 따라 급여를 지급하고, 근무시간 중 어머니와 아버지가 딸을 부르는 호칭은 대표님입니다.</p>
+<p><span class="orig-sent">가부장의 시대는 방송인 김숙의 &#x27;가모장 선언&#x27;에서 종언을 고합니다.</span> <span class="orig-sent">어떤 이들은 이뿐 아니라 부모와 자식의 관계에서도 대등함을 선언하고자 합니다.</span> <span class="orig-sent">내리사랑과 효도의 되갚음에 의한 종속적 관계가 아닌 서로 존중하고 대등하게 인정하는 새로운 관계를 제시합니다.</span></p>
+<h3>이 땅의 딸들은 부양의 짐을 질 것인가</h3>
+<p><span class="orig-sent">남성 위주의 경제 활동으로 분배가 이루어지던 사회에서 가장인 아버지의 권위는 생활비를 가져다주는 것에서 시작합니다.</span> <span class="orig-sent">하지만 아버지가 장수하고 딸의 사회 진출이 늘어나면서 과거 부녀관계의 역학이 바뀌는 시점이 도래했습니다.</span> <span class="orig-sent">기존의 권위와 되갚음 구조는 생각보다 빠르게 무너지고 있습니다.</span></p>
+<p>소설 《가녀장의 시대》를 읽는 독자들은 모두 안심하고 행복해합니다. <span class="orig-sent">경제적으로 넉넉하지 않은 어머니와 아버지의 생계를 위해서라도 사장이 아닌 딸의 입장에서 금전을 지원할 수밖에 없음을 우리 모두 알고 있기 때문입니다.</span> <span class="orig-sent">이 소설의 백미는 그 관계성의 재정립입니다.</span> <span class="orig-sent">자립의 의지를 보이지 않는 사람에 대한 일방적 지원은 부양자의 삶을 힘들게 합니다.</span> <span class="orig-sent">계속된 지원을 받아도 그것을 당연시하는 부모는 자녀의 무력감을 양산합니다.</span> 사적 보조에 의해 각자의 미래를 돌보는 시스템은 온전히 자신의 삶을 살지 못하도록 묶는 &#x27;연좌의 빚&#x27;을 남깁니다.</p>
+<p><span class="orig-sent">미래는 스스로가 자기 삶을 결정하고 책임지는 방향으로 가고 있지만, 그 중간에서 자신이 쏟은 노력을 돌려받지 못하는 &#x27;정산 세대&#x27;는 변화의 시기에 이중고를 겪습니다.</span> 부모 세대는 그 부모를 돌보기 위해 자원을 다 소진했을 가능성이 높습니다. <span class="orig-sent">한국의 노인복지법은 생존의 1차 방어선으로 가족을 명시하고 있습니다.</span> 이러한 정서 속에서 가족들은 자신의 삶뿐 아니라 위아래 세대를 지원하는 삼중고를 겪으며 노후 자원을 모두 당겨 사용하게 되고, 그 결과는 지금 한국 노인 세대의 빈곤율로 입증됩니다. <span class="orig-sent">이 땅의 딸들은 이제 기존의 1차 방어선의 역할을 유지할 것인가 포기할 것인가의 기로에 섭니다.</span></p>
+<h3>대등함, 막역함, &#x27;새로운 가족&#x27;의 노사관계</h3>
+<p><span class="orig-sent">소설 《가녀장의 시대》 속 주인공인 딸은 방어선의 유지는 하되 그 역학은 수평으로 맞추는 타협을 제시합니다.</span> <span class="orig-sent">부모의 직능을 합당한 가치로 반영하여 급여 지급에 대해 그것이 일방적 시혜가 아닌 가치 교환의 관계로 서로를 재정의한 것입니다.</span> <span class="orig-sent">부모는 자식의 짐이 되지 않으면서 건전하고 지속 가능한 계약 대상자로 재탄생합니다.</span> <span class="orig-sent">이는 현명한 타협입니다.</span></p>
+<p><span class="orig-sent">건전한 부모 자식 관계는 무리한 요구는 거절할 수 있음을 전제로 합니다.</span> <span class="orig-sent">무엇보다 거절당한 후 상처받지 않는 &#x27;상호 신뢰&#x27;와 &#x27;막역함&#x27; 또한 이러한 관계의 선행조건입니다.</span> &#x27;가녀장&#x27;의 탄생 설화는 한 번도 &#x27;구체적으로 딸의 미래를 묻지 않는&#x27; 부모의 &#x27;억압 없음&#x27;에서부터 시작된 것일 수 있습니다. <span class="orig-sent">소설 속 아버지와 딸의 대화 톤은 뒤바뀐 역학 속에서 발생하는 정중한 텐션과 유머가 공존합니다.</span> <span class="orig-sent">&quot;누구 만나러 가시는지 여쭤봐도 되나요(아버지)?&quot; &quot;저도 처음 보는 사람이라 잘 몰라요(딸).&quot; 사적인 관계와 사무적인 관계가 섞인 이 오묘한 관계의 중심에는 무엇이 있을까요?</span> <span class="orig-sent">뼛속까지 몸에 밴 존중입니다.</span> <span class="orig-sent">&#x27;가족도 남처럼&#x27; 거리를 둘 줄 아는 매너입니다.</span></p>
+<h3>이연된 보상, 불공정한 거래</h3>
+<p><span class="orig-sent">효도가 대를 이은 보상의 체계라면 그 보상의 적정선은 어느 정도 수준일까요?</span> 기대 수명이 70세가 안 되던 시기라면, 20년 동안 받은 양육의 은혜를 부모의 60세 이후 여럿의 형제자매가 나누어 갚아 나가는 것이 합리적으로 보였습니다. 그러나 출생률이 0.x명대로 향하고 기대 수명 100세 시대가 열린 지금, 한 명의 자식이 양가 조부모까지 최대 6명의 노인을 돌봐야 하는 일도 생깁니다. <span class="orig-sent">20년 양육의 되갚음이 산술적으로는 누계 100년 이상의 돌봄으로 길어질 터이니 효도란 다음 세대에게는 불공정한 거래로 다가올 수밖에 없습니다.</span></p>
+<p><span class="orig-sent">한국 사회의 가장 큰 특징은 &#x27;이연된 보상&#x27;입니다.</span> 부모와 스승, 선배의 은혜를 당장이 아닌 훗날 갚아 나가는 이 시스템은 연공서열과 기수 문화처럼 상하관계가 지속적으로 구조화되길 희망하며 작동합니다. 그러나 지금처럼 유동성이 커지고 저성장과 무한 경쟁의 시기가 도래하면 미래를 믿지 못하는 젊은 세대는 &#x27;즉각 보상&#x27;을 요구하는 것입니다. <span class="orig-sent">부도날지도 모를 어음 말고 현금을 달라는 메시지가 담겨 있습니다.</span></p>
+<h3>아버지의 해방일지</h3>
+<p>이제까지 한국 사회에서 아버지는 주 6일제, 55시간 넘게 근무하며 &#x27;가족 같은 회사&#x27;의 일원으로 살았습니다. <span class="orig-sent">그 시절 아이의 교육에 참여할 시간도, 에너지도 없었기에 아버지들은 자녀의 교육 트랙 바깥에서 어정쩡한 방관자 위치에 서게 됩니다.</span> 부모와 자녀가 함께 보낸 시간이 부족하면 &#x27;라포(친근감과 신뢰)&#x27;가 형성되지 않습니다. <span class="orig-sent">애정은 있어도 함께 보낸 시간의 밀도가 받쳐주지 않기에 아버지의 말은 권위를 갖지 못합니다.</span> <span class="orig-sent">막역함의 바탕에는 시간의 밀도가 있습니다.</span></p>
+<p><span class="orig-sent">반면 현실 속의 보통 아버지들은 가정에서 부재했다가 은퇴 후 돌아오는 과정에서 엄청난 갈등을 겪고 있습니다.</span> <span class="orig-sent">TV 예능도 문학작품도 &#x27;거품이 빠진 후의 아버지&#x27;를 그리고 있습니다.</span> <span class="orig-sent">《가녀장의 시대》나 정지아 작가의 《아버지의 해방일지》를 보면 아버지를 권위적인 사람이어야 한다는 족쇄에서 해방시켜 주는 존재가 딸이라는 점이 의미심장합니다.</span> 은퇴 후 말이 많아진 아버지들에게서는 은퇴 후에야 진정한 아버지의 삶이 시작됐다는 희망을 봅니다. <span class="orig-sent">가족의 생계유지 책무를 졌던 고단한 부양자였던 아버지상은 저물고 있습니다.</span> <span class="orig-sent">자신의 행복을 찾는 것이 가족의 행복을 해치지 않는다고 믿으며 진짜 행복을 돌아보게 된 새 시대의 아버지들이 오고 있습니다.</span></p>
+<h3>엄마처럼 ○○하며 살고 싶지 않아</h3>
+<p>40여 년 전만 하더라도 공부 잘하는 맏딸들은 빨리 돈을 벌어 동생들 학비를 대야 했기에 대학 진학을 포기하고 상업고등학교에 갔습니다. 1970~80년대 상경한 딸들의 서사나 해외로 나가 본국의 가족에게 돈을 부치는 필리핀 가정부들처럼, 저소득 국가의 어느 집이나 노동은 딸에게, 교육은 아들에게 올인합니다. <span class="orig-sent">이런 정서 속에서 가족이라는 구조를 지탱하는 부속품이 아니라 자유의지를 지닌 단독자로 사는 것은 어디서나 말처럼 쉽지 않은 듯합니다.</span></p>
+<p><span class="orig-sent">이제 한국은 핵가족을 넘어 더 작은 단위인 핵개인으로 분화하고 있습니다.</span> 0.x명대 출생률로 형제자매 자체가 사라지는 상황에서 &#x27;큰누나&#x27; 서사는 호랑이 담배 피우던 시절의 이야기처럼 멀어져 갑니다. 고도 성장기 가족 부양의 도구가 되어 인생을 갈아 넣었던 어머니를 본 딸들은 최소한 어머니의 삶은 답습하지 않고자 다른 선택지를 모색하게 됩니다. <span class="orig-sent">이제 개인이 스스로를 돌보는 사회로의 진화 속에서 과거의 상호부조의 시스템을 어떻게 새로운 방식으로 정립할 것인가, 그리고 지난 과거의 상호 빚짐의 대차를 어떻게 정산할 것인가 하는 수많은 문제가 우리를 기다리고 있습니다.</span></p>
+<h3>죄책감은 나의 몫? 주고받음의 아름다움</h3>
+<p><span class="orig-sent">대한민국의 딸들은 자식에게도 부모에게도 늘 죄책감을 느낍니다.</span> 국가가 &#x27;보살핌 노동&#x27;을 안고 가지 않는 이상 부양의 책임을 진 이들은 그 옛날 &#x27;큰누나 서사&#x27;를 살아온 할머니의 부조로 해결하려 합니다. <span class="orig-sent">한 세대가 지나도 헌신이 마무리되지 않으니 할머니들은 아직도 희생 서사를 살고 있는 셈입니다.</span></p>
+<p><span class="orig-sent">그렇게 늙으신 어머니의 노동에 기대 자기 삶을 시도 중인 딸들의 마음 또한 늘 편치 않습니다.</span> 비싼 음식을 먹거나 근사한 풍경을 감상할 때면 &quot;우리 엄마는 평생 이런 음식은 본 적도 없을 텐데&quot; 하며 죄책감이 몰려온다고들 합니다. <span class="orig-sent">폭염에도 에어컨을 켜지 않고 외식조차 마다하며 과거의 불합리했던 흔적을 지우지 못하는 어머니가 못마땅하지만, 그 어머니의 참을성에 자신의 자녀까지 의존하고 있다는 것도 부정할 수 없습니다.</span> <span class="orig-sent">미안함이라는 감정을 들여다보면 그 밑바닥엔 나 역시 오래된 시스템의 방조자라는 생각이 자리하고 있습니다.</span></p>
+<h3>민폐와 염치의 밸런스</h3>
+<p>일하는 딸에게 직장과 육아는 모두 막중한 책무이지만, 치솟는 주거와 생활 비용 때문에 시장 기준으로 도우미 대가를 지급하면 한 달 벌어 한 달 살기 빠듯합니다. <span class="orig-sent">결국 가장 안전하고 신뢰할 수 있는 친정어머니가 시장가격보다 낮은 처우로 투입되는 것입니다.</span> 관점의 차이로 논쟁이 끊이지 않는 관계에는 정산되지 않은 채무처럼 섭섭함과 미안함이 몰려옵니다. 헌신의 대가로 관심받고 싶어 하는 부모와 미안한 짐을 벗고 싶은 자식은 &quot;택시비 드릴게요&quot;와 &quot;침을 맞아도 낫지 않네, 내 걱정은 마라&quot; 같은 수동공격의 대화를 주고받습니다.</p>
+<p><span class="orig-sent">가장 아름다운 것은 서로 깔끔하게 주고받는 것입니다.</span> <span class="orig-sent">또는 주고받는 게 없는 관계이거나 말입니다.</span> 받는 걸 당연시하지 않는 것이 우리 사회를 건강하게 움직이는 일종의 &#x27;염치&#x27;입니다. <span class="orig-sent">서로의 도움을 필요로 하지만 한쪽이 일방적으로 희생하는 관계는 지속할 수 없습니다.</span> <span class="orig-sent">고마워하는 것은 인간된 도리이나, 미안해하는 것은 &#x27;공정하지 않다&#x27;라는 마음의 신호입니다.</span></p>
+<p>이러한 &#x27;돌봄 과도기&#x27;의 핵개인들은 폐 끼치지 않는 독립체로 살 것인지, 적당한 민폐로 서로의 정이 관계 자본으로 쌓이는 사회가 건강한 것인지 그 정도를 합의해야 합니다. <span class="orig-sent">무엇보다 중요한 것은 그 누구의 삶도 도구화되어서는 안 된다는 것입니다.</span> <span class="orig-sent">서로를 보살피는 것은 사랑하는 사람에 대한 도리이나, 내 삶이 누군가를 돌보기 위한 자원으로 인식되는 것은 억울한 일입니다.</span> <span class="orig-sent">그 결과는 현재 극단적인 출생률 저하로 나타나고 있습니다.</span> <span class="orig-sent">생로병사에 필요한 비용과 노동을 &#x27;공적 시스템&#x27;으로 세밀하게 설계하는 일이 시급합니다.</span> <span class="orig-sent">그리고 잊지 말아야 할 것은 시대의 어려움으로 인해 자립의 힘을 가지지 못한 사람들에 대해 사회가 지원과 협력의 체계를 갖춰야 한다는 것입니다.</span></p>
+<p><span class="orig-sent">효도의 종말이 인륜의 저버림이 아니라 준비된 사회의 안전판이 실효적으로 작동하고 있다는 믿음으로 인식되어야 합니다.</span> <span class="orig-sent">이것이 각자가 스스로를 도구화하지 않고 자신의 행복을 추구할 수 있는 사회의 출발점입니다.</span> <span class="orig-sent">그리고 행복한 각자가 모여 더 크고 행복한 사회를 만들 수 있는 기본권이 될 것입니다.</span></p>
+<h3>나이듦은 천차만별</h3>
+<p><span class="orig-sent">&quot;이 사안에 대해서 한국의 중년 남성으로서 의견을 좀 주세요.&quot; 동료들과 이야기하다 이런 요청을 받자 순간적으로 버럭 화가 났습니다.</span> <span class="orig-sent">&#x27;나에게 중년이라니!&#x27; 그런데 생각해 보면 저는 중년이 맞습니다.</span> <span class="orig-sent">통상 20대에게 물어보면 40대, 30대는 50대, 40대는 60대를 중년으로 이야기하곤 합니다.</span> <span class="orig-sent">무슨 이야기인가 하면 적어도 &#x27;나는 중년이 아닌 것&#x27;입니다.</span> <span class="orig-sent">사람은 자신에게는 너그럽고 상대에겐 야박한 듯합니다.</span> <span class="orig-sent">청년에 비해 쇠잔한 이미지가 있는 중년은 피하고 싶어 합니다.</span> <span class="orig-sent">부정적 언어와는 거리를 두고 싶은 것입니다.</span></p>
+<p><span class="orig-sent">생성형 AI에 &#x27;젊음을 표현하는 단어를 알려줘&#x27;라고 했더니 &#x27;청춘&#x27;, &#x27;봄날&#x27;, &#x27;새싹&#x27;, &#x27;에너지&#x27;가 나옵니다.</span> <span class="orig-sent">&#x27;노년&#x27;에 관련된 단어로는 &#x27;치매&#x27;, &#x27;노인 병원&#x27;, &#x27;복지&#x27;가 나왔습니다.</span> <span class="orig-sent">이렇듯 우리가 쓰는 표현 자체가 노인을 돌봄의 대상으로만 바라보는 것입니다.</span> <span class="orig-sent">반면 젊음에 관한 표현어는 밝고 긍정적이고 희망적입니다.</span></p>
+<p><span class="orig-sent">그렇다면 몇 살부터 나이 들었다고 할 수 있을까요?</span> <span class="orig-sent">10년 전엔 50대가 나이듦의 초입이었다면 지금은 최소한 60대 정도로 숫자가 커지고 있습니다.</span> <span class="orig-sent">이제 노인이라는 지칭은 명백히 70대 이상으로 인식되고 있습니다.</span> <span class="orig-sent">건강 수명이 계속 연장된다면 우리 인식 속 &#x27;노인&#x27;의 출발점은 더 뒤로 가게 될 것입니다.</span> <span class="orig-sent">그렇다면 &#x27;나이듦&#x27;은 숫자가 아닐 수도 있습니다.</span> <span class="orig-sent">외모와 생각, 건강 상태를 기반으로 한다면 나이듦의 기준은 각자 다 다를 것입니다.</span></p>
+<h3>늙는 모습도 천차만별</h3>
+<p><span class="orig-sent">일상에서 음악을 듣는 경우만 보아도 우리의 뇌는 익숙한 것에 머물고 싶어 한다고 합니다.</span> <span class="orig-sent">31세 이후에는 새로운 음악을 듣지 않는다는 뇌 과학 분야의 연구가 있습니다.</span> <span class="orig-sent">새로운 취향을 탐색하는 호기심에도 노화가 진행되는 것입니다.</span> <span class="orig-sent">나이듦을 판정하는 중요한 기준 중의 하나가 바로 완고함입니다.</span> <span class="orig-sent">새로운 것을 받아들이려면 동기와 의지가 요구되기 때문입니다.</span></p>
+<p><span class="orig-sent">이처럼 우리는 다양한 분야에서 다양한 나이듦을 맞이하고 있습니다.</span> <span class="orig-sent">본인의 실제 나이보다 젊은 취향을 유지하는 사람도 있고 나이가 젊더라도 과거에 갇혀 있는 사람도 있습니다.</span> <span class="orig-sent">다시 말해 누구나 나이가 들지만 나이듦이 나타나는 방식은 누구나 조금씩 다르다는 이야기입니다.</span></p>
+<p><span class="orig-sent">흥미로운 것은 젊은 사람도 나이 든 사람만큼이나 똑같이 나이를 고민한다는 것입니다.</span> <span class="orig-sent">화장품 산업에서 피부 노화와 연관된 제품군은 &#x27;안티에이징&#x27;으로 분류됩니다.</span> <span class="orig-sent">그런데 그 고민의 시작점은 30세로, 일반적인 나이듦에 대한 인식과는 거리가 상당합니다.</span> <span class="orig-sent">물리적 노화가 아닐지라도 나이듦은 여러 가지로 고민스럽습니다.</span> <span class="orig-sent">첫 번째는 건강, 두 번째는 경제력과 소비력, 세 번째는 사회적 관계, 마지막으로는 삶에 대한 태도가 고민의 시작입니다.</span></p>
+<h3>노인 &lt; 어르신 &lt; 시니어</h3>
+<p><span class="orig-sent">여기서 주의할 것은 &#x27;나이듦&#x27;은 상태를 설명하는 단어이고 &#x27;나이 든 사람&#x27;은 대상자를 지칭하는 단어로, 그 둘은 서로 다른 층위에 있다는 것입니다.</span> <span class="orig-sent">우리는 &#x27;나이듦&#x27;이라는 상태에 대해 고민할 때는 자신을 포함시키지만 &#x27;나이 든 사람&#x27;에는 자신을 빼고 사고합니다.</span> <span class="orig-sent">그렇기에 &#x27;나이 든 사람&#x27;은 언제나 자신이 아닌 &#x27;타자&#x27;가 되는 것입니다.</span></p>
+<p><span class="orig-sent">상대를 어떻게 지칭하는가는 그의 정체성을 어떻게 인식하는지에 큰 영향을 미칩니다.</span> <span class="orig-sent">예를 들어 &#x27;여행&#x27;과 &#x27;관광&#x27;의 차이 같은 것입니다.</span> <span class="orig-sent">여행을 여행이라 하지 않고 관광이라고 할 때 참여자의 자율성과 주체성이 박탈되는 느낌이 듭니다.</span></p>
+<p>우리는 나이 든 사람을 지칭할 때에도 &#x27;노인&#x27;, &#x27;어르신&#x27;, &#x27;시니어&#x27;라는 다른 표현을 씁니다. &#x27;노인&#x27;은 다른 세대와 나누어 구분할 때 쓰는 표현이고, &#x27;어르신&#x27;은 공적 지원의 대상자를 높여 부르는 표현이지만 &#x27;약자성&#x27;이 포함돼 있습니다. <span class="orig-sent">반면 &#x27;시니어&#x27;는 &#x27;시니어 모델&#x27;이나 &#x27;시니어 인턴십&#x27;과 같이 활동적이고 경제적 참여도가 높은 활동들과 연결됩니다.</span></p>
+<p><span class="orig-sent">그런데 노인, 어르신, 시니어 각각의 표현 모두에는 그들의 삶을 깊이 들여다보는 존중이 결여된 것은 아닌지 돌아보아야 합니다.</span> 이들은 근현대사의 굴곡을 먼저 겪은 우리 사회의 일원입니다. <span class="orig-sent">우리가 서로의 서사에 귀를 닫은 채 무심코 대상화하면서 교류와 공존을 회피하는 것은 아닌지 차분히 들여다보아야 할 듯합니다.</span></p>
+<h3>&#x27;영웅시대&#x27;에는 효도가 필요 없어</h3>
+<p><span class="orig-sent">한 명의 아티스트와 그 팬덤의 관계가 사회 변화의 촉매로 관찰된 사례도 있습니다.</span> <span class="orig-sent">바로 가수 임영웅과 그 팬덤의 일화입니다.</span> <span class="orig-sent">그가 시축을 했던 K리그 축구 경기에서 팬들은 자발적으로 규칙을 만들고 공유했습니다.</span> 하늘색 옷을 입지 말고, 서포터즈석과 원정석은 예매하지 말며, 먹을 것을 싸오지 말고, 티켓을 샀으면 끝까지 자리를 지키자는 것이었습니다. <span class="orig-sent">이는 음악 팬덤이 스포츠 팬덤에 존중을 보여준 배려의 사례입니다.</span></p>
+<p><span class="orig-sent">상대에 대한 배려는 내가 어떻게 비춰질까 돌아보는 데에서 시작합니다.</span> <span class="orig-sent">자신이 속해 있던 규범을 돌아보고 새로운 규범에 자신을 맞춰가는 과정에서 나오는 것입니다.</span></p>
+<p><span class="orig-sent">이 모든 것은 사회 변화에 호응하는 &#x27;새로운 관계 맺음에 적응한 현행화&#x27;, 즉 동시대화를 잘 보여줍니다.</span> <span class="orig-sent">동시대화는 사회는 꾸준히 변화한다는 명제를 잊지 않고 그 변화를 관찰하며 타자의 눈높이에서 본인의 가치관과 관습적 행동을 가다듬는 것입니다.</span> <span class="orig-sent">새로운 경험을 한 중장년들은 효도의 대상이 아니라 능동적으로 고유의 문화를 향유하는 애호가로 거듭납니다.</span> <span class="orig-sent">콘서트가 끝나면 다시 일상이지만 새로운 세대와 한 공간에서 어울릴 수 있는 방법을 체득한 이들은 &#x27;핵개인의 시대&#x27;와 공존을 시작합니다.</span></p>
+<h3>할머니도 &#x27;아아&#x27;를 좋아해</h3>
+<p><span class="orig-sent">평범한 우리는 모두 나이 먹는 걸 두려워합니다.</span> <span class="orig-sent">급감하는 다음 세대의 인구수와 늘어나는 평균 수명의 변화는 부양의 시스템에도 급격한 변화를 만들어냅니다.</span> 은퇴 시기가 한참 지난 중노년을 바라볼 때 우리의 시각도 돌봄이 필요한 &#x27;피부양자&#x27; 또는 자신의 삶을 진취적으로 사는 &#x27;액티브 시니어&#x27; 이렇게 둘 중 하나로 양극화되어 있습니다.</p>
+<p><span class="orig-sent">프랜차이즈 커피숍 직원이 할머니를 상대로 한 주문 경험담이 온라인에서 회자된 적이 있습니다.</span> <span class="orig-sent">&quot;다방 커피처럼 달달하고 프림 넣은 게 좋으세요?</span> 탄밥 누룽지처럼 씁쓸하고 구수한 게 좋으세요?&quot; 직원의 이런 친절한 설명에 다른 댓글에는 &#x27;뭔 소리야? <span class="orig-sent">나는 아아(아이스 아메리카노) 줘!&#x27;가 달렸답니다.</span> <span class="orig-sent">우리는 부지불식간에 할머니를 취향 약자로 보고 배려라는 이름으로 무시하고 있는 것은 아닐지 생각해 보아야 합니다.</span> <span class="orig-sent">기본은 &#x27;똑같은 사람이다&#x27;라는 인식이 필요합니다.</span> <span class="orig-sent">소셜라이징, 연애, 건강 및 관리, 문화 소비 네 가지로 분류가 되는 노인분들의 욕구는 젊은 분들의 그것과 다르지 않습니다.</span></p>
+<h3>환갑잔치와 &#x27;노후 준비 완료&#x27;</h3>
+<p>메신저 &#x27;오픈 채팅&#x27;의 &#x27;5060&#x27; 커뮤니티 소개에는 &#x27;인연&#x27;, &#x27;얼공(얼굴 공개)&#x27;, &#x27;자유&#x27;, &#x27;썸&#x27;, &#x27;행복함&#x27; 같은 단어들이 나옵니다. <span class="orig-sent">나이에 상관없이 언제든 새로운 만남과 관계는 피어날 수 있습니다.</span> <span class="orig-sent">그런데 자녀들은 부모의 사랑의 욕구를 모른 척하고 싶어 합니다.</span></p>
+<p>한편 1968년부터 1972년생 인구가 매해 100만 명 수준이기에 정년을 늘려 사회가 일자리를 나누자는 논의를 하고 있습니다. 60세는 서서히 노인 범주에서 빠지는 추세이고, 환갑잔치가 사라지며 효도라는 말 자체도 확연히 줄어들고 있습니다.</p>
+<p><span class="orig-sent">그렇다면 경제력 없는 부모는 누가 모시게 되나요?</span> 직장인 커뮤니티 플랫폼인 블라인드에서 유행하는 &#x27;셀소(셀프 소개)&#x27;에는 마지막에 &#x27;부모님 노후 준비 완료&#x27;까지 붙습니다. <span class="orig-sent">부모의 노후 준비 완료가 자녀의 &#x27;소개팅 스펙&#x27; 중 하나인 것입니다.</span> 둘이 살기도 버거운 상황에서 젊은이들은 &#x27;노후 준비가 된 부모가 제일 좋은 부모&#x27;라고 하는 것입니다.</p>
+<h3>60대에 절정 이루는 효능감</h3>
+<p><span class="orig-sent">이제는 삶 전체의 생애주기가 길어지고 있습니다.</span> <span class="orig-sent">인생 전체의 기승전결 주기가 달라진다면 자연스럽게 &#x27;전성기&#x27;도 달라질 것입니다.</span> <span class="orig-sent">많은 사람들이 60대에 효능감이 절정에 이른다고 증언합니다.</span></p>
+<p><span class="orig-sent">하지만 우리 사회는 특히 나이에 대한 집착이 큽니다.</span> <span class="orig-sent">어릴 적부터 본능적으로 나이를 묻는 습성은 각자의 인생에 숙제와 강박을 남깁니다.</span> <span class="orig-sent">&#x27;그 정도 나이면 이 정도는 하고 있어야지&#x27;가 일종의 매뉴얼입니다.</span> <span class="orig-sent">이제 우리는 강박에서 벗어날 시기입니다.</span> <span class="orig-sent">모두가 모든 것을 가질 수는 없기 때문입니다.</span> <span class="orig-sent">삶의 다양성을 바라보는 겹눈을 가지면 어떨까 합니다.</span></p>
+<p><span class="orig-sent">어쨌든 우리는 함께 살아야 합니다.</span> <span class="orig-sent">이 공생을 어렵게 하는 것은 오랫동안 우리를 지배했던 나이에 의한 서열 관계입니다.</span> &#x27;장유유서(長幼有序)&#x27;라는 말도 무조건 출생 연도로 서열을 정하는 게 아니라, 그 역할에 맞는 순서를 인정하는 것이라고 합니다. 나이 든다고 다 현명해지는 것은 아닙니다. <span class="orig-sent">지금 우리 사회 전반을 지배하는 가치는 &#x27;어떻게 함께 살 것인가&#x27;입니다.</span> <span class="orig-sent">오래가고 함께 가는 공존을 위한 전제는 타자화를 멈추는 것입니다.</span></p>
+<h3>문제는 &#x27;나이&#x27;가 아니라 &#x27;나&#x27;이다</h3>
+<p><span class="orig-sent">나이를 넘어선 교류는 곳곳에서 관찰됩니다.</span> <span class="orig-sent">2006년생과 1989년생이 같이 &#x27;덕질&#x27;하는 풍경은 온라인 커뮤니티에서 흔히 볼 수 있는 모습입니다.</span> <span class="orig-sent">경계하지 않고 서로를 &#x27;존재&#x27;로 본다는 게 중요합니다.</span></p>
+<p>한 예능 프로그램에서 어린이에게 &quot;어떤 사람이 될 거니? 어른이 되면?&quot;이라고 묻자, 옆에 있던 이효리 씨가 웃으며 말했습니다. &quot;뭘 훌륭한 사람이 돼. 그냥 아무나 돼.&quot; &#x27;모두가 훌륭한 사람이 될 필요는 없다. 내 존재의 의미를 갖고 주체적으로 살 수 있다면 충분하다&#x27;는 이야기에 많은 사람들이 공감의 박수를 쳤습니다.</p>
+<p><span class="orig-sent">모든 것은 &#x27;나이듦&#x27;의 문제가 아니라 혹시 &#x27;나&#x27;의 문제가 아닐까 고민해 봐야 할 것입니다.</span> <span class="orig-sent">&#x27;멋지게 나이 드는 것&#x27;이 아니라 애초에 &#x27;멋진 사람이 나이가 든 것&#x27;입니다.</span> <span class="orig-sent">그들은 최선을 다해 현실을 삽니다.</span> <span class="orig-sent">과거에 연연하거나 미래의 허세를 팔지 않습니다.</span> <span class="orig-sent">&#x27;지금, 여기&#x27;를 충실하게 살아내며 자신에게 다가오는 새로운 도전을 기꺼이 받아들입니다.</span></p>
+<p><span class="orig-sent">&#x27;나는 소중하기에&#x27; 내 소중한 삶을 유예할 수 없습니다.</span> <span class="orig-sent">자신의 관계 속 책무는 자신이 지켜나가야 할 &#x27;내 삶의 일부&#x27;입니다.</span> <span class="orig-sent">하지만 누군가를 부양하기 위한 도구로 내가 태어난 것은 아닙니다.</span> <span class="orig-sent">각자의 삶의 중심은 자기 자신에게 있습니다.</span> <span class="orig-sent">부양의 의무는 &#x27;내가 해야 할 일&#x27; 중에 하나일 뿐이지 그것이 &#x27;나의 모든 것&#x27;이 될 수는 없습니다.</span> <span class="orig-sent">문제는 &#x27;나이&#x27;가 아닙니다.</span> <span class="orig-sent">지금의 &#x27;나&#x27;는 늙었기 때문에 무언가 해내지 못하는 것이 아니라 젊을 때부터 시도하지 않았던 것입니다.</span></p>
+<p><span class="orig-sent">돌봄의 끝은 자립이고, 자립의 끝은 &#x27;내가 나의 삶을 잘 사는 것&#x27;입니다.</span> <span class="orig-sent">각자 잘 사는 사람들이 예의를 지키며 교류할 때 의무는 경감되고 우리의 삶은 더 다채로워질 것입니다.</span> <span class="orig-sent">그렇게 함께 현명해지고 함께 도움을 줄 수 있는 각자 &#x27;나&#x27;를 지킬 수 있는 핵개인들의 사회를 꿈꿔봅니다.</span> <span class="orig-sent">문제는 &#x27;나이&#x27;가 아니라 &#x27;나&#x27;입니다.</span></p>
+  </div>
+</article>
+<article class="chapter" id="ch-05" data-title="제5장. 핵개인의 출현">
+  <header class="chapter-header">
+    <div class="chapter-part-tag">원서 265~324쪽</div>
+    <h2>제5장. 핵개인의 출현</h2>
+    <div class="chapter-stats">약 11,832자 · 원문 대비 44.4% · 읽기 24분</div>
+  </header>
+  <div class="chapter-body">
+<h3>세계관을 주고받는 우아한 핵개인들</h3>
+<p>&quot;파키스탄 출신의 무슬림과 결혼한다고 하니 목사인 아버지가 놀라셨어요.&quot; 함께 공부해 온 도반 L은 국비장학생으로 한국에 유학 와 한국 국적을 취득한 파키스탄 출신의 인재와 결혼했습니다. 미국 유학 경험이 있어 타문화권과 교류가 낯설지 않았던 L에게도 파키스탄 사람과의 결혼은 완전히 다른 세계였다고 합니다. <span class="orig-sent">게다가 그녀의 집안은 기독교, 남편 집안은 무슬림이니 결혼 그 자체가 두 집안에 얼마나 큰 충격이었겠습니까.</span> <span class="orig-sent">그런데 목사인 L의 아버지가 결혼식장에서 낭독한 편지는 종교와 가부장의 경계에서 눈물로 쓰여진 포용의 언어로 청중을 울렸다고 합니다.</span></p>
+<p>두 사람은 현재 인도·말레이계 사람들이 적지 않게 분포되어 있는 싱가포르에서 아이를 낳고 행복하게 살고 있습니다. <span class="orig-sent">반면 L이 한국에서 신혼 생활을 시작했다면 어려움이 적지 않았을 것입니다.</span> <span class="orig-sent">다양성 측면에서 한국은 매우 불리한 환경입니다.</span> <span class="orig-sent">한국인들은 한때 &#x27;단일민족&#x27;이라는 자부심을 교육받아 왔습니다.</span> <span class="orig-sent">동질성 강박이 몸에 배어 있습니다.</span></p>
+<p>몇 년 전 한 지역신문 기사에 한국은 과일을 깎을 때 칼날을 자신 쪽으로 하지만 베트남 사람은 바깥쪽으로 향한다는 이야기가 실렸습니다. <span class="orig-sent">그 과일칼 방향 때문에 한국에 온 베트남 새댁은 첫날부터 어른들 앞에서 책을 잡히고 &#x27;예절을 모른다&#x27;는 억울한 꾸지람을 듣습니다.</span> <span class="orig-sent">깎는 사람의 안전을 고려하는 베트남의 전통 또한 &#x27;틀린 것&#x27;이 아니라 &#x27;다른 것&#x27;입니다.</span></p>
+<p><span class="orig-sent">정치학자 베네딕트 앤더슨은 민족을 &#x27;상상의 공동체&#x27;라 정의하기도 합니다.</span> <span class="orig-sent">동아시아학자 앙드레 슈미드는 우리가 절대적으로 생각하는 &#x27;한민족&#x27;이라는 개념조차 100년 전의 신조어에 불과하다고 제안합니다.</span> <span class="orig-sent">&#x27;한민족과 단일국가&#x27;는 한때 공동체 의식을 통해 단합을 이끌어내는 단서였지만, 이제는 마음속 경계를 깨고 우리의 품을 넓혀야 합니다.</span></p>
+<p><span class="orig-sent">L은 파키스탄 사람과 결혼하자 그의 가족, 그 인구집단 전체가 &#x27;내 삶으로 들어왔다&#x27;라고 표현했습니다.</span> <span class="orig-sent">&#x27;내 마음, 내 세상, 내 하늘로 들어왔다.&#x27; 그렇다면 일체유심조(一切唯心造), 모든 것은 다 마음속에 있으니 내 지평이 넓어지게 된 것입니다.</span> <span class="orig-sent">L의 사례에서 보듯 문화의 중첩은 다채로움의 자양분입니다.</span></p>
+<p><span class="orig-sent">가령 &#x27;조직에 외국인 인사관리 규칙이 있느냐&#x27;라고 물었을 때 &#x27;우리는 외국인이 없어서 괜찮다&#x27;라고 하면 심각한 상황입니다.</span> <span class="orig-sent">기본값이 동질이니 새로운 유입이 막힌 것입니다.</span> <span class="orig-sent">주변에 다른 인종, 종교, 성, 연령이 눈에 띄지 않는다면 문제를 인식해야 합니다.</span> <span class="orig-sent">공중파 TV 채널만 보다가 넷플릭스, 유튜브 등 글로벌 콘텐츠 서비스로 전 세계 문물을 접하다 보면 &#x27;입력&#x27;이 폭증하게 됩니다.</span> <span class="orig-sent">늘어난 입력만큼 기준도 다양해집니다.</span> <span class="orig-sent">파키스탄 사람과 결혼한 도반 L의 경우처럼 핵개인들은 &#x27;타자&#x27;를 맞이할 때에 그 태도에서 더욱 빛을 발합니다.</span> <span class="orig-sent">그들은 낯선 이를 경계하지 않습니다.</span> <span class="orig-sent">그들은 스스로도 자신이 타자가 될 수 있음을 겁내지 않고, 새로운 타자를 만났을 때에도 주저함이 없습니다.</span> <span class="orig-sent">결론은 아무리 강조해도 부족하지 않습니다.</span> <span class="orig-sent">다양성이 생태계의 희망입니다.</span></p>
+<h3>그게 다 빚이었다</h3>
+<p><span class="orig-sent">부모 자녀 사이의 주고받음은 복잡한 함수를 갖고 있습니다.</span> <span class="orig-sent">단순히 부모가 내리사랑으로 자녀를 키우고 자녀는 시간이 지나 은혜를 갚는다는 문법은 결혼에 대한 인식 변화, 노인 부양 문제 등 다양한 사회경제적 변화를 맞아 그 의미와 행위가 재조명되고 있습니다.</span></p>
+<p>일본 노인의 삶에 대한 연구에 따르면 일본의 노인들에게 효도는 &#x27;내 자녀가 잘사는 것&#x27;이며, 자녀가 이따금 찾아오는 것만으로 충분할 뿐 한국 사회처럼 용돈이나 생활비를 주는 것은 바라지도 않는다고 합니다. <span class="orig-sent">실제 데이터로 찾아보면 한국의 노인 빈곤율이 일본보다 훨씬 더 높습니다.</span> <span class="orig-sent">그런데 좀 더 깊게 들여다보니 일본의 부모들은 자식이 분가할 때 큰 금전적 지원을 하지 않는다는 것을 알게 되었습니다.</span> <span class="orig-sent">서로 &#x27;안 주고 안 받는 관계&#x27;가 약속되어 있다는 것입니다.</span> <span class="orig-sent">자식을 지원하는 일을 멈춘 셈이므로 본인의 미래를 위해 그 여유를 미리 준비한 것입니다.</span></p>
+<p><span class="orig-sent">반면 한국 사회에서는 부모가 여유가 있으면 자식들이 결혼하거나 분가할 때 주택 자금을 지원하는 일이 많습니다.</span> <span class="orig-sent">뿐만 아니라 부모들은 진학 경쟁에서 사교육이라는 엔진에 기름을 들이부어야만 했습니다.</span> <span class="orig-sent">사교육비는 초기 투자금 내지는 일종의 할부 시스템 같은 것입니다.</span> <span class="orig-sent">이후 부모라는 투자자가 연로하고 생활이 어렵다면 가족의 도리임과 동시에 투자자 보호 시스템이라고 생각해서라도 자식은 되갚아야 한다는 생각이 한국 사회의 관습입니다.</span> <span class="orig-sent">결혼의 단계를 부모가 관여하자 &#x27;내 결혼인데 왜 간섭하냐&#x27;라고 항의한 아들에게 &#x27;내 돈으로 결혼하는 것이니 당연하다&#x27;라며 부모가 소리치던 드라마의 한 장면이 떠오릅니다.</span></p>
+<p>우리 사회의 생존 시스템은 매우 복잡한 사적 부조로 설계되어 있으며, 그중 가장 중요하게 여기는 절차가 바로 결혼식 부조문화입니다. &quot;아버지가 정년 퇴임이 얼마 남지 않았으니 빨리 결혼해야 해.&quot; 결혼은 가장 많은 비용이 드는 행사이고, 짧은 시간에 그 가족의 경제·사회·문화적 포트폴리오가 압축적으로 공개되어 그간의 관계에 대한 정산이 이루어지는 순간입니다. <span class="orig-sent">상황이 이러하니 남의 결혼식에 부조만 하고 결혼하지 않는 싱글들, 그리고 그 부모들은 손해 본다는 생각도 든다고 합니다.</span> 이에 세상의 변화에 감이 좋은 기업은 비혼 선언을 한 구성원에게 결혼 축의금에 상응하는 금액을 일시불로 지급하겠다고 공표했습니다. <span class="orig-sent">상호부금의 비수혜자 보호를 위한 새로운 제도가 나온 셈입니다.</span></p>
+<p>하지만 두 남녀의 결혼에 부모의 경제적 지원이 필수가 된 사이, 자녀의 결혼에 너무 많은 자원을 소모해 버린 부모들은 노후가 불안해집니다. <span class="orig-sent">이 때문에 장성한 자식이 다시 부모를 부양하는 &#x27;효도&#x27;라는 &#x27;시간차 되갚음&#x27;의 시스템이 설계된 것입니다.</span> <span class="orig-sent">게다가 높아진 주거비가 청년들의 결혼 의지를 아예 꺾어버리는 일까지 나타났습니다.</span> <span class="orig-sent">주말마다 사돈에 팔촌까지 모시고 돌잔치, 칠순, 팔순 행사를 하던 과거와는 달리 가족 행사의 빈도와 규모가 점점 줄어드는 것이 관찰됩니다.</span> <span class="orig-sent">친족 중심의 전통적 사회에서는 그 영원할 것 같았던 &#x27;핏줄&#x27;이라는 관계조차 상호 노력으로 이어가야만 하는 결속이 된 것입니다.</span></p>
+<h3>천륜은 사라져도 연대는 남는다</h3>
+<p>&quot;먼 가족보다 함께 사는 친구들이 훨씬 가깝죠.&quot; 이미 사촌이 더 이상 가까운 친척이 아닌 지 오래되었습니다. 한국의 출생률은 1960년 6.0명에서 1983년에는 2.1명 이하로 하락했습니다. 어머니와 아버지가 모두 6남매라면 이모, 고모, 삼촌만 10명이고 사촌만 최소 20명이 넘던 대가족 사회에서 벗어난 것입니다.</p>
+<p><span class="orig-sent">우리 사회는 핵가족의 시대를 넘어 급격하게 핵개인의 시대로 접어들었습니다.</span> 코로나19로 거리 두기에 익숙해지면서 가족 행사와 만남도 자연스럽게 줄어들고, 가까이 살며 서로를 챙기는 &#x27;동친(동네 친구)&#x27;과 이웃 공동체가 관계망 속으로 들어왔습니다. 가족이 아니더라도 자립을 준비하는 청년들이 함께 모여 살거나, 인구 감소 지역에서 홀로 된 할머니들이 마을회관 등에 모여 공동생활을 하는 모습도 폭넓게 관찰됩니다. <span class="orig-sent">함께 살고 함께 먹고 함께 노니 분명 식구인데, 사회적으로는 가족으로 인정받지 못하고 있습니다.</span> <span class="orig-sent">다양한 가족 공동체를 법으로 규정하고 그에 맞는 법적 보호 시스템을 유연하게 정비하는 일이 필요한 시점입니다.</span></p>
+<p><span class="orig-sent">점점 더 많은 &#x27;대안 가족&#x27;의 형태가 보입니다.</span> 최근 한 저널리스트가 보여준 사진에는 홀로 아이를 키우는 그녀와 11세 아들, 아들의 어린 시절에 입주 도우미로 일했던 70대 조선족 할머니, 그리고 그 할머니가 다시 돌보기 시작한 90대 할아버지가 함께 생일 케이크의 촛불을 끄는 장면이 담겨 있었습니다. <span class="orig-sent">아이 돌봄 후 다시 노인 돌봄으로 다른 가정에 편입된 조선족 할머니로 인해 두 가족의 연대가 생긴 것입니다.</span> <span class="orig-sent">이렇게 형성되는 가족의 양태를 돌봄이 서로 교차되는 &#x27;협력 가족&#x27;이라 할 수 있습니다.</span> 가족을 한자로 풀어내면 가정을 뜻하는 가(家)와 일가를 칭하는 족(族)으로 분해됩니다. <span class="orig-sent">과거에는 가족을 역할 공동체이자 경제 공동체로 인식한 것입니다.</span> <span class="orig-sent">하지만 핵개인의 시대, &#x27;가&#x27;는 있지만 &#x27;족&#x27;이 사라지고 있습니다.</span></p>
+<h3>선배보다 선구자가 되어야</h3>
+<p><span class="orig-sent">한 분야 전문가가 갖는 권위는 어느 분야든 예전만큼 강하지 않습니다.</span> <span class="orig-sent">과거에는 권위의 정점인 메이저리그로 가고자 달렸다면, 이제는 자기 마당에 차린 아틀리에에서 장인으로 살기를 꿈꾸는 것 같습니다.</span> <span class="orig-sent">미래학자 다니엘 핑크는 《파는 것이 인간이다》라는 책에서 모든 인간은 &#x27;자기 세일즈를 해야 된다&#x27;라고 선언했습니다.</span> <span class="orig-sent">그렇다면 무엇을 팔아야 할까요?</span> <span class="orig-sent">가장 경쟁력 있는 상품은 &#x27;서사(narrative)&#x27;입니다.</span> <span class="orig-sent">각자의 서사는 권위의 증거이자 원료입니다.</span> <span class="orig-sent">성장과 좌절이 진실하게 누적된 나의 기록은 유일무이한 나만의 서사입니다.</span> <span class="orig-sent">나무의 나이테가 그러하듯 서사는 결코 급조될 수 없습니다.</span> <span class="orig-sent">오직 시간과 진정성으로 만들어집니다.</span></p>
+<p>전 세계가 실시간으로 연결되고 지적 협력 대상으로 AI가 대중화되는 순간 큰 규모의 조직은 자리만 차지하고 기름만 많이 먹는 오래된 자동차처럼 비용 대비 생산 효율이 극도로 떨어집니다. <span class="orig-sent">조직 단위로 업무가 처리되고, 조직에서의 위치로 권위가 자동 부여되던 시스템도 흔들리게 됩니다.</span> <span class="orig-sent">앞으로는 선배라는 말조차 사라질지 모릅니다.</span> <span class="orig-sent">선배라는 한자에 포함되어 있는 &#x27;앞서 경험한 사람&#x27;이라는 말이 무색할 만큼 우리는 모두 변화 앞에서 동등한 &#x27;신인&#x27;이 될 터입니다.</span> <span class="orig-sent">탁월한 사람은 그렇게 매일 자신을 선배의 자리, 권위자의 자리가 아니라 &#x27;신인&#x27;의 자리에 세우는 사람이 아닐까 합니다.</span></p>
+<p>만약 이윤만을 목적으로 N개 아이덴티티로 자신을 분절한다면 오래 가는 좋은 서사를 가질 수는 없습니다. 말콤 글래드웰의 책 《아웃라이어》에 등장하는 &#x27;1만 시간의 법칙&#x27;처럼 꾸준히 한 가지 일을 반복할 때 그 시간의 밀도가 쌓여 탁월함이 탄생합니다. <span class="orig-sent">권위가 전문성과 쌓아온 과정에 대한 보상이라면 핵개인의 시대에 권위 획득의 주체는 점점 더 조직이 아닌 개인이 될 것입니다.</span></p>
+<p>최근 &#x27;글쓰기&#x27; 열풍으로 지금은 독자보다 작가가 더 많다는 웃지 못할 이야기가 나오기도 합니다. 이렇게 모두 한 방향으로 같은 일을 하게 되면 결국 서로가 품앗이하듯 소비해 주는 작은 장터, 곧 온라인의 동네 상권화가 이루어집니다. 공급이 늘면 공급자당 큰 규모의 소비자가 나오기 어렵기 때문에 모두가 &#x27;근근이 먹고사는&#x27; 모드로 접어들게 됩니다. <span class="orig-sent">근근이 먹고사는 것도 나쁘지 않습니다.</span> <span class="orig-sent">내가 그 일을 좋아한다면 말입니다.</span></p>
+<p>다만 &#x27;좋아하는 일을 하며 작지만 꾸준하게 먹고사는 것&#x27;조차 계속되려면 새로운 것을 시도해야 한다는 전제가 필요합니다. <span class="orig-sent">새것을 시도하면 선구자가 되고, 남들이 한 것을 따라 하면 카피캣이 됩니다.</span> <span class="orig-sent">타인의 성공을 따라 하던 시절의 &#x27;패스트 팔로어(fast follower)&#x27;는 AI 시대에는 경쟁력이 현저히 떨어집니다.</span> 생성형 AI가 글뿐 아니라 영상까지 쏟아내면서 기존의 파워 유튜버도 성장 동력을 잃기 쉽습니다. <span class="orig-sent">샘물이 있던 마을에 수도관이 깔리면 약수터의 영향력이 제한되는 것과 같은 원리입니다.</span> <span class="orig-sent">그렇지만 약수터 물은 수돗물과는 다른 매력이 있습니다.</span> 이럴 때 팬덤을 지닌 유튜버들은 성격이 다른 비슷한 규모의 채널과 &#x27;합방&#x27;을 해서 컬래버레이션 콘텐츠를 만들어가며 새로운 생존 방정식을 도모할 수 있습니다. <span class="orig-sent">이런 방식의 성장이 가능하려면 무엇보다 나의 팬덤이 공고해야 합니다.</span></p>
+<h3>너와 나의 팬덤, 마이크로 커뮤니티</h3>
+<p><span class="orig-sent">이제 TV 앞은 집 안의 쉼터가 아닙니다.</span> <span class="orig-sent">라이프 스타일의 변화로 1인 가구가 증가하면서 배달 음식을 먹으며 유튜브를 보는 것이 저녁의 풍경으로 자리 잡았습니다.</span> <span class="orig-sent">관객의 취향이 이토록 세밀해지고 있으니 나의 전문성 또한 마이크로 집단으로 잘게 쪼개는 것이 유리합니다.</span> <span class="orig-sent">수백만의 팔로어를 보유한 인플루언서가 아닌, &#x27;내 주변의 누군가&#x27;인 마이크로 인플루언서들 간의 일상적 교류처럼 각자의 주파수, 각자의 팬덤으로 진화하는 것입니다.</span></p>
+<p><span class="orig-sent">문제는 쪼갤수록 팬이 작아진다는 사실입니다.</span> 결국 &#x27;근근이 먹고살아야&#x27; 합니다. <span class="orig-sent">무엇보다 그 쪼개진 전문성이 나의 송곳 같은 전문성의 출발점이 되기에 너무 넓지도 그렇다고 너무 작지도 않은 분야를 선점하고, 향후 확장의 포석을 쌓아 나가야 생존이 가능합니다.</span> <span class="orig-sent">학교 졸업장, 기업의 사원증 같은 것은 이제 성취 인증 시스템에서 구시대적 유물로 통할 날이 머지않았습니다.</span> <span class="orig-sent">검증된 깃허브의 스코어나 블로그의 구독자, 인스타그램의 달리기 기록처럼 &#x27;측정된 권위&#x27;를 쌓아가는 것이 필요합니다.</span></p>
+<p><span class="orig-sent">세계의 누구도 하지 않은 고민을 계속하면 적어도 그 누구보다 앞에 선 나를 발견하게 될 것입니다.</span> <span class="orig-sent">그때 비교로부터 자유로워지고 스스로에게 너그러워질 수 있습니다.</span> <span class="orig-sent">결국 인정의 정점에는 나 자신으로부터의 인정이 있습니다.</span> <span class="orig-sent">&#x27;내가 행하는 것이 결국 내 인생&#x27;이라는 것을 알게 되면 우리는 자유로워집니다.</span> <span class="orig-sent">그것은 &#x27;최고&#x27;라는 상댓값이 아니라, 가장 앞에 선 자가 맛보는 &#x27;최선&#x27;이라는 절댓값입니다.</span></p>
+<p><span class="orig-sent">이 전선의 앞에 서기 위해서는 희귀함을 추구하는 것이 옳습니다.</span> <span class="orig-sent">희귀함이 쌓이면 고유성을 갖습니다.</span> <span class="orig-sent">그러나 고유성이 진정성까지 가기 위해서는 축적의 시간이 요구됩니다.</span> <span class="orig-sent">고유함은 나의 주장이고, 진정성은 타인의 평가이기 때문입니다.</span> <span class="orig-sent">결국 고유성과 진정성의 단서가 내가 오랫동안 쌓아둔 내러티브라는 것은 잊지 말아야 할 필수 전제가 됩니다.</span></p>
+<h3>미정산 세대의 필연</h3>
+<p><span class="orig-sent">&quot;내가 다 없애버리고 제대했어.&quot;</span></p>
+<p><span class="orig-sent">휴전 국가에서 분단의 특수성 하에 운영되는 징병제 군대는 참여자 모두가 자부심과 상처를 골고루 남겼다고 이야기합니다.</span> <span class="orig-sent">그 체제하에서의 악습들은 규칙이기보다는 관성으로 이어져 왔습니다.</span> <span class="orig-sent">이렇듯 많은 이들이 매번 나쁜 관행들을 모두 자신의 기수에서 없앴다고 말하지만 왜 지금껏 남아 있을까요?</span> <span class="orig-sent">함께 연구해 온 도반 J는 자신의 경험을 이야기합니다.</span></p>
+<p><span class="orig-sent">&quot;악습을 계승하진 않겠다는 다짐을 하고 입대했습니다.</span> <span class="orig-sent">그렇게 두 번의 겨울을 보내고 드디어 제대 전 마지막 봄, 악습의 대를 끊을 위치에 올랐습니다.</span> <span class="orig-sent">악습의 끝, 이제 다 왔다고 생각한 제가 예측하지 못한 것은 다름 아닌 &#x27;제티&#x27;였습니다.</span> 새로 들어온 신병 막내는 매일 아침 초코 맛 제티를 들고 찾아와 &#x27;조공&#x27;하려 했습니다. <span class="orig-sent">매일 같이 호의를 거절하던 저는 어느 날 관물대에서 이미 제티로 제조된 초코 맛 우유를 발견했고 어쩔 수 없이 마시게 되었습니다.</span> <span class="orig-sent">몇백 원도 안 되는 가루로 온몸에 수혈되는 권력의 맛을 본 저는 수직적 위계사회에서 받을 수 있는 혜택을 거부하기 어려운 자신을 발견하고 말았습니다.</span> <span class="orig-sent">저는 마음을 다잡고 다음 날 신병 막내를 불러 말했습니다.</span> <span class="orig-sent">&#x27;내일부터는 딸기 맛으로 부탁해.&#x27;&quot;</span></p>
+<p><span class="orig-sent">이처럼 시혜자가 수혜자가 되는 순간 불합리한 관행은 비 온 후 돋아나는 끈질긴 잡초와 같이 살아납니다.</span> <span class="orig-sent">L대리가 L부장이 되는 순간 나머지 직원들이 본인의 의지와 상관없이 점심시간에 함께 짜장면을 먹거나 비 오는 날 파전과 막걸리를 먹는 행사는 명맥을 유지하게 됩니다.</span></p>
+<p><span class="orig-sent">이제는 더 이상 미룰 수 없습니다.</span> <span class="orig-sent">이제 낮아지는 출생률로 자녀의 수는 줄고 부모는 장수하여 백수를 넘봅니다.</span> <span class="orig-sent">이 시스템하에서는 누구도 다음 세대에게 기댈 수 없습니다.</span> <span class="orig-sent">2012년 1조 2,000억 원이 넘는 액수에 팔린 인스타그램의 구성원은 13명이었다고 합니다.</span> <span class="orig-sent">플랫폼과 지능화로 무장한 범지구적 협력 시스템은 조직의 크기가 늘어날 이유를 찾지 못하도록 새로운 협업의 방안을 제시합니다.</span> <span class="orig-sent">이제는 예전의 구태를 청산하거나, 그렇지 못하다면 지키려는 자가 청산당해야 하는 시대가 온 것입니다.</span></p>
+<p><span class="orig-sent">그렇다면 이전에 내가 넣은 &#x27;상호부조의 시스템&#x27;이 와해되는 과정이라는 것을 직시해야 합니다.</span> <span class="orig-sent">지금 이 시대의 우리는 &#x27;이연된 보상 시스템&#x27;의 말단에 놓였을 가능성이 높습니다.</span> <span class="orig-sent">L부장을 대리가 돕고 다시 대리가 L부장이 되어 M대리를 찾는 시스템은 이제 여기서 종료하게 될 것입니다.</span> <span class="orig-sent">이런 시대에는 물질과 정서 양면에서 규정되었다고 믿어 온 공동체적 연대에 의존하는 것보다 각 개인이 독립적인 주체로서 자발적 지원을 상호 간에 나누는 시스템으로 진화하게 될 것입니다.</span></p>
+<p><span class="orig-sent">앞으로는 다 돌려받지 못하거나 원하는 만큼 다 돌려받지 못했다고 스스로 느끼는 세대가 나올 것입니다.</span> <span class="orig-sent">이들을 &#x27;미정산 세대&#x27;라 부르고자 합니다.</span> <span class="orig-sent">조직과 사회에 많은 것을 희생하고 헌신했다고 믿었지만 그만큼 돌려받지 못할 상황에 처한 미정산 세대는 본인 몫을 미래 세대에게 요구하지 않고 스스로의 삶을 준비하는 새로운 핵개인의 모습과도 같습니다.</span> <span class="orig-sent">모든 이들이 &#x27;모두 보상받겠다&#x27;라고만 한다면 그 짐은 결국 다음 세대에게 전가되고 사회의 지속 가능성은 위기를 맞습니다.</span> <span class="orig-sent">미정산 세대는 본인들이 처했던 악습의 마지막 고리의 종점에 선 이들입니다.</span> <span class="orig-sent">우리 사회는 담대한 결단을 해낸 그들을 응원할 뿐 아니라 핵개인으로 살아갈 그들을 지원해주는 시스템까지 갖춰야 합니다.</span></p>
+<h3>5분 존경 사회</h3>
+<p>&quot;L부장님요? <span class="orig-sent">존경하죠, 한 5분 정도?&quot;</span></p>
+<p><span class="orig-sent">앤디 워홀이 말했습니다.</span> <span class="orig-sent">&#x27;미래에는 누구나 15분간 유명세를 누릴 수 있을 것이다&#x27;라고 말입니다.</span> <span class="orig-sent">지위고하를 막론하고 누구나 15분씩의 인지도를 확보할 수 있다면 존경은 어떨까요?</span> <span class="orig-sent">입사 후 20년간 산전수전 공중전을 다 겪었다는 L부장, 그는 회사의 모든 성과 현장의 중심에 본인이 있었다고 주장합니다.</span> <span class="orig-sent">하지만 착상에서 시작해 제품화하기까지 수많은 난관을 돌파해냈을 때 만들어지는 서사를 쉽게 전유해서는 안 됩니다.</span> <span class="orig-sent">협업자 혹은 관여자는 자신의 참여 영역과 정도, 그 시기를 분명히 말해야 합니다.</span> <span class="orig-sent">그런 이유로 존경은 크게 뭉뚱그린 업적에 대한 반응이 아니라 일상의 구체적 범주에 대한 평가로 바뀌고 있습니다.</span> <span class="orig-sent">예를 들어 L부장님이 기획서를 빠르게 검토하는 능력은 대략 &#x27;5분의 존경&#x27;을 동료로부터 받을 수 있을 것입니다.</span></p>
+<p><span class="orig-sent">일단 이전 세대의 조직에서 자릿세처럼 작동하던 구조에 편승한 존경은 이제 더 이상 의미가 없습니다.</span> <span class="orig-sent">권위는 기능으로 대체되고 기능은 충분히 외주화되었기 때문에 이제 권위나 존경에 대한 과도한 의미 부여는 안 하는 것이 좋습니다.</span></p>
+<p><span class="orig-sent">핵개인들은 학습 능력이 매우 높습니다.</span> <span class="orig-sent">만약 누군가 어떤 기능을 갖고 있다면 그에 대한 존경과 함께 그의 능력을 흡수합니다.</span> 무협지 속 흡성대법처럼 그의 권위의 원천인 기예와 지혜를 단번에 습득하는 것입니다. <span class="orig-sent">그렇다면 권위자의 나머지 부분에 대해 내가 과도하게 고개 숙일 이유가 없습니다.</span> <span class="orig-sent">해외 석학의 최신 지식이 시차 없이 유튜브를 타고 전해오기에 젊은 세대는 더 이상 그들 주변의 앞세대의 지혜만을 일방적으로 존경하기 힘듭니다.</span></p>
+<h3>권위자와의 직거래</h3>
+<p><span class="orig-sent">그렇듯 &#x27;권위자와의 직거래&#x27;가 가능해진 것이 바로 달라진 세계의 특징입니다.</span> <span class="orig-sent">이제 지역에서 유세를 부리던 골목대장은 더 이상 존재하기 어렵다는 것입니다.</span> <span class="orig-sent">다만 각자의 골목에서 오래 버틴 이들은 오히려 작지만 더 깊은 공동체로 자신의 고유성을 입증하고, 이를 축적하여 진정성이라는 자산으로 승화시킬 수 있습니다.</span> <span class="orig-sent">이들은 각자의 분야에서 아티스트입니다.</span> <span class="orig-sent">이들과 연대하며 취향과 고유성의 공동체를 이뤄나가는 이들은 그만한 안목을 지닌 핵개인들입니다.</span></p>
+<p><span class="orig-sent">그들의 상징을 이해하기 위해 지금 세대에게 더욱 필요해진 능력은 &#x27;리터러시(literacy)&#x27;, 다시 말해 문해력입니다.</span> <span class="orig-sent">새로운 시대의 문해력은 문자에만 머무르지 않고 숫자, 이미지, 영상을 포괄한 디지털에 대한 이해로 확장됩니다.</span> <span class="orig-sent">그렇기에 오랜 시간 자신이 갈 길을 닦아 온 대가들은 더욱 빛이 납니다.</span> 대중음악계에서 여전히 &#x27;가왕&#x27;으로 존경받는 조용필은 끊임없이 자기와 경쟁합니다. <span class="orig-sent">세상의 눈높이에 맞추지 않고 스스로 일가를 이뤄가면서 그는 누구도 이의를 제기할 수 없는, 새로운 권위의 표상인 핵개인이 된 것입니다.</span></p>
+<p><span class="orig-sent">이런 핵개인의 시대에 더욱 중요해지는 것은 &#x27;네트워크&#x27;입니다.</span> <span class="orig-sent">연결성이 단절된 경우에는 나에게 기회가 오지 않으므로 &#x27;우연의 선물(serendipity)&#x27; 역시 기대하기 어렵습니다.</span> <span class="orig-sent">예기치 않게 다가오는 선물과 같은 행운을 삶의 기회로 만들기 위해서라도 각자가 취해야 할 자세는 &#x27;친절하라&#x27;가 아닐까 합니다.</span> <span class="orig-sent">5분의 존경은 &#x27;우리는 서로 5분의 존경만 얻을 수 있다&#x27;는 의미이기도 하지만, 누구라도 &#x27;서로에게 그 5분은 진심 어린 존경을 해야 한다&#x27;는 것입니다.</span> <span class="orig-sent">이처럼 핵개인들이 큰 권위의 역동이 아니라 작은 존경, 작은 예의로 네트워크를 만들면서 움직이면 더 큰 선의의 자발적 네트워크를 만들 수 있을지 모릅니다.</span></p>
+<h3>새롭게 시작하는 용기</h3>
+<p>&quot;안녕히 계세요. 여러분~&quot;</p>
+<p><span class="orig-sent">한때는 잦은 이직으로 늘어난 이력서의 여러 줄이 진중하지 못하다고 평가받던 시절이 있었습니다.</span> <span class="orig-sent">하지만 핵개인 시대의 주인공에게는 도전과 시도로 쌓인 이력들이 새로운 시작을 도모하는 용기의 기록으로 여겨집니다.</span> 영화 &lt;매트릭스&gt;의 주인공 네오가 빨간 약을 먹으면 진실을 알게 되지만 이전의 상태로 돌아갈 수 없듯, 이제 그 빨간 약을 먹은 수많은 주체적인 사람들이 &#x27;그만두기&#x27;를 선택합니다.</p>
+<p><span class="orig-sent">여전히 꾸준함이 전문성의 중요한 연료인 것은 변하지 않지만 그럼에도 &#x27;죽고 없는 근면함&#x27;을 지속할 것인가 고민해야 할 시점입니다.</span> <span class="orig-sent">매몰비용의 함정에 빠지기 시작하면 현실적으로 가치를 다한 관계인데도 손을 놓지 못할 때가 많습니다.</span> <span class="orig-sent">무엇보다 &#x27;그만둘 수 있음&#x27;이 조직에서 건강한 역학으로 작용하기 때문입니다.</span> <span class="orig-sent">상대가 언제든 그만둘 수 있다고 생각할 때 관계는 좀 더 대등해집니다.</span></p>
+<p><span class="orig-sent">인생은 짧고 자신의 삶을 형벌처럼 받아들일 이유는 없습니다.</span> <span class="orig-sent">이 용기를 실행에 옮기지 못한 채 &#x27;그만둔 것처럼 살아가는 태도&#x27;를 지칭하는 말이 &#x27;조용한 퇴사(quiet quitting)&#x27;입니다.</span> <span class="orig-sent">중요한 것은 &#x27;그만둘 수 있다&#x27;라는 생각만으로도 불균형한 관계가 대등해질 수 있다는 것입니다.</span> <span class="orig-sent">그만두어서 대등해지는 것이 아니라 그만둘 수 있기 때문에 대등해지는 것입니다.</span> <span class="orig-sent">칼은 칼집에 있을 때 효과가 있기 때문입니다.</span> <span class="orig-sent">생태학자 최재천 교수는 영국 작가 새뮤얼 존슨의 표현을 인용하여 &#x27;상호허겁(mutual cowardice)이 인간을 평화롭게 만든다&#x27;라고 말했습니다.</span> <span class="orig-sent">서로를 적당히 두려워하는 관계가 생태계에 최적이라는 이야기입니다.</span></p>
+<h3>서로가 손님</h3>
+<p><span class="orig-sent">결국 유동성 문제입니다.</span> <span class="orig-sent">변화하는 흐름 속에 조직과 인간, 구성원 사이에서도 일방적인 명령과 복종, 지시와 순응으로 흐르는 관계는 더 이상 통하지 않습니다.</span> <span class="orig-sent">각자가 독립된 완전체로 살고자 하는 핵개인의 시대에는 사회적 타인뿐 아니라 부모 자식 간에도 일방적으로 지시하고 순응하는 것을 경계해야 합니다.</span> <span class="orig-sent">굴레처럼 보였던 현실에서 언제든 이탈할 수 있다는 자신감으로 서로가 언제든 만나고 헤어지는 것이 가능한 존재라는 것을 인식할 때에 더 나은 관계로 나아갈 수 있습니다.</span></p>
+<p><span class="orig-sent">&quot;그동안 감사했어요.</span> <span class="orig-sent">이제 시간이 되었어요!&quot;</span></p>
+<p><span class="orig-sent">점점 &#x27;쿨한 안녕&#x27;이 많아집니다.</span> <span class="orig-sent">있을 땐 위계 없이, 떠날 땐 원한 없이, 회자정리 거자필반입니다.</span> <span class="orig-sent">서로는 소중한 손님이며 지금 함께 있는 조직은 거대한 우주 속 환승 정류장과 같습니다.</span> <span class="orig-sent">서로를 배려하고 각자의 결정을 존중해야 합니다.</span></p>
+<h3>어른, 핵개인</h3>
+<p><span class="orig-sent">시스템의 지능화와 자동화로 개인이 큰 조직에 속하지 않고도 얼마든지 부가가치를 생산해낼 수 있는 시대입니다.</span> <span class="orig-sent">물리적 귀속은 더 이상 중요하지 않습니다.</span> <span class="orig-sent">중요한 것은 자기 결정권이기 때문입니다.</span></p>
+<p><span class="orig-sent">다큐멘터리 &lt;어른 김장하&gt;가 큰 반향을 일으켰습니다.</span> <span class="orig-sent">탈권위가 대세인 시대에 살고 있지만 정작 우리가 찾는 것은 &#x27;권위 해체&#x27;가 아니라 좋은 공동체, 좋은 어른이었다는 생각도 듭니다.</span> <span class="orig-sent">어른 김장하야말로 부모 세대와 지금 세대를 잇는 &#x27;핵개인&#x27;의 모델이라는 생각이 듭니다.</span> <span class="orig-sent">후원을 받은 사람들이 무리를 지어 당신을 추대하면 애초 존경의 출발과는 달리 그것이 또 다른 권력으로 작동할까 조심합니다.</span> <span class="orig-sent">그래서 존경받는 어른들이 한결같이 되풀이하는 말씀은 &#x27;나한테 갚지 말고 사회에 갚아라&#x27;입니다.</span></p>
+<p><span class="orig-sent">모든 것은 연쇄작용입니다.</span> <span class="orig-sent">상호부조와 이연된 보상 시스템으로 서로 의존에 의존을 거듭하는 것이 아니라, 서로 간에 완전체로 자립이 가능한 구조를 함께 만든다면 결국 그 선순환이 돌고 돌아 정말 필요한 이들에게 돌봄이 닿을 것입니다.</span> <span class="orig-sent">마음의 빚짐과 실천의 되갚음을 이전의 세대로 한정하지 말고 전체 사회에 더 크게 적용하는 것이 필요한 시점입니다.</span> <span class="orig-sent">자기 인생의 능동적 결정권을 서로 존중해 주었을 때 이 시대의 개인들은 자기 삶과 사회 모두에 책임을 다하는 핵개인으로 거듭납니다.</span></p>
+  </div>
+</article>
+<article class="chapter" id="ch-06" data-title="에필로그. 인정 강박, 경쟁하지 않는 사회를 위하여">
+  <header class="chapter-header">
+    <div class="chapter-part-tag">원서 325~334쪽</div>
+    <h2>에필로그. 인정 강박, 경쟁하지 않는 사회를 위하여</h2>
+    <div class="chapter-stats">약 2,153자 · 원문 대비 44.6% · 읽기 4분</div>
+  </header>
+  <div class="chapter-body">
+<h3>일차원 경쟁과 인정 강박</h3>
+<p><span class="orig-sent">질투는 때로 건강하지만, 사회의 가치 기준이 일방향이고 그 평가마저 선착순으로만 정해진다면 질투조차 제로섬 게임의 재료일 뿐입니다.</span> <span class="orig-sent">자신과 상대의 삶의 좌표가 일차원의 직선 위에서만 표시된다면 &#x27;나&#x27;는 상대를 넘어서거나 뒤따라가거나 양자택일을 해야 합니다.</span> <span class="orig-sent">만약 방향이 이차원 방사형이라면 그럴 이유가 없습니다.</span> <span class="orig-sent">삼차원의 공간이라면 더욱 넓은 선택지가 주어집니다.</span> <span class="orig-sent">앞서거나 뒤처지지 않고 자신이 원하는 목표를 찾아 모든 방향으로 향함을 허용하는 사회는 우리에게 선착순 경쟁의 고통을 없애줄 수 있습니다.</span></p>
+<p>이전 세대는 새로운 세대에게 &#x27;그들은 인정 강박이 있잖아요&#x27;라고 말하지만 그것은 이전 세대 사람들도 마찬가지입니다. <span class="orig-sent">문제는 이렇듯 모두가 인정을 갈구하는데 그들의 성취를 공인해 주기 위한 시스템에 객관적 합의가 제대로 되어 있지 않다는 것입니다.</span> <span class="orig-sent">대등한 입장에서 받는 인정은 존경이지만, 상하의 위계에서 받는 인정은 권력의 단서가 됩니다.</span> 이처럼 주관적이고 정성적인 시스템에 권위가 잘못 탑재되는 순간부터 권력은 폭주할 수 있습니다.</p>
+<h3>권력이 된 평가와 피험자 모드</h3>
+<p>평가 방식도 정성적 평가의 집합이 정량적 형태로 다가와 상대평가로 줄을 세운다면 어떨까요? <span class="orig-sent">이 경우 대상자는 평가를 잘 받는 것에 기뻐하기보다 잘 받지 못한 것에 불안해합니다.</span> <span class="orig-sent">그럼에도 기존의 평가 시스템을 유지한다면 가설은 하나입니다.</span> <span class="orig-sent">평가 주체가 평가 대상에 대해 권력을 갖고 싶어서입니다.</span> <span class="orig-sent">분류가 세밀해질수록 기준이 복잡해질수록, 무엇보다 정성적 평가 기준이 늘어날수록 평가자는 더 큰 권한을 가질 수 있습니다.</span> <span class="orig-sent">무제한의 &#x27;충성 경쟁&#x27;을 시킬 수 있다는 것입니다.</span></p>
+<p>이렇듯 평가가 조밀해질수록 상대방은 피험자로 전락합니다. <span class="orig-sent">&#x27;내가 잘하는 것, 나의 역할은 본질적으로 무엇인가?&#x27;라는 탐구는 우아한 이야기가 되고, 피험자는 오직 평가 대상자가 되어 평가자의 의도를 파악하고 그 기준에 자신을 맞춰야 한다는 압력을 느낍니다.</span> <span class="orig-sent">시험을 본다는 것은 누군가에게 점수를 받는 행위입니다.</span> <span class="orig-sent">그리고 그 기준은 상대편이 설정하는 것으로 결코 나는 상대로부터 자유로울 수 없습니다.</span> <span class="orig-sent">경쟁은 우열을 나누는 것을 기반으로 합니다.</span></p>
+<h3>추월 차선 없는 고속도로와 부캐</h3>
+<p><span class="orig-sent">단순히 먼저 차지한 사람들의 순서를 기반으로 평가되는 선착순이라면 어떨까요?</span> <span class="orig-sent">조직이 흔히 쓰는 방법은 하나의 트랙을 놓고 절대로 추월할 수 없는 구조를 만드는 것입니다.</span> <span class="orig-sent">이 경우 후배는 나를 존중할 수밖에 없습니다.</span> <span class="orig-sent">그 선배를 영원히 넘어설 수 없기 때문입니다.</span> <span class="orig-sent">마치 추월 차선이 없는 고속도로 같습니다.</span> <span class="orig-sent">경적을 울려도 아무 소용없습니다.</span> <span class="orig-sent">비키지 않을 터이기 때문입니다.</span> 하지만 수십 년 차가 되었어도 그가 노력하지 않았다면 아무것도 이루지 못했을 수 있습니다. <span class="orig-sent">시간과 성취가 반드시 비례한다고 볼 수는 없기 때문입니다.</span></p>
+<p><span class="orig-sent">한편으로는 조직 내에서 이러한 줄 세우기가 심화될수록 그 대응으로 개인은 &#x27;다중 자아&#x27;를 만들고자 합니다.</span> <span class="orig-sent">추월 차선이 없어서 답답한 마음은 &#x27;부캐&#x27;를 꿈꾸게 합니다.</span></p>
+<h3>상호 인정과 각자 세계의 주인</h3>
+<p><span class="orig-sent">서로가 서로에게 각자의 길을 허락한다면 기존의 불합리했던 권위주의는 깨질 수 있습니다.</span> <span class="orig-sent">이처럼 기존의 권위는 계속 도전받을 것입니다.</span> <span class="orig-sent">그리고 그 도전이 합의될 수 있을 만큼의 가능성으로 상호 인정이라는 새로운 권위가 우리 사회에 자리하게 됩니다.</span> <span class="orig-sent">하나의 길에 빼곡하게 줄을 서는 것이 아니라, 삼차원의 방사형으로 각자 목적지를 꿈꿀 수 있게 되는 순간 우리 모두는 자신만의 방향으로 전력 질주할 것입니다.</span></p>
+<p><span class="orig-sent">지금까지 많은 개인들은 자신만의 트랙을 설계하고 독립된 목표를 설정할 기회가 많지 않았습니다.</span> <span class="orig-sent">조직의 안정성이 나의 미래를 담보하고 그 안에서 나의 성장을 위한 단계별 기준을 쉽게 찾을 수 있었기 때문입니다.</span> <span class="orig-sent">하지만 이제 아닙니다.</span> <span class="orig-sent">각자의 목표가 지금 내가 속한 조직을 넘어서야만 타인에 의한 평가로부터 해방되고 시험 보는 꿈이 악몽처럼 평생을 괴롭혔던 과거와 작별할 수 있을 것입니다.</span> <span class="orig-sent">무엇보다 지금까지의 가치관을 넘어 나만의 지향점으로 새로운 가치를 천명할 수 있다면 우리는 각자 세계의 주인이 되는 핵개인으로 거듭날 기회를 얻게 됩니다.</span></p>
+<p><span class="orig-sent">이기려는 경쟁에서 내려오고 보여지는 것의 구속을 벗어던질 때 스스로를 인정할 수 있도록 자신을 돌아볼 수 있습니다.</span> <span class="orig-sent">스스로가 스스로의 권위를 자신 있게 인정하는 사회로의 변화를 꿈꿔 봅니다.</span></p>
+  </div>
+</article>
+    
+<article class="chapter" id="ch-summary" data-title="부록. 1쪽 핵심 요약">
+  <header class="chapter-header">
+    <div class="chapter-part-tag">부록 · 텍스트 전용 핵심 정리</div>
+    <h2>부록. 1쪽 핵심 요약</h2>
+    <div class="chapter-stats">시대예보: 핵개인의 시대 (송길영) · 전체 구조 및 핵심 메시지</div>
+  </header>
+  <div class="chapter-body">
+    <h3>1. 책의 핵심 주제</h3>
+    <p>AI로 대표되는 &#x27;지능화&#x27;가 개인의 실행력을 증폭시키고 &#x27;고령화&#x27;가 평생직장과 전통적 생애주기 모델을 무너뜨리면서, 조직과 집단의 권위에 기대어 살던 시대는 종말을 맞았다. 이제 사회의 기본 단위는 가족이나 회사가 아니라 스스로 판단하고 자립하는 &#x27;핵개인&#x27;이며, 개인의 경쟁력은 직함이 아닌 자기 세계관과 AI 무장, 그리고 상호 인정에 기반한 연대에 달려 있다.</p>
+    <h3>2. 장별 주요 논지</h3>
+    <h3>프롤로그~2장 · 권위의 붕괴, 확장되는 세계관과 AI 무장</h3>
+    <p>정보의 비대칭이 사라진 초연결 사회에서 어르신이나 직장 선배의 과거 경험에만 기댄 일방적 권위는 수명을 다했다. 1장은 국적이 아니라 매력과 취향으로 연결되는 K-컬처처럼 확장된 세계관의 힘을, 2장은 지능화 도구를 손발처럼 부려 1인당 생산성을 극대화하는 &#x27;AI 무장&#x27;의 필수성을 짚는다.</p>
+    <h3>3~4장 · 채용에서 영입으로, 효도에서 각자의 자립으로</h3>
+    <p>3장은 일터의 문법 변화를 다룬다. 학력과 스펙으로 뽑아 연공서열로 보상하던 &#x27;채용&#x27;이 저물고, 검증된 역량에 즉각 대가를 지급하는 &#x27;영입&#x27;의 시대가 열렸다. 조직 안에서만 통하던 전역변수형 권위는 해당 과업 맥락에서만 유효한 지역변수로 축소된다. 4장은 수명이 길어진 시대에 부모와 자식이 서로에게 짐을 지우던 효도 모델을 넘어 각자의 경제적·정서적 자립을 준비해야 한다고 강조한다.</p>
+    <h3>5장·에필로그 · 미정산 세대의 선언과 상호 인정의 연대</h3>
+    <p>참으면 언젠가 보상해 주겠다는 &#x27;이연된 보상&#x27;을 거부하는 미정산 세대는 지위가 아닌 실질적 기여에 대해서만 짧은 존경(&#x27;5분 존경&#x27;)을 표하며, 필요할 때 권위자와 대등하게 직거래한다. 핵개인의 시대는 고립이 아니라 각자의 전문성과 세계관을 존중하며 가볍게 모였다 흩어지는 우아한 연대와 경쟁 없는 자기 인정을 지향한다.</p>
+    <h3>3. 저자의 핵심 메시지 및 실전 적용 포인트</h3>
+    <p>조직이 주는 명함과 미래의 불확실한 보상을 기다리지 말고, 지금 당장 내 이름만으로 설명할 수 있는 역량과 AI 활용 능력을 갖춰야 한다. 나이와 직급에 기대는 습관을 버리고 타인의 실력을 대등하게 존중하며, 은퇴 이후까지 지속 가능한 개인적 자립 기반과 느슨하지만 단단한 취향 공동체를 구축해야 한다.</p>
+  </div>
+</article>
+    </div>
+  </main>
+
+  <button class="floating-top" id="scrollTopBtn" type="button" title="맨 위로">↑</button>
+
+  <script>
+    (function() {
+      const root = document.documentElement;
+      const body = document.body;
+      const progressBar = document.getElementById("progressBar");
+      const scrollTopBtn = document.getElementById("scrollTopBtn");
+      const tocToggleBtn = document.getElementById("tocToggleBtn");
+      const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+      const themeBtn = document.getElementById("themeBtn");
+      const fontDecBtn = document.getElementById("fontDecBtn");
+      const fontIncBtn = document.getElementById("fontIncBtn");
+      const fontFamilyBtn = document.getElementById("fontFamilyBtn");
+      const origBoldBtn = document.getElementById("origBoldBtn");
+      const currentChapterPill = document.getElementById("currentChapterPill");
+      const tocLinks = Array.from(document.querySelectorAll(".toc-link"));
+      const chapters = Array.from(document.querySelectorAll("article.chapter"));
+
+      const themes = ["light", "sepia", "dark"];
+      const themeLabels = { light: "라이트", sepia: "세피아", dark: "다크" };
+      let currentTheme = localStorage.getItem("sidae_theme") || "light";
+      if (!themes.includes(currentTheme)) currentTheme = "light";
+      function applyTheme(t) {
+        currentTheme = t;
+        root.setAttribute("data-theme", t);
+        themeBtn.textContent = themeLabels[t];
+        localStorage.setItem("sidae_theme", t);
+      }
+      applyTheme(currentTheme);
+      themeBtn.addEventListener("click", () => applyTheme(themes[(themes.indexOf(currentTheme) + 1) % themes.length]));
+
+      let fontSize = parseInt(localStorage.getItem("sidae_font_size") || "18", 10);
+      if (isNaN(fontSize) || fontSize < 14 || fontSize > 26) fontSize = 18;
+      function applyFontSize(sz) {
+        fontSize = Math.max(14, Math.min(26, sz));
+        root.style.setProperty("--font-size", fontSize + "px");
+        localStorage.setItem("sidae_font_size", String(fontSize));
+      }
+      applyFontSize(fontSize);
+      fontDecBtn.addEventListener("click", () => applyFontSize(fontSize - 1));
+      fontIncBtn.addEventListener("click", () => applyFontSize(fontSize + 1));
+
+      let fontKind = localStorage.getItem("sidae_font_kind") || "serif";
+      function applyFontKind(kind) {
+        fontKind = kind === "sans" ? "sans" : "serif";
+        root.setAttribute("data-font", fontKind);
+        fontFamilyBtn.textContent = fontKind === "sans" ? "고딕" : "명조";
+        localStorage.setItem("sidae_font_kind", fontKind);
+      }
+      applyFontKind(fontKind);
+      fontFamilyBtn.addEventListener("click", () => applyFontKind(fontKind === "serif" ? "sans" : "serif"));
+
+      let origBold = localStorage.getItem("sidae_orig_bold") || "on";
+      function applyOrigBold(mode) {
+        origBold = mode === "off" ? "off" : "on";
+        root.setAttribute("data-orig-bold", origBold);
+        origBoldBtn.classList.toggle("active", origBold === "on");
+        localStorage.setItem("sidae_orig_bold", origBold);
+      }
+      applyOrigBold(origBold);
+      origBoldBtn.addEventListener("click", () => applyOrigBold(origBold === "on" ? "off" : "on"));
+
+      function isDesktop() { return window.innerWidth >= 1024; }
+      tocToggleBtn.addEventListener("click", () => {
+        if (isDesktop()) body.classList.toggle("sidebar-closed");
+        else body.classList.toggle("sidebar-open-mobile");
+      });
+      sidebarBackdrop.addEventListener("click", () => body.classList.remove("sidebar-open-mobile"));
+      tocLinks.forEach((link) => link.addEventListener("click", () => {
+        if (!isDesktop()) body.classList.remove("sidebar-open-mobile");
+      }));
+
+      function onScroll() {
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+        progressBar.style.width = pct.toFixed(2) + "%";
+        scrollTopBtn.classList.toggle("visible", window.scrollY > 400);
+        let activeId = chapters.length ? chapters[0].id : "";
+        let activeTitle = chapters.length ? chapters[0].dataset.title : "";
+        for (const ch of chapters) {
+          if (ch.getBoundingClientRect().top <= 130) {
+            activeId = ch.id;
+            activeTitle = ch.dataset.title || "";
+          }
+        }
+        currentChapterPill.textContent = activeTitle ? "· " + activeTitle : "";
+        tocLinks.forEach((l) => l.classList.toggle("active", l.dataset.target === activeId));
+      }
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+      scrollTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+      let saveTimer = null;
+      window.addEventListener("scroll", () => {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => localStorage.setItem("sidae_scroll_y", String(Math.round(window.scrollY))), 400);
+      }, { passive: true });
+      const savedY = parseInt(localStorage.getItem("sidae_scroll_y") || "0", 10);
+      if (savedY > 120 && !window.location.hash) window.scrollTo(0, savedY);
+    })();
+  </script>
+</body>
+</html>
