@@ -211,6 +211,12 @@ mark{background:color-mix(in srgb,var(--warn) 45%,transparent);color:inherit;bor
   .b-sec{break-inside:auto}
   ul.b-ss li{padding-right:0}
 }
+.b-pdflist{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}
+.b-pdfrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line, #ddd);border-radius:10px}
+.b-pdficon{flex:none;font-size:10px;font-weight:800;color:#fff;background:#d64545;border-radius:4px;padding:3px 5px}
+.b-pdfname{flex:1;min-width:0;display:flex;flex-direction:column}
+.b-pdfname b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b-pdfname span{font-size:12px}
 </style>
 </head>
 <body>
@@ -804,7 +810,7 @@ root.BooksCore = C;
 'use strict';
 const $ = id => document.getElementById(id);
 const el = Moa.el, esc = Moa.esc, C = window.BooksCore;
-const APP_VER = '2026-12-07e';
+const APP_VER = '2026-12-16a';
 const PLUS = (document.querySelector('meta[name="hanai-edition"]') || {}).content === 'plus' || /\/plus\//.test(location.pathname);
 Moa.icons.sparkle = '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>';
 Moa.icons.book = '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M8 7h8M8 11h6"/>';
@@ -894,8 +900,8 @@ const GH = {
     }
     return miss === urls.length ? null : undefined;   // 모두 404면 '없음', 연결 실패면 API로
   },
-  async cdnList(){
-    const c = ghCfg(), dir = c.dir.replace(/^\/+|\/+$/g, '');
+  async cdnList(dirOver){
+    const c = ghCfg(), dir = (dirOver != null ? dirOver : c.dir).replace(/^\/+|\/+$/g, '');
     const r = await fetch('https://data.jsdelivr.com/v1/packages/gh/' + c.repo + '@' + encodeURIComponent(c.branch) + '?structure=flat', {cache:'no-store'});
     if (!r.ok) throw new Error('jsDelivr ' + r.status);
     const j = await r.json();
@@ -936,6 +942,58 @@ const GH = {
     await this.api('/contents/' + encPath(this.path(name)), {method:'DELETE', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:'HANAI Books: ' + name + ' 삭제', sha, branch:c.branch})});
   }
 };
+/* ───────── 인쇄본 PDF: 책장 폴더 옆 pdf 폴더 (books → pdf) ───────── */
+const pdfDir = () => { const d = ghCfg().dir.replace(/^\/+|\/+$/g, ''), i = d.lastIndexOf('/'); return (i >= 0 ? d.slice(0, i + 1) : '') + 'pdf'; };
+let pdfFiles = null;   // [{name, size}] — 모르면 null
+async function listPdfs(){
+  const c = ghCfg(), dir = pdfDir(); let files;
+  try {
+    const r = await GH.api('/contents/' + encPath(dir) + '?ref=' + encodeURIComponent(c.branch), {allow404:true});
+    const arr = r ? await r.json() : [];
+    files = Array.isArray(arr) ? arr.filter(f => f.type === 'file').map(f => ({name:f.name, size:f.size})) : [];
+  } catch(e){ if (ghTok()) throw e; files = await GH.cdnList(dir); }
+  pdfFiles = files.filter(f => /\.pdf$/i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  try { await db.set('kv', 'pdfs:' + GH.where(), pdfFiles); } catch(e){}
+  return pdfFiles;
+}
+function pdfUrl(name){
+  const c = ghCfg(), path = pdfDir() + '/' + name;
+  if (ghDefaultRepo && c.repo === ghDefaultRepo && c.branch === 'main' && location.protocol !== 'file:') return location.pathname.replace(/^(\/[^/]+\/).*$/, '$1') + encPath(path);   // 웹판: 같은 사이트
+  return 'https://raw.githubusercontent.com/' + c.repo + '/' + encodeURIComponent(c.branch) + '/' + encPath(path);
+}
+const pdfFor = m => { if (!pdfFiles || !m || !m.title) return null; const t = normT(m.title); return pdfFiles.find(f => normT(f.name.replace(/\.pdf$/i, '')) === t) || null; };
+async function downloadPdf(f){
+  status('「' + f.name + '」 받는 중…');
+  try {
+    let r;
+    try { r = await fetch(pdfUrl(f.name) + (pdfUrl(f.name).includes('?') ? '&' : '?') + 't=' + Date.now(), {cache:'no-store'}); } catch(e){ r = null; }
+    if (!r || !r.ok){   // 비공개 저장소 등: API로 받기
+      r = await GH.api('/contents/' + encPath(pdfDir() + '/' + f.name) + '?ref=' + encodeURIComponent(ghCfg().branch), {headers:{Accept:'application/vnd.github.raw+json'}});
+    }
+    Moa.saveAs(new Blob([await r.arrayBuffer()], {type:'application/pdf'}), f.name);
+    status('「' + f.name + '」을(를) 받았습니다');
+  } catch(e){ status(''); Moa.alert('PDF를 받지 못했습니다.\n' + e.message); }
+}
+async function pdfDialog(){
+  const list = el('div', {class:'b-pdflist'}, el('div', {class:'dim'}, '목록을 불러오는 중…'));
+  const q = el('input', {type:'search', class:'inp', placeholder:'제목에서 찾기', style:{width:'100%', marginBottom:'8px'}});
+  const body = el('div', null, el('div', {class:'dim', style:{fontSize:'12.5px', marginBottom:'8px'}}, '저장소 ' + ghCfg().repo + ' 의 「' + pdfDir() + '」 폴더에 있는 인쇄용 PDF입니다. 「받기」를 누르면 이 기기에 내려받습니다.'), q, list);
+  const draw = () => {
+    list.innerHTML = '';
+    const k = q.value.trim().toLowerCase(), fs = (pdfFiles || []).filter(f => !k || f.name.toLowerCase().includes(k));
+    if (!pdfFiles || !pdfFiles.length){ list.append(el('div', {class:'b-drop'}, el('b', null, '아직 인쇄본 PDF가 없습니다'), el('br'), '저장소의 「' + pdfDir() + '」 폴더에 PDF를 올리면 여기에 보입니다.')); return; }
+    if (!fs.length){ list.append(el('div', {class:'dim'}, '찾는 PDF가 없습니다.')); return; }
+    fs.forEach(f => list.append(el('div', {class:'b-pdfrow'},
+      el('span', {class:'b-pdficon'}, 'PDF'),
+      el('div', {class:'b-pdfname'}, el('b', null, f.name.replace(/\.pdf$/i, '')), el('span', {class:'dim'}, f.size ? Moa.fmtBytes(f.size) : '')),
+      location.protocol === 'file:' ? null : el('a', {class:'btn sm', href:pdfUrl(f.name), target:'_blank', rel:'noopener', title:'새 창에서 PDF 보기'}, '보기'),
+      el('button', {class:'btn sm primary', onclick:() => downloadPdf(f)}, '받기'))));
+  };
+  q.oninput = draw;
+  const pr = Moa.modal({title:'인쇄본 PDF', body, width:'min(560px,96vw)', buttons:[{label:'닫기', primary:true, value:null}]});
+  try { await listPdfs(); } catch(e){ if (!pdfFiles){ try { pdfFiles = await db.get('kv', 'pdfs:' + GH.where()) || null; } catch(e2){} } if (!pdfFiles){ list.innerHTML = ''; list.append(el('div', {class:'dim'}, 'PDF 목록을 받지 못했습니다. ' + e.message)); await pr; return; } }
+  draw(); await pr;
+}
 let dirHandle = null;
 const FD = {
   kind:'folder', label:'폴더',
@@ -1393,7 +1451,7 @@ async function renderHome(){
     const list = remoteList[R.kind].filter(m => (match(m) || tagsOf(R, m.file).some(t => t.toLowerCase().includes(q))) && tagOk(m)).sort((a, b) => (SIMPLE || custom ? 0 : (a.doc ? 1 : 0) - (b.doc ? 1 : 0)) || sortFn(a, b));
     const offIx = offIdx(), isOff = !!remoteOffline[R.kind];
     const nb = remoteList[R.kind].filter(m => !m.doc).length, nd = remoteList[R.kind].length - nb;
-    const head = el('div', {class:'b-hbar'}, el('span', {class:'dim'}, SIMPLE ? '책 ' + (nb + nd) + '권' + (list.length !== nb + nd ? ' 중 ' + list.length + '권' : '') : (R === GH ? 'GitHub ' : '폴더 ') + R.where() + ' — 책 ' + nb + '권' + (nd ? ', 정리 문서 ' + nd + '개' : '') + (R === GH && !GH.ready() ? ' (토큰이 없어 보기만 가능)' : '')), el('span', {style:{flex:'1'}}), R === GH && !(SIMPLE && !GH.ready()) ? el('button', {class:'btn sm', title:'PC에서 만든 정리 문서(HTML·Markdown·TXT)를 이 책장에 올립니다', onclick:() => pickUploadDocs()}, '문서 올리기') : null, R === GH && nd ? el('button', {class:'btn sm', title:'모든 정리 문서를 이 기기에 받아 두어 인터넷 없이도 읽습니다', onclick:() => keepAll(R)}, '모두 보관') : null, el('button', {class:'btn sm', onclick:() => { remoteList[R.kind] = null; renderHome(); }}, '새로 고침'));
+    const head = el('div', {class:'b-hbar'}, el('span', {class:'dim'}, SIMPLE ? '책 ' + (nb + nd) + '권' + (list.length !== nb + nd ? ' 중 ' + list.length + '권' : '') : (R === GH ? 'GitHub ' : '폴더 ') + R.where() + ' — 책 ' + nb + '권' + (nd ? ', 정리 문서 ' + nd + '개' : '') + (R === GH && !GH.ready() ? ' (토큰이 없어 보기만 가능)' : '')), el('span', {style:{flex:'1'}}), R === GH && !(SIMPLE && !GH.ready()) ? el('button', {class:'btn sm', title:'PC에서 만든 정리 문서(HTML·Markdown·TXT)를 이 책장에 올립니다', onclick:() => pickUploadDocs()}, '문서 올리기') : null, R === GH ? el('button', {class:'btn sm', title:'인쇄용 PDF 목록을 보고 내려받습니다 (저장소의 ' + pdfDir() + ' 폴더)', onclick:pdfDialog}, '인쇄본 PDF' + (pdfFiles && pdfFiles.length ? ' ' + pdfFiles.length : '')) : null, R === GH && nd ? el('button', {class:'btn sm', title:'모든 정리 문서를 이 기기에 받아 두어 인터넷 없이도 읽습니다', onclick:() => keepAll(R)}, '모두 보관') : null, el('button', {class:'btn sm', onclick:() => { remoteList[R.kind] = null; renderHome(); }}, '새로 고침'));
     $('shelf').before(head); head.id = 'remoteHead';
     const tnames = Object.keys(tagCount).sort((a, b) => a.localeCompare(b, 'ko'));
     if (tnames.length){
@@ -1449,6 +1507,7 @@ async function refreshRemote(R){
     remoteTags[R.kind] = tg; remoteList[R.kind] = list; remoteOffline[R.kind] = false;
     try { await db.set('kv', 'list:' + R.kind + ':' + R.where(), list); await db.set('kv', 'tags:' + R.kind + ':' + R.where(), tg); } catch(e){}
     status(R.label + ' 책장: ' + list.length + '권');
+    if (R === GH) listPdfs().then(() => { if (!cur && tab === 'github') renderHome(); }).catch(() => {});
   } catch(e){
     let cached = null; try { cached = await db.get('kv', 'list:' + R.kind + ':' + R.where()); remoteTags[R.kind] = (await db.get('kv', 'tags:' + R.kind + ':' + R.where())) || {}; remoteCovers[R.kind] = (await db.get('kv', 'covers:' + R.kind + ':' + R.where())) || {}; } catch(e2){}
     if (cached && cached.length){ remoteList[R.kind] = cached; remoteOffline[R.kind] = true; status('인터넷에 연결되지 않아 마지막으로 받은 목록을 보여 줍니다'); }
@@ -1590,6 +1649,7 @@ function docMenu(R, m, x, y){
     {label:'표지 정하기…', onClick:() => coverDialog(R, m)},
     R === GH ? (offIdx()[offKey(R, m.file)] ? {label:'보관에서 지우기 (이 기기)', onClick:async () => { await dropDoc(R, m); Moa.toast('이 기기 보관에서 지웠습니다'); renderHome(); }} : {label:'오프라인 보관 (인터넷 없이 읽기)', onClick:async () => { try { await loadDoc(R, m); Moa.toast('이 기기에 보관했습니다'); renderHome(); } catch(e){ Moa.alert(e.message); } }}) : null,
     location.protocol === 'file:' ? null : {label:'새 창으로 열기 (인쇄할 때)', onClick:async () => { try { openDocWindow(m, docPage(m, await loadDoc(R, m))); } catch(e){ Moa.alert(e.message); } }},
+    R === GH && pdfFor(m) ? {label:'인쇄본 PDF 받기', onClick:() => downloadPdf(pdfFor(m))} : null,
     {label:'이 기기에 내려받기', onClick:async () => { try { const t = await loadDoc(R, m); Moa.saveAs(new Blob([t], {type:m.ext === 'txt' ? 'text/plain' : m.ext === 'md' || m.ext === 'markdown' ? 'text/markdown' : 'text/html'}), m.file); } catch(e){ Moa.alert(e.message); } }},
   ];
   const items2 = items.filter(Boolean); items.length = 0; items.push(...items2);
@@ -2546,7 +2606,7 @@ function helpDialog(){
 <li>GitHub → 오른쪽 위 사진 → <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>. Repository access에서 그 저장소만 고르고, Permissions → Repository permissions → <b>Contents: Read and write</b>. 만든 토큰을 복사합니다.</li>
 <li>여기 위쪽 <b>「저장 위치」</b>에 저장소(<code>아이디/저장소</code>)와 토큰을 넣고 「연결 시험」 → 「저장」. 기기마다 한 번씩 넣어야 합니다.</li>
 <li>책을 열고 <b>「저장」</b>(Ctrl+S)을 누르면 <code>books/책제목 [번호].hanaibook</code>로 올라갑니다. 다른 기기에서는 책장의 <b>「GitHub 책장」</b> 탭에서 골라 엽니다. 카드의 ⋯ 메뉴로 GitHub에서 지울 수 있습니다.</li></ol>
-<p>PC에서 만든 정리 문서는 <b>「GitHub 책장」 탭 → 「문서 올리기」</b>(또는 그 탭에 HTML 파일을 끌어다 놓기)로 올릴 수 있고, 책을 연 상태에서는 <b>내보내기 → 「GitHub 책장에 웹 문서로 올리기」</b>로 지금 보는 정리를 바로 올릴 수 있습니다(토큰 필요). 그 폴더에 GitHub 사이트에서 직접 올린 <b>HTML·Markdown·TXT 정리 문서</b>도 「GitHub 책장」에 카드로 보이고, 눌러서 바로 읽을 수 있습니다. 공개 저장소는 토큰 없이 저장소 이름만 넣어도 볼 수 있습니다(웹판에서는 자동으로 이 웹판의 저장소 books 폴더).</p>
+<p>PC에서 만든 정리 문서는 <b>「GitHub 책장」 탭 → 「문서 올리기」</b>(또는 그 탭에 HTML 파일을 끌어다 놓기)로 올릴 수 있고, 책을 연 상태에서는 <b>내보내기 → 「GitHub 책장에 웹 문서로 올리기」</b>로 지금 보는 정리를 바로 올릴 수 있습니다(토큰 필요). 그 폴더에 GitHub 사이트에서 직접 올린 <b>HTML·Markdown·TXT 정리 문서</b>도 「GitHub 책장」에 카드로 보이고, 눌러서 바로 읽을 수 있습니다. 공개 저장소는 토큰 없이 저장소 이름만 넣어도 볼 수 있습니다(웹판에서는 자동으로 이 웹판의 저장소 books 폴더).</p><h3>인쇄본 PDF</h3><p>책장 폴더 옆 <code>pdf</code> 폴더(웹판은 저장소의 <code>pdf/</code>)에 올린 PDF는 책장 위쪽 <b>「인쇄본 PDF」</b> 단추로 목록을 보고 <b>「받기」</b>로 내려받거나 「보기」로 새 창에서 엽니다. 정리 문서와 이름이 같은 PDF(예: 「사피엔스 정리.html」 ↔ 「사피엔스 정리.pdf」)가 있으면 책의 ⋯ 메뉴에 <b>「인쇄본 PDF 받기」</b>도 나옵니다.</p>
 <p class="dim">공개 저장소에 저장하면 누구나 정리 내용을 볼 수 있습니다. PDF 원본은 올리지 않고, 정리에 쓴 본문 글자와 내 메모만 올라갑니다. 토큰은 이 기기 브라우저에만 저장됩니다.</p>
 <h3>폴더 책장 (Google Drive 등)</h3>
 <p>「저장 위치」에서 Google Drive·OneDrive처럼 여러 기기에 함께 보이는 폴더를 고르면, 「저장」 때 그 폴더에도 정리 파일이 저장되고 「폴더 책장」 탭에서 열 수 있습니다. (PC Chrome·Edge)</p>
