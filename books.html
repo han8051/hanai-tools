@@ -810,7 +810,7 @@ root.BooksCore = C;
 'use strict';
 const $ = id => document.getElementById(id);
 const el = Moa.el, esc = Moa.esc, C = window.BooksCore;
-const APP_VER = '2026-12-16a';
+const APP_VER = '2026-12-16b';
 const PLUS = (document.querySelector('meta[name="hanai-edition"]') || {}).content === 'plus' || /\/plus\//.test(location.pathname);
 Moa.icons.sparkle = '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>';
 Moa.icons.book = '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M8 7h8M8 11h6"/>';
@@ -961,7 +961,7 @@ function pdfUrl(name){
   if (ghDefaultRepo && c.repo === ghDefaultRepo && c.branch === 'main' && location.protocol !== 'file:') return location.pathname.replace(/^(\/[^/]+\/).*$/, '$1') + encPath(path);   // 웹판: 같은 사이트
   return 'https://raw.githubusercontent.com/' + c.repo + '/' + encodeURIComponent(c.branch) + '/' + encPath(path);
 }
-const pdfFor = m => { if (!pdfFiles || !m || !m.title) return null; const t = normT(m.title); return pdfFiles.find(f => normT(f.name.replace(/\.pdf$/i, '')) === t) || null; };
+const pdfFor = m => { if (!pdfFiles || !m || !(m.file || m.title)) return null; const t = bookKey(m.file || m.title); return pdfFiles.find(f => bookKey(f.name) === t) || null; };
 async function downloadPdf(f){
   status('「' + f.name + '」 받는 중…');
   try {
@@ -1127,6 +1127,11 @@ const IMG_RE = /\.(jpe?g|png|webp|gif)$/i, COVF = '_covers.json', COVK = 'hanai.
 const remoteCovers = {};          // kind → {파일: 표지주소, '' = 색깔 표지}
 const bookTitle = m => m.title.replace(/\s*[-_ ]?(정리|요약|노트)$/, '').trim() || m.title;
 const normT = t => String(t).toLowerCase().replace(/[\s\-_:·.,!?'"()\[\]「」『』<>]/g, '');
+/* 책 짝짓기 이름: 확장자·날짜 꼬리(_20260930t)·끝말(정리·요약·노트·축약본·인쇄용·인쇄본·읽기)을 떼고 비교 → 「사피엔스_축약본.html」 = 「사피엔스_인쇄용.pdf」 = 「사피엔스.jpeg」 */
+const TAIL_RE = /[\s_\-·]+(\d{6,8}t|정리|요약|노트|축약본|인쇄용|인쇄본|읽기판?|원문볼드)$/i;
+const bookKey = name => { let t = String(name || '').replace(/\.(pdf|html?|md|markdown|txt|jpe?g|png|webp|gif|avif)$/i, '').trim(), p; do { p = t; t = t.replace(TAIL_RE, '').trim(); } while (t !== p && t); return normT(t || name); };
+/* 화면에 보일 제목: 날짜 꼬리를 떼고 _ 를 빈칸으로 */
+const showTitle = base => String(base).replace(/[\s_\-]*\d{6,8}t(?=$|[\s_\-])/gi, '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim() || base;
 function localCovers(R){ return ((Moa.store.get(COVK, {}) || {})[R.where()]) || {}; }
 function setLocalCover(R, file, v){ const all = Moa.store.get(COVK, {}) || {}; const loc = all[R.where()] || {}; if (v == null) delete loc[file]; else loc[file] = v; all[R.where()] = loc; Moa.store.set(COVK, all); }
 function repoImgUrl(R, name){
@@ -1496,9 +1501,9 @@ async function refreshRemote(R){
     const known = new Set(list.map(b => b.file));
     for (const f of files) if (/\.hanaibook$/i.test(f.name) && !known.has(f.name)) list.push({id:'?' + f.name, file:f.name, title:f.name.replace(/ \[[0-9a-f]+\]\.hanaibook$|\.hanaibook$/i, ''), pages:null, updated:0, unknown:true});
     // 직접 올린 정리 문서 (HTML·Markdown·TXT)
-    const imgs = new Map(); for (const f of files) if (IMG_RE.test(f.name)) imgs.set(normT(f.name.replace(IMG_RE, '')), f.name);
-    for (const f of files) if (DOC_RE.test(f.name) && f.name !== INDEX) list.push({id:'doc:' + f.name, doc:true, file:f.name, title:f.name.replace(DOC_RE, ''), ext:(f.name.match(DOC_RE) || ['', ''])[1].toLowerCase(), size:f.size, updated:0});
-    for (const m of list) if (m.doc){ const t = m.title, b = t.replace(/\s*[-_ ]?(정리|요약|노트)$/, ''); m.coverFile = imgs.get(normT(t)) || imgs.get(normT(b)) || null; }
+    const imgs = new Map(); for (const f of files) if (IMG_RE.test(f.name)) imgs.set(bookKey(f.name), f.name);
+    for (const f of files) if (DOC_RE.test(f.name) && f.name !== INDEX) list.push({id:'doc:' + f.name, doc:true, file:f.name, title:showTitle(f.name.replace(DOC_RE, '')), ext:(f.name.match(DOC_RE) || ['', ''])[1].toLowerCase(), size:f.size, updated:0});
+    for (const m of list) if (m.doc) m.coverFile = imgs.get(bookKey(m.file)) || imgs.get(normT(m.title)) || null;
     let cv = {};
     if (names.has(COVF)){ try { const t = await R.read(COVF); if (t) cv = JSON.parse(t) || {}; } catch(e){} }
     remoteCovers[R.kind] = cv; try { await db.set('kv', 'covers:' + R.kind + ':' + R.where(), cv); } catch(e){}
