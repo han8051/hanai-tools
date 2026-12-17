@@ -43,20 +43,62 @@ body{overflow:auto}
 .grid.compact .app h2{margin:0;font-size:16px}
 .grid.compact .app p,.grid.compact .app ul{display:none}
 .ohint{color:var(--dim);font-size:12px;margin:-18px 0 14px;min-height:16px}
+/* 탭·즐겨찾기·찾기 (2026-12-17) */
+.top{position:static;justify-content:flex-end;flex-wrap:wrap;max-width:1040px;margin:0 auto;padding:12px 20px 0;box-sizing:border-box}
+.wrap{padding-top:10px}
+.tabbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px 10px;padding:10px 0;margin:0 0 10px;background:var(--bg);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ltabs{display:flex;gap:6px;overflow-x:auto;flex:1 1 300px;min-width:0;scrollbar-width:none;padding:3px 2px}
+.ltabs::-webkit-scrollbar{display:none}
+.tabbtn{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:13.5px;cursor:pointer;white-space:nowrap;transition:transform .12s}
+.tabbtn .n{font-size:11px;color:var(--dim);min-width:12px;text-align:center}
+.tabbtn:hover{border-color:var(--accent)}
+.tabbtn.on{background:var(--accent);border-color:var(--accent);color:var(--accentText);font-weight:700}
+.tabbtn.on .n{color:inherit;opacity:.8}
+.tabbtn.drop{outline:2px dashed var(--accent);outline-offset:2px;transform:scale(1.08)}
+.tabbtn.edit{padding:7px 11px;color:var(--dim)}
+.tabbar .search{flex:0 1 230px;min-width:150px;height:34px;border-radius:999px;padding:0 14px;box-sizing:border-box}
+.ohint{color:var(--dim);font-size:12px;margin:0 0 12px;min-height:16px}
+.app{position:relative;-webkit-touch-callout:none}
+.app h2{padding-right:62px}
+.app .star,.app .more{position:absolute;top:8px;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;color:var(--dim);font-size:19px;line-height:1;cursor:pointer;z-index:2}
+.app .star{right:8px}
+.app .more{right:40px;opacity:0;font-size:17px;letter-spacing:1px}
+.app:hover .more,.touch .app .more{opacity:1}
+.app .star:hover,.app .more:hover{background:var(--hover);color:var(--text)}
+.app .star.on{color:#f5b301}
+.app .tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);margin-left:6px;vertical-align:2px;font-weight:400}
+.empty{grid-column:1/-1;padding:36px 20px;text-align:center;color:var(--dim);border:1px dashed var(--line);border-radius:16px;line-height:1.9}
+.hidbox{margin-top:26px}
+.hidbox summary{cursor:pointer;color:var(--dim);font-size:13px;margin-bottom:12px}
+.hidbox .app{opacity:.55}
+.terow{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.terow input{flex:1;min-width:0}
+.terow .c{color:var(--dim);font-size:12px;width:40px;text-align:right;flex:none}
+@media (max-width:640px){
+  .top{padding:10px 12px 0}
+  .wrap{padding:8px 14px 30px}
+  .hero h1{font-size:24px}
+  .lead{margin-bottom:14px}
+  .grid{grid-template-columns:1fr}
+  .tabbar .search{flex:1 1 100%}
+}
 </style>
 </head>
 <body>
-<div class="top"><label class="dsw" title="프로그램 설명 보기/숨기기 (이 기기에만 기억)"><input type="checkbox" id="descSw"><i></i>설명</label><select id="order" title="프로그램 배치 순서 (이 기기·이 브라우저에만 기억)"><option value="custom">직접 지정순</option><option value="name">가나다순</option><option value="recent">최근 사용순</option></select><button class="btn sm" id="orderReset" title="처음(기본) 순서로 되돌리기">↺</button><a class="btn sm" href="plus/" style="text-decoration:none">Plus판으로 ▶</a> <button class="btn sm" id="skin">스킨</button></div>
+<div class="top"><label class="dsw" title="프로그램 설명 보기/숨기기 (이 기기에만 기억)"><input type="checkbox" id="descSw"><i></i>설명</label><select id="order" title="프로그램 배치 순서 (이 기기·이 브라우저에만 기억)"><option value="custom">직접 지정순</option><option value="name">가나다순</option><option value="recent">최근 사용순</option></select><button class="btn sm" id="orderReset" title="처음(기본) 순서로 되돌리기">↺</button><a class="btn sm" href="plus/" style="text-decoration:none">Plus판으로 ▶</a> <button class="btn sm" id="more" title="탭 편집·숨긴 도구·배치 내보내기/가져오기" aria-label="더 보기">⋯</button> <button class="btn sm" id="skin">스킨</button></div>
 <div class="wrap">
   <div class="hero"><div class="moa-logo">H</div><h1>HANAI Tools</h1></div>
   <p class="lead">설치 없이 브라우저(Chrome·Edge 권장)에서 바로 쓰는 생활 필수 프로그램 모음입니다.<br>모든 파일은 내 컴퓨터 안에서만 처리되며 인터넷으로 전송되지 않습니다.</p>
+  <div id="tabanchor"></div>
+  <div class="tabbar" id="tabbar"><div class="ltabs" id="tabs" role="tablist"></div><input type="search" class="search" id="q" placeholder="도구 찾기 (/)" aria-label="도구 찾기" autocomplete="off"></div>
   <div class="ohint" id="ohint"></div>
   <div class="grid" id="grid"></div>
+  <details class="hidbox" id="hidbox" style="display:none"><summary></summary><div class="grid" id="hgrid"></div></details>
   <div class="foot">
     · 웹 주소로 쓰는 판입니다. 처음 열 때 인터넷이 필요하고, 고른 파일은 인터넷으로 보내지 않고 이 기기 안에서만 처리합니다.<br>
     · <b>기본판</b>과 <b>Plus판</b>은 위쪽 단추로 언제든 바꿀 수 있습니다. 스킨·설정·이어 보기 기록은 두 판이 함께 씁니다.<br>
     · Chrome·Edge(PC)를 권장합니다. 폰·태블릿에서는 폴더 열기·원본 저장 등 일부 기능이 안 됩니다.<br>
-    · 프로그램 배치(오른쪽 위 순서 선택, 직접 지정순에서 끌어서 옮기기)와 설명 보기는 이 기기·이 브라우저에만 기억됩니다.<br>
+    · 탭·즐겨찾기·숨기기·카드 순서와 설명 보기는 이 기기·이 브라우저에만 기억됩니다. 다른 기기로 옮기려면 오른쪽 위 <b>⋯</b> → 「배치 내보내기/가져오기」를 쓰세요.<br>
     · 자세한 사용법은 각 프로그램의 <b>도움말(F1)</b>과 <a href="MANUAL.txt">사용설명서</a>, 라이선스는 <a href="LICENSES.txt">LICENSES.txt</a>를 보세요.
   </div>
 </div>
@@ -85,89 +127,281 @@ const APPS = [
   {file:'note.html', name:'HANAI Note', color:'linear-gradient(135deg,#f59e0b,#ef4444)', icon:'pen', desc:'필기 노트 (삼성 노트처럼)', feats:['S Pen 필압 펜·형광펜·지우개·올가미·도형·글상자·암기 테이프·레이저·자','빈 노트(줄·모눈·점·오선지 등)·PDF 위에 필기·사진 노트, 페이지 관리','발표 모드·PDF 목차·찾기, PDF·PNG·노트 파일 저장, 백업']},
   {file:'summary.html', name:'HANAI Summary', color:'linear-gradient(135deg,#6366f1,#06b6d4)', icon:'summary', desc:'링크·글 요약', feats:['붙여 넣은 글·PDF·DOCX·PPTX·HWPX·자막을 이 기기 안에서 요약 (무료)','세 줄·보통·자세히, 핵심 문장·키워드·기억할 문장','유튜브·기사 링크 요약은 Plus판 (각자 API 키)']},
 ];
-const g = document.getElementById('grid');
-/* ---- 배치 순서: 이 기기·이 브라우저의 localStorage에만 저장 (다른 기기에는 영향 없음) ---- */
+const g = document.getElementById('grid'), hg = document.getElementById('hgrid'), hbox = document.getElementById('hidbox');
+const tabsEl = document.getElementById('tabs'), qEl = document.getElementById('q'), tabbar = document.getElementById('tabbar');
+/* ---- 탭·즐겨찾기·숨기기·순서: 이 기기·이 브라우저의 localStorage에만 저장 (다른 기기에는 영향 없음) ---- */
 const OKEY = 'hanai.launcher';
+const DEFTABS = [{id:'g', name:'일반'}, {id:'c', name:'수업'}, {id:'h', name:'취미'}];
+// 처음 분류 (APPS 항목에 cat:'g'|'c'|'h'를 적으면 그것이 먼저). 여기 없는 도구는 「일반」
+const DEFCAT = {'HANAI Crop':'c', 'HANAI Emoji':'c', 'HANAI Note':'c', 'HANAI Song':'h', 'HANAI Player':'h', 'HANAI Books':'h'};
 const OS = Object.assign({mode:'custom', order:[], used:{}, desc:true}, Moa.store.get(OKEY, {}) || {});
-const saveO = () => Moa.store.set(OKEY, OS);
+function fixOS(){
+  if (!Array.isArray(OS.tabs) || !OS.tabs.length) OS.tabs = DEFTABS.map(t => ({...t}));
+  OS.tabs = OS.tabs.filter(t => t && t.id).map(t => ({id:String(t.id), name:String(t.name || '이름 없음')}));
+  if (!OS.tabs.length) OS.tabs = DEFTABS.map(t => ({...t}));
+  if (!OS.cat || typeof OS.cat !== 'object') OS.cat = {};
+  if (!Array.isArray(OS.fav)) OS.fav = [];
+  if (!Array.isArray(OS.hidden)) OS.hidden = [];
+  if (!OS.orders || typeof OS.orders !== 'object') OS.orders = {};
+  if (!OS.orders.all && Array.isArray(OS.order) && OS.order.length) OS.orders.all = OS.order.slice();   // 예전 「직접 지정순」 이어받기
+  if (!OS.used || typeof OS.used !== 'object') OS.used = {};
+  if (!['custom','name','recent'].includes(OS.mode)) OS.mode = 'custom';
+}
+fixOS();
+const saveO = () => { OS.order = (OS.orders.all || []).slice(); Moa.store.set(OKEY, OS); };   // order: 예전 판 런처와 함께 쓰기 위해 유지
+const TOUCH = matchMedia('(hover:none) and (pointer:coarse)').matches;
+document.body.classList.toggle('touch', TOUCH);
 const byName = n => APPS.find(a => a.name === n);
-function customOrder(){   // 저장된 순서 + 새로 생긴 프로그램은 맨 뒤
-  const out = OS.order.map(byName).filter(Boolean);
-  APPS.forEach(a => { if (!out.includes(a)) out.push(a); });
+const short = n => n.replace(/^HANAI\s*/, '');
+const hasTab = id => OS.tabs.some(t => t.id === id);
+const tabOf = a => { const t = OS.cat[a.name] || a.cat || DEFCAT[a.name] || 'g'; return hasTab(t) ? t : OS.tabs[0].id; };
+const tabName = v => v === 'fav' ? '★ 즐겨찾기' : v === 'all' ? '전체' : ((OS.tabs.find(t => t.id === v) || {}).name || '');
+const isHid = a => OS.hidden.includes(a.name);
+const isFav = n => OS.fav.includes(n);
+const views = () => ['fav', ...OS.tabs.map(t => t.id), 'all'];
+const validView = v => v === 'fav' || v === 'all' || hasTab(v);
+function viewList(v){
+  if (v === 'fav') return OS.fav.map(byName).filter(a => a && !isHid(a));
+  if (v === 'all') return APPS.filter(a => !isHid(a));
+  return APPS.filter(a => !isHid(a) && tabOf(a) === v);
+}
+function customOrder(v, list){   // 탭마다 저장된 순서 → 없으면 「전체」 순서 → 처음 목록 순서
+  if (v === 'fav') return list;
+  const ref = OS.orders.all || [], rank = a => { const i = ref.indexOf(a.name); return i >= 0 ? i : 1000 + APPS.indexOf(a); };
+  const out = (OS.orders[v] || []).map(byName).filter(a => a && list.includes(a));
+  list.filter(a => !out.includes(a)).sort((x, y) => rank(x) - rank(y)).forEach(a => out.push(a));
   return out;
 }
-function sorted(){
-  if (OS.mode === 'name') return APPS.slice().sort((x, y) => x.name.replace(/^HANAI\s*/, '').localeCompare(y.name.replace(/^HANAI\s*/, ''), 'ko', {sensitivity:'base'}));
-  if (OS.mode === 'recent'){ const c = customOrder(); return c.slice().sort((x, y) => (OS.used[y.name] || 0) - (OS.used[x.name] || 0) || c.indexOf(x) - c.indexOf(y)); }
-  return customOrder();
+function sorted(v, list){
+  list = list || viewList(v);
+  if (OS.mode === 'name') return list.slice().sort((x, y) => short(x.name).localeCompare(short(y.name), 'ko', {sensitivity:'base'}));
+  const c = customOrder(v, list);
+  if (OS.mode === 'recent') return c.slice().sort((x, y) => (OS.used[y.name] || 0) - (OS.used[x.name] || 0) || c.indexOf(x) - c.indexOf(y));
+  return c;
 }
-const HINT = {custom:'카드를 누르면 실행, 누른 채 끌면 원하는 자리로 옮겨집니다.', name:'이름 가나다(ABC)순으로 보여 줍니다.', recent:'최근에 실행한 프로그램이 앞에 옵니다.'};
+const plain = s => String(s).replace(/<[^>]*>/g, '');
+function found(q){
+  const ws = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return APPS.filter(a => !isHid(a) && ws.every(w => [a.name, a.desc, ...a.feats.map(plain), tabName(tabOf(a))].join(' ').toLowerCase().includes(w)));
+}
+const favN = () => viewList('fav').length;
+let view = favN() ? 'fav' : (validView(OS.tab) ? OS.tab : 'all');   // 즐겨찾기가 있으면 ★ 탭으로 시작
+let query = '';
+function card(a){
+  const fav = isFav(a.name), tag = query || view === 'fav' || view === 'all' || isHid(a);
+  const c = Moa.el('a', {class:'app', href:encodeURI(a.file), draggable:'false'},
+    Moa.el('div', {class:'ic', style:{background:a.color}, html:Moa.icon(a.icon)}),
+    Moa.el('div', null, Moa.el('h2', null, a.name, tag ? Moa.el('span', {class:'tag'}, tabName(tabOf(a))) : null), Moa.el('p', null, a.desc), Moa.el('ul', null, ...a.feats.map(f => Moa.el('li', {html:f})))),
+    Moa.el('span', {class:'more', role:'button', title:'메뉴 (옮기기·숨기기)', 'aria-label':'메뉴', html:'⋯'}),
+    Moa.el('span', {class:'star' + (fav ? ' on' : ''), role:'button', title:fav ? '즐겨찾기에서 빼기' : '즐겨찾기에 넣기', 'aria-label':'즐겨찾기', html:fav ? '★' : '☆'}));
+  c.dataset.name = a.name;
+  return c;
+}
+function renderTabs(){
+  tabsEl.innerHTML = '';
+  views().forEach(v => tabsEl.append(Moa.el('button', {class:'tabbtn' + (v === view && !query ? ' on' : ''), 'data-v':v, onclick:() => setView(v)},
+    tabName(v), Moa.el('span', {class:'n'}, String(viewList(v).length)))));
+  tabsEl.append(Moa.el('button', {class:'tabbtn edit', title:'탭 편집 (이름·순서·추가·지우기)', 'aria-label':'탭 편집', onclick:editTabs}, '✎'));
+}
+const HINT_PC = '누르면 실행 · 끌어서 순서 바꾸기 · 끌어다 위 탭 단추에 놓으면 그 탭으로 옮기기 · ☆ 즐겨찾기 · 오른쪽 단추 = 메뉴';
+const HINT_TOUCH = '누르면 실행 · 꾹 누르면 메뉴(옮기기·숨기기) · 꾹 누른 채 끌면 순서 바꾸기 · ☆ 즐겨찾기 · 옆으로 밀면 탭 바꾸기';
 function render(){
+  if (!validView(view)) view = 'all';
+  renderTabs();
   g.innerHTML = '';
-  g.classList.toggle('custom', OS.mode === 'custom');
-  g.classList.toggle('compact', !OS.desc);
+  g.classList.toggle('custom', OS.mode === 'custom' && !query);
+  g.classList.toggle('compact', !OS.desc); hg.classList.toggle('compact', !OS.desc);
   document.getElementById('descSw').checked = !!OS.desc;
-  sorted().forEach(a => {
-    const card = Moa.el('a',{class:'app', href:encodeURI(a.file), draggable:'false'},
-      Moa.el('div',{class:'ic', style:{background:a.color}, html:Moa.icon(a.icon)}),
-      Moa.el('div',null, Moa.el('h2',null,a.name), Moa.el('p',null,a.desc), Moa.el('ul',null, ...a.feats.map(f => Moa.el('li',null,f)))));
-    card.dataset.name = a.name;
-    g.append(card);
-  });
+  const list = query ? sorted('all', found(query)) : sorted(view);
+  list.forEach(a => g.append(card(a)));
+  if (!list.length) g.append(Moa.el('div', {class:'empty', html:
+    query ? '찾는 도구가 없어요.' :
+    view === 'fav' ? '아직 즐겨찾기가 없어요.<br>카드 오른쪽 위 <b>☆</b>를 누르면 여기에 모여요.' :
+    view === 'all' ? '보이는 도구가 없어요. 아래 「숨긴 도구」에서 다시 꺼내세요.' :
+    '이 탭은 비어 있어요.<br>다른 탭의 카드에서 ' + (TOUCH ? '꾹 눌러' : '오른쪽 단추나 ⋯를 눌러') + ' 「옮기기」를 고르거나,<br>카드를 끌어다 이 탭 단추에 놓으세요.'}));
+  const hid = APPS.filter(isHid);
+  hbox.style.display = view === 'all' && !query && hid.length ? '' : 'none';
+  hg.innerHTML = ''; hid.forEach(a => hg.append(card(a)));
+  hbox.querySelector('summary').textContent = `숨긴 도구 ${hid.length}개 — 카드 메뉴에서 「다시 보이기」`;
   document.getElementById('order').value = OS.mode;
-  document.getElementById('orderReset').style.display = OS.mode === 'custom' ? '' : 'none';
-  document.getElementById('ohint').textContent = HINT[OS.mode] || '';
+  document.getElementById('orderReset').style.display = OS.mode === 'custom' && !query && view !== 'fav' ? '' : 'none';
+  const base = TOUCH ? HINT_TOUCH : HINT_PC;
+  document.getElementById('ohint').textContent = query ? `「${query}」 찾은 도구 ${list.length}개 (모든 탭에서 찾음 · Esc로 지우기)`
+    : OS.mode === 'custom' ? base
+    : (OS.mode === 'name' ? '이름 가나다(ABC)순' : '최근에 실행한 순') + ' · 순서를 직접 바꾸려면 「직접 지정순」을 고르세요 · ☆ 즐겨찾기 · ' + (TOUCH ? '꾹 누르면 메뉴' : '오른쪽 단추 = 메뉴');
 }
-document.getElementById('descSw').onchange = e => { OS.desc = e.target.checked; saveO(); flip(() => g.classList.toggle('compact', !OS.desc)); };
+function setView(v, dir){
+  view = v; OS.tab = v;
+  if (query){ query = ''; qEl.value = ''; }
+  saveO(); render();
+  const on = tabsEl.querySelector('.tabbtn.on'); if (on) on.scrollIntoView({block:'nearest', inline:'nearest'});
+  const an = document.getElementById('tabanchor'); if (an.getBoundingClientRect().top < 0) an.scrollIntoView();
+  if (dir && g.animate) g.animate([{transform:`translateX(${dir * 40}px)`, opacity:.2}, {transform:'none', opacity:1}], {duration:200, easing:'ease-out'});
+}
+function toggleFav(n){
+  if (isFav(n)){ OS.fav = OS.fav.filter(x => x !== n); Moa.toast(short(n) + ' — 즐겨찾기에서 뺐어요'); }
+  else { OS.fav.push(n); Moa.toast('★ ' + short(n) + ' — 즐겨찾기에 넣었어요'); }
+  saveO(); render();
+}
+function moveTo(n, t){ OS.cat[n] = t; saveO(); render(); Moa.toast(short(n) + ' → ' + tabName(t) + ' 탭으로 옮겼어요'); }
+function hideApp(n){ if (!OS.hidden.includes(n)) OS.hidden.push(n); saveO(); render(); Moa.toast(short(n) + ' 숨김 — 「전체」 탭 맨 아래에서 다시 꺼낼 수 있어요', 3000); }
+function showApp(n){ OS.hidden = OS.hidden.filter(x => x !== n); saveO(); render(); Moa.toast(short(n) + ' 다시 보이기'); }
+function cardMenu(n, x, y){
+  const a = byName(n); if (!a) return;
+  const cur = tabOf(a), items = [
+    {label:'실행', onClick:() => { OS.used[n] = Date.now(); saveO(); location.href = encodeURI(a.file); }},
+    {label:isFav(n) ? '★ 즐겨찾기에서 빼기' : '☆ 즐겨찾기에 넣기', onClick:() => toggleFav(n)}, '-'];
+  OS.tabs.forEach(t => items.push(t.id === cur ? {label:`✓ 「${t.name}」 탭에 있음`, disabled:true} : {label:`「${t.name}」 탭으로 옮기기`, onClick:() => moveTo(n, t.id)}));
+  items.push('-', isHid(a) ? {label:'다시 보이기', onClick:() => showApp(n)} : {label:'숨기기 (전체 탭 맨 아래에 보관)', onClick:() => hideApp(n)});
+  Moa.menu(x, y, items);
+}
+/* ---- 탭 편집 ---- */
+function editTabs(){
+  const rows = OS.tabs.map(t => ({id:t.id, name:t.name}));
+  const cnt = id => APPS.filter(a => tabOf(a) === id).length;
+  const box = Moa.el('div');
+  const draw = () => {
+    box.innerHTML = '';
+    rows.forEach((r, i) => {
+      const inp = Moa.el('input', {type:'text', value:r.name, maxlength:'12', placeholder:'탭 이름'}); inp.oninput = () => { r.name = inp.value; };
+      const b = (t, tip, fn, dis) => Moa.el('button', {class:'btn sm', title:tip, disabled:!!dis, onclick:fn}, t);
+      box.append(Moa.el('div', {class:'terow'}, inp, Moa.el('span', {class:'c'}, r.id.startsWith('n') && !OS.tabs.some(t => t.id === r.id) ? '새 탭' : cnt(r.id) + '개'),
+        b('↑', '앞으로', () => { [rows[i - 1], rows[i]] = [rows[i], rows[i - 1]]; draw(); }, i === 0),
+        b('↓', '뒤로', () => { [rows[i + 1], rows[i]] = [rows[i], rows[i + 1]]; draw(); }, i === rows.length - 1),
+        b('✕', '이 탭 지우기', () => { if (rows.length < 2){ Moa.toast('탭은 하나 이상 있어야 해요'); return; } rows.splice(i, 1); draw(); })));
+    });
+    box.append(Moa.el('button', {class:'btn sm', style:{marginTop:'4px'}, onclick:() => { if (rows.length >= 8){ Moa.toast('탭은 8개까지 만들 수 있어요'); return; } rows.push({id:'n' + Date.now().toString(36), name:'새 탭'}); draw(); const l = box.querySelectorAll('.terow input'); l[l.length - 1].focus(); l[l.length - 1].select(); }}, '+ 탭 추가'),
+      Moa.el('p', {class:'dim', style:{fontSize:'12px', lineHeight:'1.7', margin:'12px 0 0'}}, '★ 즐겨찾기와 전체 탭은 늘 있어요. 탭을 지우면 그 안의 도구는 맨 위 탭으로 옮겨져요. 폰에서는 탭 4~5개가 보기 좋아요.'));
+  };
+  draw();
+  Moa.modal({title:'탭 편집', body:box, width:420, buttons:[{label:'취소', value:false}, {label:'저장', primary:true, value:true}]}).then(ok => {
+    if (ok !== true) return;
+    const keep = new Set(rows.map(r => r.id)), first = rows[0].id;
+    APPS.forEach(a => { if (!keep.has(tabOf(a))) OS.cat[a.name] = first; });   // 지운 탭의 도구 → 맨 위 탭
+    OS.tabs.forEach(t => { if (!keep.has(t.id)) delete OS.orders[t.id]; });
+    OS.tabs = rows.map(r => ({id:r.id, name:r.name.trim() || '이름 없음'}));
+    if (!validView(view)) view = 'all';
+    saveO(); render(); Moa.toast('탭을 저장했어요');
+  });
+}
+/* ---- 배치 내보내기·가져오기·처음으로 ---- */
+const KEYS = ['mode', 'desc', 'tabs', 'cat', 'fav', 'hidden', 'orders', 'used'];
+function exportLayout(){
+  const L = {}; KEYS.forEach(k => { L[k] = OS[k]; });
+  Moa.download(new Blob([JSON.stringify({app:'HANAI Tools 배치', version:2, saved:new Date().toISOString(), launcher:L}, null, 1)], {type:'application/json'}), 'HANAI Tools 배치.json');
+  Moa.toast('배치 파일을 저장했어요. 다른 기기의 처음 화면에서 ⋯ → 「배치 가져오기」로 여세요.', 3500);
+}
+function importLayout(){
+  const inp = Moa.el('input', {type:'file', accept:'.json,application/json'});
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    let L; try { const d = JSON.parse(await f.text()); L = d && d.launcher; if (!L || !Array.isArray(L.tabs)) throw 0; } catch(_){ Moa.alert('HANAI Tools 배치 파일이 아니에요.'); return; }
+    if (!await Moa.confirm('이 기기의 탭·즐겨찾기·숨기기·순서를 파일 내용으로 바꿀까요?', '배치 가져오기')) return;
+    KEYS.forEach(k => { if (L[k] !== undefined) OS[k] = L[k]; });
+    fixOS(); view = favN() ? 'fav' : 'all'; saveO(); render(); Moa.toast('배치를 가져왔어요');
+  };
+  inp.click();
+}
+function resetAll(){
+  Moa.confirm('탭·즐겨찾기·숨기기·순서를 모두 처음 상태로 되돌릴까요?\n(설명 보기와 최근 사용 기록은 그대로)', '배치 모두 처음으로').then(ok => {
+    if (!ok) return;
+    Object.assign(OS, {mode:'custom', tabs:DEFTABS.map(t => ({...t})), cat:{}, fav:[], hidden:[], orders:{}, order:[]});
+    view = 'all'; saveO(); render(); Moa.toast('처음 배치로 되돌렸어요');
+  });
+}
+document.getElementById('more').onclick = e => {
+  const r = e.currentTarget.getBoundingClientRect(), nh = APPS.filter(isHid).length;
+  Moa.menu(r.right - 230, r.bottom + 6, [
+    {label:'탭 편집', onClick:editTabs},
+    {label:`숨긴 도구 보기 (${nh}개)`, disabled:!nh, onClick:() => { setView('all'); hbox.open = true; hbox.scrollIntoView({block:'start'}); }},
+    '-',
+    {label:'배치 내보내기 (파일로 저장)', onClick:exportLayout},
+    {label:'배치 가져오기…', onClick:importLayout},
+    '-',
+    {label:'배치 모두 처음으로', onClick:resetAll}]);
+};
+document.getElementById('descSw').onchange = e => { OS.desc = e.target.checked; saveO(); flip(() => { g.classList.toggle('compact', !OS.desc); hg.classList.toggle('compact', !OS.desc); }); };
 document.getElementById('order').onchange = e => { OS.mode = e.target.value; saveO(); render(); };
-document.getElementById('orderReset').onclick = () => Moa.confirm('프로그램 배치를 처음 순서로 되돌릴까요?', '처음 순서로').then(ok => { if (ok){ OS.order = []; saveO(); render(); } });
-// 실행 기록 (최근 사용순)
-g.addEventListener('click', e => {
+document.getElementById('orderReset').onclick = () => Moa.confirm(`「${tabName(view)}」 탭의 카드 순서를 처음으로 되돌릴까요?`, '처음 순서로').then(ok => { if (ok){ delete OS.orders[view]; saveO(); render(); } });
+/* ---- 찾기 ---- */
+qEl.addEventListener('input', () => { query = qEl.value.trim(); render(); });
+qEl.addEventListener('keydown', e => { if (e.key === 'Escape'){ e.stopPropagation(); qEl.value = ''; query = ''; render(); qEl.blur(); } else if (e.key === 'Enter'){ const c = g.querySelector('.app'); if (c){ OS.used[c.dataset.name] = Date.now(); saveO(); location.href = c.getAttribute('href'); } } });
+document.addEventListener('keydown', e => {
+  if (document.querySelector('.moa-modal-bg') || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.key === '/'){ e.preventDefault(); qEl.focus(); }
+});
+/* ---- 카드 누르기: 실행·즐겨찾기·메뉴 ---- */
+let drag = null, dragJustEnded = false, lastPT = 'mouse';
+function onClick(e){
   const c = e.target.closest('.app'); if (!c) return;
   if (dragJustEnded){ e.preventDefault(); dragJustEnded = false; return; }
-  OS.used[c.dataset.name] = Date.now(); saveO();
-});
-/* ---- 끌어서 옮기기 (직접 지정순일 때만) : 마우스는 누른 채 움직이면, 터치는 꾹 누르고 움직이면 시작 ---- */
-let drag = null, dragJustEnded = false;
-g.addEventListener('dragstart', e => e.preventDefault());
-g.addEventListener('pointerdown', e => {
-  const c = e.target.closest('.app'); if (!c || e.button !== 0 || OS.mode !== 'custom') return;
-  drag = {c, id:e.pointerId, x0:e.clientX, y0:e.clientY, on:false, touch:e.pointerType !== 'mouse', ready:e.pointerType === 'mouse'};
-  if (drag.touch){ c.classList.add('press'); drag.timer = setTimeout(() => { if (drag && !drag.on){ drag.ready = true; if (navigator.vibrate) navigator.vibrate(15); } }, 350); }
-});
+  const n = c.dataset.name;
+  if (e.target.closest('.star')){ e.preventDefault(); toggleFav(n); return; }
+  if (e.target.closest('.more')){ e.preventDefault(); const r = e.target.closest('.more').getBoundingClientRect(); cardMenu(n, r.left - 150, r.bottom + 4); return; }
+  OS.used[n] = Date.now(); saveO();
+}
+function onCtx(e){
+  const c = e.target.closest('.app'); if (!c) return;
+  e.preventDefault();
+  if (lastPT !== 'mouse' || (drag && drag.touch)) return;   // 터치는 손을 뗄 때 메뉴
+  cardMenu(c.dataset.name, e.clientX, e.clientY);
+}
+/* ---- 끌어서 옮기기 (직접 지정순·찾기 아닐 때) : 마우스는 누른 채 움직이면, 터치는 꾹 누르고 움직이면 시작. 위 탭 단추에 놓으면 그 탭으로 ---- */
+function onDown(e){
+  lastPT = e.pointerType;
+  const c = e.target.closest('.app'); if (!c || e.button !== 0 || e.target.closest('.star,.more')) return;
+  const touch = e.pointerType !== 'mouse', canDrag = c.parentElement === g && OS.mode === 'custom' && !query;
+  if (!touch && !canDrag) return;
+  drag = {c, host:c.parentElement, canDrag, id:e.pointerId, x0:e.clientX, y0:e.clientY, px:e.clientX, py:e.clientY, on:false, touch, ready:!touch};
+  if (touch){ c.classList.add('press'); drag.timer = setTimeout(() => { if (drag && !drag.on){ drag.ready = true; if (navigator.vibrate) navigator.vibrate(15); } }, 380); }
+}
 function flip(fn){   // 다른 카드들이 부드럽게 밀려나도록
-  const cards = [...g.querySelectorAll('.app:not(.lift)')], r0 = new Map(cards.map(x => [x, x.getBoundingClientRect()]));
+  const cards = [...document.querySelectorAll('.grid .app:not(.lift)')], r0 = new Map(cards.map(x => [x, x.getBoundingClientRect()]));
   fn();
   cards.forEach(x => { const a = r0.get(x), b = x.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
     if (dx || dy){ x.style.transition = 'none'; x.style.transform = `translate(${dx}px,${dy}px)`; requestAnimationFrame(() => { x.style.transition = 'transform .2s'; x.style.transform = ''; }); } });
 }
+function cancelPress(){ clearTimeout(drag.timer); drag.c.classList.remove('press'); drag = null; }
 function startDrag(e){
   const c = drag.c, r = c.getBoundingClientRect();
   drag.on = true; drag.dx = e.clientX - r.left; drag.dy = e.clientY - r.top;
   const lift = c.cloneNode(true); lift.classList.remove('press'); lift.classList.add('lift'); lift.style.width = r.width + 'px'; lift.style.height = r.height + 'px';
   document.body.append(lift); drag.lift = lift;
   c.classList.remove('press'); c.classList.add('ghost');
-  try { g.setPointerCapture(drag.id); } catch(_){}
+  try { drag.host.setPointerCapture(drag.id); } catch(_){}
   moveLift(e);
 }
 function moveLift(e){ drag.lift.style.left = (e.clientX - drag.dx) + 'px'; drag.lift.style.top = (e.clientY - drag.dy) + 'px'; }
-g.addEventListener('pointermove', e => {
+const canDropTo = (n, v) => v === 'fav' ? !isFav(n) : v !== 'all' && tabOf(byName(n)) !== v;
+function setDrop(tb){
+  if (drag.dropEl === tb) return;
+  if (drag.dropEl) drag.dropEl.classList.remove('drop');
+  drag.dropEl = tb; drag.drop = tb ? tb.dataset.v : null;
+  if (tb) tb.classList.add('drop');
+}
+function onMove(e){
   if (!drag || e.pointerId !== drag.id) return;
   const d = Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0);
+  drag.px = e.clientX; drag.py = e.clientY;
   if (!drag.on){
-    if (drag.touch && !drag.ready){ if (d > 8){ clearTimeout(drag.timer); drag.c.classList.remove('press'); drag = null; } return; }   // 꾹 누르기 전에 움직이면 화면 스크롤
-    if (d < 6) return;
+    if (drag.touch && !drag.ready){ if (d > 8) cancelPress(); return; }   // 꾹 누르기 전에 움직이면 화면 스크롤
+    if (d < (drag.touch ? 10 : 6)) return;
+    if (!drag.canDrag){ cancelPress(); return; }
     startDrag(e);
   }
   e.preventDefault(); moveLift(e);
-  // 가장자리에 가면 화면 스크롤
-  const edge = 60; if (e.clientY < edge) scrollBy(0, -12); else if (e.clientY > innerHeight - edge) scrollBy(0, 12);
-  drag.px = e.clientX; drag.py = e.clientY; place();
-  clearTimeout(drag.re); drag.re = setTimeout(() => drag && drag.on && place(), 230);   // 밀려나는 움직임이 끝난 뒤 한 번 더
-});
+  const el = document.elementFromPoint(e.clientX, e.clientY), tb = el && el.closest('.tabbtn[data-v]');
+  setDrop(tb && canDropTo(drag.c.dataset.name, tb.dataset.v) ? tb : null);
+  if (drag.drop || (el && el.closest('.tabbar'))) return;
+  const edge = 60; if (e.clientY < edge + tabbar.offsetHeight) scrollPage(-12); else if (e.clientY > innerHeight - edge) scrollPage(12);   // 가장자리에 가면 화면 스크롤
+  place();
+  clearTimeout(drag.re); drag.re = setTimeout(() => drag && drag.on && !drag.drop && place(), 230);   // 밀려나는 움직임이 끝난 뒤 한 번 더
+}
+function scrollPage(dy){ const s = document.body; if (s.scrollHeight > s.clientHeight + 1) s.scrollBy(0, dy); else scrollBy(0, dy); }
 // 손가락/포인터 아래 카드 앞이나 뒤로 (움직이는 중인 카드도 원래 자리 기준으로 판단)
 function place(){
-  const op = g.querySelector('.app').offsetParent || document.body, o = op.getBoundingClientRect();
+  const first = g.querySelector('.app'); if (!first) return;
+  const op = first.offsetParent || document.body, o = op.getBoundingClientRect();
   const x = drag.px - o.left + op.scrollLeft, y = drag.py - o.top + op.scrollTop;
   const t = [...g.querySelectorAll('.app:not(.ghost)')].find(c => x >= c.offsetLeft && x <= c.offsetLeft + c.offsetWidth && y >= c.offsetTop && y <= c.offsetTop + c.offsetHeight);
   if (t && t !== drag.c){
@@ -175,19 +409,50 @@ function place(){
     flip(() => { if (from < to) t.after(drag.c); else t.before(drag.c); });
   }
 }
-g.addEventListener('touchmove', e => { if (drag && (drag.on || drag.ready)) e.preventDefault(); }, {passive:false});
-function endDrag(e){
-  if (!drag) return; clearTimeout(drag.timer); clearTimeout(drag.re); drag.c.classList.remove('press');
-  if (drag.on){
-    drag.lift.remove(); drag.c.classList.remove('ghost');
-    OS.order = [...g.children].map(x => x.dataset.name); saveO();
-    dragJustEnded = true; setTimeout(() => { dragJustEnded = false; }, 400);
-  } else if (drag.touch && drag.ready){ dragJustEnded = true; setTimeout(() => { dragJustEnded = false; }, 400); }   // 꾹 눌렀다 그냥 떼면 실행하지 않음
-  drag = null;
+function saveViewOrder(){
+  const names = [...g.querySelectorAll('.app')].map(x => x.dataset.name);
+  if (view === 'fav') OS.fav = names.concat(OS.fav.filter(n => !names.includes(n)));
+  else OS.orders[view] = names;
+  saveO();
 }
-g.addEventListener('pointerup', endDrag);
-g.addEventListener('pointercancel', endDrag);
-g.addEventListener('contextmenu', e => { if (drag && drag.touch) e.preventDefault(); });
+const suppress = () => { dragJustEnded = true; setTimeout(() => { dragJustEnded = false; }, 400); };
+function endDrag(e){
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null;
+  clearTimeout(d.timer); clearTimeout(d.re); d.c.classList.remove('press');
+  if (d.on){
+    d.lift.remove(); d.c.classList.remove('ghost'); if (d.dropEl) d.dropEl.classList.remove('drop');
+    suppress();
+    if (d.drop){
+      const n = d.c.dataset.name;
+      if (d.drop === 'fav'){ if (!isFav(n)) OS.fav.push(n); saveO(); render(); Moa.toast('★ ' + short(n) + ' — 즐겨찾기에 넣었어요'); }
+      else moveTo(n, d.drop);
+    } else saveViewOrder();
+  } else if (d.touch && d.ready){   // 꾹 눌렀다 그냥 떼면 메뉴
+    suppress(); const n = d.c.dataset.name, x = d.px, y = d.py; setTimeout(() => cardMenu(n, x, y), 40);
+  }
+}
+[g, hg].forEach(el => {
+  el.addEventListener('click', onClick);
+  el.addEventListener('contextmenu', onCtx);
+  el.addEventListener('dragstart', e => e.preventDefault());
+  el.addEventListener('pointerdown', onDown);
+  el.addEventListener('pointermove', onMove);
+  el.addEventListener('pointerup', endDrag);
+  el.addEventListener('pointercancel', endDrag);
+  el.addEventListener('touchmove', e => { if (drag && (drag.on || drag.ready)) e.preventDefault(); }, {passive:false});
+});
+/* ---- 폰: 옆으로 밀어 탭 바꾸기 ---- */
+let sw = null;
+const wrapEl = document.querySelector('.wrap');
+wrapEl.addEventListener('touchstart', e => { const t = e.touches[0]; sw = e.touches.length === 1 && !e.target.closest('.tabbar,input,select,textarea') ? {x:t.clientX, y:t.clientY, t:Date.now()} : null; }, {passive:true});
+wrapEl.addEventListener('touchend', e => {
+  if (!sw || drag || dragJustEnded || query || document.querySelector('.moa-menu,.moa-modal-bg')){ sw = null; return; }
+  const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y, ok = Math.abs(dx) > 70 && Math.abs(dy) < Math.abs(dx) * 0.5 && Date.now() - sw.t < 700;
+  sw = null; if (!ok) return;
+  const vs = views(), j = vs.indexOf(view) + (dx < 0 ? 1 : -1);
+  if (j >= 0 && j < vs.length) setView(vs[j], dx < 0 ? 1 : -1);
+}, {passive:true});
 render();
 document.getElementById('skin').onclick = e => Moa.themeMenu('home', e.clientX - 120, e.clientY + 14, k => { ['song','zip','see','pdf','cap','player','photo','code','todo','books','crop','split','emoji','note','summary'].forEach(x => Moa.store.set('moa.theme.' + x, k)); Moa.store.set('moa.theme', k); });
 </script>
