@@ -1,0 +1,162 @@
+{
+ "name": "HANAI Office",
+ "short_name": "HANAI Office",
+ "description": "한글·워드·엑셀·PPT·PDF 문서를 광고 없이 보고 PDF로 저장",
+ "lang": "ko",
+ "id": "office.html",
+ "start_url": "office.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#151a28",
+ "theme_color": "#151a28",
+ "icons": [
+  {
+   "src": "office-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "office-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "office-icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "share_target": {
+  "action": "office.html?share-target",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "title": "title",
+   "text": "text",
+   "files": [
+    {
+     "name": "file",
+     "accept": [
+      ".csv",
+      ".doc",
+      ".docx",
+      ".htm",
+      ".html",
+      ".hwp",
+      ".hwpx",
+      ".md",
+      ".odp",
+      ".ods",
+      ".odt",
+      ".pdf",
+      ".ppsx",
+      ".ppt",
+      ".pptx",
+      ".rtf",
+      ".txt",
+      ".xls",
+      ".xlsx",
+      "application/haansofthwp",
+      "application/hwp+zip",
+      "application/msword",
+      "application/octet-stream",
+      "application/pdf",
+      "application/rtf",
+      "application/vnd.hancom.hwp",
+      "application/vnd.hancom.hwpx",
+      "application/vnd.ms-excel",
+      "application/vnd.ms-powerpoint",
+      "application/vnd.oasis.opendocument.presentation",
+      "application/vnd.oasis.opendocument.spreadsheet",
+      "application/vnd.oasis.opendocument.text",
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "application/vnd.openxmlformats-officedocument.presentationml.slideshow",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/x-hwp",
+      "application/x-zip-compressed",
+      "application/zip",
+      "text/csv",
+      "text/html",
+      "text/markdown",
+      "text/plain"
+     ]
+    }
+   ]
+  }
+ },
+ "file_handlers": [
+  {
+   "action": "office.html",
+   "accept": {
+    "application/x-hwp": [
+     ".hwp"
+    ],
+    "application/haansofthwp": [
+     ".hwp"
+    ],
+    "application/vnd.hancom.hwp": [
+     ".hwp"
+    ],
+    "application/vnd.hancom.hwpx": [
+     ".hwpx"
+    ],
+    "application/hwp+zip": [
+     ".hwpx"
+    ],
+    "application/msword": [
+     ".doc"
+    ],
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
+     ".docx"
+    ],
+    "application/rtf": [
+     ".rtf"
+    ],
+    "application/vnd.ms-excel": [
+     ".xls"
+    ],
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [
+     ".xlsx"
+    ],
+    "text/csv": [
+     ".csv"
+    ],
+    "application/vnd.ms-powerpoint": [
+     ".ppt"
+    ],
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation": [
+     ".pptx"
+    ],
+    "application/vnd.openxmlformats-officedocument.presentationml.slideshow": [
+     ".ppsx"
+    ],
+    "application/vnd.oasis.opendocument.text": [
+     ".odt"
+    ],
+    "application/vnd.oasis.opendocument.spreadsheet": [
+     ".ods"
+    ],
+    "application/vnd.oasis.opendocument.presentation": [
+     ".odp"
+    ],
+    "application/pdf": [
+     ".pdf"
+    ],
+    "text/markdown": [
+     ".md"
+    ],
+    "text/plain": [
+     ".txt"
+    ],
+    "text/html": [
+     ".html",
+     ".htm"
+    ]
+   }
+  }
+ ]
+}

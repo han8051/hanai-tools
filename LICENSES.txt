@@ -273,10 +273,13 @@ OR OTHER DEALINGS IN THE SOFTWARE.
   - tesseract.js (글자 추출) — 위 항목 참고
 
 == HANAI Office ==
-- 한글(HWP 5.x 바이너리·HWPX·배포용 문서 해독), 워드(DOCX), 엑셀(XLSX·XLS·CSV), 파워포인트(PPTX) 읽기, 쪽 나누기,
-  표시 형식·수식 계산, 시트 표시, 슬라이드·도형·차트 그리기, 슬라이드 쇼, 인쇄(PDF로 저장)용 쪽 만들기는 HANAI에서 직접 작성한 코드입니다(외부 라이브러리 없음).
-  ZIP·OLE 읽기에 moa-zip.js와 pako를, Markdown 보기에 HANAI Code의 변환기를, PDF 보기에 HANAI PDF와 같은 pdf.js를 씁니다.
-  HWP 형식은 한글과컴퓨터가 공개한 「한글 문서 파일 형식 5.0」 문서를 참고했습니다.
+- 한글(HWP 5.x 바이너리·HWPX·배포용 문서 해독), 워드(DOCX·DOC·RTF), 엑셀(XLSX·XLS·CSV), 파워포인트(PPTX·PPT),
+  오픈 문서(ODT·ODS·ODP) 읽기, EMF·WMF 그림 그리기, 쪽 나누기, 표시 형식·수식 계산, 시트 표시, 슬라이드·도형·차트 그리기,
+  슬라이드 쇼, HTML 보기, PDF 만들기용 쪽 그리기, 여러 문서 PDF 변환, 공유 받기(서비스 워커)는 HANAI에서 직접 작성한 코드입니다.
+  ZIP·OLE 읽기에 moa-zip.js와 pako를, Markdown 보기에 HANAI Code의 변환기를, PDF 보기에 HANAI PDF와 같은 pdf.js를,
+  바로 PDF 저장에 HANAI PDF와 같은 pdf-lib을 씁니다.
+  HWP 형식은 한글과컴퓨터가 공개한 「한글 문서 파일 형식 5.0」 문서를, DOC·PPT·XLS·EMF·WMF는 Microsoft가 공개한
+  [MS-DOC]·[MS-PPT]·[MS-XLS]·[MS-EMF]·[MS-WMF] 문서를 참고했습니다.
 
 == HANAI Summary ==
 - 입력 판별, 파일 글자 꺼내기(DOCX·PPTX·HWPX는 브라우저 내장 압축 풀기, PDF는 HANAI PDF와 같은 pdf.js), 자막 정리,

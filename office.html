@@ -6,6 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="hanai-edition" content="basic">
 <title>HANAI Office - HANAI Tools 문서 보기</title>
+<link rel="manifest" href="office.webmanifest">
+<meta name="theme-color" content="#151a28">
+<link rel="apple-touch-icon" href="office-icon-192.png">
 <link rel="stylesheet" href="lib/moa.css">
 <style>
 /* HANAI Office — 한글·워드·엑셀·파워포인트·PDF 문서 보기와 PDF로 저장 */
@@ -107,7 +110,7 @@ html,body{overflow:hidden}
 .o-md li.task{list-style:none}
 .o-md .frontmatter{font-size:12px;opacity:.7}
 .o-txt{margin:0;padding:18px 16px 60px;font:14px/1.65 Consolas,"Malgun Gothic",monospace;white-space:pre-wrap;word-break:break-all;color:var(--text);user-select:text}
-.o-html{width:100%;height:100%;border:0;background:#fff}
+.o-html{width:100%;flex:1;border:0;background:#fff}
 /* 처음 화면 */
 .o-start{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:26px 16px 40px;gap:16px}
 .o-drop{width:100%;max-width:640px;border:2px dashed var(--line);border-radius:16px;padding:26px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;background:var(--panel)}
@@ -181,6 +184,13 @@ html,body{overflow:hidden}
 .o-cnt{position:absolute;right:14px;bottom:10px;color:#fff;background:rgba(0,0,0,.5);padding:3px 10px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .4s}
 .o-cnt.on{opacity:1}
 .o-blk{position:absolute;inset:0;background:#000}
+/* 일괄 변환·진행 */
+.o-blist{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;gap:3px;font-size:12.5px}
+.o-bi{display:flex;gap:8px;align-items:center}
+.o-bi .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.o-bi .st{color:var(--dim);flex:none}
+.o-bi .st.err{color:var(--danger,#e5484d)}
+.o-pmsg{margin-bottom:10px}
 
 /* 문서 보기 */
 .ho-pages{display:flex;flex-direction:column;align-items:center;gap:18px;padding:22px 16px 60px;min-width:min-content}
@@ -301,6 +311,7 @@ mark.ho-hit.cur{background:#ff9f1a;outline:2px solid #ff7a00}
     <div class="o-start" id="start">
       <div class="o-drop">
         <button class="btn primary big" id="sOpen">문서 열기</button>
+        <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="sBatch">여러 문서를 PDF로</button><button class="btn" id="sInstall" hidden>폰 홈 화면에 설치</button></div>
         <div class="hint">문서를 여기로 끌어다 놓아도 됩니다. 파일은 이 기기 안에서만 열리고 어디에도 올라가지 않습니다.<br>광고 없이 보고, 필요하면 PDF로 저장해서 보내세요.</div>
       </div>
       <div class="o-fmts" id="fmts"></div>
@@ -634,7 +645,9 @@ O.imageFromBytes = function(b, name){
   const mime = O.mimeOf(name, b);
   if (O.isBrowserImage(mime)) return {url: O.blobUrl(b, mime), mime};
   if (mime === 'image/tiff') return {url: null, mime, unsupported:'TIFF'};
-  if (mime === 'image/emf' || mime === 'image/wmf' || /\.(emf|wmf)$/i.test(name || '')) return {url:null, mime, unsupported:(name||'').split('.').pop().toUpperCase() || 'WMF'};
+  const dvb = b.length > 44 ? O.dv(b) : null;
+  const metafile = mime === 'image/emf' || mime === 'image/wmf' || /\.(emf|wmf)$/i.test(name || '') || (dvb && (dvb.getUint32(0, true) === 0x9AC6CDD7 || (dvb.getUint32(0, true) === 1 && dvb.getUint32(40, true) === 0x464D4520)));
+  if (metafile){ const r = O.emf && O.emf.toImage(b, name); return r || {url:null, mime, unsupported:(name||'').split('.').pop().toUpperCase() || 'WMF'}; }
   return {url: O.blobUrl(b, mime), mime};
 };
 /* OOXML 관계(rels) */
@@ -865,6 +878,225 @@ O.numFmt = function(n, fmt){
 O.sleep = ms => new Promise(r => setTimeout(r, ms));
 O.yieldUI = () => new Promise(r => setTimeout(r, 0));
 })(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* emf.js — EMF·WMF 그림 → SVG (자주 쓰는 GDI 명령만) */
+(function(G){
+const O = G.HO;
+const E = O.emf = {};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const col = v => O.hex(v & 255, (v >> 8) & 255, (v >> 16) & 255);
+
+/* SVG를 <img>로 보일 때는 안의 blob: 주소를 못 읽으므로 data: 주소로 넣음 */
+function dataUrl(u8, mime){ let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return 'data:' + mime + ';base64,' + btoa(s); }
+/* DIB(BITMAPINFO + 비트) → BMP data URL */
+function dibToUrl(b, off, len){
+  try {
+    const dv = O.dv(b); const hs = dv.getUint32(off, true); const bpp = dv.getUint16(off + 14, true); const comp = dv.getUint32(off + 16, true);
+    let nCol = dv.getUint32(off + 32, true); if (!nCol && bpp <= 8) nCol = 1 << bpp;
+    const head = new Uint8Array(14); const hv = new DataView(head.buffer);
+    head[0] = 0x42; head[1] = 0x4D; hv.setUint32(2, 14 + len, true); hv.setUint32(10, 14 + hs + nCol * 4 + (comp === 3 ? 12 : 0), true);
+    const out = new Uint8Array(14 + len); out.set(head); out.set(b.subarray(off, off + len), 14);
+    return dataUrl(out, 'image/bmp');
+  } catch(e){ return null; }
+}
+/* 32비트(투명도 있는) DIB → 알파 마스크가 있는 BMP(V5 머리) */
+function dib32ToUrl(bmi, bits){
+  try {
+    const bv = O.dv(bmi); const w = bv.getInt32(4, true), h = bv.getInt32(8, true), bpp = bv.getUint16(14, true);
+    if (bpp !== 32) return null;
+    const out = new Uint8Array(14 + 124 + bits.length); const v = new DataView(out.buffer);
+    out[0] = 0x42; out[1] = 0x4D; v.setUint32(2, out.length, true); v.setUint32(10, 14 + 124, true);
+    v.setUint32(14, 124, true); v.setInt32(18, w, true); v.setInt32(22, h, true); v.setUint16(26, 1, true); v.setUint16(28, 32, true); v.setUint32(30, 3, true); v.setUint32(34, bits.length, true);
+    v.setUint32(54, 0x00FF0000, true); v.setUint32(58, 0x0000FF00, true); v.setUint32(62, 0x000000FF, true); v.setUint32(66, 0xFF000000, true); v.setUint32(70, 0x73524742, true);
+    out.set(bits, 138);
+    return dataUrl(out, 'image/bmp');
+  } catch(e){ return null; }
+}
+class Ctx {
+  constructor(){ this.objs = []; this.st = {pen: {c: '#000', w: 1, none: false}, brush: {c: '#fff', none: false}, font: {h: 12, w: 400, i: false, name: 'sans-serif', esc: 0}, tc: '#000', bk: 'transparent', bkMode: 1, align: 0, wo: [0, 0], we: [1, 1], vo: [0, 0], ve: [1, 1], mode: 1, x: 0, y: 0, xf: [1, 0, 0, 1, 0, 0], polyFill: 1}; this.stack = []; this.out = []; this.path = null; }
+  save(){ this.stack.push(JSON.parse(JSON.stringify(this.st))); }
+  restore(n = -1){ let k = n < 0 ? -n : this.stack.length - n; while (k-- > 0 && this.stack.length) this.st = this.stack.pop(); }
+  // 논리 좌표 → 장치 좌표 (창/뷰포트 매핑)
+  X(x, y){ const s = this.st, m = s.xf; const lx = x * m[0] + y * m[2] + m[4], ly = x * m[1] + y * m[3] + m[5]; const sx = s.mode === 1 ? 1 : s.ve[0] / (s.we[0] || 1), sy = s.mode === 1 ? 1 : s.ve[1] / (s.we[1] || 1); return [(lx - s.wo[0]) * sx + s.vo[0], (ly - s.wo[1]) * sy + s.vo[1]]; }
+  S(v){ const s = this.st; const sx = s.mode === 1 ? 1 : Math.abs(s.ve[0] / (s.we[0] || 1)); return Math.abs(v * sx * Math.hypot(s.xf[0], s.xf[1])); }
+  attrs(fill, stroke){
+    const s = this.st; let a = '';
+    a += ' fill="' + (fill && !s.brush.none ? s.brush.c : 'none') + '"';
+    if (fill && !s.brush.none && s.polyFill === 1) a += ' fill-rule="evenodd"';
+    if (stroke && !s.pen.none) a += ' stroke="' + s.pen.c + '" stroke-width="' + Math.max(this.S(s.pen.w || 1), 0.5).toFixed(2) + '"' + (s.pen.dash ? ' stroke-dasharray="' + s.pen.dash + '"' : '');
+    else a += ' stroke="none"';
+    return a;
+  }
+  add(s){ if (this.path) this.path.push(s); else this.out.push(s); }
+  pts(arr){ return arr.map(p => this.X(p[0], p[1]).map(v => v.toFixed(2)).join(',')).join(' '); }
+  text(x, y, str){
+    const s = this.st, f = s.font; if (!str) return;
+    const [px, py] = this.X(x, y); const fh = Math.max(1, this.S(Math.abs(f.h)));
+    const al = s.align & 6, va = s.align & 24;
+    const anchor = al === 6 ? 'middle' : al === 2 ? 'end' : 'start';
+    const base = va === 8 ? 'auto' : va === 24 ? 'auto' : 'hanging';
+    let t = '<text x="' + px.toFixed(2) + '" y="' + py.toFixed(2) + '" font-size="' + fh.toFixed(2) + '" font-family="' + esc(O.fontStack(f.name) || 'sans-serif') + '" fill="' + s.tc + '" text-anchor="' + anchor + '" dominant-baseline="' + base + '"' + (f.w >= 600 ? ' font-weight="700"' : '') + (f.i ? ' font-style="italic"' : '') + (f.esc ? ' transform="rotate(' + (-f.esc / 10) + ' ' + px.toFixed(2) + ' ' + py.toFixed(2) + ')"' : '') + ' xml:space="preserve">' + esc(str) + '</text>';
+    if (s.bkMode === 2 && s.bk !== 'transparent') t = t; // 배경 상자는 생략
+    this.out.push(t);
+  }
+}
+function finish(ctx, bounds){
+  let [x0, y0, x1, y1] = bounds; if (x1 <= x0 || y1 <= y0){ x0 = 0; y0 = 0; x1 = 100; y1 = 100; }
+  const w = x1 - x0, h = y1 - y0;
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + [x0, y0, w, h].map(v => v.toFixed(2)).join(' ') + '" width="' + w.toFixed(0) + '" height="' + h.toFixed(0) + '" preserveAspectRatio="none" overflow="hidden">' + ctx.out.join('') + '</svg>';
+}
+
+/* ---------- WMF ---------- */
+E.wmf = function(b){
+  const dv = O.dv(b); let off = 0; let bounds = null;
+  if (dv.getUint32(0, true) === 0x9AC6CDD7){ bounds = [dv.getInt16(6, true), dv.getInt16(8, true), dv.getInt16(10, true), dv.getInt16(12, true)]; off = 22; }
+  const hdrSize = dv.getUint16(off + 2, true) * 2; let p = off + hdrSize;
+  const ctx = new Ctx(); ctx.st.mode = 1; let winSet = false;
+  const freeSlot = () => { let i = ctx.objs.indexOf(null); if (i < 0) i = ctx.objs.length; return i; };
+  const s16 = o => dv.getInt16(o, true), u16 = o => dv.getUint16(o, true), u32 = o => dv.getUint32(o, true);
+  let guard = 0;
+  while (p + 6 <= b.length && guard++ < 200000){
+    const size = u32(p) * 2, fn = u16(p + 4), a = p + 6; if (size < 6) break;
+    switch (fn){
+      case 0x0000: p = b.length; continue;
+      case 0x020B: ctx.st.wo = [s16(a + 2), s16(a)]; break; // SETWINDOWORG (y, x)
+      case 0x020C: ctx.st.we = [s16(a + 2), s16(a)]; winSet = true; break;
+      case 0x0103: break; // WMF는 논리 좌표 그대로 그리고 창(window) 범위를 그림 범위로 씀
+      case 0x02FA: { const st = u16(a), w = s16(a + 2), c = u32(a + 6); const i = freeSlot(); ctx.objs[i] = {t: 'pen', v: {c: col(c), w: Math.max(1, w), none: (st & 15) === 5, dash: (st & 15) === 1 ? '6 3' : (st & 15) === 2 ? '2 2' : null}}; break; }
+      case 0x02FC: { const st = u16(a), c = u32(a + 2); const i = freeSlot(); ctx.objs[i] = {t: 'brush', v: {c: col(c), none: st === 1}}; break; }
+      case 0x02FB: { const h = s16(a), esc2 = s16(a + 4), w = s16(a + 8), it = b[a + 10]; let name = ''; for (let k = a + 18; k < p + size && b[k]; k++) name += String.fromCharCode(b[k]); try { name = new TextDecoder('euc-kr').decode(b.subarray(a + 18, a + 18 + name.length)); } catch(e){} const i = freeSlot(); ctx.objs[i] = {t: 'font', v: {h, w, i: !!it, name: name || 'sans-serif', esc: esc2}}; break; }
+      case 0x00F7: case 0x0142: { const i = freeSlot(); ctx.objs[i] = {t: 'other'}; break; }
+      case 0x012D: { const o = ctx.objs[u16(a)]; if (o && o.t !== 'other') ctx.st[o.t] = o.v; break; }
+      case 0x01F0: ctx.objs[u16(a)] = null; break;
+      case 0x0209: ctx.st.tc = col(u32(a)); break;
+      case 0x0201: ctx.st.bk = col(u32(a)); break;
+      case 0x0102: ctx.st.bkMode = u16(a); break;
+      case 0x012E: ctx.st.align = u16(a); break;
+      case 0x0106: ctx.st.polyFill = u16(a); break;
+      case 0x001E: ctx.save(); break;
+      case 0x0127: ctx.restore(s16(a)); break;
+      case 0x0214: ctx.st.x = s16(a + 2); ctx.st.y = s16(a); break;
+      case 0x0213: { const x = s16(a + 2), y = s16(a); ctx.add('<path d="M' + ctx.pts([[ctx.st.x, ctx.st.y]]) + 'L' + ctx.pts([[x, y]]) + '"' + ctx.attrs(false, true) + '/>'); ctx.st.x = x; ctx.st.y = y; break; }
+      case 0x041B: { const [x1, y1] = ctx.X(s16(a + 6), s16(a + 4)), [x2, y2] = ctx.X(s16(a + 2), s16(a)); ctx.add('<rect x="' + Math.min(x1, x2) + '" y="' + Math.min(y1, y2) + '" width="' + Math.abs(x2 - x1) + '" height="' + Math.abs(y2 - y1) + '"' + ctx.attrs(true, true) + '/>'); break; }
+      case 0x061C: { const [x1, y1] = ctx.X(s16(a + 10), s16(a + 8)), [x2, y2] = ctx.X(s16(a + 6), s16(a + 4)); const r = ctx.S(s16(a + 2)) / 2; ctx.add('<rect x="' + Math.min(x1, x2) + '" y="' + Math.min(y1, y2) + '" width="' + Math.abs(x2 - x1) + '" height="' + Math.abs(y2 - y1) + '" rx="' + r + '"' + ctx.attrs(true, true) + '/>'); break; }
+      case 0x0418: { const [x1, y1] = ctx.X(s16(a + 6), s16(a + 4)), [x2, y2] = ctx.X(s16(a + 2), s16(a)); ctx.add('<ellipse cx="' + (x1 + x2) / 2 + '" cy="' + (y1 + y2) / 2 + '" rx="' + Math.abs(x2 - x1) / 2 + '" ry="' + Math.abs(y2 - y1) / 2 + '"' + ctx.attrs(true, true) + '/>'); break; }
+      case 0x0324: case 0x0325: { const n = u16(a); const pts = []; for (let k = 0; k < n; k++) pts.push([s16(a + 2 + 4 * k), s16(a + 4 + 4 * k)]); ctx.add('<' + (fn === 0x0324 ? 'polygon' : 'polyline') + ' points="' + ctx.pts(pts) + '"' + ctx.attrs(fn === 0x0324, true) + '/>'); break; }
+      case 0x0538: { const np = u16(a); let q = a + 2 + np * 2; let d = ''; for (let k = 0; k < np; k++){ const n = u16(a + 2 + k * 2); const pts = []; for (let j = 0; j < n; j++){ pts.push([s16(q), s16(q + 2)]); q += 4; } d += 'M' + ctx.pts(pts).replace(/ /g, 'L') + 'Z'; } ctx.add('<path d="' + d + '"' + ctx.attrs(true, true) + '/>'); break; }
+      case 0x0521: { const n = u16(a); let s = ''; try { s = new TextDecoder('euc-kr').decode(b.subarray(a + 2, a + 2 + n)); } catch(e){} const q = a + 2 + n + (n & 1); ctx.text(s16(q + 2), s16(q), s); break; }
+      case 0x0A32: { const y = s16(a), x = s16(a + 2), n = s16(a + 4), fl = u16(a + 6); let q = a + 8; if (fl & 6) q += 8; let s = ''; try { s = new TextDecoder('euc-kr').decode(b.subarray(q, q + n)); } catch(e){} ctx.text(x, y, s); break; }
+      case 0x0F43: case 0x0B41: case 0x0940: { // STRETCHDIB / DIBSTRETCHBLT / DIBBITBLT
+        let q, dx, dy, dw, dh;
+        if (fn === 0x0F43){ dh = s16(a + 14); dw = s16(a + 16); dy = s16(a + 18); dx = s16(a + 20); q = a + 22; }
+        else if (fn === 0x0B41){ dh = s16(a + 14); dw = s16(a + 16); dy = s16(a + 18); dx = s16(a + 20); q = a + 22; }
+        else { dh = s16(a + 10); dw = s16(a + 12); dy = s16(a + 14); dx = s16(a + 16); q = a + 18; }
+        const len = p + size - q; if (len > 40){ const url = dibToUrl(b, q, len); if (url){ const [x1, y1] = ctx.X(dx, dy), [x2, y2] = ctx.X(dx + dw, dy + dh); ctx.out.push('<image href="' + url + '" x="' + Math.min(x1, x2) + '" y="' + Math.min(y1, y2) + '" width="' + Math.abs(x2 - x1) + '" height="' + Math.abs(y2 - y1) + '" preserveAspectRatio="none"' + (y2 < y1 ? ' transform="scale(1,-1)"' : '') + '/>'); } }
+        break; }
+    }
+    p += size;
+  }
+  if (winSet && ctx.st.we[0] && ctx.st.we[1]) bounds = [0, 0, ctx.st.we[0], ctx.st.we[1]]; // 그리기 좌표는 창 원점을 뺀 값
+  const [x1, y1] = [Math.min(bounds[0], bounds[2]), Math.min(bounds[1], bounds[3])], [x2, y2] = [Math.max(bounds[0], bounds[2]), Math.max(bounds[1], bounds[3])];
+  // 처음 상태(맵 모드 8)는 논리 좌표 그대로이므로 bounds도 그 좌표계
+  return finish(ctx, [x1, y1, x2, y2]);
+};
+
+/* ---------- EMF ---------- */
+E.emf = function(b){
+  const dv = O.dv(b); const i32 = o => dv.getInt32(o, true), u32 = o => dv.getUint32(o, true), s16 = o => dv.getInt16(o, true), u16 = o => dv.getUint16(o, true);
+  if (u32(0) !== 1) throw new Error('EMF 아님');
+  const bounds = [i32(8), i32(12), i32(16), i32(20)];
+  const ctx = new Ctx(); ctx.st.mode = 1;
+  let p = 0, guard = 0;
+  const pts16 = (q, n) => { const r = []; for (let k = 0; k < n; k++) r.push([s16(q + 4 * k), s16(q + 4 * k + 2)]); return r; };
+  const pts32 = (q, n) => { const r = []; for (let k = 0; k < n; k++) r.push([i32(q + 8 * k), i32(q + 8 * k + 4)]); return r; };
+  let pathD = '';
+  const pd = s => { if (ctx.path) pathD += s; else return s; };
+  const shape = (d, fill, stroke) => { if (ctx.path) pathD += d; else ctx.out.push('<path d="' + d + '"' + ctx.attrs(fill, stroke) + '/>'); };
+  const lineD = pts => 'M' + ctx.pts(pts).replace(/ /g, 'L');
+  const stock = k => { if (k === 0x80000000) return {t: 'brush', v: {c: '#fff', none: false}}; if (k === 0x80000004) return {t: 'brush', v: {c: '#000', none: false}}; if (k === 0x80000005) return {t: 'brush', v: {c: '#fff', none: true}}; if (k === 0x80000001) return {t: 'brush', v: {c: '#c0c0c0'}}; if (k === 0x80000002) return {t: 'brush', v: {c: '#808080'}}; if (k === 0x80000003) return {t: 'brush', v: {c: '#404040'}}; if (k === 0x80000006) return {t: 'pen', v: {c: '#fff', w: 1}}; if (k === 0x80000007) return {t: 'pen', v: {c: '#000', w: 1}}; if (k === 0x80000008) return {t: 'pen', v: {c: '#000', w: 1, none: true}}; return null; };
+  while (p + 8 <= b.length && guard++ < 500000){
+    const t = u32(p), size = u32(p + 4), a = p + 8; if (size < 8) break;
+    switch (t){
+      case 14: p = b.length; continue; // EOF
+      case 9: ctx.st.we = [i32(a), i32(a + 4)]; break;      // SETWINDOWEXTEX
+      case 10: ctx.st.wo = [i32(a), i32(a + 4)]; break;     // SETWINDOWORGEX
+      case 11: ctx.st.ve = [i32(a), i32(a + 4)]; break;     // SETVIEWPORTEXTEX
+      case 12: ctx.st.vo = [i32(a), i32(a + 4)]; break;     // SETVIEWPORTORGEX
+      case 17: ctx.st.mode = u32(a); break;                 // SETMAPMODE
+      case 18: ctx.st.bkMode = u32(a); break;
+      case 19: ctx.st.polyFill = u32(a); break;
+      case 22: ctx.st.align = u32(a); break;
+      case 24: ctx.st.tc = col(u32(a)); break;
+      case 25: ctx.st.bk = col(u32(a)); break;
+      case 33: ctx.save(); break;
+      case 34: ctx.restore(i32(a)); break;
+      case 35: { ctx.st.xf = [dv.getFloat32(a, true), dv.getFloat32(a + 4, true), dv.getFloat32(a + 8, true), dv.getFloat32(a + 12, true), dv.getFloat32(a + 16, true), dv.getFloat32(a + 20, true)]; break; } // SETWORLDTRANSFORM
+      case 36: { const m = [dv.getFloat32(a, true), dv.getFloat32(a + 4, true), dv.getFloat32(a + 8, true), dv.getFloat32(a + 12, true), dv.getFloat32(a + 16, true), dv.getFloat32(a + 20, true)], mode = u32(a + 24); const c = ctx.st.xf; if (mode === 1) ctx.st.xf = [1, 0, 0, 1, 0, 0]; else if (mode === 2) ctx.st.xf = [m[0] * c[0] + m[1] * c[2], m[0] * c[1] + m[1] * c[3], m[2] * c[0] + m[3] * c[2], m[2] * c[1] + m[3] * c[3], m[4] * c[0] + m[5] * c[2] + c[4], m[4] * c[1] + m[5] * c[3] + c[5]]; else if (mode === 3) ctx.st.xf = [c[0] * m[0] + c[1] * m[2], c[0] * m[1] + c[1] * m[3], c[2] * m[0] + c[3] * m[2], c[2] * m[1] + c[3] * m[3], c[4] * m[0] + c[5] * m[2] + m[4], c[4] * m[1] + c[5] * m[3] + m[5]]; break; }
+      case 37: { const k = u32(a); if (k & 0x80000000){ const s = stock(k); if (s) ctx.st[s.t] = s.v; } else { const o = ctx.objs[k]; if (o && o.t !== 'other') ctx.st[o.t] = o.v; } break; } // SELECTOBJECT
+      case 38: { const k = u32(a), st = u32(a + 4), w = i32(a + 8), c = u32(a + 16); ctx.objs[k] = {t: 'pen', v: {c: col(c), w: Math.max(w, 0), none: (st & 15) === 5, dash: (st & 15) === 1 ? '6 3' : (st & 15) === 2 ? '2 2' : null}}; break; }
+      case 95: { const k = u32(a), st = u32(a + 20), w = u32(a + 24), c = u32(a + 32); ctx.objs[k] = {t: 'pen', v: {c: col(c), w, none: (st & 15) === 5, dash: (st & 15) === 1 ? '6 3' : (st & 15) === 2 ? '2 2' : null}}; break; } // EXTCREATEPEN
+      case 39: { const k = u32(a), st = u32(a + 4), c = u32(a + 8); ctx.objs[k] = {t: 'brush', v: {c: col(c), none: st === 1}}; break; }
+      case 82: { const k = u32(a), h = i32(a + 4), esc2 = i32(a + 12), w = i32(a + 20), it = b[a + 24]; const name = O.utf16(b, a + 32, 32).replace(/\0.*$/, ''); ctx.objs[k] = {t: 'font', v: {h, w, i: !!it, name: name || 'sans-serif', esc: esc2}}; break; }
+      case 40: ctx.objs[u32(a)] = null; break;
+      case 27: ctx.st.x = i32(a); ctx.st.y = i32(a + 4); if (ctx.path) pathD += 'M' + ctx.pts([[ctx.st.x, ctx.st.y]]); break; // MOVETOEX
+      case 54: { const x = i32(a), y = i32(a + 4); if (ctx.path) pathD += 'L' + ctx.pts([[x, y]]); else ctx.out.push('<path d="M' + ctx.pts([[ctx.st.x, ctx.st.y]]) + 'L' + ctx.pts([[x, y]]) + '"' + ctx.attrs(false, true) + '/>'); ctx.st.x = x; ctx.st.y = y; break; } // LINETO
+      case 43: case 44: case 42: { const [x1, y1] = ctx.X(i32(a), i32(a + 4)), [x2, y2] = ctx.X(i32(a + 8), i32(a + 12)); const X = Math.min(x1, x2), Y = Math.min(y1, y2), W = Math.abs(x2 - x1), H = Math.abs(y2 - y1);
+        if (t === 42) shape(`M${X},${Y + H / 2}a${W / 2},${H / 2} 0 1,0 ${W},0a${W / 2},${H / 2} 0 1,0 ${-W},0Z`, true, true);
+        else if (t === 44){ const r = Math.min(ctx.S(i32(a + 16)) / 2, W / 2, H / 2); shape(`M${X + r},${Y}H${X + W - r}A${r},${r} 0 0 1 ${X + W},${Y + r}V${Y + H - r}A${r},${r} 0 0 1 ${X + W - r},${Y + H}H${X + r}A${r},${r} 0 0 1 ${X},${Y + H - r}V${Y + r}A${r},${r} 0 0 1 ${X + r},${Y}Z`, true, true); }
+        else shape(`M${X},${Y}H${X + W}V${Y + H}H${X}Z`, true, true);
+        break; }
+      case 86: case 87: case 88: case 89: case 85: case 2: case 3: case 4: case 5: case 6: case 7: { // POLY*16 / POLY* 32
+        const is16 = t >= 85; const n = u32(a + 16); const pts = is16 ? pts16(a + 20, n) : pts32(a + 20, n);
+        const kind = is16 ? {86: 'pg', 87: 'pl', 88: 'bz', 89: 'plTo', 85: 'bzTo'}[t] : {3: 'pg', 4: 'pl', 2: 'bz', 6: 'plTo', 5: 'bzTo', 7: 'pp'}[t];
+        if (kind === 'pg') shape(lineD(pts) + 'Z', true, true);
+        else if (kind === 'pl') shape(lineD(pts), false, true);
+        else if (kind === 'plTo'){ const d = 'L' + ctx.pts(pts).replace(/ /g, 'L'); if (ctx.path) pathD += d; else ctx.out.push('<path d="M' + ctx.pts([[ctx.st.x, ctx.st.y]]) + d + '"' + ctx.attrs(false, true) + '/>'); if (pts.length){ ctx.st.x = pts[pts.length - 1][0]; ctx.st.y = pts[pts.length - 1][1]; } }
+        else if (kind === 'bz' || kind === 'bzTo'){ let d = kind === 'bz' ? 'M' + ctx.pts([pts[0]]) : (ctx.path ? '' : 'M' + ctx.pts([[ctx.st.x, ctx.st.y]])); const st0 = kind === 'bz' ? 1 : 0; for (let k = st0; k + 2 < pts.length + 0; k += 3) d += 'C' + ctx.pts(pts.slice(k, k + 3)); shape(d, false, true); if (pts.length){ ctx.st.x = pts[pts.length - 1][0]; ctx.st.y = pts[pts.length - 1][1]; } }
+        break; }
+      case 90: case 91: case 8: case 9 + 1000: { // POLYPOLYLINE16 / POLYPOLYGON16
+        const np = u32(a + 16), tot = u32(a + 20); let q = a + 24 + np * 4; let d = '';
+        for (let k = 0; k < np; k++){ const n = u32(a + 24 + k * 4); const pts = pts16(q, n); q += n * 4; d += lineD(pts) + (t === 91 ? 'Z' : ''); }
+        shape(d, t === 91, true); break; }
+      case 59: ctx.path = []; pathD = ''; break; // BEGINPATH
+      case 60: break; // ENDPATH
+      case 61: pathD += 'Z'; break; // CLOSEFIGURE
+      case 62: case 63: case 64: { const d = pathD; ctx.path = null; if (d) ctx.out.push('<path d="' + d + '"' + ctx.attrs(t !== 64, t !== 62) + '/>'); pathD = ''; break; } // FILL / STROKEANDFILL / STROKE
+      case 84: { // EXTTEXTOUTW
+        const x = i32(a + 36), y = i32(a + 40), n = u32(a + 44), offStr = u32(a + 48);
+        const s = O.utf16(b, p + offStr, n); ctx.text(x, y, s); break; }
+      case 81: { // STRETCHDIBITS
+        const dx = i32(a + 16), dy = i32(a + 20), offBmi = u32(a + 40), cbBmi = u32(a + 44), offBits = u32(a + 48), cbBits = u32(a + 52), dw = i32(a + 64), dh = i32(a + 68);
+        if (cbBmi && cbBits){ const tmp = new Uint8Array(cbBmi + cbBits); tmp.set(b.subarray(p + offBmi, p + offBmi + cbBmi)); tmp.set(b.subarray(p + offBits, p + offBits + cbBits), cbBmi); const url = dibToUrl(tmp, 0, tmp.length); if (url){ const [x1, y1] = ctx.X(dx, dy), [x2, y2] = ctx.X(dx + dw, dy + dh); ctx.out.push('<image href="' + url + '" x="' + Math.min(x1, x2) + '" y="' + Math.min(y1, y2) + '" width="' + Math.abs(x2 - x1) + '" height="' + Math.abs(y2 - y1) + '" preserveAspectRatio="none"/>'); } }
+        break; }
+      case 114: { // ALPHABLEND (투명 그림)
+        const dx = i32(a + 16), dy = i32(a + 20), dw = i32(a + 24), dh = i32(a + 28), offBmi = u32(a + 76), cbBmi = u32(a + 80), offBits = u32(a + 84), cbBits = u32(a + 88);
+        if (cbBmi && cbBits){ const bmi = b.subarray(p + offBmi, p + offBmi + cbBmi), bits = b.subarray(p + offBits, p + offBits + cbBits);
+          let url = dib32ToUrl(bmi, bits); if (!url){ const tmp = new Uint8Array(cbBmi + cbBits); tmp.set(bmi); tmp.set(bits, cbBmi); url = dibToUrl(tmp, 0, tmp.length); }
+          if (url){ const [x1, y1] = ctx.X(dx, dy), [x2, y2] = ctx.X(dx + dw, dy + dh); ctx.out.push('<image href="' + url + '" x="' + Math.min(x1, x2) + '" y="' + Math.min(y1, y2) + '" width="' + Math.abs(x2 - x1) + '" height="' + Math.abs(y2 - y1) + '" preserveAspectRatio="none"/>'); } }
+        break; }
+      case 76: { // BITBLT
+        const dx = i32(a + 16), dy = i32(a + 20), dw = i32(a + 24), dh = i32(a + 28), offBmi = u32(a + 84), cbBmi = u32(a + 88), offBits = u32(a + 92), cbBits = u32(a + 96);
+        if (size > 100 && cbBmi && cbBits){ const tmp = new Uint8Array(cbBmi + cbBits); tmp.set(b.subarray(p + offBmi, p + offBmi + cbBmi)); tmp.set(b.subarray(p + offBits, p + offBits + cbBits), cbBmi); const url = dibToUrl(tmp, 0, tmp.length); if (url){ const [x1, y1] = ctx.X(dx, dy), [x2, y2] = ctx.X(dx + dw, dy + dh); ctx.out.push('<image href="' + url + '" x="' + Math.min(x1, x2) + '" y="' + Math.min(y1, y2) + '" width="' + Math.abs(x2 - x1) + '" height="' + Math.abs(y2 - y1) + '" preserveAspectRatio="none"/>'); } }
+        else if (size <= 100){ const rop = u32(a + 32); const fillc = rop === 0x00F00021 ? (ctx.st.brush.none ? null : ctx.st.brush.c) : rop === 0x00FF0062 ? '#fff' : rop === 0x00000042 ? '#000' : null; // 그림 없는 BITBLT: 채우기 명령일 때만
+          if (fillc){ const [x1, y1] = ctx.X(dx, dy), [x2, y2] = ctx.X(dx + dw, dy + dh); ctx.out.push('<rect x="' + Math.min(x1, x2) + '" y="' + Math.min(y1, y2) + '" width="' + Math.abs(x2 - x1) + '" height="' + Math.abs(y2 - y1) + '" fill="' + fillc + '"/>'); } }
+        break; }
+    }
+    p += size;
+  }
+  // 보이는 범위: 머리의 bounds(장치 좌표)
+  return finish(ctx, bounds);
+};
+/* 바이트 → 그림 정보 */
+E.toImage = function(bytes, name){
+  try {
+    let b = bytes; const dv = O.dv(b);
+    const isEmf = b.length > 44 && dv.getUint32(0, true) === 1 && dv.getUint32(40, true) === 0x464D4520;
+    const svg = isEmf ? E.emf(b) : E.wmf(b);
+    if (!/<(path|rect|ellipse|polygon|polyline|text|image)/.test(svg)) return null;
+    return {url: O.blobUrl(new TextEncoder().encode(svg), 'image/svg+xml'), mime: 'image/svg+xml'};
+  } catch(e){ console.warn('EMF/WMF', e); return null; }
+};
+})(window);
 </script>
 <script>/* dml.js — DrawingML 색·채우기·선 (PPTX·DOCX·XLSX 차트 공통) */
 (function(G){
@@ -4571,6 +4803,788 @@ function drawTable(tbl, rc, g){
 P.toText = function(model){ return model.slides.map(s => { const el = model.render(s); const t = [...el.querySelectorAll('.ps-p')].map(p => p.textContent).join('\n'); return '[' + s.no + '] ' + (s.title || '') + '\n' + t + (s.notes ? '\n(메모) ' + s.notes : ''); }).join('\n\n'); };
 })(window);
 </script>
+<script>/* odf.js — 오픈 문서(ODT·ODS·ODP) → 문서·시트·슬라이드 모델 */
+(function(G){
+const O = G.HO;
+const {kids, kid, attr, num, all, first} = O;
+const L = O.cssLen;
+const OD = O.odf = {};
+
+/* 스타일 모음: name → {par, text, cell, graphic, parent} (속성은 요소 그대로) */
+function collectStyles(docs){
+  const st = {}, fonts = {}, pageLayouts = {}, masters = {}, lists = {};
+  for (const d of docs){
+    if (!d) continue;
+    for (const f of all(d, 'font-face')) fonts[attr(f, 'name')] = (attr(f, 'font-family') || attr(f, 'name') || '').replace(/['"]/g, '');
+    for (const s of all(d, 'style')){
+      if (s.parentNode && s.parentNode.localName === 'master-page') continue;
+      const name = attr(s, 'name'); if (!name) continue;
+      st[name] = {parent: attr(s, 'parent-style-name'), family: attr(s, 'family'), par: kid(s, 'paragraph-properties'), text: kid(s, 'text-properties'), cell: kid(s, 'table-cell-properties'), col: kid(s, 'table-column-properties'), row: kid(s, 'table-row-properties'), tbl: kid(s, 'table-properties'), graphic: kid(s, 'graphic-properties'), page: kid(s, 'drawing-page-properties'), dataStyle: attr(s, 'data-style-name'), listStyle: attr(s, 'list-style-name'), outline: attr(s, 'default-outline-level')};
+    }
+    for (const s of all(d, 'default-style')){ const f = attr(s, 'family'); st['__default_' + f] = {family: f, par: kid(s, 'paragraph-properties'), text: kid(s, 'text-properties'), graphic: kid(s, 'graphic-properties')}; }
+    for (const pl of all(d, 'page-layout')) pageLayouts[attr(pl, 'name')] = kid(pl, 'page-layout-properties');
+    for (const mp of all(d, 'master-page')) masters[attr(mp, 'name')] = mp;
+    for (const ls of all(d, 'list-style')) lists[attr(ls, 'name')] = ls;
+  }
+  return {st, fonts, pageLayouts, masters, lists};
+}
+function chain(S, name, family){ const out = []; let n = name, g = 0; while (n && S.st[n] && g++ < 20){ out.unshift(S.st[n]); n = S.st[n].parent; } const def = S.st['__default_' + (family || (out[0] && out[0].family) || 'paragraph')]; if (def) out.unshift(def); return out; }
+function textProps(S, els, base){
+  const cs = Object.assign({}, base || {});
+  for (const t of els){
+    if (!t) continue;
+    const fw = attr(t, 'font-weight'); if (fw) cs.b = fw === 'bold' || parseInt(fw) >= 600;
+    const fi = attr(t, 'font-style'); if (fi) cs.i = fi === 'italic' || fi === 'oblique';
+    const u = attr(t, 'text-underline-style'); if (u) cs.u = u !== 'none';
+    const lt = attr(t, 'text-line-through-style'); if (lt) cs.s = lt !== 'none';
+    const c = attr(t, 'color'); if (c) cs.color = c;
+    const bg = attr(t, 'background-color'); if (bg) cs.hl = bg === 'transparent' ? null : bg;
+    const fs = attr(t, 'font-size'); if (fs){ if (/%$/.test(fs)) cs.size = (cs.size || 12) * parseFloat(fs) / 100; else cs.size = L(fs); }
+    const fa = attr(t, 'font-size-asian'); if (fa && !/%$/.test(fa)) cs.size = L(fa) || cs.size;
+    const fn = attr(t, 'font-name-asian') || attr(t, 'font-name'); if (fn) cs.font = S.fonts[fn] || fn;
+    const tp = attr(t, 'text-position'); if (tp){ if (/^super|^\d/.test(tp) && !/^-/.test(tp) && !/^0%/.test(tp)) cs.va = /^sub|^-/.test(tp) ? 'sub' : 'super'; if (/^sub|^-/.test(tp)) cs.va = 'sub'; }
+    const tt = attr(t, 'text-transform'); if (tt === 'uppercase') cs.caps = true;
+    const ls = attr(t, 'letter-spacing'); if (ls && ls !== 'normal') cs.spacing = L(ls);
+  }
+  return cs;
+}
+function parProps(els){
+  const ps = {lhBase: 1.17};
+  for (const p of els){
+    if (!p) continue;
+    const ta = attr(p, 'text-align'); if (ta) ps.align = {start: 'left', end: 'right', left: 'left', right: 'right', center: 'center', justify: 'justify'}[ta] || 'left';
+    for (const [k, n] of [['ml', 'margin-left'], ['mr', 'margin-right'], ['sb', 'margin-top'], ['sa', 'margin-bottom'], ['ti', 'text-indent']]){ const v = attr(p, n); if (v != null && !/%$/.test(v)) ps[k] = L(v); }
+    const lh = attr(p, 'line-height'); if (lh){ if (/%$/.test(lh)) ps.lh = {type: 'pct', v: parseFloat(lh)}; else if (lh !== 'normal') ps.lh = {type: 'pt', v: L(lh)}; }
+    const la = attr(p, 'line-height-at-least'); if (la) ps.lh = {type: 'atleast', v: L(la)};
+    const bg = attr(p, 'background-color'); if (bg && bg !== 'transparent') ps.bg = bg;
+    if (attr(p, 'break-before') === 'page') ps.pbb = true;
+    const bd = attr(p, 'border'); if (bd && bd !== 'none') ps.border = {top: odBorder(bd), right: odBorder(bd), bottom: odBorder(bd), left: odBorder(bd)};
+  }
+  return ps;
+}
+function odBorder(v){ if (!v || v === 'none') return 'none'; const m = /([\d.]+(?:pt|cm|mm|in|px))\s+(\w+)\s+(#[0-9a-f]{6})/i.exec(v); if (!m) return '0.75pt solid #000'; return Math.max(0.4, L(m[1])).toFixed(2) + 'pt ' + (m[2] === 'double' ? 'double' : m[2] === 'dotted' ? 'dotted' : m[2] === 'dashed' ? 'dashed' : 'solid') + ' ' + m[3]; }
+
+/* ---------- ODT ---------- */
+OD.odt = async function(file, pkg){
+  pkg = pkg || await O.openPackage(file);
+  const content = await pkg.xml('content.xml'), styles = await pkg.xml('styles.xml');
+  if (!content) throw new Error('ODT 본문(content.xml)이 없습니다.');
+  const S = collectStyles([styles, content]);
+  const page = O.flow.defaultPage();
+  const mp = S.masters['Standard'] || Object.values(S.masters)[0];
+  const pl = mp && S.pageLayouts[attr(mp, 'page-layout-name')];
+  if (pl){ const g = n => L(attr(pl, n)); page.w = g('page-width') || page.w; page.h = g('page-height') || page.h; page.top = g('margin-top') ?? 56; page.bottom = g('margin-bottom') ?? 56; page.left = g('margin-left') ?? 56; page.right = g('margin-right') ?? 56; page.headerTop = page.top / 2; page.footerBottom = page.bottom / 2; }
+  const imgs = {};
+  const ctx = {S, pkg, imgs, notes: [], noteNo: 0, counters: {}};
+  for (const im of all(content, 'image')){ const h = attr(im, 'href'); if (h && !imgs[h]){ const b = await pkg.bytes(h); if (b) imgs[h] = O.imageFromBytes(b, h); } }
+  const body = first(first(content, 'body'), 'text');
+  const blocks = blocksOf(body, ctx, {});
+  const sec = {page, blocks};
+  if (mp){ const hd = kid(mp, 'header'), ft = kid(mp, 'footer'); if (hd) sec.header = blocksOf(hd, ctx, {}); if (ft) sec.footer = blocksOf(ft, ctx, {}); }
+  const meta = {};
+  const md = await pkg.xml('meta.xml'); if (md){ const g = n => { const e = first(md, n); return e ? e.textContent : ''; }; meta['제목'] = g('title'); meta['만든 이'] = g('initial-creator') || g('creator'); meta['만든 날짜'] = O.fmtIso(g('creation-date')); meta['수정한 날짜'] = O.fmtIso(g('date')); meta['프로그램'] = g('generator'); }
+  return {kind: 'flow', format: 'ODT', sections: [sec], notes: ctx.notes, meta};
+};
+function blocksOf(parent, ctx, inh){
+  const out = [];
+  for (const e of kids(parent)){
+    switch (e.localName){
+      case 'p': case 'h': out.push(...paraOf(e, ctx, inh)); break;
+      case 'list': listOf(e, ctx, out, 1, inh); break;
+      case 'table': out.push(tableOf(e, ctx)); break;
+      case 'section': case 'index-body': case 'table-of-content': case 'alphabetical-index': out.push(...blocksOf(e.localName === 'table-of-content' ? (kid(e, 'index-body') || e) : e, ctx, inh)); break;
+      case 'soft-page-break': break;
+    }
+  }
+  return out;
+}
+function listOf(e, ctx, out, lvl, inh){
+  const lsName = attr(e, 'style-name') || inh.list;
+  const ls = lsName && ctx.S.lists[lsName];
+  const key = lsName + ':' + lvl; if (attr(e, 'continue-numbering') !== 'true' && !inh.cont) ctx.counters[key] = 0;
+  for (const it of kids(e, 'list-item')){
+    let first2 = true;
+    for (const c of kids(it)){
+      if (c.localName === 'list'){ listOf(c, ctx, out, lvl + 1, Object.assign({}, inh, {list: lsName})); continue; }
+      if (c.localName !== 'p' && c.localName !== 'h'){ out.push(...blocksOf({children: [c], firstElementChild: c}, ctx, inh)); continue; }
+      const bs = paraOf(c, ctx, inh); const b = bs[0];
+      if (b && first2){
+        const lv = ls && kids(ls).find(x => num(x, 'level', 1) === lvl);
+        let label = '•';
+        if (lv && lv.localName === 'list-level-style-number'){ ctx.counters[key] = (ctx.counters[key] || 0) + 1; const fmt = attr(lv, 'num-format') || '1'; const n = ctx.counters[key]; const v = fmt === 'a' ? O.alpha(n) : fmt === 'A' ? O.alpha(n, true) : fmt === 'i' ? O.romanize(n) : fmt === 'I' ? O.romanize(n, true) : fmt === '가' ? O.numFmt(n, 'ganada') : fmt === '' ? '' : String(n); label = (attr(lv, 'num-prefix') || '') + v + (attr(lv, 'num-suffix') ?? '.'); }
+        else if (lv && lv.localName === 'list-level-style-bullet'){ const ch = attr(lv, 'bullet-char') || '•'; label = ch.charCodeAt(0) >= 0xE000 ? '•' : ch; }
+        b.label = {text: label, cs: {}};
+        b.ps = Object.assign({}, b.ps, {ml: (b.ps.ml || 0) + 18 * lvl, ti: -18});
+        first2 = false;
+      }
+      out.push(...bs);
+    }
+  }
+}
+function paraOf(e, ctx, inh){
+  const S = ctx.S; const sn = attr(e, 'style-name');
+  const ch = chain(S, sn, 'paragraph');
+  const ps = parProps(ch.map(s => s.par));
+  const cs0 = textProps(S, ch.map(s => s.text));
+  const b = {t: 'p', ps, runs: []};
+  if (e.localName === 'h') b.heading = num(e, 'outline-level', 1);
+  else { const ol = ch.map(s => s.outline).filter(Boolean).pop(); if (ol) b.heading = parseInt(ol); }
+  if (ps.pbb) b.pb = true;
+  const runs = b.runs;
+  const walk = (node, cs, href) => {
+    for (let n = node.firstChild; n; n = n.nextSibling){
+      if (n.nodeType === 3){ const t = n.nodeValue.replace(/[\r\n\t]+/g, ' ').replace(/ {2,}/g, ' '); if (t) runs.push({t: 'text', text: t, cs, href}); continue; }
+      if (n.nodeType !== 1) continue;
+      switch (n.localName){
+        case 'span': { const c2 = textProps(S, chain(S, attr(n, 'style-name'), 'text').map(s => s.text), cs); walk(n, c2, href); break; }
+        case 'a': walk(n, cs, attr(n, 'href')); break;
+        case 's': runs.push({t: 'text', text: ' '.repeat(num(n, 'c', 1)), cs}); break;
+        case 'tab': runs.push({t: 'tab', cs}); break;
+        case 'line-break': runs.push({t: 'br'}); break;
+        case 'page-number': runs.push({t: 'field', f: 'PAGE', cs}); break;
+        case 'page-count': runs.push({t: 'field', f: 'NUMPAGES', cs}); break;
+        case 'note': { const n2 = ++ctx.noteNo; const nb = kid(n, 'note-body'); ctx.notes.push({n: n2, blocks: nb ? blocksOf(nb, ctx, {}) : []}); runs.push({t: 'note', n: n2, label: String(n2)}); break; }
+        case 'frame': {
+          const w = L(attr(n, 'width')) || 100, h = L(attr(n, 'height')) || 60;
+          const im = kid(n, 'image'), tb = kid(n, 'text-box');
+          const anchor = attr(n, 'anchor-type');
+          if (im){ const r = ctx.imgs[attr(im, 'href')]; runs.push({t: 'img', url: r && r.url, unsupported: r && r.unsupported, w, h, float: anchor === 'as-char' ? null : {wrap: 'topBottom', abs: false, align: 'left'}}); }
+          else if (tb) runs.push({t: 'box', w, blocks: blocksOf(tb, ctx, {}), css: ''});
+          break; }
+        case 'bookmark': case 'bookmark-start': case 'bookmark-end': case 'soft-page-break': case 'annotation': case 'sequence-decls': break;
+        default: walk(n, cs, href);
+      }
+    }
+  };
+  walk(e, cs0, null);
+  b.cs0 = null; b.endSize = cs0.size;
+  if (!runs.length) b.runs = [];
+  return [b];
+}
+function tableOf(t, ctx){
+  const S = ctx.S;
+  const cols = [];
+  for (const c of all(t, 'table-column')){ if (c.parentNode !== t && c.parentNode.parentNode !== t) continue; const st = S.st[attr(c, 'style-name')]; const w = st && st.col ? L(attr(st.col, 'column-width')) : null; const n = Math.min(num(c, 'number-columns-repeated', 1), 200); for (let i = 0; i < n; i++) cols.push(w); }
+  const rows = [];
+  const trs = [...t.getElementsByTagNameNS('*', 'table-row')].filter(r => { let p = r.parentNode; while (p && p.localName !== 'table') p = p.parentNode; return p === t; });
+  for (const tr of trs){
+    const row = {cells: []};
+    const rst = S.st[attr(tr, 'style-name')]; if (rst && rst.row){ const h = L(attr(rst.row, 'row-height') || attr(rst.row, 'min-row-height')); if (h) row.h = h; }
+    for (const tc of kids(tr)){
+      if (tc.localName === 'covered-table-cell') continue;
+      if (tc.localName !== 'table-cell') continue;
+      const cst = S.st[attr(tc, 'style-name')]; const cp = cst && cst.cell;
+      const st = {va: {middle: 'middle', bottom: 'bottom'}[attr(cp, 'vertical-align')] || 'top'};
+      const bg = attr(cp, 'background-color'); if (bg && bg !== 'transparent') st.bg = bg;
+      const bd = attr(cp, 'border'); for (const k of ['top', 'right', 'bottom', 'left']){ const v = attr(cp, 'border-' + k) || bd; if (v) st[k] = odBorder(v); }
+      const pad = attr(cp, 'padding'); if (pad) st.pad = [L(pad), L(pad), L(pad), L(pad)];
+      row.cells.push({cs: num(tc, 'number-columns-spanned', 1), rs: num(tc, 'number-rows-spanned', 1), blocks: blocksOf(tc, ctx, {}), st});
+    }
+    rows.push(row);
+  }
+  const tst = S.st[attr(t, 'style-name')]; const tw = tst && tst.tbl ? L(attr(tst.tbl, 'width')) : null;
+  return {t: 'table', rows, cols: cols.some(x => x) ? cols.map(x => x || 60) : null, w: tw || (cols.some(x => x) ? null : null), pad: [2, 4, 2, 4], border: null};
+}
+
+/* ---------- ODS ---------- */
+OD.ods = async function(file, pkg){
+  pkg = pkg || await O.openPackage(file);
+  const content = await pkg.xml('content.xml'), styles = await pkg.xml('styles.xml');
+  if (!content) throw new Error('ODS 본문(content.xml)이 없습니다.');
+  const S = collectStyles([styles, content]);
+  const SH = O.sheet, FX = O.formula;
+  const wb = {kind: 'sheet', format: 'ODS', sheets: [], styles: [{css: '', bd: {}, al: {}, fmt: 'General'}], defFont: 'Liberation Sans', defSize: 10, date1904: false, names: {}, active: 0, load: async () => {}};
+  const styleIdx = {};
+  const cellStyle = name => {
+    if (!name) return 0; if (styleIdx[name] != null) return styleIdx[name];
+    const ch = chain(S, name, 'table-cell'); const cs = textProps(S, ch.map(s => s.text)); const cp = ch.map(s => s.cell).filter(Boolean); const pp = ch.map(s => s.par).filter(Boolean);
+    let css = ''; if (cs.b) css += 'font-weight:700;'; if (cs.i) css += 'font-style:italic;'; if (cs.u) css += 'text-decoration:underline;'; if (cs.color) css += 'color:' + cs.color + ';'; if (cs.size) css += 'font-size:calc(var(--z) * ' + cs.size + 'pt);'; if (cs.font) css += 'font-family:' + O.fontStack(cs.font) + ';';
+    const bd = {}; let bg = null, wrap = false, va = null, ha = null;
+    for (const c of cp){ const b = attr(c, 'background-color'); if (b) bg = b === 'transparent' ? null : b; const all2 = attr(c, 'border'); for (const k of ['top', 'right', 'bottom', 'left']){ const v = attr(c, 'border-' + k) || all2; if (v) bd[k] = v === 'none' ? undefined : odBorder(v).replace(/([\d.]+)pt/, (m, x) => Math.max(1, Math.round(x * 4 / 3)) + 'px'); } if (attr(c, 'wrap-option') === 'wrap') wrap = true; const v = attr(c, 'vertical-align'); if (v) va = v === 'middle' ? 'center' : v; }
+    for (const p of pp){ const t = attr(p, 'text-align'); if (t) ha = {start: 'left', end: 'right', center: 'center', justify: 'justify', left: 'left', right: 'right'}[t]; }
+    if (bg) css += 'background:' + bg + ';';
+    for (const k in bd) if (!bd[k]) delete bd[k];
+    wb.styles.push({css, bd, al: {h: ha, v: va || 'bottom', wrap}, fmt: 'General'});
+    return styleIdx[name] = wb.styles.length - 1;
+  };
+  const colW = new Map();
+  for (const t of all(first(first(content, 'body'), 'spreadsheet'), 'table')){
+    if (t.parentNode.localName !== 'spreadsheet') continue;
+    const sh = SH.newSheet(attr(t, 'name') || 'Sheet'); sh._loaded = true; sh.defColW = 85; sh.defRowH = 17;
+    let c0 = 0;
+    for (const col of all(t, 'table-column')){ const n = Math.min(num(col, 'number-columns-repeated', 1), 1024); const st = S.st[attr(col, 'style-name')]; const w = st && st.col ? L(attr(st.col, 'column-width')) : null; const hidden = attr(col, 'visibility') === 'collapse'; for (let i = 0; i < n && c0 < 1024; i++, c0++){ if (w) sh.colW[c0] = Math.round(w * 4 / 3); if (hidden) sh.hiddenC.add(c0); } }
+    let r = 0;
+    for (const tr of all(t, 'table-row')){
+      let rep = num(tr, 'number-rows-repeated', 1);
+      const empty = !first(tr, 'p') && !kids(tr).some(c => attr(c, 'value-type'));
+      if (empty && rep > 1){ r += rep; continue; }
+      rep = Math.min(rep, 200);
+      const rst = S.st[attr(tr, 'style-name')]; const rh = rst && rst.row ? L(attr(rst.row, 'row-height')) : null;
+      for (let k = 0; k < rep; k++, r++){
+        if (rh) sh.rowH[r] = Math.round(rh * 4 / 3);
+        if (attr(tr, 'visibility') === 'collapse') sh.hiddenR.add(r);
+        let c = 0;
+        for (const tc of kids(tr)){
+          const crep = Math.min(num(tc, 'number-columns-repeated', 1), 1024);
+          if (tc.localName === 'covered-table-cell'){ c += crep; continue; }
+          const vt = attr(tc, 'value-type'); const ps = kids(tc, 'p'); const text = ps.map(p => p.textContent).join('\n');
+          const sIdx = cellStyle(attr(tc, 'style-name') || attr(tr, 'default-cell-style-name'));
+          if (!vt && !text){ if (sIdx && crep < 50) for (let i = 0; i < crep; i++) SH.setCell(sh, r, c + i, {s: sIdx, v: null, t: 'z'}); c += crep; continue; }
+          for (let i = 0; i < crep && c < 16384; i++, c++){
+            const cell = {s: sIdx};
+            if (vt === 'float' || vt === 'percentage' || vt === 'currency'){ cell.v = parseFloat(attr(tc, 'value')); cell.t = 'n'; }
+            else if (vt === 'date'){ const d = new Date(attr(tc, 'date-value') + (attr(tc, 'date-value').length <= 10 ? 'T00:00:00Z' : 'Z')); cell.v = O.numfmt.dateToSerial(d); cell.t = 'n'; }
+            else if (vt === 'time'){ const m = /PT(\d+)H(\d+)M([\d.]+)S/.exec(attr(tc, 'time-value') || ''); cell.v = m ? (+m[1] * 3600 + +m[2] * 60 + +m[3]) / 86400 : 0; cell.t = 'n'; }
+            else if (vt === 'boolean'){ cell.v = attr(tc, 'boolean-value') === 'true'; cell.t = 'b'; }
+            else { cell.v = text; cell.t = 's'; }
+            if (text && vt && vt !== 'string') cell._d = {text};   // 파일에 저장된 표시 글자를 그대로
+            const f = attr(tc, 'formula'); if (f) cell.f = f.replace(/^of:=?/, '').replace(/\[\.?([A-Z]+\d+)(?::\.?([A-Z]+\d+))?\]/g, (m, a, b) => b ? a + ':' + b : a).replace(/;/g, ',');
+            const cs2 = num(tc, 'number-columns-spanned', 1), rs2 = num(tc, 'number-rows-spanned', 1);
+            if (i === 0 && (cs2 > 1 || rs2 > 1)) sh.merges.push({r1: r, c1: c, r2: r + rs2 - 1, c2: c + cs2 - 1});
+            SH.setCell(sh, r, c, cell);
+          }
+        }
+      }
+      if (r > 1048576) break;
+    }
+    wb.sheets.push(sh);
+  }
+  wb.meta = {};
+  SH.attachEval(wb);
+  return wb;
+};
+
+/* ---------- ODP ---------- */
+OD.odp = async function(file, pkg){
+  pkg = pkg || await O.openPackage(file);
+  const content = await pkg.xml('content.xml'), styles = await pkg.xml('styles.xml');
+  if (!content) throw new Error('ODP 본문(content.xml)이 없습니다.');
+  const S = collectStyles([styles, content]);
+  let W = 720, H = 540;
+  const firstMaster = Object.values(S.masters)[0]; const pl = firstMaster && S.pageLayouts[attr(firstMaster, 'page-layout-name')];
+  if (pl){ W = L(attr(pl, 'page-width')) || W; H = L(attr(pl, 'page-height')) || H; }
+  const imgs = {};
+  for (const d of [content, styles]) for (const im of all(d, 'image')){ const h = attr(im, 'href'); if (h && !imgs[h]){ const b = await pkg.bytes(h); if (b) imgs[h] = O.imageFromBytes(b, h); } }
+  const pres = first(first(content, 'body'), 'presentation');
+  const slides = [];
+  for (const pg of kids(pres, 'page')){
+    const notesEl = kid(pg, 'notes');
+    const title = all(pg, 'frame').filter(f => attr(f, 'class') === 'title').map(f => f.textContent.trim()).join(' ');
+    slides.push({no: slides.length + 1, el: pg, master: S.masters[attr(pg, 'master-page-name')], title, notes: notesEl ? all(notesEl, 'p').map(p => p.textContent).join('\n').trim() || null : null, hidden: attr(pg, 'visibility') === 'hidden'});
+  }
+  const render = sl => {
+    const el = document.createElement('div'); el.className = 'ho-page slide'; el.style.cssText = 'width:' + O.pt(W) + ';height:' + O.pt(H) + ';background:#fff';
+    const bgOf = name => { const ch = chain(S, name, 'drawing-page'); for (const s of ch.reverse()){ const p = s.page || s.graphic; if (p && attr(p, 'fill') === 'solid' && attr(p, 'fill-color')) return attr(p, 'fill-color'); } return null; };
+    const bg = bgOf(attr(sl.el, 'style-name')) || (sl.master && bgOf(attr(sl.master, 'style-name'))); if (bg) el.style.background = bg;
+    if (sl.master) drawShapes(el, sl.master, S, imgs, true, sl);
+    drawShapes(el, sl.el, S, imgs, false, sl);
+    return el;
+  };
+  return {kind: 'slides', format: 'ODP', w: W, h: H, slides, meta: {}, render};
+};
+function drawShapes(host, parent, S, imgs, master, sl){
+  for (const e of kids(parent)){
+    const ln = e.localName;
+    if (!['frame', 'custom-shape', 'rect', 'ellipse', 'line', 'g', 'polygon', 'connector'].includes(ln)) continue;
+    if (master && attr(e, 'class') && ['title', 'outline', 'subtitle', 'notes', 'page', 'header', 'footer', 'date-time', 'page-number'].includes(attr(e, 'class'))) continue;
+    if (ln === 'g'){ drawShapes(host, e, S, imgs, master, sl); continue; }
+    const x = L(attr(e, 'x')) || 0, y = L(attr(e, 'y')) || 0, w = L(attr(e, 'width')) || 0, h = L(attr(e, 'height')) || 0;
+    const d = document.createElement('div'); d.className = 'ps-sh'; d.style.cssText = 'left:' + O.pt(x) + ';top:' + O.pt(y) + ';width:' + O.pt(w) + ';height:' + O.pt(h) + ';';
+    const tr = attr(e, 'transform'); if (tr){ const m = /rotate\s*\(([-\d.]+)\)/.exec(tr); const t = /translate\s*\(([-\d.]+\w*)\s+([-\d.]+\w*)\)/.exec(tr); if (t){ d.style.left = O.pt(L(t[1])); d.style.top = O.pt(L(t[2])); } if (m){ d.style.transformOrigin = '0 0'; d.style.transform = 'rotate(' + (-parseFloat(m[1]) * 180 / Math.PI) + 'deg)'; } }
+    const gch = chain(S, attr(e, 'style-name'), 'graphic'); const gp = gch.map(s => s.graphic).filter(Boolean);
+    let fill = null, stroke = null, sw = 0.75;
+    for (const g of gp){ const f = attr(g, 'fill'); if (f === 'none') fill = null; else if (f === 'solid' || (!f && attr(g, 'fill-color'))) fill = attr(g, 'fill-color') || fill; const s = attr(g, 'stroke'); if (s === 'none') stroke = null; else if (s) stroke = attr(g, 'stroke-color') || '#000'; else if (attr(g, 'stroke-color')) stroke = attr(g, 'stroke-color'); const swv = attr(g, 'stroke-width'); if (swv) sw = Math.max(0.5, L(swv)); }
+    if (ln === 'line'){ const x1 = L(attr(e, 'x1')), y1 = L(attr(e, 'y1')), x2 = L(attr(e, 'x2')), y2 = L(attr(e, 'y2')); d.style.cssText = 'left:' + O.pt(Math.min(x1, x2)) + ';top:' + O.pt(Math.min(y1, y2)) + ';width:' + O.pt(Math.abs(x2 - x1) || 1) + ';height:' + O.pt(Math.abs(y2 - y1) || 1) + ';'; d.innerHTML = '<svg viewBox="0 0 ' + (Math.abs(x2 - x1) || 1) + ' ' + (Math.abs(y2 - y1) || 1) + '" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible"><line x1="' + (x1 <= x2 ? 0 : x1 - x2) + '" y1="' + (y1 <= y2 ? 0 : y1 - y2) + '" x2="' + (x1 <= x2 ? x2 - x1 : 0) + '" y2="' + (y1 <= y2 ? y2 - y1 : 0) + '" stroke="' + (stroke || '#000') + '" stroke-width="' + sw + '" vector-effect="non-scaling-stroke"/></svg>'; host.append(d); continue; }
+    const geo = ln === 'custom-shape' ? attr(kid(e, 'enhanced-geometry'), 'type') : ln;
+    if ((fill || stroke) && ln !== 'frame'){
+      const round = geo === 'ellipse' || geo === 'circle' ? '50%' : /round/.test(geo || '') ? '10%' : null;
+      d.style.background = fill || 'transparent'; if (stroke) d.style.boxShadow = 'inset 0 0 0 ' + O.pt(sw) + ' ' + stroke; if (round) d.style.borderRadius = round;
+    }
+    const tbx = ln === 'frame' ? kid(e, 'table') : null;
+    if (tbx){ // 발표 문서 안의 표
+      const t = document.createElement('table'); t.style.cssText = 'width:100%;height:100%;border-collapse:collapse;table-layout:fixed';
+      for (const tr of kids(tbx).filter(x => x.localName === 'table-row')){
+        const row = document.createElement('tr'); const defCell = attr(tr, 'default-cell-style-name');
+        for (const tc of kids(tr).filter(x => x.localName === 'table-cell')){
+          const td = document.createElement('td'); const cst = S.st[attr(tc, 'style-name') || defCell] || {};
+          const g = cst.graphic, pr = cst.par; const fill = g && attr(g, 'fill') !== 'none' && attr(g, 'fill-color');
+          const bd = pr && attr(pr, 'border');
+          td.style.cssText = 'vertical-align:top;padding:3.6pt 7.2pt;' + (fill ? 'background:' + fill + ';' : '') + (bd && bd !== 'none' ? 'border:' + bd + ';' : 'border:.75pt solid #999;');
+          if (attr(tc, 'number-columns-spanned')) td.colSpan = +attr(tc, 'number-columns-spanned');
+          for (const p of kids(tc).filter(x => x.localName === 'p')){ const pe = document.createElement('p'); pe.className = 'ps-p'; pe.style.margin = '0';
+            for (const sp of p.childNodes){ const s2 = document.createElement('span'); s2.textContent = sp.textContent; const cs = textProps(S, chain(S, sp.nodeType === 1 ? attr(sp, 'style-name') : null, 'text').map(x => x.text).concat(chain(S, attr(p, 'style-name'), 'paragraph').map(x => x.text)), {size: 18}); s2.style.cssText = O.flow.csCss(cs); pe.append(s2); }
+            td.append(pe); }
+          row.append(td);
+        }
+        t.append(row);
+      }
+      d.append(t); host.append(d); continue;
+    }
+    const im = kid(e, 'image');
+    if (im && ln === 'frame'){ const r = imgs[attr(im, 'href')]; if (r && r.url){ const img = document.createElement('img'); img.src = r.url; img.style.cssText = 'width:100%;height:100%;display:block'; d.append(img); } host.append(d); continue; }
+    const tb = ln === 'frame' ? kid(e, 'text-box') : e;
+    if (tb && first(tb, 'p')){
+      const cls = attr(e, 'class');
+      const tx = document.createElement('div'); tx.className = 'ps-tx';
+      const va = gp.map(g => attr(g, 'textarea-vertical-align')).filter(Boolean).pop();
+      tx.style.cssText = 'padding:3.6pt 7.2pt;justify-content:' + ({middle: 'center', bottom: 'flex-end'}[va] || (cls === 'title' ? 'center' : ln === 'custom-shape' ? 'center' : 'flex-start')) + ';';
+      const baseSize = cls === 'title' ? 40 : cls === 'subtitle' ? 28 : cls === 'outline' ? 24 : 18;
+      const pstyle = chain(S, attr(e, 'style-name'), 'presentation').map(s => s.text);
+      const base = textProps(S, pstyle, {size: baseSize});
+      const addP = (p, lvl, bullet) => {
+        const pch = chain(S, attr(p, 'style-name'), 'paragraph');
+        const pp = parProps(pch.map(s => s.par)); const cs = textProps(S, pch.map(s => s.text), base);
+        const pe = document.createElement('p'); pe.className = 'ps-p';
+        pe.style.cssText = 'text-align:' + (pp.align || (ln === 'custom-shape' || cls === 'title' ? 'center' : 'left')) + ';padding-left:' + O.pt((pp.ml || 0) + (lvl ? lvl * 24 : 0)) + ';margin:' + O.pt(pp.sb || 0) + ' 0 ' + O.pt(pp.sa || 0) + ';' + O.flow.csCss(cs);
+        if (bullet){ const b = document.createElement('span'); b.textContent = '• '; pe.append(b); }
+        const walk = (n2, c2) => { for (let k = n2.firstChild; k; k = k.nextSibling){ if (k.nodeType === 3){ const s = document.createElement('span'); s.textContent = k.nodeValue; if (c2 !== cs) s.style.cssText = O.flow.csCss(c2); pe.append(s); } else if (k.nodeType === 1){ if (k.localName === 'span') walk(k, textProps(S, chain(S, attr(k, 'style-name'), 'text').map(x => x.text), c2)); else if (k.localName === 's') pe.append(' '.repeat(num(k, 'c', 1))); else if (k.localName === 'line-break') pe.append(document.createElement('br')); else if (k.localName === 'tab') pe.append('\t'); else if (k.localName === 'page-number') pe.append(String(sl.no)); else walk(k, c2); } } };
+        walk(p, cs);
+        if (!pe.textContent.trim()) pe.append(document.createElement('br'));
+        tx.append(pe);
+      };
+      const walkList = (node, lvl) => { for (const c of kids(node)){ if (c.localName === 'p' || c.localName === 'h') addP(c, lvl, lvl > 0 || cls === 'outline'); else if (c.localName === 'list') walkList(c, lvl + (node.localName === 'list-item' ? 1 : 0)); else if (c.localName === 'list-item') walkList(c, lvl); } };
+      for (const c of kids(tb)){ if (c.localName === 'p' || c.localName === 'h') addP(c, 0, false); else if (c.localName === 'list') walkList(c, 0); }
+      d.append(tx);
+    }
+    if (d.childNodes.length || d.style.background) host.append(d);
+  }
+}
+})(window);
+</script>
+<script>/* legacy.js — 옛 워드(DOC), 옛 파워포인트(PPT), RTF */
+(function(G){
+const O = G.HO;
+const LG = O.legacy = {};
+const u16 = (d, o) => d[o] | (d[o + 1] << 8), i16 = (d, o) => { const v = u16(d, o); return v & 0x8000 ? v - 0x10000 : v; };
+const u32 = (d, o) => (d[o] | (d[o + 1] << 8) | (d[o + 2] << 16) | (d[o + 3] << 24)) >>> 0, i32 = (d, o) => u32(d, o) | 0;
+const cp1252 = b => { try { return new TextDecoder('windows-1252').decode(b); } catch(e){ return O.latin1(b, 0, b.length); } };
+
+/* ======================= DOC (Word 97-2003) ======================= */
+/* 글자 위주: 조각 표(piece table)로 본문을 꺼내고 문단·표·쪽 나누기·필드 결과를 살림.
+   글자 모양(CHPX)은 굵게·기울임·크기·색만 대략 반영 */
+LG.doc = async function(file){
+  const cf = O.openCFB(new Uint8Array(await file.arrayBuffer()));
+  const wd = cf.read('WordDocument'); if (!wd) throw new Error('워드 문서 본문(WordDocument)이 없습니다.');
+  if (u16(wd, 0) !== 0xA5EC) throw new Error('Word 97 이전 형식은 지원하지 않습니다.');
+  const flags = u16(wd, 0x0A);
+  if (flags & 0x0100) throw new Error('암호가 걸린 워드 문서는 열 수 없습니다.');
+  const tbl = cf.read(flags & 0x0200 ? '1Table' : '0Table'); if (!tbl) throw new Error('워드 표 스트림이 없습니다.');
+  // FibRgFcLcb97 위치 계산
+  let p = 32; const csw = u16(wd, p); p += 2 + csw * 2; const cslw = u16(wd, p); p += 2 + cslw * 4; const cbRgFcLcb = u16(wd, p); p += 2; const fcl = p;
+  const fcLcb = i => [u32(wd, fcl + i * 8), u32(wd, fcl + i * 8 + 4)];
+  const [fcClx, lcbClx] = fcLcb(33);
+  const ccpText = u32(wd, 32 + 2 + csw * 2 + 2 + 3 * 4);
+  // CLX
+  let q = fcClx; const end = fcClx + lcbClx;
+  while (q < end && tbl[q] === 1){ q += 3 + u16(tbl, q + 1); }
+  if (tbl[q] !== 2) throw new Error('워드 조각 표를 찾지 못했습니다.');
+  const lcb = u32(tbl, q + 1); const pl = q + 5; const n = (lcb - 4) / 12;
+  let text = '';
+  const pieces = [];
+  for (let i = 0; i < n; i++){
+    const cp0 = u32(tbl, pl + i * 4), cp1 = u32(tbl, pl + (i + 1) * 4);
+    const pcd = pl + (n + 1) * 4 + i * 8; let fc = u32(tbl, pcd + 2); const comp = !!(fc & 0x40000000); fc &= 0x3FFFFFFF;
+    const len = cp1 - cp0; let s;
+    if (comp){ const off = fc / 2; s = cp1252(wd.subarray(off, off + len)); } else s = O.utf16(wd, fc, len);
+    pieces.push({cp0, fc: comp ? fc / 2 : fc, comp, len}); text += s;
+  }
+  text = text.slice(0, ccpText || text.length);
+  // 글자 모양(CHPX, 대략)
+  const runs = docChpx(wd, tbl, fcLcb(12), pieces);
+  const pruns = docPapx(wd, tbl, fcLcb(13), pieces);
+  // 필드: \x13 지시 \x14 결과 \x15 → 결과만
+  let out = '', depth = 0, inInstr = [];
+  const keep = [];
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (c === '\x13'){ inInstr.push(true); continue; }
+    if (c === '\x14'){ if (inInstr.length) inInstr[inInstr.length - 1] = false; continue; }
+    if (c === '\x15'){ inInstr.pop(); continue; }
+    if (inInstr.length && inInstr[inInstr.length - 1]) continue;
+    out += c; keep.push(i);
+  }
+  // 문단 나누기
+  const blocks = []; let cur = '', curIdx = [];
+  const csAt = cp => { for (const r of runs) if (cp >= r.a && cp < r.b) return r.cs; return null; };
+  const psAt = cp => { for (const r of pruns) if (cp >= r.a && cp < r.b) return r.ps; return null; };
+  const mkPara = (s, idx, markCp) => {
+    const b = {t: 'p', ps: {lhBase: 1.17, sa: 4}, runs: []};
+    const pp = psAt(markCp != null ? markCp : idx[0]); if (pp) Object.assign(b.ps, pp.ps);
+    const hd = pp && pp.istd >= 1 && pp.istd <= 9 ? pp.istd : 0;
+    let buf = '', bcs = undefined;
+    const flush = () => { if (buf) b.runs.push({t: 'text', text: buf, cs: bcs || {}}); buf = ''; };
+    for (let k = 0; k < s.length; k++){
+      const ch = s[k]; const cs = csAt(idx[k]);
+      if (ch === '\x0B'){ flush(); b.runs.push({t: 'br'}); continue; }
+      if (ch === '\t'){ flush(); b.runs.push({t: 'tab'}); continue; }
+      if (ch === '\x01' || ch === '\x08' || ch === '\x05' || ch === '\x02') continue;
+      if (ch === '\x1E'){ buf += '-'; continue; } if (ch === '\x1F') continue; if (ch === '\xA0'){ buf += '\u00A0'; continue; }
+      const cs2 = hd ? Object.assign({b: true, size: [0, 16, 13, 12, 11, 11, 11, 11, 11, 11][hd]}, cs || {}) : cs;
+      if (JSON.stringify(cs2) !== JSON.stringify(bcs)){ flush(); bcs = cs2; }
+      buf += ch;
+    }
+    flush();
+    if (hd){ b.ps.sb = 10; b.ps.sa = 4; }
+    return b;
+  };
+  const cells = [];
+  const flushTable = () => {
+    if (!cells.length) return;
+    // 행 끝 표시는 빈 칸으로 들어옴 → 주기 찾기
+    let per = 0;
+    for (let k = 2; k <= Math.min(64, cells.length); k++){ if (cells.length % k) continue; let ok = true; for (let r = k - 1; r < cells.length; r += k) if (cells[r].text.trim()){ ok = false; break; } if (ok){ per = k; break; } }
+    const rows = [];
+    if (per){ for (let r = 0; r < cells.length; r += per) rows.push({cells: cells.slice(r, r + per - 1).map(c => ({cs: 1, rs: 1, blocks: c.paras, st: {top: '.75pt solid #000', right: '.75pt solid #000', bottom: '.75pt solid #000', left: '.75pt solid #000'}}))}); }
+    else rows.push({cells: cells.map(c => ({cs: 1, rs: 1, blocks: c.paras, st: {top: '.75pt solid #000', right: '.75pt solid #000', bottom: '.75pt solid #000', left: '.75pt solid #000'}}))});
+    blocks.push({t: 'table', rows, pct: 100, pad: [2, 4, 2, 4]});
+    cells.length = 0;
+  };
+  // 칸 끝(\x07)·문단 끝(\r)·쪽 나누기(\x0C)로 나눔. 「\x07\x07」(빈 칸 = 행 끝) 뒤에 \x07 없이 문단이 끝나면 표가 끝난 것으로 봄
+  let inTable = false, pending = [], prevMark = '', rowEnd = false;
+  for (let k = 0; k <= out.length; k++){
+    const ch = k < out.length ? out[k] : '\r';
+    if (ch === '\r' || ch === '\x07' || ch === '\x0C'){
+      const para = mkPara(cur, curIdx, k < out.length ? keep[k] : null);
+      if (ch === '\x07'){
+        inTable = true; const paras = pending.concat([para]); pending = [];
+        rowEnd = cur === '' && prevMark === '\x07';
+        cells.push({text: paras.map(p => p.runs.map(r => r.text || '').join('')).join(''), paras});
+      } else {
+        if (inTable && rowEnd){ flushTable(); inTable = false; }
+        if (inTable) pending.push(para); else if (k < out.length || cur) blocks.push(para);
+        if (ch === '\x0C'){ if (inTable){ flushTable(); inTable = false; blocks.push(...pending); pending = []; } blocks.push({t: 'pb'}); }
+      }
+      prevMark = ch; cur = ''; curIdx = [];
+      continue;
+    }
+    cur += ch; curIdx.push(keep[k]);
+  }
+  flushTable(); blocks.push(...pending);
+  // 문서 정보
+  const meta = {'형식': 'Word 97-2003 (DOC)'};
+  const sum = cf.read('\u0005SummaryInformation'); if (sum && O.oleSummary) Object.assign(meta, O.oleSummary(sum));
+  // 그림: Data 스트림의 PICF는 생략하고, 개수만 알림
+  return {kind: 'flow', format: 'DOC', sections: [{page: O.flow.defaultPage(), blocks: blocks.filter((b, i, a) => !(b.t === 'p' && !b.runs.length && a[i - 1] && a[i - 1].t === 'pb'))}], notes: [], meta, simple: true};
+};
+/* PAPX FKP에서 문단 정렬·들여쓰기·스타일 번호 대략 읽기 */
+function docPapx(wd, tbl, [fc, lcb], pieces){
+  const out = [];
+  try {
+    const n = (lcb - 4) / 8; const fcs = [], pns = [];
+    for (let i = 0; i <= n; i++) fcs.push(u32(tbl, fc + i * 4));
+    for (let i = 0; i < n; i++) pns.push(u32(tbl, fc + (n + 1) * 4 + i * 4) & 0x3FFFFF);
+    const fcToCp = f => { for (const p of pieces){ const span = p.comp ? p.len : p.len * 2; if (f >= p.fc && f < p.fc + span) return p.cp0 + (p.comp ? f - p.fc : (f - p.fc) / 2); } return -1; };
+    const JC = ['left', 'center', 'right', 'justify', 'justify', 'center', 'left', 'left', 'justify', 'justify'];
+    for (const pn of pns){
+      const off = pn * 512; const crun = wd[off + 511];
+      for (let i = 0; i < crun; i++){
+        const f0 = u32(wd, off + i * 4), f1 = u32(wd, off + (i + 1) * 4); const bo = wd[off + (crun + 1) * 4 + i * 13];
+        if (!bo) continue;
+        let c = off + bo * 2; let cb = wd[c++]; let size;
+        if (cb) size = 2 * cb - 1; else { cb = wd[c++]; size = 2 * cb; }
+        const istd = u16(wd, c); let k = c + 2; const e = c + size; const ps = {};
+        while (k < e - 1){ const sprm = u16(wd, k); k += 2; const spra = sprm >> 13; const sz = [1, 1, 2, 4, 2, 2, 0, 3][spra]; const val = sz === 1 ? wd[k] : sz === 2 ? u16(wd, k) : sz === 4 ? u32(wd, k) : sz === 3 ? u32(wd, k) & 0xFFFFFF : 0;
+          let len = sz; if (spra === 6) len = sprm === 0xD608 ? u16(wd, k) + 1 : wd[k] + 1;
+          const sv = v => v > 32767 ? v - 65536 : v;
+          switch (sprm){ case 0x2403: case 0x2461: ps.align = JC[val] || 'left'; break;
+            case 0x840F: case 0x845E: ps.ml = sv(val) / 20; break; case 0x840E: case 0x845D: ps.mr = sv(val) / 20; break; case 0x8411: case 0x8460: ps.ti = sv(val) / 20; break;
+            case 0xA413: ps.sb = val / 20; break; case 0xA414: ps.sa = val / 20; break; }
+          k += len; }
+        const a = fcToCp(f0), b = fcToCp(f1 - 1) + 1; if (a >= 0 && b > a) out.push({a, b, ps: {ps, istd}});
+      }
+    }
+  } catch(e){}
+  return out;
+}
+/* CHPX FKP에서 굵게·기울임·크기·색 대략 읽기 */
+function docChpx(wd, tbl, [fc, lcb], pieces){
+  const runs = [];
+  try {
+    const n = (lcb - 4) / 8; const fcs = [], pns = [];
+    for (let i = 0; i <= n; i++) fcs.push(u32(tbl, fc + i * 4));
+    for (let i = 0; i < n; i++) pns.push(u32(tbl, fc + (n + 1) * 4 + i * 4) & 0x3FFFFF);
+    const fcToCp = f => { for (const p of pieces){ const span = p.comp ? p.len : p.len * 2; if (f >= p.fc && f < p.fc + span) return p.cp0 + (p.comp ? f - p.fc : (f - p.fc) / 2); } return -1; };
+    const COLORS = [null, '#000000', '#0000ff', '#00ffff', '#00ff00', '#ff00ff', '#ff0000', '#ffff00', '#ffffff', '#000080', '#008080', '#008000', '#800080', '#800000', '#808000', '#808080', '#c0c0c0'];
+    for (const pn of pns){
+      const off = pn * 512; const crun = wd[off + 511];
+      for (let i = 0; i < crun; i++){
+        const f0 = u32(wd, off + i * 4), f1 = u32(wd, off + (i + 1) * 4); const bo = wd[off + (crun + 1) * 4 + i];
+        const cs = {};
+        if (bo){ const c = off + bo * 2; const cb = wd[c]; let k = c + 1; const e = k + cb;
+          while (k < e){ const sprm = u16(wd, k); k += 2; const spra = sprm >> 13; const sz = [1, 1, 2, 4, 2, 2, 0, 3][spra]; let val = sz === 1 ? wd[k] : sz === 2 ? u16(wd, k) : sz === 4 ? u32(wd, k) : sz === 3 ? u32(wd, k) & 0xFFFFFF : 0; let len = sz; if (spra === 6){ len = wd[k] + 1; }
+            switch (sprm){ case 0x0835: cs.b = val === 1 || val === 0x81; break; case 0x0836: cs.i = val === 1 || val === 0x81; break; case 0x4A43: cs.size = val / 2; break; case 0x2A42: cs.color = COLORS[val] || null; break; case 0x6870: cs.color = O.hex(val & 255, (val >> 8) & 255, (val >> 16) & 255); break; case 0x2A3E: cs.u = val > 0; break; case 0x0837: cs.s = val === 1; break; case 0x2A48: cs.va = val === 1 ? 'super' : val === 2 ? 'sub' : null; break; }
+            k += len; }
+        }
+        const a = fcToCp(f0), b = fcToCp(f1 - 1) + 1; if (a >= 0 && b > a && Object.keys(cs).length) runs.push({a, b, cs});
+      }
+    }
+  } catch(e){}
+  return runs;
+}
+
+/* ======================= RTF ======================= */
+LG.rtf = async function(file){
+  const raw = new Uint8Array(await file.arrayBuffer());
+  const src = O.latin1(raw, 0, raw.length);
+  if (!/^\{\\rtf/.test(src)) throw new Error('RTF 문서가 아닙니다.');
+  let i = 0; const N = src.length;
+  const stack = []; let st = {cs: {}, ps: {}, uc: 1, skip: false, dest: null, cp: 949};
+  const fonts = {}; const colors = []; let curFontNo = null; let colorBuf = null;
+  const blocks = []; let para = null; let bytes = [];
+  let defCp = 1252;
+  const ensure = () => { if (!para) para = {t: 'p', ps: Object.assign({lhBase: 1.17}, st.ps), runs: []}; return para; };
+  const flushBytes = () => { if (!bytes.length) return; let s; const cp = st.cp || defCp; try { s = new TextDecoder(cp === 949 ? 'euc-kr' : cp === 936 ? 'gbk' : cp === 932 ? 'shift_jis' : 'windows-1252').decode(new Uint8Array(bytes)); } catch(e){ s = String.fromCharCode(...bytes); } bytes = []; addText(s); };
+  const addText = s => { if (!s) return; if (st.dest === 'fonttbl'){ fonts._cur = (fonts._cur || '') + s; return; } if (st.dest === 'colortbl') return; if (st.skip) return; const p = ensure(); const last = p.runs[p.runs.length - 1]; const cs = Object.assign({}, st.cs); if (st.cs.colorIdx != null){ cs.color = colors[st.cs.colorIdx] || null; } delete cs.colorIdx; if (last && last.t === 'text' && JSON.stringify(last.cs) === JSON.stringify(cs)) last.text += s; else p.runs.push({t: 'text', text: s, cs}); };
+  const endPara = () => { flushBytes(); blocks.push(ensure()); para = null; };
+  let table = null, row = null, cellBlocks = [];
+  const SKIP = new Set(['*', 'info', 'stylesheet', 'header', 'footer', 'headerl', 'headerr', 'headerf', 'footerl', 'footerr', 'footerf', 'listtable', 'listoverridetable', 'rsidtbl', 'generator', 'xmlnstbl', 'themedata', 'colorschememapping', 'latentstyles', 'datastore', 'pgdsctbl', 'operator', 'author', 'title', 'company', 'fldinst', 'bkmkstart', 'bkmkend', 'pnseclvl', 'listtext', 'pntext', 'docvar', 'mmathPr', 'object', 'filetbl', 'revtbl', 'xe', 'tc', 'footnote', 'annotation']);
+  let pict = null;
+  while (i < N){
+    const c = src[i];
+    if (c === '{'){ flushBytes(); stack.push(st); st = Object.assign({}, st, {cs: Object.assign({}, st.cs), ps: Object.assign({}, st.ps)}); i++; continue; }
+    if (c === '}'){ flushBytes(); if (st.dest === 'fonttbl' && fonts._cur){ fonts[curFontNo] = fonts._cur.replace(/;$/, '').trim(); fonts._cur = ''; }
+      if (st.dest === 'pict' && pict && !(stack.length && stack[stack.length - 1].dest === 'pict')){ const hex = pict.hex.replace(/[^0-9a-f]/gi, ''); const b = new Uint8Array(hex.length >> 1); for (let k = 0; k < b.length; k++) b[k] = parseInt(hex.substr(k * 2, 2), 16); const im = pict.kind === 'emf' || pict.kind === 'wmf' ? O.imageFromBytes(b, 'x.' + pict.kind) : O.imageFromBytes(b, 'x.' + (pict.kind || 'png')); const w = pict.w ? pict.w / 20 : 100, h = pict.h ? pict.h / 20 : 80; st = stack.pop(); ensure().runs.push({t: 'img', url: im && im.url, unsupported: im && im.unsupported, w, h}); pict = null; i++; continue; }
+      st = stack.pop() || st; i++; continue; }
+    if (c === '\\'){
+      const m = /^\\([a-zA-Z]+)(-?\d+)? ?/.exec(src.slice(i, i + 40));
+      if (m){
+        i += m[0].length; const w = m[1], v = m[2] != null ? parseInt(m[2]) : null;
+        if (st.dest === 'pict'){ if (w === 'pngblip') pict.kind = 'png'; else if (w === 'jpegblip') pict.kind = 'jpg'; else if (w === 'emfblip') pict.kind = 'emf'; else if (w === 'wmetafile') pict.kind = 'wmf'; else if (w === 'picwgoal') pict.w = v; else if (w === 'pichgoal') pict.h = v; else if (w === 'bin'){ i += v || 0; } continue; }
+        if (SKIP.has(w) && !st.skip){ flushBytes(); st.skip = true; continue; }
+        switch (w){
+          case 'ansicpg': defCp = v; st.cp = v; break;
+          case 'fonttbl': st.dest = 'fonttbl'; break;
+          case 'colortbl': st.dest = 'colortbl'; colorBuf = [0, 0, 0]; colors.length = 0; break;
+          case 'red': if (colorBuf) colorBuf[0] = v; break; case 'green': if (colorBuf) colorBuf[1] = v; break; case 'blue': if (colorBuf) colorBuf[2] = v; break;
+          case 'pict': flushBytes(); st.dest = 'pict'; pict = {hex: '', kind: null}; break;
+          case 'f': if (st.dest === 'fonttbl') curFontNo = v; else st.cs.font = fonts[v] || null; break;
+          case 'fcharset': if (st.dest === 'fonttbl'){ fonts['cs' + curFontNo] = v; } break;
+          case 'par': case 'sect': endPara(); break;
+          case 'line': flushBytes(); ensure().runs.push({t: 'br'}); break;
+          case 'page': endPara(); blocks.push({t: 'pb'}); break;
+          case 'tab': flushBytes(); ensure().runs.push({t: 'tab'}); break;
+          case 'pard': st.ps = {}; break;
+          case 'plain': st.cs = {}; break;
+          case 'b': st.cs.b = v !== 0; break; case 'i': st.cs.i = v !== 0; break;
+          case 'ul': st.cs.u = v !== 0; break; case 'ulnone': st.cs.u = false; break; case 'strike': st.cs.s = v !== 0; break;
+          case 'fs': st.cs.size = v / 2; break; case 'cf': st.cs.colorIdx = v; break;
+          case 'highlight': break;
+          case 'super': st.cs.va = 'super'; break; case 'sub': st.cs.va = 'sub'; break; case 'nosupersub': st.cs.va = null; break;
+          case 'qc': st.ps.align = 'center'; break; case 'qr': st.ps.align = 'right'; break; case 'qj': st.ps.align = 'justify'; break; case 'ql': st.ps.align = 'left'; break;
+          case 'li': st.ps.ml = v / 20; break; case 'ri': st.ps.mr = v / 20; break; case 'fi': st.ps.ti = v / 20; break;
+          case 'sb': st.ps.sb = v / 20; break; case 'sa': st.ps.sa = v / 20; break;
+          case 'uc': st.uc = v; break;
+          case 'u': { flushBytes(); addText(String.fromCharCode(v < 0 ? v + 65536 : v)); let sk = st.uc; while (sk > 0 && i < N){ if (src[i] === '\\' && src[i + 1] === "'"){ i += 4; } else if (src[i] === '\\' || src[i] === '{' || src[i] === '}') break; else i++; sk--; } break; }
+          case 'trowd': flushBytes(); if (!table){ if (para && para.runs.length) endPara(); para = null; table = {t: 'table', rows: [], pct: 100, pad: [2, 4, 2, 4]}; } row = {cells: []}; cellBlocks = []; break;
+          case 'cell': { if (para || bytes.length) { flushBytes(); cellBlocks.push(ensure()); para = null; } if (row) row.cells.push({cs: 1, rs: 1, blocks: cellBlocks.length ? cellBlocks : [{t: 'p', runs: []}], st: {top: '.75pt solid #000', right: '.75pt solid #000', bottom: '.75pt solid #000', left: '.75pt solid #000'}}); cellBlocks = []; break; }
+          case 'row': if (table && row){ table.rows.push(row); row = null; } break;
+          case 'intbl': st.ps.intbl = true; break;
+          case 'emdash': addText('—'); break; case 'endash': addText('–'); break; case 'bullet': addText('•'); break; case 'lquote': addText('‘'); break; case 'rquote': addText('’'); break; case 'ldblquote': addText('“'); break; case 'rdblquote': addText('”'); break; case 'emspace': case 'enspace': case 'qmspace': addText(' '); break;
+        }
+        // 문단 끝에서 표 안이면 칸 문단으로
+        if (w === 'par' && table && st.ps.intbl){ const last = blocks.pop(); if (last) cellBlocks.push(last); }
+        if ((w === 'pard' || w === 'par') && table && !st.ps.intbl && !row && table.rows.length && w === 'pard'){ /* 표가 끝났을 수 있음 */ }
+        continue;
+      }
+      const n2 = src[i + 1];
+      if (n2 === "'"){ const b = parseInt(src.substr(i + 2, 2), 16); i += 4; if (st.dest === 'fonttbl'){ fonts._cur = (fonts._cur || '') + String.fromCharCode(b); continue; } if (!st.skip) bytes.push(b); continue; }
+      if (n2 === '*'){ st.skip = true; i += 2; continue; }
+      if (n2 === '~'){ addText('\u00A0'); i += 2; continue; }
+      if (n2 === '-' || n2 === '_'){ i += 2; continue; }
+      if (n2 === '\\' || n2 === '{' || n2 === '}'){ if (!st.skip) bytes.push(n2.charCodeAt(0)); i += 2; continue; }
+      if (n2 === '\n' || n2 === '\r'){ endPara(); i += 2; continue; }
+      i += 2; continue;
+    }
+    if (c === '\r' || c === '\n'){ i++; continue; }
+    if (st.dest === 'pict'){ pict.hex += c; i++; continue; }
+    if (st.dest === 'colortbl'){ if (c === ';'){ colors.push(O.hex(...colorBuf)); colorBuf = [0, 0, 0]; } i++; continue; }
+    if (st.dest === 'fonttbl'){ fonts._cur = (fonts._cur || '') + c; i++; continue; }
+    if (!st.skip){ const code = c.charCodeAt(0); if (code < 128) { flushBytes(); addText(c); } else bytes.push(code); }
+    i++;
+    // 표가 끝났는지 (표 밖 문단이 나오면)
+    if (table && !row && !st.ps.intbl && para && para.runs.length){ blocks.push(table); table = null; }
+  }
+  flushBytes(); if (para && para.runs.length) blocks.push(para);
+  if (table){ if (row && row.cells.length) table.rows.push(row); blocks.push(table); }
+  // 표가 문단 뒤에 붙은 경우 위치 정리: 표를 만든 순서대로 이미 넣음
+  return {kind: 'flow', format: 'RTF', sections: [{page: O.flow.defaultPage(), blocks: fixTables(blocks)}], notes: [], meta: {}};
+};
+function fixTables(blocks){ return blocks.filter(b => !(b.t === 'p' && b.ps && b.ps.intbl && !b.runs.length)); }
+
+/* ======================= PPT (PowerPoint 97-2003) ======================= */
+function recs(d, start, end){
+  const out = []; let p = start;
+  while (p + 8 <= end){ const vi = u16(d, p), type = u16(d, p + 2), len = u32(d, p + 4); out.push({ver: vi & 15, inst: vi >> 4, type, off: p + 8, len, end: Math.min(end, p + 8 + len)}); p += 8 + len; if (len > end) break; }
+  return out;
+}
+function findAll(d, r, type, out = []){ if (r.ver === 15) for (const c of recs(d, r.off, r.end)){ if (type == null || c.type === type) out.push(c); findAll(d, c, type, out); } return out; }
+LG.ppt = async function(file){
+  const cf = O.openCFB(new Uint8Array(await file.arrayBuffer()));
+  const d = cf.read('PowerPoint Document'); if (!d) throw new Error('파워포인트 문서 스트림이 없습니다.');
+  const cu = cf.read('Current User');
+  if (cf.has('EncryptedSummary')) throw new Error('암호가 걸린 파워포인트 문서는 열 수 없습니다.');
+  // 지속 디렉터리
+  const persist = {};
+  let editOff = cu ? u32(cu, 16) : -1;
+  const edits = [];
+  if (editOff < 0 || editOff >= d.length || u16(d, editOff + 2) !== 0x0FF5){ // 찾지 못하면 뒤에서 UserEditAtom 찾기
+    editOff = -1; for (let p = d.length - 8; p >= 0 && p > d.length - 2000000; p--) if (u16(d, p + 2) === 0x0FF5 && u32(d, p + 4) >= 28 && u32(d, p + 4) < 64){ editOff = p; break; }
+  }
+  let guard = 0;
+  while (editOff >= 0 && editOff < d.length && guard++ < 1000){
+    const a = editOff + 8; edits.push({persistOff: u32(d, a + 12), docRef: u32(d, a + 16), last: u32(d, a + 8)});
+    const nxt = u32(d, a + 8); if (!nxt || nxt === editOff) break; editOff = nxt;
+  }
+  for (const e of edits.slice().reverse()){
+    const r = e.persistOff; if (u16(d, r + 2) !== 0x1772) continue; const len = u32(d, r + 4); let p = r + 8; const end = p + len;
+    while (p < end){ const h = u32(d, p); p += 4; const id = h & 0xFFFFF, cnt = h >>> 20; for (let k = 0; k < cnt; k++){ persist[id + k] = u32(d, p); p += 4; } }
+  }
+  const docRef = edits.length ? edits[0].docRef : null;
+  let docOff = docRef != null ? persist[docRef] : null;
+  if (docOff == null){ for (let p = 0; p < d.length - 8; p++) if (u16(d, p + 2) === 0x03E8 && (u16(d, p) & 15) === 15){ docOff = p; break; } }
+  const docRec = {ver: 15, type: 0x03E8, off: docOff + 8, end: docOff + 8 + u32(d, docOff + 4)};
+  const docAtom = findAll(d, docRec, 0x03E9)[0];
+  const W = docAtom ? i32(d, docAtom.off) / 8 : 720, H = docAtom ? i32(d, docAtom.off + 4) / 8 : 540; // 576 단위/인치 → pt
+  // 그림 목록 (BStore)
+  const pics = []; const picStream = cf.read('Pictures');
+  for (const fbse of findAll(d, docRec, 0xF007)){
+    const fo = u32(d, fbse.off + 28);
+    let img = null;
+    if (picStream && fo < picStream.length){
+      const t = u16(picStream, fo + 2), len = u32(picStream, fo + 4), inst = u16(picStream, fo) >> 4; const b0 = fo + 8;
+      try {
+        if (t === 0xF01D || t === 0xF01E || t === 0xF02A || t === 0xF01F){ const two = [0x46B, 0x6E1, 0x6E3, 0x6E5, 0x7A9, 0x543].includes(inst); const s = b0 + 16 + (two ? 16 : 0) + 1; img = O.imageFromBytes(picStream.subarray(s, b0 + len), t === 0xF01E ? 'a.png' : t === 0xF01F ? 'a.bmp' : 'a.jpg'); if (t === 0xF01F){ const dib = picStream.subarray(s, b0 + len); const bmp = new Uint8Array(14 + dib.length); bmp[0] = 0x42; bmp[1] = 0x4D; new DataView(bmp.buffer).setUint32(2, bmp.length, true); new DataView(bmp.buffer).setUint32(10, 14 + u32(dib, 0) + (u16(dib, 14) <= 8 ? (1 << u16(dib, 14)) * 4 : 0), true); bmp.set(dib, 14); img = O.imageFromBytes(bmp, 'a.bmp'); } }
+        else if (t === 0xF01A || t === 0xF01B){ const two = inst === 0x3D5 || inst === 0x217; const s = b0 + 16 + (two ? 16 : 0); const comp = picStream[s + 32] === 0; let data = picStream.subarray(s + 34, b0 + len); if (comp) data = pako.inflate(data); if (t === 0xF01B){ // WMF: 앞에 placeable 머리 붙이기
+            const bb = [u32(picStream, s + 4), u32(picStream, s + 8), u32(picStream, s + 12), u32(picStream, s + 16)]; const ph = new Uint8Array(22); const pv = new DataView(ph.buffer); pv.setUint32(0, 0x9AC6CDD7, true); pv.setInt16(6, bb[0], true); pv.setInt16(8, bb[1], true); pv.setInt16(10, bb[2], true); pv.setInt16(12, bb[3], true); pv.setUint16(14, 1440, true); const all2 = new Uint8Array(22 + data.length); all2.set(ph); all2.set(data, 22); data = all2; }
+          img = O.imageFromBytes(data, t === 0xF01A ? 'a.emf' : 'a.wmf'); }
+      } catch(e){ img = null; }
+    }
+    pics.push(img);
+  }
+  // 슬라이드 목록
+  const slwt = findAll(d, docRec, 0x0FF0).find(r => r.inst === 0) || null;
+  const slides = [];
+  if (slwt){
+    let cur = null;
+    for (const r of recs(d, slwt.off, slwt.end)){
+      if (r.type === 0x03F3){ cur = {persistRef: u32(d, r.off), id: u32(d, r.off + 12), texts: []}; slides.push(cur); }
+      else if (cur && r.type === 0x0F9F) cur.texts.push({type: u32(d, r.off), text: ''});
+      else if (cur && (r.type === 0x0FA0 || r.type === 0x0FA8) && cur.texts.length){ cur.texts[cur.texts.length - 1].text = r.type === 0x0FA0 ? O.utf16(d, r.off, r.len / 2) : cp1252(d.subarray(r.off, r.end)); }
+    }
+  }
+  const model = {kind: 'slides', format: 'PPT', w: W, h: H, slides: [], meta: {}, simple: true};
+  slides.forEach((s, i) => {
+    const off = persist[s.persistRef];
+    let title = (s.texts.find(t => t.type === 0 || t.type === 6) || {}).text || '';
+    if (!title && off != null && u16(d, off + 2) === 0x03EE){ // 글이 슬라이드 그림 안에 들어 있는 경우
+      const sr = {ver: 15, type: 0x03EE, off: off + 8, end: off + 8 + u32(d, off + 4)}; let want = false;
+      for (const r of findAll(d, sr, null)){ if (r.type === 0x0F9F) want = [0, 6].includes(u32(d, r.off)); else if (want && (r.type === 0x0FA0 || r.type === 0x0FA8)){ title = r.type === 0x0FA0 ? O.utf16(d, r.off, r.len / 2) : cp1252(d.subarray(r.off, r.end)); break; } }
+    }
+    model.slides.push({no: i + 1, off, info: s, title: title.replace(/\r/g, ' ').trim(), notes: null, hidden: false});
+  });
+  const sum = cf.read('\u0005SummaryInformation'); if (sum && O.oleSummary) Object.assign(model.meta, O.oleSummary(sum));
+  model.render = sl => renderPptSlide(d, sl, W, H, pics);
+  return model;
+};
+const SCHEME = ['#ffffff', '#000000', '#808080', '#000000', '#bbe0e3', '#333399', '#009999', '#99cc00'];
+function pptColor(v){ if (v & 0x08000000) return SCHEME[v & 0xFF] || '#000'; return O.hex(v & 255, (v >> 8) & 255, (v >> 16) & 255); }
+function renderPptSlide(d, sl, W, H, pics){
+  const el = document.createElement('div'); el.className = 'ho-page slide'; el.style.cssText = 'width:' + O.pt(W) + ';height:' + O.pt(H) + ';background:#fff';
+  if (sl.off == null || u16(d, sl.off + 2) !== 0x03EE){ simpleText(el, sl, W, H); return el; }
+  const sr = {ver: 15, type: 0x03EE, off: sl.off + 8, end: sl.off + 8 + u32(d, sl.off + 4)};
+  const textQueue = sl.info.texts.slice();
+  let drew = 0;
+  for (const sp of findAll(d, sr, 0xF004)){
+    const kids = recs(d, sp.off, sp.end);
+    const anc = kids.find(k => k.type === 0xF010), ch = kids.find(k => k.type === 0xF00F); if (!anc && !ch) continue;
+    let t, l, r, b;
+    if (!anc){ l = i32(d, ch.off); t = i32(d, ch.off + 4); r = i32(d, ch.off + 8); b = i32(d, ch.off + 12); } // 묶음 안 도형(표 칸 등): 묶음 좌표를 슬라이드 좌표로 봄
+    else if (anc.len >= 16){ t = i32(d, anc.off); l = i32(d, anc.off + 4); r = i32(d, anc.off + 8); b = i32(d, anc.off + 12); } else { t = i16(d, anc.off); l = i16(d, anc.off + 2); r = i16(d, anc.off + 4); b = i16(d, anc.off + 6); }
+    const x = l / 8, y = t / 8, w = (r - l) / 8, h = (b - t) / 8;
+    const fsp = kids.find(k => k.type === 0xF00A); const shapeType = fsp ? fsp.inst : 1;
+    const opt = kids.find(k => k.type === 0xF00B);
+    const props = {}; if (opt){ const n = opt.inst; for (let k = 0; k < n; k++){ const id = u16(d, opt.off + k * 6), v = u32(d, opt.off + k * 6 + 2); props[id & 0x3FFF] = v; } }
+    const div = document.createElement('div'); div.className = 'ps-sh'; div.style.cssText = 'left:' + O.pt(x) + ';top:' + O.pt(y) + ';width:' + O.pt(Math.max(w, 1)) + ';height:' + O.pt(Math.max(h, 1)) + ';';
+    const fillOn = props[0x01BF] != null ? !!(props[0x01BF] & 0x10) : false, lineOn = props[0x01FF] != null ? !!(props[0x01FF] & 0x08) : false;
+    if (props[0x0181] != null && (fillOn || props[0x01BF] == null && props[0x0181] != null && shapeType !== 202)) div.style.background = pptColor(props[0x0181]);
+    if (lineOn && props[0x01C0] != null) div.style.boxShadow = 'inset 0 0 0 ' + O.pt(Math.max(0.75, (props[0x01CB] || 9525) / 12700)) + ' ' + pptColor(props[0x01C0]);
+    if (shapeType === 3) div.style.borderRadius = '50%'; else if (shapeType === 2) div.style.borderRadius = '10%';
+    const pib = props[0x0104];
+    if (pib && pics[pib - 1]){ const im = pics[pib - 1]; if (im.url){ const img = document.createElement('img'); img.src = im.url; img.style.cssText = 'width:100%;height:100%;display:block'; div.append(img); } else { div.classList.add('ho-noimg'); div.textContent = '[' + (im.unsupported || '') + ' 그림]'; } }
+    const tb = kids.find(k => k.type === 0xF00D);
+    if (tb){
+      const inner = recs(d, tb.off, tb.end); let text = null, ttype = null;
+      for (const k of inner){ if (k.type === 0x0F9F) ttype = u32(d, k.off); else if (k.type === 0x0FA0) text = O.utf16(d, k.off, k.len / 2); else if (k.type === 0x0FA8) text = cp1252(d.subarray(k.off, k.end)); else if (k.type === 0x0F9E){ const ix = u32(d, k.off); const tq = sl.info.texts[ix]; if (tq){ text = tq.text; ttype = tq.type; } } }
+      const sizes = styleSizes(d, inner, text);
+      if (text != null){ div.append(pptText(text, ttype, sizes)); }
+    }
+    if (div.childNodes.length || div.style.background || div.style.boxShadow){ el.append(div); drew++; }
+  }
+  if (!drew) simpleText(el, sl, W, H);
+  return el;
+}
+function styleSizes(d, inner, text){
+  const st = inner.find(k => k.type === 0x0FA1); if (!st || text == null) return null;
+  try {
+    let p = st.off; const n = text.length + 1; let got = 0;
+    // 문단 속성 건너뛰기
+    const paras = [];
+    while (got < n && p < st.end){ const cnt = u32(d, p); p += 4; const level = u16(d, p); p += 2; const mask = u32(d, p); p += 4; got += cnt; const pr = {n: cnt, level};
+      if (mask & 0xF){ const bf = u16(d, p); p += 2; if (mask & 1) pr.bullet = !!(bf & 1); } if (mask & 0x80){ pr.bchar = String.fromCharCode(u16(d, p)); p += 2; } if (mask & 0x10) p += 2; if (mask & 0x40) p += 2; if (mask & 0x20) p += 4; if (mask & 0x800){ pr.align = ['left', 'center', 'right', 'justify', 'left', 'justify', 'justify'][u16(d, p)] || 'left'; p += 2; } if (mask & 0x1000) p += 2; if (mask & 0x2000) p += 2; if (mask & 0x4000) p += 2; if (mask & 0x100) p += 2; if (mask & 0x400) p += 2; if (mask & 0x8000) p += 2;
+      paras.push(pr); if (mask & 0x100000){ const c = u16(d, p); p += 2 + c * 4; } if (mask & 0x10000) p += 2; if (mask & 0xE0000) p += 2; if (mask & 0x200000) p += 2; }
+    const runs = []; got = 0;
+    while (got < n && p < st.end){ const cnt = u32(d, p); p += 4; const mask = u32(d, p); p += 4; const r = {n: cnt};
+      if (mask & 0xFFFF){ const fs = u16(d, p); p += 2; r.b = !!(fs & 1); r.i = !!(fs & 2); r.u = !!(fs & 4); }
+      if (mask & 0x10000) p += 2; if (mask & 0x200000) p += 2; if (mask & 0x400000) p += 2; if (mask & 0x800000) p += 2;
+      if (mask & 0x20000){ r.size = u16(d, p); p += 2; }
+      if (mask & 0x40000){ const v = u32(d, p), ix = v >>> 24; r.color = ix === 0xFE ? O.hex(v & 255, (v >> 8) & 255, (v >> 16) & 255) : ix < 8 ? SCHEME[ix] : null; p += 4; }
+      if (mask & 0x80000) p += 2;
+      runs.push(r); got += cnt; }
+    runs.paras = paras;
+    return runs;
+  } catch(e){ return null; }
+}
+function pptText(text, ttype, runs){
+  const tx = document.createElement('div'); tx.className = 'ps-tx';
+  const title = ttype === 0 || ttype === 6;
+  tx.style.cssText = 'padding:3.6pt 7.2pt;justify-content:' + (title ? 'center' : 'flex-start') + ';';
+  const base = title ? 40 : ttype === 1 || ttype === 5 ? 24 : 18;
+  const paras = text.split('\r');
+  let pos = 0, ri = 0, rleft = runs && runs[0] ? runs[0].n : Infinity;
+  const pps = runs && runs.paras || []; let pi = 0, pleft = pps[0] ? pps[0].n : Infinity;
+  for (const ptxt of paras){
+    const pp = pps[pi] || {};
+    const pe = document.createElement('p'); pe.className = 'ps-p';
+    const al = pp.align || (title || ttype === 5 ? 'center' : 'left');
+    pe.style.cssText = 'text-align:' + al + ';margin:0 0 4pt;' + (pp.level ? 'margin-left:' + O.pt(pp.level * 27) + ';' : '');
+    if ((pp.bullet != null ? pp.bullet : ttype === 1) && ptxt.trim()){ const b = document.createElement('span'); const bc = pp.bchar && pp.bchar.charCodeAt(0) > 32 && pp.bchar.charCodeAt(0) < 0xF000 ? pp.bchar : (pp.level ? '–' : '•'); b.textContent = bc + ' '; b.style.fontSize = O.pt((runs && runs[ri] && runs[ri].size) || base); pe.append(b); }
+    pleft -= ptxt.length + 1; while (pleft <= 0 && pi < pps.length){ pi++; pleft += pps[pi] ? pps[pi].n : Infinity; }
+    let i = 0;
+    while (i < ptxt.length){
+      const r = runs && runs[ri] || {}; const take = Math.min(ptxt.length - i, rleft);
+      const s = document.createElement('span'); s.textContent = ptxt.substr(i, take).replace(/\x0B/g, '\n');
+      s.style.cssText = 'font-size:' + O.pt(r.size || base) + ';' + (r.b ? 'font-weight:700;' : '') + (r.i ? 'font-style:italic;' : '') + (r.u ? 'text-decoration:underline;' : '') + (r.color ? 'color:' + r.color + ';' : '');
+      pe.append(s); i += take; rleft -= take; if (rleft <= 0 && runs){ ri++; rleft = runs[ri] ? runs[ri].n : Infinity; }
+    }
+    rleft -= 1; if (rleft <= 0 && runs){ ri++; rleft = runs[ri] ? runs[ri].n : Infinity; }
+    if (!ptxt) pe.append(document.createElement('br'));
+    tx.append(pe);
+  }
+  return tx;
+}
+function simpleText(el, sl, W, H){
+  // 그리기 정보가 없을 때: 제목과 본문 글자만
+  const t = sl.info.texts;
+  let y = H * 0.08;
+  for (const x of t){
+    const div = document.createElement('div'); div.className = 'ps-sh'; const title = x.type === 0 || x.type === 6;
+    const h = title ? H * 0.18 : H * 0.6;
+    div.style.cssText = 'left:' + O.pt(W * 0.08) + ';top:' + O.pt(y) + ';width:' + O.pt(W * 0.84) + ';height:' + O.pt(h) + ';';
+    div.append(pptText(x.text, x.type, null)); el.append(div); y += h + 10;
+  }
+}
+})(window);
+</script>
 <script>/* print.js — PDF로 저장(인쇄) 쪽 만들기 */
 (function(G){
 const O = G.HO;
@@ -4804,6 +5818,148 @@ P.sheetPrint = function(wb, sheetIdxs, fileName){
 };
 })(window);
 </script>
+<script>/* topdf.js — 단추 한 번에 PDF 파일 만들기 (쪽 → 그림 → PDF) · 여러 문서 일괄 변환 */
+(function(G){
+const O = G.HO;
+const T = O.topdf = {};
+const LIB = () => { const s = document.querySelector('script[src*="moa-common.js"]'); return s ? s.getAttribute('src').replace(/moa-common\.js.*$/, '') : 'lib/'; };
+let libReady = null;
+T.ensureLib = () => {
+  if (window.PDFLib) return Promise.resolve();
+  if (!libReady) libReady = new Promise((res, rej) => { const s = document.createElement('script'); s.src = LIB() + 'pdf-lib.min.js'; s.onload = res; s.onerror = () => { libReady = null; rej(new Error('PDF 부품(pdf-lib)을 불러오지 못했습니다')); }; document.head.append(s); });
+  return libReady;
+};
+/* 그림 주소(blob:) → data URL */
+const dataCache = new Map();
+async function toData(url){
+  if (!url || url.startsWith('data:')) return url;
+  if (dataCache.has(url)) return dataCache.get(url);
+  const p = (async () => { try { const b = await (await fetch(url)).blob(); return await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.onerror = () => r(''); fr.readAsDataURL(b); }); } catch(e){ return ''; } })();
+  dataCache.set(url, p); return p;
+}
+let cssText = null;
+function pageCss(){
+  if (cssText != null) return cssText;
+  cssText = [...document.querySelectorAll('style')].filter(s => s.id !== 'o-print-style').map(s => s.textContent).join('\n')
+    .replace(/@media print\{[\s\S]*?\n\}/, '');
+  return cssText;
+}
+async function inlineAssets(node){
+  for (const im of node.querySelectorAll('img')){ const s = im.getAttribute('src'); if (s && !s.startsWith('data:')) im.setAttribute('src', await toData(s)); }
+  for (const im of node.querySelectorAll('image')){ const s = im.getAttribute('href') || im.getAttribute('xlink:href'); if (s && !s.startsWith('data:')){ const d = await toData(s); im.setAttribute('href', d); im.removeAttribute('xlink:href'); } }
+  const all = [node, ...node.querySelectorAll('[style*="url("]')];
+  for (const e of all){ const st = e.getAttribute && e.getAttribute('style'); if (!st || !/url\(/.test(st)) continue; let out = st; for (const m of st.matchAll(/url\(["']?(blob:[^"')]+)["']?\)/g)) out = out.replace(m[1], await toData(m[1])); e.setAttribute('style', out); }
+}
+/* 쪽 요소 하나 → canvas */
+T.rasterize = async function(page, scale = 1.6){
+  const px = v => { const m = /^([\d.]+)(pt|px)$/.exec(v || ''); return m ? parseFloat(m[1]) * (m[2] === 'pt' ? 4 / 3 : 1) : 0; };
+  const w = px(page.style.width) || page.offsetWidth, h = px(page.style.height) || page.offsetHeight;
+  const clone = page.cloneNode(true);
+  clone.style.zoom = 1; clone.style.margin = '0'; clone.style.boxShadow = 'none'; clone.style.transform = 'none'; clone.style.position = 'relative'; clone.style.left = '0'; clone.style.top = '0';
+  clone.classList.remove('hid');
+  clone.querySelectorAll('mark.ho-hit').forEach(m => m.replaceWith(document.createTextNode(m.textContent)));
+  await inlineAssets(clone);
+  const xhtml = new XMLSerializer().serializeToString(clone);
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(w * scale) + '" height="' + Math.round(h * scale) + '" viewBox="0 0 ' + w + ' ' + h + '"><foreignObject x="0" y="0" width="' + w + '" height="' + h + '"><div xmlns="http://www.w3.org/1999/xhtml" style="width:' + w + 'px;height:' + h + 'px;overflow:hidden;background:#fff"><style>' + pageCss().replace(/<\//g, '<\\/') + '</style>' + xhtml + '</div></foreignObject></svg>';
+  const img = new Image(); img.decoding = 'sync';
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  await img.decode().catch(() => new Promise(r => { img.onload = r; img.onerror = r; }));
+  await new Promise(r => setTimeout(r, 30));
+  const c = document.createElement('canvas'); c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+  return {canvas: c, w, h};
+};
+/* 쪽 요소들 → PDF 바이트 */
+T.pagesToPdf = async function(pages, opt = {}){
+  await T.ensureLib();
+  const {PDFDocument} = window.PDFLib;
+  const doc = await PDFDocument.create();
+  doc.setProducer('HANAI Office'); doc.setCreator('HANAI Office'); if (opt.title) doc.setTitle(opt.title);
+  for (let i = 0; i < pages.length; i++){
+    if (opt.signal && opt.signal.aborted) throw new Error('멈췄습니다');
+    const {canvas, w, h} = await T.rasterize(pages[i], opt.scale || 1.6);
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', opt.quality || 0.86));
+    const jpg = await doc.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+    const p = doc.addPage([w * 0.75, h * 0.75]); p.drawImage(jpg, {x: 0, y: 0, width: w * 0.75, height: h * 0.75});
+    canvas.width = canvas.height = 1;
+    opt.onProgress && opt.onProgress(i + 1, pages.length);
+    if (i % 3 === 2) await O.yieldUI();
+  }
+  return await doc.save();
+};
+/* HTML 문서(같은 출처 iframe) → A4 폭으로 그려 쪽마다 잘라 PDF */
+T.htmlToPdf = async function(frame, opt = {}){
+  await T.ensureLib();
+  const doc = frame.contentDocument; const W = 794, H = 1123, scale = opt.scale || 1.6;
+  const oldW = frame.style.width; frame.style.width = W + 'px';
+  doc.documentElement.style.zoom = 1;
+  await new Promise(r => setTimeout(r, 60));
+  const total = Math.max(doc.documentElement.scrollHeight, doc.body ? doc.body.scrollHeight : 0, 100);
+  // 자를 곳: 블록 요소의 아래쪽 중 쪽 끝에 가장 가까운 곳
+  const ys = []; for (const e of doc.body ? doc.body.querySelectorAll('p,li,tr,h1,h2,h3,h4,h5,h6,pre,blockquote,img,table,div,section,article,figure,hr,dl,dd,dt') : []){ const r = e.getBoundingClientRect(); ys.push(r.bottom + doc.documentElement.scrollTop); }
+  ys.sort((a, b) => a - b);
+  const cuts = [0]; while (cuts[cuts.length - 1] + H < total){ const y0 = cuts[cuts.length - 1]; let best = y0 + H; for (const y of ys) if (y > y0 + H * 0.6 && y <= y0 + H) best = y; cuts.push(best); }
+  cuts.push(total);
+  // 문서 전체를 SVG로 한 번 직렬화
+  const styles = [...doc.querySelectorAll('style')].map(s => s.textContent).join('\n');
+  const bodyClone = doc.body.cloneNode(true); await inlineAssets(bodyClone);
+  const bs = doc.defaultView.getComputedStyle(doc.body); const hs = doc.defaultView.getComputedStyle(doc.documentElement);
+  const bg = hs.backgroundColor !== 'rgba(0, 0, 0, 0)' ? hs.backgroundColor : bs.backgroundColor !== 'rgba(0, 0, 0, 0)' ? bs.backgroundColor : '#fff';
+  const inner = '<div xmlns="http://www.w3.org/1999/xhtml" style="display:flow-root;width:' + W + 'px;min-height:' + total + 'px;background:' + bg + '"><style>' + styles.replace(/<\//g, '<\\/').replace(/(^|[},\s])(html|body)(?=[\s,{.:#\[])/g, '$1.hz-$2') + '</style>' + new XMLSerializer().serializeToString(bodyClone).replace(/^<body/, '<div class="hz-body"').replace(/<\/body>$/, '</div>') + '</div>';
+  const {PDFDocument} = window.PDFLib; const pdf = await PDFDocument.create(); pdf.setProducer('HANAI Office'); if (opt.title) pdf.setTitle(opt.title);
+  for (let i = 0; i + 1 < cuts.length; i++){
+    if (opt.signal && opt.signal.aborted) throw new Error('멈췄습니다');
+    const y0 = cuts[i], hh = cuts[i + 1] - y0;
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(W * scale) + '" height="' + Math.round(H * scale) + '" viewBox="0 ' + y0 + ' ' + W + ' ' + H + '"><rect x="0" y="' + y0 + '" width="' + W + '" height="' + H + '" fill="' + bg + '"/><clipPath id="c"><rect x="0" y="' + y0 + '" width="' + W + '" height="' + hh + '"/></clipPath><g clip-path="url(#c)"><foreignObject x="0" y="0" width="' + W + '" height="' + total + '">' + inner + '</foreignObject></g></svg>';
+    const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await img.decode().catch(() => {});
+    const c = document.createElement('canvas'); c.width = Math.round(W * scale); c.height = Math.round(H * scale); const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86)); const jpg = await pdf.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+    const p = pdf.addPage([W * 0.75, H * 0.75]); p.drawImage(jpg, {x: 0, y: 0, width: W * 0.75, height: H * 0.75});
+    opt.onProgress && opt.onProgress(i + 1, cuts.length - 1); await O.yieldUI();
+  }
+  frame.style.width = oldW;
+  return await pdf.save();
+};
+T.htmlFrame = function(html){ // 보이지 않는 iframe에 HTML을 넣고 다 읽힐 때까지 기다림
+  return new Promise(res => { const fr = document.createElement('iframe'); fr.setAttribute('sandbox', 'allow-same-origin'); fr.style.cssText = 'position:fixed;left:-30000px;top:0;width:794px;height:1123px;visibility:hidden'; fr.onload = () => setTimeout(() => res(fr), 50); fr.srcdoc = html; document.body.append(fr); });
+};
+/* 흐르는 글(md·txt)을 A4 쪽으로 나눔 */
+T.paginateFlow = function(node, host, opt = {}){
+  const W = 794, H = 1123, pad = 60;
+  const pages = [];
+  let page = null, body = null, used = 0;
+  const newPage = () => { page = document.createElement('div'); page.className = 'ho-page op-md'; page.style.cssText = 'width:' + W + 'px;height:' + H + 'px;padding:' + pad + 'px 56px;box-sizing:border-box;overflow:hidden;background:#fff;color:#000'; body = document.createElement('div'); body.className = node.className; body.style.cssText = 'padding:0;margin:0;max-width:none;color:#000;--text:#000;--dim:#555;--line:#ccc;--panel2:#f3f4f6;--accent:#2563eb'; page.append(body); host.append(page); pages.push(page); used = 0; };
+  newPage();
+  const limit = H - pad * 2;
+  const kids = node.tagName === 'PRE' ? node.textContent.split('\n').reduce((acc, line, i) => { if (i % 40 === 0) acc.push([]); acc[acc.length - 1].push(line); return acc; }, []).map(lines => { const p = document.createElement('pre'); p.className = 'o-txt'; p.style.cssText = 'padding:0;margin:0'; p.textContent = lines.join('\n'); return p; }) : [...node.childNodes].map(n => n.cloneNode(true));
+  for (const k of kids){
+    body.append(k);
+    if (k.nodeType !== 1) continue;
+    const bottom = k.offsetTop + k.offsetHeight - body.offsetTop;
+    if (bottom > limit && body.childElementCount > 1){ k.remove(); newPage(); body.append(k); }
+  }
+  return pages;
+};
+/* 문서 한 개 → PDF 바이트 (앱의 해석기 사용) */
+T.convertFile = async function(file, kindHint, opt = {}){
+  const host = document.createElement('div'); host.className = 'ho-pages'; host.style.cssText = 'position:fixed;left:-30000px;top:0;visibility:hidden;pointer-events:none;';
+  document.body.append(host);
+  try {
+    const f = opt.parse ? await opt.parse(file) : null;
+    if (!f) throw new Error('지원하지 않는 형식');
+    let pages = [];
+    if (f.kind === 'pdf') return new Uint8Array(await file.arrayBuffer());
+    if (f.kind === 'html'){ const fr = await T.htmlFrame(f.text); try { return await T.htmlToPdf(fr, Object.assign({title: file.name.replace(/\.[^.]+$/, '')}, opt)); } finally { fr.remove(); } }
+    if (f.kind === 'flow') pages = await O.flow.render(f.model, host, {mode: 'page'});
+    else if (f.kind === 'slides'){ for (const sl of f.model.slides){ if (sl.hidden && !opt.hidden) continue; const p = f.model.render(sl); host.append(p); pages.push(p); } }
+    else if (f.kind === 'sheet'){ const wb = f.model; for (let i = 0; i < wb.sheets.length; i++){ if (wb.sheets[i].hidden || wb.sheets[i].chartsheet) continue; await wb.load(i); for (const p of O.print.sheetPages(wb, i, file.name)){ host.append(p); pages.push(p); } } }
+    else if (f.kind === 'md' || f.kind === 'txt'){ pages = T.paginateFlow(f.node, host); }
+    if (!pages.length) throw new Error('저장할 쪽이 없습니다');
+    return await T.pagesToPdf(pages, Object.assign({title: file.name.replace(/\.[^.]+$/, '')}, opt));
+  } finally { host.remove(); }
+};
+})(window);
+</script>
 <script>/* app.js — HANAI Office 화면 */
 (function(){
 'use strict';
@@ -4831,7 +5987,7 @@ const FMT = {
 };
 const ACCEPT = Object.keys(FMT).map(x => '.' + x).join(',');
 const extOf = n => (n.split('.').pop() || '').toLowerCase();
-const LATER = {ppt:'파워포인트 97-2003(PPT)', doc:'워드 97-2003(DOC)', rtf:'RTF 문서', odt:'ODT 문서', ods:'ODS 시트', odp:'ODP 발표 자료'};
+const LATER = {};
 async function sniff(file, ext){
   const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
   const zip = head[0] === 0x50 && head[1] === 0x4B, cfb = O.isCFB(head), pdf = head[0] === 0x25 && head[1] === 0x50 && head[2] === 0x44 && head[3] === 0x46;
@@ -4886,7 +6042,7 @@ function showError(d, e){
   d.el.innerHTML = '';
   const k = d.fmt && d.fmt.k;
   let title = '이 파일을 열 수 없습니다', msg = e && e.message || String(e);
-  if (k && LATER[k]){ title = LATER[k] + ' 보기는 준비 중입니다'; msg = '다음 판에서 지원할 예정입니다. 지금은 한글(HWP·HWPX), 워드(DOCX), 엑셀(XLSX·XLS·CSV), 파워포인트(PPTX), PDF, MD·TXT를 볼 수 있습니다.'; }
+  if (k && LATER[k]){ title = LATER[k] + ' 보기는 준비 중입니다'; msg = '다음 판에서 지원할 예정입니다.'; }
   if (k === 'encrypted'){ title = '암호가 걸린 문서입니다'; msg = '암호가 걸린 ' + d.fmt.t + ' 문서는 아직 열 수 없습니다. 원래 프로그램에서 암호를 해제한 뒤 여세요.'; }
   const box = el('div', {class: 'o-err'}, el('b', null, title), el('div', null, msg));
   const row = el('div', {class: 'row'});
@@ -4897,21 +6053,40 @@ function showError(d, e){
 }
 
 /* ---------- 형식별 불러오기 ---------- */
+async function parseFile(file, fmt){
+  switch (fmt.k){
+    case 'hwp': return {kind: 'flow', model: await O.hwp.parse(file)};
+    case 'hwpx': return {kind: 'flow', model: await O.hwpx.parse(file)};
+    case 'docx': return {kind: 'flow', model: await O.docx.parse(file)};
+    case 'doc': return {kind: 'flow', model: await O.legacy.doc(file)};
+    case 'rtf': return {kind: 'flow', model: await O.legacy.rtf(file)};
+    case 'odt': return {kind: 'flow', model: await O.odf.odt(file)};
+    case 'xlsx': return {kind: 'sheet', model: await O.sheet.parseXlsx(file)};
+    case 'xls': return {kind: 'sheet', model: await O.sheet.parseXls(file)};
+    case 'csv': return {kind: 'sheet', model: await O.sheet.parseCsv(file)};
+    case 'ods': return {kind: 'sheet', model: await O.odf.ods(file)};
+    case 'pptx': return {kind: 'slides', model: await O.pptx.parse(file)};
+    case 'ppt': return {kind: 'slides', model: await O.legacy.ppt(file)};
+    case 'odp': return {kind: 'slides', model: await O.odf.odp(file)};
+    case 'pdf': return {kind: 'pdf'};
+    case 'md': { const text = await Moa.readText(file); const node = el('article', {class: 'o-md'}); node.innerHTML = window.HC && HC.markdown ? HC.markdown(text) : esc(text); return {kind: 'md', text, node}; }
+    case 'txt': { const text = await Moa.readText(file); const node = el('pre', {class: 'o-txt'}); node.textContent = text; return {kind: 'txt', text, node}; }
+    case 'html': return {kind: 'html', text: await Moa.readText(file)};
+    case 'encrypted': throw new Error('암호가 걸린 문서는 열 수 없습니다.');
+    default: throw new Error(LATER[fmt.k] ? '준비 중' : '지원하지 않는 형식');
+  }
+}
 async function load(d){
-  const f = d.file;
-  switch (d.fmt.k){
-    case 'hwp': d.model = await O.hwp.parse(f); return flowView(d);
-    case 'hwpx': d.model = await O.hwpx.parse(f); return flowView(d);
-    case 'docx': d.model = await O.docx.parse(f); return flowView(d);
-    case 'xlsx': d.model = await O.sheet.parseXlsx(f); return sheetView(d);
-    case 'xls': d.model = await O.sheet.parseXls(f); return sheetView(d);
-    case 'csv': d.model = await O.sheet.parseCsv(f); return sheetView(d);
-    case 'pptx': d.model = await O.pptx.parse(f); return slidesView(d);
+  const r = await parseFile(d.file, d.fmt);
+  d.model = r.model;
+  switch (r.kind){
+    case 'flow': return flowView(d);
+    case 'sheet': return sheetView(d);
+    case 'slides': return slidesView(d);
     case 'pdf': return pdfView(d);
     case 'md': return mdView(d);
     case 'txt': return txtView(d);
     case 'html': return htmlView(d);
-    default: throw new Error(LATER[d.fmt.k] ? '준비 중' : '지원하지 않는 형식');
   }
 }
 
@@ -4947,6 +6122,7 @@ async function renderFlow(d){
   else if (!d.zUser) d.z = fitZoom(d);
   applyZoom(d, d.z, true);
   d.outline = O.flow.outline(d.model);
+  if (d.model.simple && !d._simpleTold){ d._simpleTold = true; Moa.toast('옛 형식(' + d.model.format + ')은 글자 위주로 간단히 보여 줍니다', 3500); }
   d.renderMs = Math.round(performance.now() - t0);
   if (D() === d) refreshUI();
 }
@@ -4967,6 +6143,7 @@ async function slidesView(d){
     if (sl.notes){ const n = el('div', {class: 'ps-notes', style: {width: O.pt(d.model.w)}}, el('b', null, '메모 '), sl.notes); n.hidden = !showNotes; d.host.append(n); }
     if (performance.now() - t0 > 60){ await O.yieldUI(); t0 = performance.now(); }
   }
+  if (d.model.simple) Moa.toast('옛 형식(' + d.model.format + ')은 글자·그림 위주로 간단히 보여 줍니다', 3500);
   d.outline = d.model.slides.map(sl => ({level: 1, text: sl.no + '. ' + (sl.title || '(제목 없음)') + (sl.hidden ? ' · 숨김' : ''), page: sl.no - 1}));
   d.pageW = d.model.w * 4 / 3;
   d.z = fitZoom(d); applyZoom(d, d.z, true);
@@ -5140,14 +6317,25 @@ async function htmlView(d){
   d.kind = 'html';
   d.text = await Moa.readText(d.file);
   d.el.innerHTML = '';
-  const fr = el('iframe', {class: 'o-html', sandbox: 'allow-popups allow-popups-to-escape-sandbox'});
-  fr.srcdoc = d.text; d.el.append(fr); d.frame = fr;
+  // 스크립트는 막고(allow-scripts 없음) 문서의 서식(CSS)은 그대로. 같은 출처로 두어 찾기·확대·PDF 저장이 되게 함
+  const fr = el('iframe', {class: 'o-html', sandbox: 'allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-modals'});
+  await new Promise(r => { fr.onload = r; fr.srcdoc = d.text; d.el.append(fr); });
+  d.frame = fr; d.doc = fr.contentDocument;
+  const st = d.doc.createElement('style'); st.textContent = 'mark.ho-hit{background:#ffe066;color:inherit}mark.ho-hit.cur{background:#ff9f1a;outline:2px solid #ff7a00}'; (d.doc.head || d.doc.documentElement).append(st);
+  d.doc.querySelectorAll('a[href]').forEach(a => { const h = a.getAttribute('href'); if (!h.startsWith('#')){ a.target = '_blank'; a.rel = 'noopener'; } });
+  const missing = [...d.doc.querySelectorAll('img[src],link[rel=stylesheet][href]')].filter(e => !/^(data:|https?:)/.test(e.getAttribute('src') || e.getAttribute('href') || '')).length;
+  if (missing) Moa.toast('이 HTML과 같은 폴더에 있던 그림·스타일 파일 ' + missing + '개는 함께 열리지 않습니다', 3500);
+  d.host = d.doc.body || d.doc.documentElement;
+  d.outline = [...d.doc.querySelectorAll('h1,h2,h3,h4')].map(h => ({level: +h.tagName[1], text: h.textContent.trim().slice(0, 80), elx: h})).filter(o => o.text);
+  d.z = 1;
+  const t = d.doc.querySelector('title'); if (t && t.textContent.trim()) d.htmlTitle = t.textContent.trim();
 }
 
 /* ---------- 확대 ---------- */
 function applyZoom(d, z, silent){
   z = Math.max(0.1, Math.min(6, z));
   if (d.kind === 'sheet'){ d.z = Math.max(0.3, Math.min(3, z)); d.grid.setZoom(d.z); if (!silent) refreshUI(); return; }
+  if (d.kind === 'html'){ d.z = z; d.doc.documentElement.style.zoom = z; if (!silent) refreshUI(); return; }
   if (!d.host) return;
   const sc = d.scroll, ratioY = sc.scrollHeight > sc.clientHeight ? sc.scrollTop / (sc.scrollHeight - sc.clientHeight) : 0;
   d.z = z;
@@ -5158,7 +6346,7 @@ function applyZoom(d, z, silent){
 }
 const STEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5];
 function zoomStep(dir){ const d = D(); if (!d || !d.z) return; const z = d.z; let n = dir > 0 ? STEPS.find(s => s > z + 0.01) : [...STEPS].reverse().find(s => s < z - 0.01); if (n == null) n = z; d.zUser = true; applyZoom(d, n); }
-function zoomFit(){ const d = D(); if (!d) return; if (d.kind === 'sheet'){ applyZoom(d, 1); return; } if (d.mode === 'web' || d.kind === 'md' || d.kind === 'txt'){ applyZoom(d, 1); return; } d.zUser = false; applyZoom(d, fitZoom(d)); }
+function zoomFit(){ const d = D(); if (!d) return; if (d.kind === 'sheet'){ applyZoom(d, 1); return; } if (d.mode === 'web' || d.kind === 'md' || d.kind === 'txt' || d.kind === 'html'){ applyZoom(d, 1); return; } d.zUser = false; applyZoom(d, fitZoom(d)); }
 /* 두 손가락 확대 */
 function bindPinch(d){
   const sc = d.scroll; let st = null;
@@ -5230,17 +6418,18 @@ function refreshUI(){
   if (typeof sideOpen !== 'undefined') renderSide();
   if (!d){ status(); return; }
   const k = d.kind;
-  const zoomable = ['flow', 'sheet', 'pdf', 'md', 'txt', 'slides'].includes(k);
+  const zoomable = ['flow', 'sheet', 'pdf', 'md', 'txt', 'slides', 'html'].includes(k);
   $('bShow').hidden = k !== 'slides'; $('bNotes').hidden = !(k === 'slides' && d.model.slides.some(x => x.notes)); $('bNotes').classList.toggle('on', !!cfg().notes);
   $('zOut').disabled = $('zIn').disabled = $('zFit').disabled = !zoomable;
   $('zVal').textContent = d.z ? Math.round(d.z * 100) + '%' : '';
   $('bRead').hidden = k !== 'flow'; $('bRead').classList.toggle('on', d.mode === 'web');
   $('bRead').querySelector('.lbl').textContent = d.mode === 'web' ? '쪽 보기' : '읽기 모드';
   $('pgBox').hidden = !(k === 'flow' && d.mode !== 'web' || k === 'pdf' || k === 'slides');
-  $('bSide').disabled = !['flow', 'pdf', 'md', 'sheet', 'slides'].includes(k);
-  $('bFind').disabled = !['flow', 'pdf', 'md', 'txt', 'sheet', 'slides'].includes(k);
-  $('bPdf').disabled = !['flow', 'sheet', 'md', 'txt', 'pdf', 'slides'].includes(k);
+  $('bSide').disabled = !['flow', 'pdf', 'md', 'sheet', 'slides', 'html'].includes(k);
+  $('bFind').disabled = !['flow', 'pdf', 'md', 'txt', 'sheet', 'slides', 'html'].includes(k);
+  $('bPdf').disabled = !['flow', 'sheet', 'md', 'txt', 'pdf', 'slides', 'html'].includes(k);
   $('bPdf').querySelector('.lbl').textContent = k === 'pdf' ? 'PDF 받기' : 'PDF로 저장';
+  $('bPdf').title = k === 'pdf' ? '원본 PDF 저장' : 'PDF 파일로 바로 저장 (Ctrl+S) — 글자 검색이 필요하면 「더 보기 → 인쇄 창으로 PDF 저장」';
   $('bShare').hidden = !(navigator.canShare && navigator.canShare({files: [new File([''], 'a.txt')]}));
   status();
 }
@@ -5278,7 +6467,7 @@ let sideOpen = !isPhone() && cfg().side !== false;
 $('bSide').onclick = () => { sideOpen = !sideOpen; if (!isPhone()) setCfg({side: sideOpen}); renderSide(); };
 function renderSide(){
   const s = $('side'), d = D();
-  s.hidden = !sideOpen || !d || !['flow', 'pdf', 'md', 'sheet', 'slides'].includes(d.kind);
+  s.hidden = !sideOpen || !d || !['flow', 'pdf', 'md', 'sheet', 'slides', 'html'].includes(d.kind);
   $('bSide').classList.toggle('on', !s.hidden);
   if (s.hidden) return;
   s.innerHTML = '';
@@ -5303,7 +6492,7 @@ function renderSide(){
       const b = el('button', {class: 'it', style: {paddingLeft: pad + 'px'}, title: o.text}, o.text);
       if (d.kind === 'flow'){ const h = heads.find(x => x.textContent.trim().startsWith(o.text.slice(0, 20))) || heads[hIdx]; hIdx++; b.onclick = go(() => h && h.scrollIntoView({block: 'start'})); }
       else if (d.kind === 'pdf'){ b.onclick = go(() => o.page != null && gotoPage(d, o.page)); if (o.page != null) b.prepend(el('span', {class: 'pg'}, String(o.page + 1))); }
-      else if (d.kind === 'md'){ b.onclick = go(() => o.elx.scrollIntoView({block: 'start'})); }
+      else if (d.kind === 'md' || d.kind === 'html'){ b.onclick = go(() => o.elx.scrollIntoView({block: 'start'})); }
       s.append(b);
     }
   }
@@ -5326,7 +6515,7 @@ $('fq').addEventListener('input', () => { clearTimeout(F.t); F.t = setTimeout(do
 $('fp').onclick = () => nextHit(-1); $('fn').onclick = () => nextHit(1);
 function clearHits(){
   for (const d of docs){
-    if (d.host) d.host.querySelectorAll('mark.ho-hit').forEach(m => { const p = m.parentNode; m.replaceWith(document.createTextNode(m.textContent)); p.normalize(); });
+    if (d.host) d.host.querySelectorAll('mark.ho-hit').forEach(m => { const p = m.parentNode; m.replaceWith((m.ownerDocument || document).createTextNode(m.textContent)); p.normalize(); });
     if (d.kind === 'sheet' && d.grid && d.grid.hits){ d.grid.hits = null; d.grid.render(); }
     if (d.kind === 'pdf') d.ppages && d.ppages.forEach(b => b.classList.remove('hit'));
   }
@@ -5343,11 +6532,11 @@ async function doFind(){
     return;
   }
   // DOM 글자
-  const walker = document.createTreeWalker(d.host, NodeFilter.SHOW_TEXT, {acceptNode: n => n.nodeValue && n.nodeValue.toLowerCase().includes(ql) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT});
+  const walker = (d.host.ownerDocument || document).createTreeWalker(d.host, NodeFilter.SHOW_TEXT, {acceptNode: n => n.nodeValue && n.nodeValue.toLowerCase().includes(ql) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT});
   const nodes = []; let n; while ((n = walker.nextNode())) nodes.push(n);
   for (const tn of nodes){
-    const s = tn.nodeValue, sl = s.toLowerCase(); let pos = 0, k; const frag = document.createDocumentFragment();
-    while ((k = sl.indexOf(ql, pos)) >= 0 && F.hits.length < 5000){ frag.append(s.slice(pos, k)); const m = el('mark', {class: 'ho-hit'}, s.slice(k, k + q.length)); frag.append(m); F.hits.push(m); pos = k + q.length; }
+    const s = tn.nodeValue, sl = s.toLowerCase(); let pos = 0, k; const frag = (tn.ownerDocument || document).createDocumentFragment();
+    while ((k = sl.indexOf(ql, pos)) >= 0 && F.hits.length < 5000){ frag.append(s.slice(pos, k)); const m = (tn.ownerDocument || document).createElement('mark'); m.className = 'ho-hit'; m.textContent = s.slice(k, k + q.length); frag.append(m); F.hits.push(m); pos = k + q.length; }
     frag.append(s.slice(pos)); tn.replaceWith(frag);
   }
   if (F.hits.length) nextHit(1); else $('fcnt').textContent = '없음';
@@ -5363,10 +6552,11 @@ function nextHit(dir){
 
 /* ---------- PDF로 저장 ---------- */
 const baseName = n => n.replace(/\.[^.]+$/, '');
-$('bPdf').onclick = savePdf;
+$('bPdf').onclick = () => directPdf();
 async function savePdf(){
   const d = D(); if (!d) return;
   if (d.kind === 'pdf'){ Moa.download(d.file, d.name); return; }
+  if (d.kind === 'html'){ const old = document.title; try { d.doc.title = baseName(d.name); d.frame.contentWindow.print(); } catch(e){ Moa.alert('인쇄 창을 열지 못했습니다: ' + e.message); } return; }
   const title = baseName(d.name);
   if (d.kind === 'flow'){
     let pages = d.pages;
@@ -5397,14 +6587,93 @@ async function savePdf(){
   }
 }
 
+/* ---------- PDF 파일로 바로 저장 (그림 PDF) ---------- */
+function progressBox(title){
+  const bg = el('div', {class: 'moa-modal-bg'}); const box = el('div', {class: 'moa-modal', style: {width: '360px'}});
+  const msg = el('div', {class: 'o-pmsg'}, '준비 중…'); const bar = el('div', {class: 'progress'}, el('i')); const cancel = el('button', {class: 'btn'}, '멈추기');
+  box.append(el('header', null, title), el('div', {class: 'body'}, msg, bar), el('footer', null, cancel)); bg.append(box); document.body.append(bg);
+  const sig = {aborted: false}; cancel.onclick = () => { sig.aborted = true; cancel.disabled = true; msg.textContent = '멈추는 중…'; };
+  return {sig, set: (t, f) => { msg.textContent = t; if (f != null) bar.firstChild.style.width = Math.round(f * 100) + '%'; }, close: () => bg.remove()};
+}
+async function deliver(blob, name){
+  const file = new File([blob], name, {type: blob.type || 'application/pdf'});
+  const canShare = navigator.canShare && navigator.canShare({files: [file]});
+  if (isPhone() && canShare){
+    const v = await Moa.modal({title: 'PDF를 만들었습니다', body: el('div', null, name + ' (' + Moa.fmtBytes(blob.size) + ')'), buttons: [{label: '닫기', value: null}, {label: '저장', value: 'save'}, {label: '공유', value: 'share', primary: true}]});
+    if (v === 'share') shareFile(file); else if (v === 'save') Moa.download(blob, name);
+  } else { Moa.download(blob, name); Moa.toast('PDF를 저장했습니다: ' + name, 3000); }
+}
+const OFF = () => { const h = el('div', {class: 'ho-pages', style: {position: 'fixed', left: '-30000px', top: '0', visibility: 'hidden', pointerEvents: 'none'}}); document.body.append(h); return h; };
+async function directPdf(){
+  const d = D(); if (!d || $('bPdf').disabled) return;
+  const name = baseName(d.name) + '.pdf';
+  if (d.kind === 'pdf'){ deliver(d.file, d.name); return; }
+  if (d.kind === 'html'){ const pb = progressBox('PDF 만드는 중'); try { const fr = await O.topdf.htmlFrame(d.text); try { const bytes = await O.topdf.htmlToPdf(fr, {title: baseName(d.name), signal: pb.sig, onProgress: (i, n) => pb.set(i + ' / ' + n + '쪽', i / n)}); pb.close(); await deliver(new Blob([bytes], {type: 'application/pdf'}), name); } finally { fr.remove(); } } catch(e){ if (!pb.sig.aborted) Moa.alert('PDF를 만들지 못했습니다: ' + (e.message || e)); } finally { pb.close(); } return; }
+  let pages = [], host = null;
+  if (d.kind === 'sheet'){
+    const wb = d.model; const vis = wb.sheets.map((s, i) => i).filter(i => !wb.sheets[i].hidden && !wb.sheets[i].chartsheet);
+    let which = [d.si];
+    if (vis.length > 1){ const v = await Moa.modal({title: 'PDF로 저장', body: el('div', null, '어느 시트를 저장할까요?', el('div', {class: 'dim', style: {fontSize: '12px', marginTop: '6px'}}, '파일에 저장된 인쇄 설정대로 쪽을 나눕니다.')), buttons: [{label: '취소', value: null}, {label: '모든 시트', value: 'all'}, {label: '지금 시트', value: 'cur', primary: true}]}); if (!v) return; if (v === 'all') which = vis; }
+    host = OFF(); for (const i of which){ await wb.load(i); for (const p of O.print.sheetPages(wb, i, d.name)){ host.append(p); pages.push(p); } }
+  }
+  const pb = progressBox('PDF 만드는 중');
+  try {
+    if (d.kind === 'flow'){ if (d.mode === 'web'){ host = OFF(); pb.set('쪽을 나누는 중…'); pages = await O.flow.render(d.model, host, {mode: 'page'}); } else pages = d.pages; }
+    else if (d.kind === 'slides') pages = d.pages.filter((p, i) => !d.model.slides[i].hidden);
+    else if (d.kind === 'md' || d.kind === 'txt'){ host = OFF(); pages = O.topdf.paginateFlow(d.host, host); }
+    if (!pages.length){ Moa.toast('저장할 쪽이 없습니다'); return; }
+    const bytes = await O.topdf.pagesToPdf(pages, {title: baseName(d.name), signal: pb.sig, onProgress: (i, n) => pb.set(i + ' / ' + n + '쪽', i / n)});
+    pb.close();
+    await deliver(new Blob([bytes], {type: 'application/pdf'}), name);
+  } catch(e){ if (!pb.sig.aborted) Moa.alert('PDF를 만들지 못했습니다: ' + (e.message || e)); }
+  finally { pb.close(); if (host) host.remove(); }
+}
+/* ---------- 여러 문서를 PDF로 ---------- */
+async function batchDialog(){
+  const list = el('div', {class: 'o-blist'}, el('div', {class: 'dim'}, '바꿀 문서를 고르세요. 한글·워드·엑셀·파워포인트·ODF·RTF·HTML·MD·TXT 문서를 PDF로 바꿉니다(PDF는 건너뜀).'));
+  let items = [], dirHandle = null;
+  const show = () => { list.innerHTML = ''; if (!items.length){ list.append(el('div', {class: 'dim'}, '고른 문서가 없습니다')); return; } for (const it of items) list.append(el('div', {class: 'o-bi'}, el('span', {class: 'nm'}, it.path), it.st = el('span', {class: 'st'}, it.msg || '대기'))); };
+  const pickF = el('button', {class: 'btn', onclick: async () => { const fs = await Moa.pickFiles({accept: ACCEPT, multiple: true}); if (fs && fs.length){ dirHandle = null; items = [...fs].filter(f => extOf(f.name) !== 'pdf').map(f => ({file: f, path: f.name})); show(); } }}, '파일 고르기');
+  const pickD = el('button', {class: 'btn', onclick: async () => {
+    try { dirHandle = await window.showDirectoryPicker({id: 'hanai-office', mode: 'readwrite'}); } catch(e){ return; }
+    items = []; const walk = async (h, pre, depth) => { for await (const [n, e] of h.entries()){ if (e.kind === 'directory'){ if (depth < 6 && n !== 'PDF 변환' && !n.startsWith('.')) await walk(e, pre + n + '/', depth + 1); } else if (FMT[extOf(n)] && extOf(n) !== 'pdf' && !n.startsWith('~$')) items.push({handle: e, path: pre + n}); } };
+    await walk(dirHandle, '', 0); show(); }}, '폴더 고르기');
+  if (!window.showDirectoryPicker) pickD.hidden = true;
+  const body = el('div', null, el('div', {class: 'row', style: {gap: '8px', marginBottom: '10px'}}, pickF, pickD), list, el('div', {class: 'dim', style: {fontSize: '12px', marginTop: '8px'}}, '폴더를 고르면 그 안에 「PDF 변환」 폴더를 만들어 같은 구조로 저장합니다. 파일을 고르면 ZIP 하나로 받습니다.'));
+  await Moa.modal({title: '여러 문서를 PDF로 바꾸기', width: 560, body, closeOnBg: false, buttons: [{label: '닫기', value: null}, {label: '바꾸기 시작', primary: true, onClick: async (bd, btn) => {
+    if (!items.length){ Moa.toast('먼저 문서를 고르세요'); return false; }
+    btn.disabled = true; const zipItems = []; let ok = 0, fail = 0;
+    let outDir = null; if (dirHandle){ try { outDir = await dirHandle.getDirectoryHandle('PDF 변환', {create: true}); } catch(e){ outDir = null; } }
+    for (const it of items){
+      it.st.textContent = '바꾸는 중…';
+      try {
+        const file = it.file || await it.handle.getFile();
+        const fmt = await sniff(file, extOf(file.name)); if (!fmt) throw new Error('알 수 없는 형식');
+        const bytes = await O.topdf.convertFile(file, null, {parse: f => parseFile(f, fmt), onProgress: (i, n) => { it.st.textContent = i + '/' + n + '쪽'; }});
+        const base0 = it.path.replace(/\.[^./]+$/, ''); const sameBase = items.filter(x => x.path.replace(/\.[^./]+$/, '').toLowerCase() === base0.toLowerCase()).length > 1;
+        const outName = base0 + (sameBase ? '_' + extOf(it.path) : '') + '.pdf'; // 이름이 같은 문서(예: 보고서.hwp·보고서.docx)는 원래 형식을 붙여 구분
+        if (outDir){ let dh = outDir; const parts = outName.split('/'); for (const p of parts.slice(0, -1)) dh = await dh.getDirectoryHandle(p, {create: true}); const fh = await dh.getFileHandle(parts[parts.length - 1], {create: true}); const w = await fh.createWritable(); await w.write(bytes); await w.close(); }
+        else zipItems.push({name: outName, data: bytes, mtime: Date.now()});
+        it.st.textContent = '✔ ' + Moa.fmtBytes(bytes.length); ok++;
+      } catch(e){ it.st.textContent = '✘ ' + (e.message || e).toString().slice(0, 40); it.st.classList.add('err'); fail++; }
+      await O.yieldUI();
+    }
+    if (zipItems.length){ const blob = await MoaZip.writeZip(zipItems, {level: 0}); const zname = 'PDF 변환 ' + new Date().toLocaleDateString('ko-KR').replace(/\.\s?/g, '-').replace(/-$/, '') + '.zip'; if (zipItems.length === 1) await deliver(new Blob([zipItems[0].data], {type: 'application/pdf'}), zipItems[0].name.split('/').pop()); else await deliver(blob, zname); }
+    Moa.toast('끝: 성공 ' + ok + '개' + (fail ? ', 실패 ' + fail + '개' : '') + (outDir ? ' — 「PDF 변환」 폴더에 저장' : ''), 4000);
+    btn.disabled = false; return false;
+  }}]});
+}
+$('sBatch').onclick = batchDialog;
+
 /* ---------- 공유·저장·정보 ---------- */
 async function shareFile(file){ try { await navigator.share({files: [file], title: file.name}); } catch(e){ if (e.name !== 'AbortError') Moa.toast('공유하지 못했습니다'); } }
 $('bShare').onclick = () => { const d = D(); if (d) shareFile(d.file); };
 $('bMore').onclick = e => {
   const d = D(); if (!d) return;
   const items = [];
-  items.push({label: '인쇄…', hint: 'Ctrl+P', onClick: savePdf, disabled: $('bPdf').disabled || d.kind === 'pdf'});
-  if (d.kind === 'flow' || d.kind === 'md' || d.kind === 'txt' || d.kind === 'pdf' || d.kind === 'slides') items.push({label: '글자만 저장 (.txt)', onClick: () => saveText(d)});
+  items.push({label: '인쇄 창으로 PDF 저장 (글자 검색 됨)', hint: 'Ctrl+P', onClick: savePdf, disabled: $('bPdf').disabled || d.kind === 'pdf'});
+  items.push({label: '여러 문서를 PDF로 바꾸기…', onClick: batchDialog});
+  if (d.kind === 'flow' || d.kind === 'md' || d.kind === 'txt' || d.kind === 'pdf' || d.kind === 'slides' || d.kind === 'html') items.push({label: '글자만 저장 (.txt)', onClick: () => saveText(d)});
   if (d.kind === 'slides') items.push({label: '슬라이드 쇼', hint: 'F5', onClick: () => slideShow(d, 0)});
   if (d.kind === 'sheet'){ items.push({label: '이 시트를 CSV로 저장', onClick: () => Moa.download(new Blob(['\uFEFF' + O.sheet.toCsv(d.model, d.si)], {type: 'text/csv'}), baseName(d.name) + (d.model.sheets.length > 1 ? ' - ' + d.model.sheets[d.si].name : '') + '.csv')}); items.push({label: '고른 칸 복사', hint: 'Ctrl+C', onClick: () => copySel(d)}); }
   if (d.kind === 'md') items.push({label: d.raw ? '서식 보기' : '원문 보기', onClick: () => toggleRaw(d)});
@@ -5420,6 +6689,7 @@ function saveText(d){
   const done = s => Moa.download(new Blob([s], {type: 'text/plain;charset=utf-8'}), baseName(d.name) + '.txt');
   if (d.kind === 'flow') t = O.flow.toText(d.model);
   else if (d.kind === 'slides') t = O.pptx.toText(d.model);
+  else if (d.kind === 'html') t = d.doc.body ? d.doc.body.innerText : d.text;
   else if (d.kind === 'md' || d.kind === 'txt') t = d.text;
   else if (d.kind === 'pdf'){ (async () => { const out = []; for (let i = 0; i < d.ppages.length; i++) out.push(await pdfText(d, i)); done(out.join('\n\n')); })(); return; }
   done(t);
@@ -5475,11 +6745,12 @@ $('bSkin').onclick = e => Moa.themeMenu('office', e.clientX - 120, e.clientY + 1
 $('bHelp').onclick = help;
 function help(){
   Moa.modal({title: 'HANAI Office 도움말', width: 560, body: '<div style="line-height:1.7;font-size:13px">' +
-    '<b>볼 수 있는 문서</b><br>한글 HWP(2002 이후)·HWPX·배포용 문서, 워드 DOCX, 엑셀 XLSX·XLS·CSV, 파워포인트 PPTX, PDF, 마크다운 MD, 글자 TXT<br><span class="dim">옛 파워포인트(PPT)·옛 워드(DOC), ODT·RTF는 다음 판에서 지원합니다.</span><br><br>' +
-    '<b>PDF로 저장</b><br>「PDF로 저장」을 누르면 인쇄 창이 열립니다. 대상(프린터)을 <b>「PDF로 저장」</b>으로 고르고 저장하세요. 엑셀은 파일에 저장된 인쇄 설정대로 쪽을 나눕니다.<br><br>' +
+    '<b>볼 수 있는 문서</b><br>한글 HWP(2002 이후)·HWPX·배포용 문서, 워드 DOCX·DOC·RTF, 엑셀 XLSX·XLS·CSV, 파워포인트 PPTX·PPT, ODT·ODS·ODP, PDF, 마크다운 MD, 글자 TXT, 웹 문서 HTML(서식 그대로, 스크립트는 실행 안 함)<br><span class="dim">옛 워드(DOC)·옛 파워포인트(PPT)는 글자·표·도형 위주로 간단히 보여 줍니다.</span><br><br>' +
+    '<b>폰에서 공유로 받기</b><br>처음 화면 「폰 홈 화면에 설치」로 설치하면 카톡·메일·파일 앱에서 「공유 → HANAI Office」로 문서를 바로 열 수 있습니다(안드로이드 Chrome). 한 번 열어 두면 인터넷 없이도 열립니다.<br><br>' +
+    '<b>PDF로 저장</b><br>「PDF로 저장」을 누르면 바로 PDF 파일을 만들어 저장합니다(폰에서는 「공유」로 카톡·메일에 바로 보낼 수 있음). 이 PDF는 쪽을 그림으로 담아 글자 검색이 안 됩니다. 글자 검색이 되는 PDF가 필요하면 「더 보기 → 인쇄 창으로 PDF 저장」(Ctrl+P)에서 대상을 <b>「PDF로 저장」</b>으로 고르세요. 엑셀은 파일에 저장된 인쇄 설정대로 쪽을 나눕니다. 「더 보기 → 여러 문서를 PDF로」로 여러 파일·폴더를 한꺼번에 바꿀 수 있습니다.<br><br>' +
     '<b>폰에서</b><br>두 손가락으로 벌려 확대, 「읽기 모드」는 쪽 대신 화면 폭에 맞춰 글을 보여 줍니다. 마지막으로 본 위치를 기억합니다.<br><br>' +
     '<b>알아 둘 점</b><br>원본과 거의 같게 보이도록 다시 그린 것이라, 글꼴이 없으면 줄 바꿈 위치가 조금 다를 수 있습니다. 매크로·애니메이션은 실행하지 않습니다. 파일은 이 기기 안에서만 열리고 어디에도 올라가지 않습니다.<br><br>' +
-    Moa.shortcutTable([['Ctrl+O', '파일 열기'], ['Ctrl+F', '찾기'], ['Ctrl+P', 'PDF로 저장(인쇄)'], ['Ctrl + 휠, + / -', '확대·축소'], ['0', '폭에 맞춤'], ['PageUp / PageDown', '쪽 넘기기'], ['F5 / Shift+F5', '슬라이드 쇼 (처음부터 / 지금 슬라이드부터)'], ['쇼에서 → ← · 누르기 · 밀기', '다음·이전, B 검은 화면, 번호+Enter 이동, Esc 끝'], ['Ctrl+W', '문서 닫기'], ['Ctrl+Tab', '다음 문서'], ['F1', '도움말']]) + '</div>'});
+    Moa.shortcutTable([['Ctrl+O', '파일 열기'], ['Ctrl+F', '찾기'], ['Ctrl+S', 'PDF 파일로 바로 저장'], ['Ctrl+P', '인쇄 창으로 PDF 저장(글자 검색 됨)'], ['Ctrl + 휠, + / -', '확대·축소'], ['0', '폭에 맞춤'], ['PageUp / PageDown', '쪽 넘기기'], ['F5 / Shift+F5', '슬라이드 쇼 (처음부터 / 지금 슬라이드부터)'], ['쇼에서 → ← · 누르기 · 밀기', '다음·이전, B 검은 화면, 번호+Enter 이동, Esc 끝'], ['Ctrl+W', '문서 닫기'], ['Ctrl+Tab', '다음 문서'], ['F1', '도움말']]) + '</div>'});
 }
 document.addEventListener('keydown', e => {
   const tag = (e.target.tagName || '').toLowerCase(); const typing = tag === 'input' || tag === 'textarea';
@@ -5489,6 +6760,7 @@ document.addEventListener('keydown', e => {
   const d = D(); if (!d) return;
   if (c && e.key.toLowerCase() === 'f'){ e.preventDefault(); openFind(); return; }
   if (c && e.key.toLowerCase() === 'p'){ e.preventDefault(); savePdf(); return; }
+  if (c && e.key.toLowerCase() === 's'){ e.preventDefault(); directPdf(); return; }
   if (c && e.key.toLowerCase() === 'w'){ e.preventDefault(); closeDoc(cur); return; }
   if (c && e.key === 'Tab'){ e.preventDefault(); switchTo((cur + (e.shiftKey ? -1 : 1) + docs.length) % docs.length); return; }
   if (typing || d.kind === 'sheet') return;
@@ -5511,13 +6783,27 @@ window.addEventListener('pagehide', () => docs.forEach(savePos));
 /* 처음 화면 형식 안내 */
 (function(){
   const g = $('fmts');
-  for (const [t, c, a, b] of [['한글', 'ty-hwp', 'HWP · HWPX', '배포용 문서도'], ['워드', 'ty-doc', 'DOCX', 'DOC는 다음 판'], ['엑셀', 'ty-xls', 'XLSX · XLS · CSV', '인쇄 설정대로 PDF'], ['파워포인트', 'ty-ppt', 'PPTX', '슬라이드 쇼·메모'], ['PDF', 'ty-pdf', 'PDF', '암호 PDF도'], ['글자', 'ty-md', 'MD · TXT', '마크다운 서식']])
+  for (const [t, c, a, b] of [['한글', 'ty-hwp', 'HWP · HWPX', '배포용 문서도'], ['워드', 'ty-doc', 'DOCX · DOC · RTF', 'ODT도'], ['엑셀', 'ty-xls', 'XLSX · XLS · CSV', 'ODS도 · 인쇄 설정대로 PDF'], ['파워포인트', 'ty-ppt', 'PPTX · PPT', '슬라이드 쇼·메모·ODP'], ['PDF', 'ty-pdf', 'PDF', '암호 PDF도'], ['글자·웹', 'ty-md', 'MD · TXT · HTML', '서식 그대로']])
     g.append(el('div', {class: 'o-fmt'}, el('b', null, el('span', {class: 'ty ' + c}, t), a), b));
 })();
 renderRecent(); refreshUI();
-window.HanaiOffice = {openFile, openFiles, docs: () => docs, cur: D, savePdf, zoomStep, applyZoom, switchTo, closeDoc, doFind, nextHit, renderSide, showSheet};
+/* 폰 공유 메뉴·설치한 앱의 파일 연결로 받은 문서 열기 */
+(async function(){
+  if (!/^https?:/.test(location.protocol)) return;
+  const q = new URLSearchParams(location.search);
+  if (q.has('shared')){
+    try { const c = await caches.open('hanai-office-share'); const keys = await c.keys(); const files = []; for (const k of keys){ const r = await c.match(k); const b = await r.blob(); files.push(new File([b], decodeURIComponent(r.headers.get('x-name') || 'shared'), {type: b.type})); await c.delete(k); } history.replaceState(null, '', location.pathname); if (files.length) openFiles(files); else Moa.toast('받은 파일이 없습니다'); } catch(e){ console.warn(e); }
+  }
+  if ('launchQueue' in window) launchQueue.setConsumer(async p => { if (!p.files || !p.files.length) return; const fs = []; for (const h of p.files) fs.push(await h.getFile()); openFiles(fs); });
+  let deferred = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('sInstall').hidden = false; });
+  $('sInstall').onclick = async () => { if (!deferred){ Moa.alert('브라우저 메뉴(⋮)에서 「홈 화면에 추가」 또는 「앱 설치」를 누르세요.\n설치하면 카톡·메일에서 받은 문서를 「공유 → HANAI Office」로 바로 열 수 있습니다.'); return; } deferred.prompt(); await deferred.userChoice; deferred = null; $('sInstall').hidden = true; };
+  if (window.matchMedia('(display-mode: standalone)').matches) $('sInstall').hidden = true; else if (isPhone() && document.querySelector('link[rel=manifest]')) $('sInstall').hidden = false;
+})();
+window.HanaiOffice = {parseFile, sniff, imageFromBytes: (b, n) => O.imageFromBytes(b, n), convert: async f => { const fmt = await sniff(f, extOf(f.name)); return O.topdf.convertFile(f, null, {parse: x => parseFile(x, fmt)}); }, directPdf, batchDialog, openFile, openFiles, docs: () => docs, cur: D, savePdf, zoomStep, applyZoom, switchTo, closeDoc, doFind, nextHit, renderSide, showSheet};
 })();
 </script>
+<script>/* 웹판: 앱 설치·공유 받기 */ if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register("office-sw.js", {scope: "./office"}).catch(() => {});</script>
 <script>/* 웹판: 처음 화면 · 기본판 ↔ Plus판 전환 */
 (function(){
   var plus = /\/plus\//.test(location.pathname), f = location.pathname.split('/').pop() || 'index.html';
