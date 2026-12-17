@@ -64,6 +64,11 @@
 .b-docbar select{max-width:48vw;padding:5px 8px}
 .b-docbar .btn.on{background:var(--accent);border-color:var(--accent);color:var(--accentText)}
 .b-docbar .b-zl{min-width:40px;text-align:center;font-size:12px}
+.b-hltools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.b-hllist{display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow:auto}
+.b-hlrow{border:1px solid var(--line);border-left:5px solid #ffe066;border-radius:10px;padding:9px 11px}
+.b-hltext{line-height:1.6;white-space:pre-wrap;word-break:keep-all}
+.b-hlmeta{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px}
 .b-tagrow{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
 .b-tagrow .b-tab{padding:4px 11px;font-size:12.5px}
 .b-tagchips{display:flex;gap:6px;flex-wrap:wrap}
@@ -810,7 +815,7 @@ root.BooksCore = C;
 'use strict';
 const $ = id => document.getElementById(id);
 const el = Moa.el, esc = Moa.esc, C = window.BooksCore;
-const APP_VER = '2026-12-16b';
+const APP_VER = '2026-12-17a';
 const PLUS = (document.querySelector('meta[name="hanai-edition"]') || {}).content === 'plus' || /\/plus\//.test(location.pathname);
 Moa.icons.sparkle = '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>';
 Moa.icons.book = '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M8 7h8M8 11h6"/>';
@@ -1471,7 +1476,7 @@ async function renderHome(){
     list.forEach(m => {
       if (m.doc){
         const more = el('button', {class:'b-more', title:'메뉴'}, '⋯');
-        const card = el('div', {class:'b-card', title:m.file}, bookCoverEl(R, m), el('div', {class:'b-cinfo'}, el('b', null, m.title), el('span', null, (m.ext === 'md' || m.ext === 'markdown' ? 'Markdown' : m.ext === 'txt' ? '텍스트' : 'HTML') + ' · ' + (m.size ? Moa.fmtBytes(m.size) : '') + (m.opened ? ' · ' + ago(m.opened) + '에 읽음' : '')), el('span', null, tagsOf(R, m.file).map(t => el('span', {class:'b-badge tag'}, t)), offIx[offKey(R, m.file)] ? el('span', {class:'b-badge ok', title:'이 기기에 보관됨 — 인터넷 없이 읽을 수 있음'}, '보관') : (isOff ? el('span', {class:'b-badge warn'}, '인터넷 필요') : null), m.readPos >= 0.97 ? el('span', {class:'b-badge ok'}, '다 읽음') : m.readPos > 0.02 ? el('span', {class:'b-badge warn'}, Math.round(m.readPos * 100) + '% 읽음') : el('span', {class:'b-badge acc'}, m.opened ? '정리 문서' : '안 읽음'))), more);
+        const card = el('div', {class:'b-card', title:m.file}, bookCoverEl(R, m), el('div', {class:'b-cinfo'}, el('b', null, m.title), el('span', null, (m.ext === 'md' || m.ext === 'markdown' ? 'Markdown' : m.ext === 'txt' ? '텍스트' : 'HTML') + ' · ' + (m.size ? Moa.fmtBytes(m.size) : '') + (m.opened ? ' · ' + ago(m.opened) + '에 읽음' : '')), el('span', null, hlCount(R, m.file) ? el('span', {class:'b-badge tag', title:'밑줄 ' + hlCount(R, m.file) + '개'}, '🖍 ' + hlCount(R, m.file)) : null, tagsOf(R, m.file).map(t => el('span', {class:'b-badge tag'}, t)), offIx[offKey(R, m.file)] ? el('span', {class:'b-badge ok', title:'이 기기에 보관됨 — 인터넷 없이 읽을 수 있음'}, '보관') : (isOff ? el('span', {class:'b-badge warn'}, '인터넷 필요') : null), m.readPos >= 0.97 ? el('span', {class:'b-badge ok'}, '다 읽음') : m.readPos > 0.02 ? el('span', {class:'b-badge warn'}, Math.round(m.readPos * 100) + '% 읽음') : el('span', {class:'b-badge acc'}, m.opened ? '정리 문서' : '안 읽음'))), more);
         if (isOff && !offIx[offKey(R, m.file)]) card.classList.add('b-off');
         card.dataset.key = m.file; card.onclick = e => { if (e.target === more) return; openDoc(R, m); };
         card.oncontextmenu = e => { e.preventDefault(); docMenu(R, m, e.clientX, e.clientY); };
@@ -1596,19 +1601,209 @@ async function loadDoc(R, m){
   if (R === GH) keepDoc(R, m, t);   // 연 문서는 자동으로 이 기기에 보관
   return t;
 }
-async function openDoc(R, m){
+/* ───────── 밑줄 긋기 (이 기기에만 저장) ───────── */
+const HL_COLORS = {y:'#ffe066', g:'#9be59b', p:'#ffb3c9', b:'#9fd0ff'};
+const HLIDX = 'hanai.books.hlidx';
+const hlKey = (R, file) => 'hl:' + R.kind + ':' + R.where() + ':' + file;
+const hlIdx = () => Moa.store.get(HLIDX, {}) || {};
+const hlCount = (R, file) => { const x = hlIdx()[hlKey(R, file)]; return x ? x.n : 0; };
+async function hlGet(R, file){ try { return (await db.get('kv', hlKey(R, file))) || []; } catch(e){ return []; } }
+async function hlPut(R, m, list){
+  list.sort((a, b) => a.pos - b.pos);
+  try { await db.set('kv', hlKey(R, m.file), list); } catch(e){}
+  const ix = hlIdx(), k = hlKey(R, m.file);
+  if (list.length) ix[k] = {title:m.title, file:m.file, n:list.length, t:Date.now()}; else delete ix[k];
+  Moa.store.set(HLIDX, ix);
+}
+const hlOne = t => String(t).replace(/\s+/g, ' ').trim();
+const hlDate = t => { const d = new Date(t); return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.'; };
+function hlMarkdown(title, list){
+  return '# ' + title + ' — 밑줄\n\n' + list.map(h => '> ' + hlOne(h.text) + '\n\n<sub>' + hlDate(h.t) + (h.miss ? ' · 본문에서 찾지 못함' : '') + '</sub>').join('\n\n') + '\n';
+}
+function hlText(title, list){
+  return title + ' — 밑줄 (' + list.length + '개)\n' + '='.repeat(20) + '\n\n' + list.map((h, i) => (i + 1) + '. ' + hlOne(h.text) + '\n   (' + hlDate(h.t) + ')').join('\n\n') + '\n';
+}
+const hlFileName = (title, ext) => String(title).replace(/[\\/:*?"<>|#&']/g, ' ').replace(/\s+/g, ' ').trim() + ' 밑줄.' + ext;
+async function hlAllMarkdown(){
+  const ix = hlIdx(), out = [];
+  for (const k of Object.keys(ix).sort((a, b) => ix[a].title.localeCompare(ix[b].title, 'ko'))){
+    let l = []; try { l = (await db.get('kv', k)) || []; } catch(e){}
+    if (l.length) out.push(hlMarkdown(ix[k].title, l).replace(/^# /, '## '));
+  }
+  return out.length ? '# HANAI Books — 모든 밑줄\n\n' + out.join('\n') : '';
+}
+/* 밑줄 모아 보기 창 */
+async function hlDialog(R, m, opt){
+  opt = opt || {};
+  let list = await hlGet(R, m.file);
+  const box = el('div', {class:'b-hllist'});
+  const cnt = el('div', {class:'dim', style:{fontSize:'12.5px'}});
+  let pr = null;
+  const draw = () => {
+    box.innerHTML = ''; cnt.textContent = '밑줄 ' + list.length + '개 · 이 기기에만 저장됩니다';
+    if (!list.length){ box.append(el('div', {class:'b-drop'}, el('b', null, '아직 밑줄이 없습니다'), el('br'), '책을 읽다가 문장을 길게 눌러(또는 끌어서) 고른 뒤, 화면 위나 아래 끝에 뜨는 「밑줄 긋기」를 누르세요.')); return; }
+    list.forEach(h => box.append(el('div', {class:'b-hlrow', style:{borderLeftColor:HL_COLORS[h.c] || HL_COLORS.y}},
+      el('div', {class:'b-hltext'}, hlOne(h.text)),
+      el('div', {class:'b-hlmeta'}, el('span', {class:'dim'}, hlDate(h.t) + (h.miss ? ' · 본문에서 찾지 못함' : '')), el('span', {style:{flex:'1'}}),
+        el('button', {class:'btn sm', onclick:() => { Moa._lastModal && Moa._lastModal.close(null); if (opt.go) opt.go(h.id); else openDoc(R, m, {goHl:h.id}); }}, '이 곳으로'),
+        el('button', {class:'btn sm', onclick:async () => { if (!(await Moa.confirm('이 밑줄을 지울까요?'))) return; list = list.filter(x => x.id !== h.id); await hlPut(R, m, list); if (opt.onDel) opt.onDel(h.id); draw(); }}, '지우기')))));
+  };
+  const copyAll = async () => { try { await navigator.clipboard.writeText(hlText(m.title, list)); Moa.toast('밑줄 ' + list.length + '개를 복사했습니다'); } catch(e){ Moa.alert('복사하지 못했습니다: ' + e.message); } };
+  const tools = el('div', {class:'b-hltools'},
+    el('button', {class:'btn sm', onclick:() => list.length && copyAll()}, '모두 복사'),
+    el('button', {class:'btn sm', onclick:() => list.length && Moa.saveAs(new Blob([hlMarkdown(m.title, list)], {type:'text/markdown'}), hlFileName(m.title, 'md'))}, '받기 (.md)'),
+    el('button', {class:'btn sm', onclick:() => list.length && Moa.saveAs(new Blob(['\ufeff' + hlText(m.title, list)], {type:'text/plain'}), hlFileName(m.title, 'txt'))}, '받기 (.txt)'),
+    el('button', {class:'btn sm', title:'밑줄을 그은 모든 책을 한 파일로', onclick:async () => { const t = await hlAllMarkdown(); if (!t) return Moa.toast('밑줄이 없습니다'); Moa.saveAs(new Blob([t], {type:'text/markdown'}), 'HANAI Books 모든 밑줄.md'); }}, '모든 책 받기'));
+  draw();
+  pr = Moa.modal({title:'🖍 밑줄 — ' + m.title, body:el('div', null, cnt, tools, box), width:'min(620px,96vw)', buttons:[{label:'닫기', primary:true, value:null}]});
+  return pr;
+}
+/* 책 칸(iframe) 안에서 도는 밑줄 스크립트 — 앱과 postMessage로만 이야기함 */
+function hbHlFrame(){
+  var COL = {y:'#ffe066', g:'#9be59b', p:'#ffb3c9', b:'#9fd0ff'};
+  var D = document, pend = null, cur = null, hideT = 0, showT = 0, touch = false, color = 'y';
+  var css = D.createElement('style'); css.id = 'hbH';
+  css.textContent = 'mark.hb-hl{color:inherit;border-radius:2px;padding:0;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer}' +
+    Object.keys(COL).map(function(k){ return 'mark.hb-hl.c' + k + '{background:linear-gradient(transparent 52%,' + COL[k] + ' 52%)}'; }).join('') +
+    'mark.hb-hl.on{outline:2px solid #4a7dff;outline-offset:1px}' +
+    '#hbBar{position:fixed;left:50%;transform:translateX(-50%);z-index:2147483647;display:none;align-items:center;gap:6px;padding:7px 9px;border-radius:14px;background:#24262c;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.35);font:600 14px/1 system-ui,-apple-system,"Malgun Gothic",sans-serif;white-space:nowrap;-webkit-user-select:none;user-select:none}' +
+    '#hbBar.top{top:calc(10px + env(safe-area-inset-top))}#hbBar.bot{bottom:calc(14px + env(safe-area-inset-bottom))}' +
+    '#hbBar button{font:inherit;color:inherit;background:none;border:0;padding:8px 10px;border-radius:9px;cursor:pointer}#hbBar button:active{background:rgba(255,255,255,.15)}' +
+    '#hbBar .sw{width:24px;height:24px;padding:0;border-radius:50%;border:2px solid transparent}#hbBar .sw.sel{border-color:#fff}#hbBar .main{background:#3d6bff}#hbBar .del{background:#c94a4a}#hbBar .sep{width:1px;height:22px;background:rgba(255,255,255,.25)}';
+  (D.head || D.documentElement).appendChild(css);
+  var bar = D.createElement('div'); bar.id = 'hbBar'; D.documentElement.appendChild(bar);
+  function post(o){ parent.postMessage(o, '*'); }
+  function skip(n){ var p = n.parentElement; return !p || /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/.test(p.tagName) || (p.closest && p.closest('#hbBar')); }
+  function segs(){
+    var w = D.createTreeWalker(D.body, NodeFilter.SHOW_TEXT, null), n, full = '', a = [];
+    while ((n = w.nextNode())){ if (!n.nodeValue || skip(n)) continue; a.push({n:n, s:full.length}); full += n.nodeValue; }
+    return {full:full, a:a};
+  }
+  function firstText(node){ var w = D.createTreeWalker(D.body, NodeFilter.SHOW_TEXT, null); w.currentNode = node; var t = node.nodeType === 3 ? node : w.nextNode(); while (t && skip(t)) t = w.nextNode(); return t; }
+  function offOf(S, node, off){
+    if (node.nodeType !== 3){
+      var kid = node.childNodes[off];
+      if (kid){ node = firstText(kid); }
+      else { var w = D.createTreeWalker(D.body, NodeFilter.SHOW_TEXT, null); w.currentNode = node; var last = node.lastChild; while (last && last.lastChild) last = last.lastChild; if (last) w.currentNode = last; var t = w.nextNode(); while (t && skip(t)) t = w.nextNode(); node = t; }
+      off = 0; if (!node) return S.full.length;
+    }
+    for (var i = 0; i < S.a.length; i++) if (S.a[i].n === node) return S.a[i].s + off;
+    return -1;
+  }
+  function rangeOf(S, st, en){
+    var r = D.createRange(), i, x, okS = false;
+    for (i = 0; i < S.a.length; i++){ x = S.a[i]; var L = x.n.nodeValue.length;
+      if (!okS && st < x.s + L){ r.setStart(x.n, Math.max(0, st - x.s)); okS = true; }
+      if (okS && en <= x.s + L){ r.setEnd(x.n, Math.max(0, en - x.s)); return r; } }
+    return null;
+  }
+  function wrap(r, id, c){
+    var root = r.commonAncestorContainer; if (root.nodeType === 3) root = root.parentNode;
+    var w = D.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, ns = [];
+    while ((n = w.nextNode())){ if (!skip(n) && n.nodeValue && r.intersectsNode(n)) ns.push(n); }
+    var sC = r.startContainer, sO = r.startOffset, eC = r.endContainer, eO = r.endOffset;
+    ns.forEach(function(t){
+      var s = t === sC ? sO : 0, e = t === eC ? eO : t.nodeValue.length;
+      if (s >= e) return; if (!t.nodeValue.slice(s, e).trim() && ns.length > 1) return;
+      if (e < t.nodeValue.length) t.splitText(e); var m0 = s > 0 ? t.splitText(s) : t;
+      var mk = D.createElement('mark'); mk.className = 'hb-hl c' + (COL[c] ? c : 'y'); mk.setAttribute('data-hl', id);
+      m0.parentNode.insertBefore(mk, m0); mk.appendChild(m0);
+    });
+  }
+  function marks(id){ return [].slice.call(D.querySelectorAll('mark.hb-hl[data-hl="' + id + '"]')); }
+  function unwrap(id){ marks(id).forEach(function(mk){ var p = mk.parentNode; while (mk.firstChild) p.insertBefore(mk.firstChild, mk); p.removeChild(mk); p.normalize(); }); }
+  function recolor(id, c){ marks(id).forEach(function(mk){ mk.className = 'hb-hl c' + c + (mk.classList.contains('on') ? ' on' : ''); }); }
+  function locate(S, h){
+    var f = S.full, best = -1, bd = 1e15, i = f.indexOf(h.text), pre = h.pre || '', suf = h.suf || '';
+    while (i >= 0){
+      var sc = (f.slice(Math.max(0, i - pre.length), i) === pre ? 0 : 1) + (f.slice(i + h.text.length, i + h.text.length + suf.length) === suf ? 0 : 1);
+      var d = sc * 1e9 + Math.abs(i - (h.pos || 0)); if (d < bd){ bd = d; best = i; }
+      i = f.indexOf(h.text, i + 1);
+    }
+    return best;
+  }
+  function restore(list){
+    var miss = [];
+    list.forEach(function(h){ if (!h.text) return; var S = segs(), i = locate(S, h), r = i >= 0 ? rangeOf(S, i, i + h.text.length) : null; if (r) wrap(r, h.id, h.c); else miss.push(h.id); });
+    post({hbHlMiss:miss});
+  }
+  /* 폰의 복사·붙여넣기·모두 선택 메뉴는 고른 글자 바로 위(자리가 없으면 아래)에 뜸 → 우리 막대는 화면 반대쪽 끝에 붙임 */
+  function place(rect){ var low = rect ? (rect.top + rect.bottom) / 2 > innerHeight * 0.5 : false; bar.className = low ? 'top' : 'bot'; }
+  function swatches(sel){ return Object.keys(COL).map(function(k){ return '<button class="sw' + (k === sel ? ' sel' : '') + '" data-c="' + k + '" style="background:' + COL[k] + '" aria-label="밑줄 색"></button>'; }).join(''); }
+  function clearOn(){ D.querySelectorAll('mark.hb-hl.on').forEach(function(x){ x.classList.remove('on'); }); }
+  function showNew(rect){ cur = null; clearOn(); bar.innerHTML = swatches(color) + '<span class="sep"></span><button class="main" data-a="add">🖍 밑줄 긋기</button><button data-a="x" aria-label="닫기">✕</button>'; place(rect); bar.style.display = 'flex'; }
+  function showOld(id, rect){
+    cur = id; clearOn(); var mk = marks(id); mk.forEach(function(x){ x.classList.add('on'); });
+    var c = (mk[0] && (mk[0].className.match(/\bc([ygpb])\b/) || [])[1]) || 'y';
+    bar.innerHTML = swatches(c) + '<span class="sep"></span><button class="del" data-a="del">밑줄 지우기</button><button data-a="list">모아 보기</button><button data-a="x" aria-label="닫기">✕</button>';
+    if (rect) place(rect); bar.style.display = 'flex';
+  }
+  function hide(){ bar.style.display = 'none'; pend = null; cur = null; clearOn(); }
+  function check(){
+    var sel = D.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount || !sel.toString().trim()){
+      if (pend && !cur){ clearTimeout(hideT); hideT = setTimeout(function(){ var s2 = D.getSelection(); if (!s2 || s2.isCollapsed) hide(); }, 500); }
+      return;
+    }
+    var r = sel.getRangeAt(0); if (bar.contains(r.commonAncestorContainer)) return;
+    clearTimeout(hideT); pend = r.cloneRange(); showNew(r.getBoundingClientRect());
+  }
+  D.addEventListener('selectionchange', function(){ clearTimeout(showT); showT = setTimeout(check, touch ? 450 : 200); });
+  D.addEventListener('touchstart', function(){ touch = true; }, {passive:true});
+  D.addEventListener('click', function(e){
+    if (bar.contains(e.target)) return;
+    var mk = e.target.closest && e.target.closest('mark.hb-hl'), sel = D.getSelection();
+    if (mk && (!sel || sel.isCollapsed)){ showOld(mk.getAttribute('data-hl'), mk.getBoundingClientRect()); return; }
+    if (cur) hide();
+  });
+  bar.addEventListener('mousedown', function(e){ e.preventDefault(); });
+  bar.addEventListener('touchstart', function(){ clearTimeout(hideT); }, {passive:true});
+  bar.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return; e.preventDefault(); e.stopPropagation();
+    if (b.getAttribute('data-c')){
+      var c = b.getAttribute('data-c');
+      if (cur){ recolor(cur, c); post({hbHl:'color', id:cur, c:c}); showOld(cur); }
+      else { color = c; bar.querySelectorAll('.sw').forEach(function(x){ x.classList.toggle('sel', x === b); }); }
+      return;
+    }
+    var a = b.getAttribute('data-a');
+    if (a === 'add' && pend){
+      var S = segs(), st = offOf(S, pend.startContainer, pend.startOffset), en = offOf(S, pend.endContainer, pend.endOffset);
+      if (st < 0 || en <= st){ hide(); return; }
+      var raw = S.full.slice(st, en); st += raw.length - raw.replace(/^\s+/, '').length; en -= raw.length - raw.replace(/\s+$/, '').length;
+      var text = S.full.slice(st, en); if (!text){ hide(); return; }
+      var h = {id:'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text:text, pre:S.full.slice(Math.max(0, st - 30), st), suf:S.full.slice(en, en + 30), pos:st, c:color, t:Date.now()};
+      var r = rangeOf(S, st, en); if (r) wrap(r, h.id, h.c);
+      try { D.getSelection().removeAllRanges(); } catch(x){}
+      post({hbHl:'add', h:h}); hide(); return;
+    }
+    if (a === 'del' && cur){ var id = cur; unwrap(id); post({hbHl:'del', id:id}); hide(); return; }
+    if (a === 'list'){ hide(); post({hbHl:'list'}); return; }
+    if (a === 'x'){ try { D.getSelection().removeAllRanges(); } catch(x){} hide(); }
+  });
+  addEventListener('message', function(e){
+    var d = e.data || {};
+    if (Array.isArray(d.hbHlSet)) restore(d.hbHlSet);
+    if (d.hbHlDel) unwrap(d.hbHlDel);
+    if (d.hbHlGo){ var mk = marks(d.hbHlGo)[0]; if (mk){ mk.scrollIntoView({block:'center'}); setTimeout(function(){ showOld(d.hbHlGo, mk.getBoundingClientRect()); }, 60); } }
+  });
+  post({hbHlReady:1});
+}
+async function openDoc(R, m, opt){
+  opt = opt || {};
   let text;
   try { text = await loadDoc(R, m); } catch(e){ Moa.alert(e.message); return; }
   const page = docPage(m, text);
   // 문서는 따로 떨어진 칸(sandbox, 앱과 분리된 출처)에서 보여 줌. 문서 안 #목차 링크는 작은 스크립트로 처리
   const fr = el('iframe', {class:'b-docframe', sandbox:'allow-scripts allow-popups allow-popups-to-escape-sandbox', title:m.title});
-  const st = docState(m.file) || {}; const pos0 = st.p > 0.02 && st.p < 0.97 ? st.p : 0;
+  const st = docState(m.file) || {}; const pos0 = !opt.goHl && st.p > 0.02 && st.p < 0.97 ? st.p : 0;
   setDocState(m.file, {t:Date.now()});
   const VWK = 'hanai.books.viewer';
   const prefs = Object.assign({zoom:1, dark:false}, Moa.store.get(VWK, {}) || {});
-  const styleCss = p => (p.dark ? 'html{filter:invert(.9) hue-rotate(180deg);background:#fff}img,video,picture,canvas,iframe{filter:invert(1) hue-rotate(180deg)}' : '') + 'body{zoom:' + p.zoom + '}';
+  const styleCss = p => (p.dark ? 'html{filter:invert(.9) hue-rotate(180deg);background:#fff}img,video,picture,canvas,iframe,mark.hb-hl,#hbBar{filter:invert(1) hue-rotate(180deg)}' : '') + 'body{zoom:' + p.zoom + '}';
   const resume = '<script>(function(){var P=' + pos0 + ',T=0;function A(s){var e=document.getElementById("hbS");if(!e){e=document.createElement("style");e.id="hbS";(document.head||document.documentElement).appendChild(e);}e.textContent=s;}function HS(){return document.querySelectorAll("h1,h2,h3");}addEventListener("message",function(e){var d=e.data||{};if(typeof d.hbStyle==="string")A(d.hbStyle);if(d.hbToc){parent.postMessage({hbTocList:[].map.call(HS(),function(h){return [+h.tagName[1],(h.textContent||"").trim().slice(0,60)];})},"*");}if(typeof d.hbGo==="number"){var h=HS()[d.hbGo];if(h){U=1;h.scrollIntoView();}}});function H(){var d=document.documentElement;return Math.max(1,d.scrollHeight-innerHeight);}var U=0;function G(){if(P&&!U)scrollTo(0,P*H());}window.addEventListener("load",function(){G();setTimeout(G,250);setTimeout(G,800);setTimeout(function(){U=1;},1200);});["wheel","touchstart","keydown"].forEach(function(t){addEventListener(t,function(){U=1;},{passive:true});});addEventListener("scroll",function(){if(!U)return;clearTimeout(T);T=setTimeout(function(){parent.postMessage({hanaiBooksPos:scrollY/H()},"*");},300);},{passive:true});})();<\/script>';
-  const jump = resume + '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href^=\'#\']");if(!a)return;e.preventDefault();var t=document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1)));if(t)t.scrollIntoView({behavior:"smooth"});});document.addEventListener("keydown",function(e){if(e.key==="Escape")parent.postMessage("hanai-books-doc-close","*");});<\/script>';
+  const hlJs = '<script>(' + hbHlFrame.toString() + ')();<\/script>';
+  const jump = resume + hlJs + '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href^=\'#\']");if(!a)return;e.preventDefault();var t=document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1)));if(t)t.scrollIntoView({behavior:"smooth"});});document.addEventListener("keydown",function(e){if(e.key==="Escape")parent.postMessage("hanai-books-doc-close","*");});<\/script>';
   const st0 = '<style id="hbS">' + styleCss(prefs) + '</style>';
   const page2 = /<head[^>]*>/i.test(page) ? page.replace(/<head[^>]*>/i, h => h + st0) : st0 + page;
   fr.srcdoc = /<\/body>/i.test(page2) ? page2.replace(/<\/body>(?![\s\S]*<\/body>)/i, jump + '</body>') : page2 + jump;
@@ -1621,7 +1816,13 @@ async function openDoc(R, m){
   const zoom = d => { prefs.zoom = Math.min(2, Math.max(0.7, Math.round((prefs.zoom + d) * 10) / 10)); setP(); };
   const tocSel = el('select', {title:'목차 — 장으로 바로 가기', class:'hidden'}, el('option', {value:''}, '목차'));
   tocSel.onchange = () => { if (tocSel.value !== '') send({hbGo:+tocSel.value}); tocSel.value = ''; };
-  const bar = el('div', {class:'b-docbar'}, tocSel, el('span', {style:{flex:'1'}}), el('button', {class:'btn sm', title:'글자 작게', onclick:() => zoom(-0.1)}, '가−'), zl, el('button', {class:'btn sm', title:'글자 크게', onclick:() => zoom(0.1)}, '가+'), dk);
+  let hls = await hlGet(R, m.file);
+  const hlBtn = el('button', {class:'btn sm', title:'밑줄 모아 보기 · 받기'});
+  const hlShow = () => { hlBtn.textContent = '🖍 밑줄' + (hls.length ? ' ' + hls.length : ''); };
+  hlShow();
+  const hlOpen = () => hlDialog(R, m, {go:id => send({hbHlGo:id}), onDel:id => { hls = hls.filter(x => x.id !== id); send({hbHlDel:id}); hlShow(); }});
+  hlBtn.onclick = hlOpen;
+  const bar = el('div', {class:'b-docbar'}, tocSel, hlBtn, el('span', {style:{flex:'1'}}), el('button', {class:'btn sm', title:'글자 작게', onclick:() => zoom(-0.1)}, '가−'), zl, el('button', {class:'btn sm', title:'글자 크게', onclick:() => zoom(0.1)}, '가+'), dk);
   zl.textContent = Math.round(prefs.zoom * 100) + '%'; dk.classList.toggle('on', prefs.dark);
   fr.addEventListener('load', () => send({hbToc:1}));
   const wrap = el('div', null, bar, fr);
@@ -1636,6 +1837,13 @@ async function openDoc(R, m){
       e.data.hbTocList.forEach(([lv, t], i) => { if (t) tocSel.append(el('option', {value:i}, '\u3000'.repeat(Math.max(0, lv - 2)) + t)); });
       tocSel.classList.toggle('hidden', tocSel.length < 3); return;
     }
+    const d = e.data || {};
+    if (d.hbHlReady){ send({hbHlSet:hls}); if (opt.goHl) setTimeout(() => send({hbHlGo:opt.goHl}), 1300); return; }
+    if (Array.isArray(d.hbHlMiss)){ let ch = false; hls.forEach(h => { const mi = d.hbHlMiss.includes(h.id); if (!!h.miss !== mi){ h.miss = mi; ch = true; } }); if (ch) hlPut(R, m, hls); return; }
+    if (d.hbHl === 'add' && d.h){ hls.push(d.h); hlPut(R, m, hls); hlShow(); Moa.toast('밑줄을 그었습니다 (' + hls.length + '개)'); return; }
+    if (d.hbHl === 'del'){ hls = hls.filter(x => x.id !== d.id); hlPut(R, m, hls); hlShow(); Moa.toast('밑줄을 지웠습니다'); return; }
+    if (d.hbHl === 'color'){ const h = hls.find(x => x.id === d.id); if (h){ h.c = d.c; hlPut(R, m, hls); } return; }
+    if (d.hbHl === 'list'){ hlOpen(); return; }
     if (e.data && typeof e.data.hanaiBooksPos === 'number'){ setDocState(m.file, {p:Math.max(0, Math.min(1, e.data.hanaiBooksPos)), t:Date.now()}); return; }
     if (e.data === 'hanai-books-doc-close'){ window.removeEventListener('message', onMsg); dm.close(null); }
   };
@@ -1650,6 +1858,7 @@ function openDocWindow(m, page){
 function docMenu(R, m, x, y){
   const items = [
     {label:'열기', onClick:() => openDoc(R, m)},
+    {label:'밑줄 모아 보기' + (hlCount(R, m.file) ? ' (' + hlCount(R, m.file) + ')' : ''), onClick:() => hlDialog(R, m)},
     {label:'분류 정하기…', onClick:() => tagDialog(R, m)},
     {label:'표지 정하기…', onClick:() => coverDialog(R, m)},
     R === GH ? (offIdx()[offKey(R, m.file)] ? {label:'보관에서 지우기 (이 기기)', onClick:async () => { await dropDoc(R, m); Moa.toast('이 기기 보관에서 지웠습니다'); renderHome(); }} : {label:'오프라인 보관 (인터넷 없이 읽기)', onClick:async () => { try { await loadDoc(R, m); Moa.toast('이 기기에 보관했습니다'); renderHome(); } catch(e){ Moa.alert(e.message); } }}) : null,
@@ -2611,7 +2820,7 @@ function helpDialog(){
 <li>GitHub → 오른쪽 위 사진 → <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>. Repository access에서 그 저장소만 고르고, Permissions → Repository permissions → <b>Contents: Read and write</b>. 만든 토큰을 복사합니다.</li>
 <li>여기 위쪽 <b>「저장 위치」</b>에 저장소(<code>아이디/저장소</code>)와 토큰을 넣고 「연결 시험」 → 「저장」. 기기마다 한 번씩 넣어야 합니다.</li>
 <li>책을 열고 <b>「저장」</b>(Ctrl+S)을 누르면 <code>books/책제목 [번호].hanaibook</code>로 올라갑니다. 다른 기기에서는 책장의 <b>「GitHub 책장」</b> 탭에서 골라 엽니다. 카드의 ⋯ 메뉴로 GitHub에서 지울 수 있습니다.</li></ol>
-<p>PC에서 만든 정리 문서는 <b>「GitHub 책장」 탭 → 「문서 올리기」</b>(또는 그 탭에 HTML 파일을 끌어다 놓기)로 올릴 수 있고, 책을 연 상태에서는 <b>내보내기 → 「GitHub 책장에 웹 문서로 올리기」</b>로 지금 보는 정리를 바로 올릴 수 있습니다(토큰 필요). 그 폴더에 GitHub 사이트에서 직접 올린 <b>HTML·Markdown·TXT 정리 문서</b>도 「GitHub 책장」에 카드로 보이고, 눌러서 바로 읽을 수 있습니다. 공개 저장소는 토큰 없이 저장소 이름만 넣어도 볼 수 있습니다(웹판에서는 자동으로 이 웹판의 저장소 books 폴더).</p><h3>인쇄본 PDF</h3><p>책장 폴더 옆 <code>pdf</code> 폴더(웹판은 저장소의 <code>pdf/</code>)에 올린 PDF는 책장 위쪽 <b>「인쇄본 PDF」</b> 단추로 목록을 보고 <b>「받기」</b>로 내려받거나 「보기」로 새 창에서 엽니다. 정리 문서와 이름이 같은 PDF(예: 「사피엔스 정리.html」 ↔ 「사피엔스 정리.pdf」)가 있으면 책의 ⋯ 메뉴에 <b>「인쇄본 PDF 받기」</b>도 나옵니다.</p>
+<p>PC에서 만든 정리 문서는 <b>「GitHub 책장」 탭 → 「문서 올리기」</b>(또는 그 탭에 HTML 파일을 끌어다 놓기)로 올릴 수 있고, 책을 연 상태에서는 <b>내보내기 → 「GitHub 책장에 웹 문서로 올리기」</b>로 지금 보는 정리를 바로 올릴 수 있습니다(토큰 필요). 그 폴더에 GitHub 사이트에서 직접 올린 <b>HTML·Markdown·TXT 정리 문서</b>도 「GitHub 책장」에 카드로 보이고, 눌러서 바로 읽을 수 있습니다. 공개 저장소는 토큰 없이 저장소 이름만 넣어도 볼 수 있습니다(웹판에서는 자동으로 이 웹판의 저장소 books 폴더).</p><h3>밑줄 긋기</h3><p>책을 읽다가 문장을 길게 누르거나(폰) 끌어서(PC) 고르면 화면 <b>위나 아래 끝</b>에 밑줄 막대가 뜹니다. 폰의 「복사·모두 선택」 메뉴는 고른 글자 바로 옆에 뜨기 때문에, 막대는 겹치지 않도록 늘 그 반대쪽 끝에 붙습니다. 색을 고르고 <b>「밑줄 긋기」</b>를 누르세요. 그은 밑줄을 누르면 색 바꾸기·지우기·모아 보기가 나옵니다. 책 위쪽 <b>「🖍 밑줄」</b> 단추나 책장의 ⋯ 메뉴 「밑줄 모아 보기」에서 밑줄만 모아 보고, 복사하거나 .md·.txt 파일로 받을 수 있습니다(「모든 책 받기」는 밑줄 그은 모든 책을 한 파일로). 밑줄은 <b>이 기기에만</b> 저장됩니다.</p><h3>인쇄본 PDF</h3><p>책장 폴더 옆 <code>pdf</code> 폴더(웹판은 저장소의 <code>pdf/</code>)에 올린 PDF는 책장 위쪽 <b>「인쇄본 PDF」</b> 단추로 목록을 보고 <b>「받기」</b>로 내려받거나 「보기」로 새 창에서 엽니다. 정리 문서와 이름이 같은 PDF(예: 「사피엔스 정리.html」 ↔ 「사피엔스 정리.pdf」)가 있으면 책의 ⋯ 메뉴에 <b>「인쇄본 PDF 받기」</b>도 나옵니다.</p>
 <p class="dim">공개 저장소에 저장하면 누구나 정리 내용을 볼 수 있습니다. PDF 원본은 올리지 않고, 정리에 쓴 본문 글자와 내 메모만 올라갑니다. 토큰은 이 기기 브라우저에만 저장됩니다.</p>
 <h3>폴더 책장 (Google Drive 등)</h3>
 <p>「저장 위치」에서 Google Drive·OneDrive처럼 여러 기기에 함께 보이는 폴더를 고르면, 「저장」 때 그 폴더에도 정리 파일이 저장되고 「폴더 책장」 탭에서 열 수 있습니다. (PC Chrome·Edge)</p>
