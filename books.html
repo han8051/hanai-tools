@@ -818,7 +818,7 @@ root.BooksCore = C;
 'use strict';
 const $ = id => document.getElementById(id);
 const el = Moa.el, esc = Moa.esc, C = window.BooksCore;
-const APP_VER = '2026-12-17b';
+const APP_VER = '2026-12-17c';
 const PLUS = (document.querySelector('meta[name="hanai-edition"]') || {}).content === 'plus' || /\/plus\//.test(location.pathname);
 Moa.icons.sparkle = '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>';
 Moa.icons.book = '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M8 7h8M8 11h6"/>';
@@ -1742,6 +1742,95 @@ function hbHlFrame(){
     if (rect) place(rect); bar.style.display = 'flex';
   }
   function hide(){ bar.style.display = 'none'; pend = null; cur = null; clearOn(); }
+  function addRange(rg){
+    var S = segs(), st = offOf(S, rg.startContainer, rg.startOffset), en = offOf(S, rg.endContainer, rg.endOffset);
+    if (st > en){ var tt = st; st = en; en = tt; }
+    if (st < 0 || en <= st) return false;
+    var raw = S.full.slice(st, en); st += raw.length - raw.replace(/^\s+/, '').length; en -= raw.length - raw.replace(/\s+$/, '').length;
+    var text = S.full.slice(st, en); if (!text) return false;
+    var h = {id:'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text:text, pre:S.full.slice(Math.max(0, st - 30), st), suf:S.full.slice(en, en + 30), pos:st, c:color, t:Date.now()};
+    var r = rangeOf(S, st, en); if (r) wrap(r, h.id, h.c);
+    try { D.getSelection().removeAllRanges(); } catch(x){}
+    post({hbHl:'add', h:h}); return true;
+  }
+  /* ───── S펜(스타일러스): 펜으로 글자 위를 그으면 바로 밑줄, 펜 옆 단추를 누른 채(또는 ⌫ 지우개로) 문지르면 지움 ───── */
+  var pen = null, penErase = false, penOn = false, penJust = 0, scrollT = 0;
+  var pill = D.createElement('div'); pill.id = 'hbPen'; D.documentElement.appendChild(pill);
+  var pcss = D.createElement('style');
+  pcss.textContent = '#hbPen{position:fixed;right:calc(6px + env(safe-area-inset-right));top:50%;transform:translateY(-50%);z-index:2147483646;display:none;flex-direction:column;gap:6px;padding:6px;border-radius:16px;background:#24262c;box-shadow:0 4px 18px rgba(0,0,0,.35);-webkit-user-select:none;user-select:none;touch-action:none}' +
+    '#hbPen button{width:38px;height:38px;border:0;border-radius:11px;background:none;color:#fff;font:600 17px/1 system-ui,sans-serif;cursor:pointer;padding:0}' +
+    '#hbPen button.on{background:#3d6bff}#hbPen button.er.on{background:#c94a4a}#hbPen .dot{display:block;width:22px;height:22px;margin:auto;border-radius:50%;border:2px solid #fff}' +
+    'html.hb-penon,html.hb-penon body{touch-action:none}html.hb-pendraw{-webkit-user-select:text;user-select:text}';
+  (D.head || D.documentElement).appendChild(pcss);
+  function drawPill(){
+    pill.innerHTML = '<button data-p="c" title="펜 색 바꾸기"><span class="dot" style="background:' + COL[color] + '"></span></button>' +
+      '<button data-p="d" class="' + (penErase ? '' : 'on') + '" title="펜으로 밑줄 긋기">✒</button>' +
+      '<button data-p="e" class="er' + (penErase ? ' on' : '') + '" title="펜으로 밑줄 지우기">⌫</button>';
+  }
+  function penSeen(){ if (pill.style.display !== 'flex'){ drawPill(); pill.style.display = 'flex'; post({hbHlPen:1}); } }
+  function penArm(on){ penOn = on; D.documentElement.classList.toggle('hb-penon', on); }
+  pill.addEventListener('pointerdown', function(e){ e.stopPropagation(); }, true);
+  pill.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return; e.preventDefault(); e.stopPropagation();
+    var k = b.getAttribute('data-p'), ks = Object.keys(COL);
+    if (k === 'c'){ color = ks[(ks.indexOf(color) + 1) % ks.length]; post({hbHlColor:color}); }
+    if (k === 'd') penErase = false;
+    if (k === 'e') penErase = true;
+    drawPill();
+  });
+  function caretAt(x, y){
+    if (D.caretRangeFromPoint) return D.caretRangeFromPoint(x, y);
+    if (D.caretPositionFromPoint){ var q = D.caretPositionFromPoint(x, y); if (!q) return null; var r = D.createRange(); r.setStart(q.offsetNode, q.offset); return r; }
+    return null;
+  }
+  function eraseAt(x, y){
+    var t = D.elementFromPoint(x, y), mk = t && t.closest && t.closest('mark.hb-hl');
+    if (mk){ var id = mk.getAttribute('data-hl'); if (!pen.gone[id]){ pen.gone[id] = 1; unwrap(id); post({hbHl:'del', id:id}); } }
+  }
+  function edgeScroll(y){
+    clearInterval(scrollT);
+    var v = y < 50 ? -14 : y > innerHeight - 50 ? 14 : 0;
+    if (v) scrollT = setInterval(function(){ scrollBy(0, v); if (pen && pen.mode === 'draw' && pen.lx != null) extendTo(pen.lx, pen.ly); }, 40);
+  }
+  function extendTo(x, y){
+    var b = caretAt(x, y); if (!b || !pen.a) return;
+    try { D.getSelection().setBaseAndExtent(pen.a.startContainer, pen.a.startOffset, b.startContainer, b.startOffset); } catch(x){}
+  }
+  /* 펜이 화면 가까이 떠 있으면(호버) 그동안만 펜 끌기가 화면 스크롤 대신 긋기가 되게 함. 손가락이 닿으면 바로 원래대로 */
+  D.addEventListener('pointerover', function(e){ if (e.pointerType === 'pen'){ penSeen(); if (!penOn) penArm(true); } }, true);
+  D.addEventListener('pointermove', function(e){ if (e.pointerType === 'pen' && !penOn && !pen){ penSeen(); penArm(true); } }, true);
+  D.documentElement.addEventListener('pointerleave', function(e){ if (e.pointerType === 'pen' && !pen) penArm(false); });
+  D.addEventListener('pointerdown', function(e){
+    if (e.pointerType === 'touch'){ if (penOn) penArm(false); return; }
+    if (e.pointerType !== 'pen' || bar.contains(e.target) || pill.contains(e.target)) return;
+    penSeen(); if (!penOn) penArm(true);
+    var er = penErase || (e.buttons & 2) || (e.buttons & 32) || e.button === 2 || e.button === 5;
+    pen = {mode:er ? 'erase' : 'draw', x:e.clientX, y:e.clientY, a:er ? null : caretAt(e.clientX, e.clientY), moved:false, gone:{}};
+    hide();
+    if (er){ eraseAt(e.clientX, e.clientY); e.preventDefault(); }
+    else D.documentElement.classList.add('hb-pendraw');
+  }, true);
+  D.addEventListener('pointermove', function(e){
+    if (!pen || e.pointerType !== 'pen') return;
+    if (!pen.moved && Math.abs(e.clientX - pen.x) + Math.abs(e.clientY - pen.y) > 8) pen.moved = true;
+    if (!pen.moved) return;
+    e.preventDefault();
+    if ((e.buttons & 2) || (e.buttons & 32)){ if (pen.mode !== 'erase'){ pen.mode = 'erase'; try { D.getSelection().removeAllRanges(); } catch(x){} } }
+    if (pen.mode === 'erase'){ eraseAt(e.clientX, e.clientY); return; }
+    pen.lx = e.clientX; pen.ly = e.clientY; extendTo(e.clientX, e.clientY); edgeScroll(e.clientY);
+  }, true);
+  function penEnd(e, ok){
+    if (!pen || (e && e.pointerType !== 'pen')) return;
+    clearInterval(scrollT); D.documentElement.classList.remove('hb-pendraw');
+    var p0 = pen; pen = null;
+    if (p0.mode === 'draw' && p0.moved && ok){
+      var sel = D.getSelection();
+      if (sel && sel.rangeCount && !sel.isCollapsed){ var r = sel.getRangeAt(0).cloneRange(); if (addRange(r)) penJust = Date.now(); }
+      try { sel.removeAllRanges(); } catch(x){}
+    } else if (p0.mode === 'erase' && (p0.moved || Object.keys(p0.gone).length)) penJust = Date.now();
+  }
+  D.addEventListener('pointerup', function(e){ penEnd(e, true); }, true);
+  D.addEventListener('pointercancel', function(e){ penEnd(e, false); try { D.getSelection().removeAllRanges(); } catch(x){} }, true);
   function check(){
     var sel = D.getSelection();
     if (!sel || sel.isCollapsed || !sel.rangeCount || !sel.toString().trim()){
@@ -1751,10 +1840,10 @@ function hbHlFrame(){
     var r = sel.getRangeAt(0); if (bar.contains(r.commonAncestorContainer)) return;
     clearTimeout(hideT); pend = r.cloneRange(); showNew(r.getBoundingClientRect());
   }
-  D.addEventListener('selectionchange', function(){ clearTimeout(showT); showT = setTimeout(check, touch ? 450 : 200); });
+  D.addEventListener('selectionchange', function(){ if (pen) return; clearTimeout(showT); showT = setTimeout(function(){ if (!pen && Date.now() - penJust > 600) check(); }, touch ? 450 : 200); });
   D.addEventListener('touchstart', function(){ touch = true; }, {passive:true});
   D.addEventListener('click', function(e){
-    if (bar.contains(e.target)) return;
+    if (bar.contains(e.target) || pill.contains(e.target) || Date.now() - penJust < 500) return;
     var mk = e.target.closest && e.target.closest('mark.hb-hl'), sel = D.getSelection();
     if (mk && (!sel || sel.isCollapsed)){ showOld(mk.getAttribute('data-hl'), mk.getBoundingClientRect()); return; }
     if (cur) hide();
@@ -1766,26 +1855,18 @@ function hbHlFrame(){
     if (b.getAttribute('data-c')){
       var c = b.getAttribute('data-c');
       if (cur){ recolor(cur, c); post({hbHl:'color', id:cur, c:c}); showOld(cur); }
-      else { color = c; bar.querySelectorAll('.sw').forEach(function(x){ x.classList.toggle('sel', x === b); }); }
+      else { color = c; post({hbHlColor:c}); bar.querySelectorAll('.sw').forEach(function(x){ x.classList.toggle('sel', x === b); }); if (pill.style.display === 'flex') drawPill(); }
       return;
     }
     var a = b.getAttribute('data-a');
-    if (a === 'add' && pend){
-      var S = segs(), st = offOf(S, pend.startContainer, pend.startOffset), en = offOf(S, pend.endContainer, pend.endOffset);
-      if (st < 0 || en <= st){ hide(); return; }
-      var raw = S.full.slice(st, en); st += raw.length - raw.replace(/^\s+/, '').length; en -= raw.length - raw.replace(/\s+$/, '').length;
-      var text = S.full.slice(st, en); if (!text){ hide(); return; }
-      var h = {id:'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text:text, pre:S.full.slice(Math.max(0, st - 30), st), suf:S.full.slice(en, en + 30), pos:st, c:color, t:Date.now()};
-      var r = rangeOf(S, st, en); if (r) wrap(r, h.id, h.c);
-      try { D.getSelection().removeAllRanges(); } catch(x){}
-      post({hbHl:'add', h:h}); hide(); return;
-    }
+    if (a === 'add' && pend){ addRange(pend); hide(); return; }
     if (a === 'del' && cur){ var id = cur; unwrap(id); post({hbHl:'del', id:id}); hide(); return; }
     if (a === 'list'){ hide(); post({hbHl:'list'}); return; }
     if (a === 'x'){ try { D.getSelection().removeAllRanges(); } catch(x){} hide(); }
   });
   addEventListener('message', function(e){
     var d = e.data || {};
+    if (d.hbHlColor && COL[d.hbHlColor]){ color = d.hbHlColor; if (pill.style.display === 'flex') drawPill(); }
     if (Array.isArray(d.hbHlSet)) restore(d.hbHlSet);
     if (d.hbHlDel) unwrap(d.hbHlDel);
     if (d.hbHlGo){ var mk = marks(d.hbHlGo)[0]; if (mk){ mk.scrollIntoView({block:'center'}); setTimeout(function(){ showOld(d.hbHlGo, mk.getBoundingClientRect()); }, 60); } }
@@ -1803,7 +1884,7 @@ async function openDoc(R, m, opt){
   setDocState(m.file, {t:Date.now()});
   const VWK = 'hanai.books.viewer';
   const prefs = Object.assign({zoom:1, dark:false}, Moa.store.get(VWK, {}) || {});
-  const styleCss = p => (p.dark ? 'html{filter:invert(.9) hue-rotate(180deg);background:#fff}img,video,picture,canvas,iframe,mark.hb-hl,#hbBar{filter:invert(1) hue-rotate(180deg)}' : '') + 'body{zoom:' + p.zoom + '}';
+  const styleCss = p => (p.dark ? 'html{filter:invert(.9) hue-rotate(180deg);background:#fff}img,video,picture,canvas,iframe,mark.hb-hl,#hbBar,#hbPen{filter:invert(1) hue-rotate(180deg)}' : '') + 'body{zoom:' + p.zoom + '}';
   const resume = '<script>(function(){var P=' + pos0 + ',T=0;function A(s){var e=document.getElementById("hbS");if(!e){e=document.createElement("style");e.id="hbS";(document.head||document.documentElement).appendChild(e);}e.textContent=s;}function HS(){return document.querySelectorAll("h1,h2,h3");}addEventListener("message",function(e){var d=e.data||{};if(typeof d.hbStyle==="string")A(d.hbStyle);if(d.hbToc){parent.postMessage({hbTocList:[].map.call(HS(),function(h){return [+h.tagName[1],(h.textContent||"").trim().slice(0,60)];})},"*");}if(typeof d.hbGo==="number"){var h=HS()[d.hbGo];if(h){U=1;h.scrollIntoView();}}});function H(){var d=document.documentElement;return Math.max(1,d.scrollHeight-innerHeight);}var U=0;function G(){if(P&&!U)scrollTo(0,P*H());}window.addEventListener("load",function(){G();setTimeout(G,250);setTimeout(G,800);setTimeout(function(){U=1;},1200);});["wheel","touchstart","keydown"].forEach(function(t){addEventListener(t,function(){U=1;},{passive:true});});addEventListener("scroll",function(){if(!U)return;clearTimeout(T);T=setTimeout(function(){parent.postMessage({hanaiBooksPos:scrollY/H()},"*");},300);},{passive:true});})();<\/script>';
   const hlJs = '<script>(' + hbHlFrame.toString() + ')();<\/script>';
   const jump = resume + hlJs + '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href^=\'#\']");if(!a)return;e.preventDefault();var t=document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1)));if(t)t.scrollIntoView({behavior:"smooth"});});document.addEventListener("keydown",function(e){if(e.key==="Escape")parent.postMessage("hanai-books-doc-close","*");});<\/script>';
@@ -1842,7 +1923,9 @@ async function openDoc(R, m, opt){
       tocSel.classList.toggle('hidden', tocSel.length < 3); return;
     }
     const d = e.data || {};
-    if (d.hbHlReady){ send({hbHlSet:hls}); if (opt.goHl) setTimeout(() => send({hbHlGo:opt.goHl}), 1300); return; }
+    if (d.hbHlReady){ send({hbHlColor:Moa.store.get('hanai.books.hlcolor', 'y'), hbHlSet:hls}); if (opt.goHl) setTimeout(() => send({hbHlGo:opt.goHl}), 1300); return; }
+    if (d.hbHlColor){ Moa.store.set('hanai.books.hlcolor', d.hbHlColor); return; }
+    if (d.hbHlPen) return;
     if (Array.isArray(d.hbHlMiss)){ let ch = false; hls.forEach(h => { const mi = d.hbHlMiss.includes(h.id); if (!!h.miss !== mi){ h.miss = mi; ch = true; } }); if (ch) hlPut(R, m, hls); return; }
     if (d.hbHl === 'add' && d.h){ hls.push(d.h); hlPut(R, m, hls); hlShow(); Moa.toast('밑줄을 그었습니다 (' + hls.length + '개)'); return; }
     if (d.hbHl === 'del'){ hls = hls.filter(x => x.id !== d.id); hlPut(R, m, hls); hlShow(); Moa.toast('밑줄을 지웠습니다'); return; }
@@ -2824,7 +2907,7 @@ function helpDialog(){
 <li>GitHub → 오른쪽 위 사진 → <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>. Repository access에서 그 저장소만 고르고, Permissions → Repository permissions → <b>Contents: Read and write</b>. 만든 토큰을 복사합니다.</li>
 <li>여기 위쪽 <b>「저장 위치」</b>에 저장소(<code>아이디/저장소</code>)와 토큰을 넣고 「연결 시험」 → 「저장」. 기기마다 한 번씩 넣어야 합니다.</li>
 <li>책을 열고 <b>「저장」</b>(Ctrl+S)을 누르면 <code>books/책제목 [번호].hanaibook</code>로 올라갑니다. 다른 기기에서는 책장의 <b>「GitHub 책장」</b> 탭에서 골라 엽니다. 카드의 ⋯ 메뉴로 GitHub에서 지울 수 있습니다.</li></ol>
-<p>PC에서 만든 정리 문서는 <b>「GitHub 책장」 탭 → 「문서 올리기」</b>(또는 그 탭에 HTML 파일을 끌어다 놓기)로 올릴 수 있고, 책을 연 상태에서는 <b>내보내기 → 「GitHub 책장에 웹 문서로 올리기」</b>로 지금 보는 정리를 바로 올릴 수 있습니다(토큰 필요). 그 폴더에 GitHub 사이트에서 직접 올린 <b>HTML·Markdown·TXT 정리 문서</b>도 「GitHub 책장」에 카드로 보이고, 눌러서 바로 읽을 수 있습니다. 공개 저장소는 토큰 없이 저장소 이름만 넣어도 볼 수 있습니다(웹판에서는 자동으로 이 웹판의 저장소 books 폴더).</p><h3>밑줄 긋기</h3><p>책을 읽다가 문장을 길게 누르거나(폰) 끌어서(PC) 고르면 화면 <b>위나 아래 끝</b>에 밑줄 막대가 뜹니다. 폰의 「복사·모두 선택」 메뉴는 고른 글자 바로 옆에 뜨기 때문에, 막대는 겹치지 않도록 늘 그 반대쪽 끝에 붙습니다. 색을 고르고 <b>「밑줄 긋기」</b>를 누르세요. 그은 밑줄을 누르면 색 바꾸기·지우기·모아 보기가 나옵니다. 책 위쪽 <b>「🖍 밑줄」</b> 단추나 책장의 ⋯ 메뉴 「밑줄 모아 보기」에서 밑줄만 모아 보고, 복사하거나 .md·.txt 파일로 받을 수 있습니다(「모든 책 받기」는 밑줄 그은 모든 책을 한 파일로). 밑줄은 <b>이 기기에만</b> 저장됩니다.</p><h3>인쇄본 PDF</h3><p>책장 폴더 옆 <code>pdf</code> 폴더(웹판은 저장소의 <code>pdf/</code>)에 올린 PDF는 책장 위쪽 <b>「인쇄본 PDF」</b> 단추로 목록을 보고 <b>「받기」</b>로 내려받거나 「보기」로 새 창에서 엽니다. 정리 문서와 이름이 같은 PDF(예: 「사피엔스 정리.html」 ↔ 「사피엔스 정리.pdf」)가 있으면 책의 ⋯ 메뉴에 <b>「인쇄본 PDF 받기」</b>도 나옵니다.</p>
+<p>PC에서 만든 정리 문서는 <b>「GitHub 책장」 탭 → 「문서 올리기」</b>(또는 그 탭에 HTML 파일을 끌어다 놓기)로 올릴 수 있고, 책을 연 상태에서는 <b>내보내기 → 「GitHub 책장에 웹 문서로 올리기」</b>로 지금 보는 정리를 바로 올릴 수 있습니다(토큰 필요). 그 폴더에 GitHub 사이트에서 직접 올린 <b>HTML·Markdown·TXT 정리 문서</b>도 「GitHub 책장」에 카드로 보이고, 눌러서 바로 읽을 수 있습니다. 공개 저장소는 토큰 없이 저장소 이름만 넣어도 볼 수 있습니다(웹판에서는 자동으로 이 웹판의 저장소 books 폴더).</p><h3>밑줄 긋기</h3><p>책을 읽다가 문장을 길게 누르거나(폰) 끌어서(PC) 고르면 화면 <b>위나 아래 끝</b>에 밑줄 막대가 뜹니다. 폰의 「복사·모두 선택」 메뉴는 고른 글자 바로 옆에 뜨기 때문에, 막대는 겹치지 않도록 늘 그 반대쪽 끝에 붙습니다. 색을 고르고 <b>「밑줄 긋기」</b>를 누르세요. 그은 밑줄을 누르면 색 바꾸기·지우기·모아 보기가 나옵니다. 책 위쪽 <b>「🖍 밑줄」</b> 단추나 책장의 ⋯ 메뉴 「밑줄 모아 보기」에서 밑줄만 모아 보고, 복사하거나 .md·.txt 파일로 받을 수 있습니다(「모든 책 받기」는 밑줄 그은 모든 책을 한 파일로). 밑줄은 <b>이 기기에만</b> 저장됩니다.</p><p><b>S펜(갤럭시 폰·태블릿)</b>: 펜을 화면 가까이 대면 오른쪽 가운데에 작은 펜 막대(● 색 · ✒ 긋기 · ⌫ 지우기)가 나옵니다. 펜으로 글자 위를 <b>그으면 바로 밑줄</b>이 그어지고, 펜 옆 단추를 누른 채 밑줄 위를 문지르거나 ⌫를 고른 뒤 문지르면 <b>바로 지워집니다</b>. 펜이 화면 가까이 있는 동안은 펜으로 끌어도 화면이 움직이지 않으니, 넘길 때는 손가락을 쓰세요(손가락이 닿으면 바로 원래대로 움직입니다). 펜으로 이미 그은 밑줄을 톡 누르면 색 바꾸기·지우기 막대가 나옵니다.</p><h3>인쇄본 PDF</h3><p>책장 폴더 옆 <code>pdf</code> 폴더(웹판은 저장소의 <code>pdf/</code>)에 올린 PDF는 책장 위쪽 <b>「인쇄본 PDF」</b> 단추로 목록을 보고 <b>「받기」</b>로 내려받거나 「보기」로 새 창에서 엽니다. 정리 문서와 이름이 같은 PDF(예: 「사피엔스 정리.html」 ↔ 「사피엔스 정리.pdf」)가 있으면 책의 ⋯ 메뉴에 <b>「인쇄본 PDF 받기」</b>도 나옵니다.</p>
 <p class="dim">공개 저장소에 저장하면 누구나 정리 내용을 볼 수 있습니다. PDF 원본은 올리지 않고, 정리에 쓴 본문 글자와 내 메모만 올라갑니다. 토큰은 이 기기 브라우저에만 저장됩니다.</p>
 <h3>폴더 책장 (Google Drive 등)</h3>
 <p>「저장 위치」에서 Google Drive·OneDrive처럼 여러 기기에 함께 보이는 폴더를 고르면, 「저장」 때 그 폴더에도 정리 파일이 저장되고 「폴더 책장」 탭에서 열 수 있습니다. (PC Chrome·Edge)</p>
