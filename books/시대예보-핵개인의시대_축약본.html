@@ -213,11 +213,11 @@
       <span class="current-chapter-pill" id="currentChapterPill"></span>
     </div>
     <div class="topbar-controls">
-      <button class="icon-btn active" id="origBoldBtn" type="button" title="원문 문장 볼드체 켜기/끄기">원문 볼드</button>
       <button class="icon-btn" id="fontDecBtn" type="button" title="글자 작게">A-</button>
       <button class="icon-btn" id="fontIncBtn" type="button" title="글자 크게">A+</button>
-      <button class="icon-btn" id="fontFamilyBtn" type="button" title="서체 전환 (명조/고딕)">명조</button>
-      <button class="icon-btn" id="themeBtn" type="button" title="테마 전환 (라이트/세피아/다크)">라이트</button>
+      <button class="icon-btn" id="lhBtn" type="button" title="줄간격 조절">줄간격 1.85</button>
+      <button class="icon-btn hide-sm" id="fontFamilyBtn" type="button" title="서체 전환">명조</button>
+      <button class="icon-btn" id="themeBtn" type="button" title="테마 전환">라이트</button>
     </div>
   </header>
 
@@ -680,6 +680,12 @@
 
   <script>
     (function() {
+      // 저장소: 책장 앱 안(분리된 칸)에서는 localStorage를 못 쓰므로 막히면 메모리에만 저장
+      const LS = (function () {
+        try { const k = "__t"; window.localStorage.setItem(k, "1"); window.localStorage.removeItem(k); return window.localStorage; }
+        catch (e) { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; } }; }
+      })();
+      const LSP = "sidae_";
       const root = document.documentElement;
       const body = document.body;
       const progressBar = document.getElementById("progressBar");
@@ -690,54 +696,59 @@
       const fontDecBtn = document.getElementById("fontDecBtn");
       const fontIncBtn = document.getElementById("fontIncBtn");
       const fontFamilyBtn = document.getElementById("fontFamilyBtn");
-      const origBoldBtn = document.getElementById("origBoldBtn");
-      const currentChapterPill = document.getElementById("currentChapterPill");
+            const currentChapterPill = document.getElementById("currentChapterPill");
       const tocLinks = Array.from(document.querySelectorAll(".toc-link"));
       const chapters = Array.from(document.querySelectorAll("article.chapter"));
 
       const themes = ["light", "sepia", "dark"];
       const themeLabels = { light: "라이트", sepia: "세피아", dark: "다크" };
-      let currentTheme = localStorage.getItem("sidae_theme") || "light";
+      let currentTheme = LS.getItem("sidae_theme") || "light";
       if (!themes.includes(currentTheme)) currentTheme = "light";
       function applyTheme(t) {
         currentTheme = t;
         root.setAttribute("data-theme", t);
         themeBtn.textContent = themeLabels[t];
-        localStorage.setItem("sidae_theme", t);
+        LS.setItem("sidae_theme", t);
       }
       applyTheme(currentTheme);
       themeBtn.addEventListener("click", () => applyTheme(themes[(themes.indexOf(currentTheme) + 1) % themes.length]));
 
-      let fontSize = parseInt(localStorage.getItem("sidae_font_size") || "18", 10);
+      let fontSize = parseInt(LS.getItem("sidae_font_size") || "18", 10);
       if (isNaN(fontSize) || fontSize < 14 || fontSize > 26) fontSize = 18;
       function applyFontSize(sz) {
         fontSize = Math.max(14, Math.min(26, sz));
         root.style.setProperty("--font-size", fontSize + "px");
-        localStorage.setItem("sidae_font_size", String(fontSize));
+        LS.setItem("sidae_font_size", String(fontSize));
       }
       applyFontSize(fontSize);
       fontDecBtn.addEventListener("click", () => applyFontSize(fontSize - 1));
       fontIncBtn.addEventListener("click", () => applyFontSize(fontSize + 1));
 
-      let fontKind = localStorage.getItem("sidae_font_kind") || "serif";
+      let fontKind = LS.getItem("sidae_font_kind") || "serif";
       function applyFontKind(kind) {
         fontKind = kind === "sans" ? "sans" : "serif";
         root.setAttribute("data-font", fontKind);
         fontFamilyBtn.textContent = fontKind === "sans" ? "고딕" : "명조";
-        localStorage.setItem("sidae_font_kind", fontKind);
+        LS.setItem("sidae_font_kind", fontKind);
       }
       applyFontKind(fontKind);
       fontFamilyBtn.addEventListener("click", () => applyFontKind(fontKind === "serif" ? "sans" : "serif"));
 
-      let origBold = localStorage.getItem("sidae_orig_bold") || "on";
-      function applyOrigBold(mode) {
-        origBold = mode === "off" ? "off" : "on";
-        root.setAttribute("data-orig-bold", origBold);
-        origBoldBtn.classList.toggle("active", origBold === "on");
-        localStorage.setItem("sidae_orig_bold", origBold);
+
+      // 줄간격 (1.6 / 1.85 / 2.1)
+      const lhBtn = document.getElementById("lhBtn");
+      const lineHeights = [1.6, 1.85, 2.1];
+      let lhIdx = parseInt(LS.getItem(LSP + "lh_idx") || "1", 10);
+      if (isNaN(lhIdx) || lhIdx < 0 || lhIdx > 2) lhIdx = 1;
+      function applyLh(i) {
+        lhIdx = i % lineHeights.length;
+        root.style.setProperty("--line-height", String(lineHeights[lhIdx]));
+        lhBtn.textContent = "줄간격 " + lineHeights[lhIdx];
+        LS.setItem(LSP + "lh_idx", String(lhIdx));
       }
-      applyOrigBold(origBold);
-      origBoldBtn.addEventListener("click", () => applyOrigBold(origBold === "on" ? "off" : "on"));
+      applyLh(lhIdx);
+      lhBtn.addEventListener("click", () => applyLh(lhIdx + 1));
+
 
       function isDesktop() { return window.innerWidth >= 1024; }
       tocToggleBtn.addEventListener("click", () => {
@@ -772,9 +783,9 @@
       let saveTimer = null;
       window.addEventListener("scroll", () => {
         clearTimeout(saveTimer);
-        saveTimer = setTimeout(() => localStorage.setItem("sidae_scroll_y", String(Math.round(window.scrollY))), 400);
+        saveTimer = setTimeout(() => LS.setItem("sidae_scroll_y", String(Math.round(window.scrollY))), 400);
       }, { passive: true });
-      const savedY = parseInt(localStorage.getItem("sidae_scroll_y") || "0", 10);
+      const savedY = parseInt(LS.getItem("sidae_scroll_y") || "0", 10);
       if (savedY > 120 && !window.location.hash) window.scrollTo(0, savedY);
     })();
   </script>

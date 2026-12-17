@@ -60,8 +60,11 @@
 .b-doccover .ph{padding:4px 12px;font-size:14px}
 .b-docbody{padding:0!important}
 .b-docframe{display:block;width:100%;height:calc(76vh - 46px);border:0;background:#fff}
-.b-docbar{display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.b-docbar select{max-width:48vw;padding:5px 8px}
+.b-docbar{display:flex;gap:5px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.b-docbar::-webkit-scrollbar{display:none}
+.b-docbar>*{flex:none}
+.b-docbar .btn.sm{padding:5px 9px}
+.b-docbar select{width:74px;padding:5px 6px;text-overflow:ellipsis}
 .b-docbar .btn.on{background:var(--accent);border-color:var(--accent);color:var(--accentText)}
 .b-docbar .b-zl{min-width:40px;text-align:center;font-size:12px}
 .b-hltools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
@@ -815,7 +818,7 @@ root.BooksCore = C;
 'use strict';
 const $ = id => document.getElementById(id);
 const el = Moa.el, esc = Moa.esc, C = window.BooksCore;
-const APP_VER = '2026-12-17a';
+const APP_VER = '2026-12-17b';
 const PLUS = (document.querySelector('meta[name="hanai-edition"]') || {}).content === 'plus' || /\/plus\//.test(location.pathname);
 Moa.icons.sparkle = '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>';
 Moa.icons.book = '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M8 7h8M8 11h6"/>';
@@ -1811,6 +1814,7 @@ async function openDoc(R, m, opt){
   const send = d => { try { fr.contentWindow.postMessage(d, '*'); } catch(e){} };
   const zl = el('span', {class:'dim b-zl'});
   const dk = el('button', {class:'btn sm', title:'어둡게 보기 (밤에)'}, '◐ 어둡게');
+  if (innerWidth < 480) dk.textContent = '◐';
   const setP = () => { Moa.store.set(VWK, prefs); send({hbStyle:styleCss(prefs)}); fr.style.background = prefs.dark ? '#161616' : '#fff'; zl.textContent = Math.round(prefs.zoom * 100) + '%'; dk.classList.toggle('on', prefs.dark); };
   dk.onclick = () => { prefs.dark = !prefs.dark; setP(); };
   const zoom = d => { prefs.zoom = Math.min(2, Math.max(0.7, Math.round((prefs.zoom + d) * 10) / 10)); setP(); };
@@ -1818,11 +1822,11 @@ async function openDoc(R, m, opt){
   tocSel.onchange = () => { if (tocSel.value !== '') send({hbGo:+tocSel.value}); tocSel.value = ''; };
   let hls = await hlGet(R, m.file);
   const hlBtn = el('button', {class:'btn sm', title:'밑줄 모아 보기 · 받기'});
-  const hlShow = () => { hlBtn.textContent = '🖍 밑줄' + (hls.length ? ' ' + hls.length : ''); };
+  const hlShow = () => { hlBtn.textContent = (innerWidth < 480 ? '🖍' : '🖍 밑줄') + (hls.length ? ' ' + hls.length : ''); };
   hlShow();
   const hlOpen = () => hlDialog(R, m, {go:id => send({hbHlGo:id}), onDel:id => { hls = hls.filter(x => x.id !== id); send({hbHlDel:id}); hlShow(); }});
   hlBtn.onclick = hlOpen;
-  const bar = el('div', {class:'b-docbar'}, tocSel, hlBtn, el('span', {style:{flex:'1'}}), el('button', {class:'btn sm', title:'글자 작게', onclick:() => zoom(-0.1)}, '가−'), zl, el('button', {class:'btn sm', title:'글자 크게', onclick:() => zoom(0.1)}, '가+'), dk);
+  const bar = el('div', {class:'b-docbar'}, tocSel, hlBtn, el('span', {style:{flex:'1 1 0', minWidth:'0'}}), el('button', {class:'btn sm', title:'글자 작게', onclick:() => zoom(-0.1)}, '가−'), zl, el('button', {class:'btn sm', title:'글자 크게', onclick:() => zoom(0.1)}, '가+'), dk);
   zl.textContent = Math.round(prefs.zoom * 100) + '%'; dk.classList.toggle('on', prefs.dark);
   fr.addEventListener('load', () => send({hbToc:1}));
   const wrap = el('div', null, bar, fr);
