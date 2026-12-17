@@ -273,8 +273,8 @@ OR OTHER DEALINGS IN THE SOFTWARE.
   - tesseract.js (글자 추출) — 위 항목 참고
 
 == HANAI Office ==
-- 한글(HWP 5.x 바이너리·HWPX·배포용 문서 해독), 워드(DOCX), 엑셀(XLSX·XLS·CSV) 읽기, 쪽 나누기, 표시 형식·수식 계산,
-  시트 표시, 인쇄(PDF로 저장)용 쪽 만들기는 HANAI에서 직접 작성한 코드입니다(외부 라이브러리 없음).
+- 한글(HWP 5.x 바이너리·HWPX·배포용 문서 해독), 워드(DOCX), 엑셀(XLSX·XLS·CSV), 파워포인트(PPTX) 읽기, 쪽 나누기,
+  표시 형식·수식 계산, 시트 표시, 슬라이드·도형·차트 그리기, 슬라이드 쇼, 인쇄(PDF로 저장)용 쪽 만들기는 HANAI에서 직접 작성한 코드입니다(외부 라이브러리 없음).
   ZIP·OLE 읽기에 moa-zip.js와 pako를, Markdown 보기에 HANAI Code의 변환기를, PDF 보기에 HANAI PDF와 같은 pdf.js를 씁니다.
   HWP 형식은 한글과컴퓨터가 공개한 「한글 문서 파일 형식 5.0」 문서를 참고했습니다.
 

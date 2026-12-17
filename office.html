@@ -8,7 +8,7 @@
 <title>HANAI Office - HANAI Tools 문서 보기</title>
 <link rel="stylesheet" href="lib/moa.css">
 <style>
-/* HANAI Office — 한글·워드·엑셀·PDF 문서 보기와 PDF로 저장 */
+/* HANAI Office — 한글·워드·엑셀·파워포인트·PDF 문서 보기와 PDF로 저장 */
 /* HANAI Office — 화면 */
 [hidden]{display:none!important}
 html,body{overflow:hidden}
@@ -164,6 +164,23 @@ html,body{overflow:hidden}
 .op-hf>div:nth-child(2){text-align:center}.op-hf>div:nth-child(3){text-align:right}
 .op-img{position:absolute;overflow:hidden}
 .op-img img{width:100%;height:100%;display:block}
+/* 슬라이드 */
+.ho-page.slide{overflow:hidden;font-family:"Malgun Gothic","맑은 고딕",sans-serif;line-height:1.2;color:#000}
+.ho-page.slide.hid{opacity:.55}
+.ps-sh{position:absolute;box-sizing:border-box}
+.ps-sh svg{display:block}
+.ps-tx{position:absolute;inset:0;display:flex;flex-direction:column;box-sizing:border-box;overflow:visible;word-break:keep-all;overflow-wrap:break-word}
+.ps-tx.in{position:static;display:block}
+.ps-p{margin:0;white-space:pre-wrap}
+.ps-tbl{border-collapse:collapse;table-layout:fixed}
+.ps-tbl td{box-sizing:border-box;overflow:hidden}
+.ps-notes{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:-10px;font-size:13px;line-height:1.6;white-space:pre-wrap;box-sizing:border-box;max-width:100%}
+.ho-pages.slides .ps-notes{font-size:calc(13px / var(--oz, 1))}
+.o-show{position:fixed;inset:0;background:#000;z-index:2000;outline:none;cursor:pointer;touch-action:none}
+.o-stage{position:absolute;inset:0;overflow:hidden}
+.o-cnt{position:absolute;right:14px;bottom:10px;color:#fff;background:rgba(0,0,0,.5);padding:3px 10px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .4s}
+.o-cnt.on{opacity:1}
+.o-blk{position:absolute;inset:0;background:#000}
 
 /* 문서 보기 */
 .ho-pages{display:flex;flex-direction:column;align-items:center;gap:18px;padding:22px 16px 60px;min-width:min-content}
@@ -246,7 +263,7 @@ mark.ho-hit.cur{background:#ff9f1a;outline:2px solid #ff7a00}
 <body>
 <div class="moa-app">
 <div class="moa-title">
-  <div class="moa-logo">H</div><h1>HANAI Office</h1><span class="sub">한글·워드·엑셀·PDF 보기</span>
+  <div class="moa-logo">H</div><h1>HANAI Office</h1><span class="sub">한글·워드·엑셀·PPT·PDF 보기</span>
   <span class="fname" id="fname"></span>
   <span class="sp"></span>
   <button class="btn sm" id="bOpen" title="파일 열기 (Ctrl+O)"><span class="o-ic" data-i="open"></span><span class="lbl">파일 열기</span></button>
@@ -264,6 +281,8 @@ mark.ho-hit.cur{background:#ff9f1a;outline:2px solid #ff7a00}
   <button class="ob" id="zFit" title="폭에 맞춤 (0)"><span class="o-ic" data-i="fit"></span><span class="lbl">폭 맞춤</span></button>
   <button class="ob" id="bRead" title="읽기 모드: 쪽 대신 화면 폭에 맞춰 글을 보여 줍니다"><span class="o-ic" data-i="text"></span><span class="lbl">읽기 모드</span></button>
   <span class="o-page" id="pgBox"><input type="text" id="pgNo" inputmode="numeric" title="쪽 이동"><span id="pgTot">/ 0</span></span>
+  <button class="ob" id="bShow" title="슬라이드 쇼 (F5)" hidden><span class="o-ic" data-i="slideshow"></span><span class="lbl">쇼</span></button>
+  <button class="ob o-hide-m" id="bNotes" title="발표자 메모 보이기/숨기기" hidden><span class="o-ic" data-i="edit"></span><span class="lbl">메모</span></button>
   <span class="o-sep"></span>
   <button class="ob" id="bFind" title="찾기 (Ctrl+F)"><span class="o-ic" data-i="search"></span><span class="lbl">찾기</span></button>
   <button class="ob pri" id="bPdf" title="PDF로 저장 (Ctrl+P)"><span class="o-ic" data-i="save"></span><span class="lbl">PDF로 저장</span></button>
@@ -744,8 +763,12 @@ O.colorMods = function(hex, mods){
     const v = v0 / 100000;
     if (k === 'lumMod' || k === 'lumOff'){ const hsl = rgb2hsl(r, g, b); if (k === 'lumMod') hsl[2] *= v; else hsl[2] += v; hsl[2] = Math.max(0, Math.min(1, hsl[2])); [r, g, b] = hsl2rgb(...hsl); }
     else if (k === 'satMod'){ const hsl = rgb2hsl(r, g, b); hsl[1] = Math.max(0, Math.min(1, hsl[1] * v)); [r, g, b] = hsl2rgb(...hsl); }
-    else if (k === 'tint'){ r = r + (255 - r) * (1 - v); g = g + (255 - g) * (1 - v); b = b + (255 - b) * (1 - v); }
-    else if (k === 'shade'){ r *= v; g *= v; b *= v; }
+    else if (k === 'tint' || k === 'shade'){ // 오피스처럼 선형 빛 공간에서 계산
+      const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+      const srgb = c => { c = Math.max(0, Math.min(1, c)); return 255 * (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055); };
+      const f = c => k === 'tint' ? srgb(lin(c) * v + (1 - v)) : srgb(lin(c) * v);
+      r = f(r); g = f(g); b = f(b);
+    }
     else if (k === 'alpha') a = v;
   }
   const h = O.hex(r, g, b);
@@ -3838,6 +3861,716 @@ class Grid {
 O.Grid = Grid;
 })(window);
 </script>
+<script>/* chart.js — 차트(엑셀·워드·파워포인트) → SVG. 파일에 저장된 값(캐시)으로 그림 */
+(function(G){
+const O = G.HO;
+const {kids, kid, attr, num, all, first} = O;
+const C = O.chart = {};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function cache(ref){ // c:tx / c:cat / c:val → {vals, fmt}
+  if (!ref) return {vals: []};
+  const c = first(ref, 'numCache') || first(ref, 'strCache') || first(ref, 'numLit') || first(ref, 'strLit');
+  if (!c){ const v = first(ref, 'v'); return {vals: v ? [v.textContent] : []}; }
+  const n = num(kid(c, 'ptCount'), 'val', 0); const vals = new Array(n).fill(null);
+  for (const p of kids(c, 'pt')){ const i = num(p, 'idx', 0); const v = O.text(kid(p, 'v')); vals[i] = c.localName.startsWith('num') ? (v === '' ? null : parseFloat(v)) : v; }
+  const lvl = first(c, 'lvl'); // 여러 단계 분류: 첫 단계만
+  if (!vals.length && lvl) for (const p of kids(lvl, 'pt')) vals[num(p, 'idx', 0)] = O.text(kid(p, 'v'));
+  return {vals, fmt: O.text(kid(c, 'formatCode')) || null};
+}
+function richText(t){ if (!t) return null; const ps = all(t, 'p'); if (ps.length) return ps.map(p => all(p, 't').map(x => x.textContent).join('')).join('\n'); const v = first(t, 'v'); return v ? v.textContent : null; }
+C.parse = function(doc, theme){
+  const cs = doc.documentElement; const ch = first(cs, 'chart'); if (!ch) return null;
+  const r = {theme, series: [], type: 'bar'};
+  const tt = kid(ch, 'title');
+  r.autoDel = attr(kid(ch, 'autoTitleDeleted'), 'val') === '1';
+  if (tt){ r.title = richText(kid(tt, 'tx')) || null; r.hasTitle = true; }
+  const lg = kid(ch, 'legend'); if (lg){ r.legend = attr(kid(lg, 'legendPos'), 'val') || 'r'; }
+  const pa = kid(ch, 'plotArea'); if (!pa) return r;
+  const types = ['barChart', 'bar3DChart', 'lineChart', 'line3DChart', 'areaChart', 'area3DChart', 'pieChart', 'pie3DChart', 'doughnutChart', 'ofPieChart', 'scatterChart', 'radarChart', 'bubbleChart'];
+  const groups = kids(pa).filter(e => types.includes(e.localName));
+  if (!groups.length) return r;
+  r.groups = groups.map(g => {
+    const ln = g.localName.replace('3D', '').replace('ofPie', 'pie');
+    const gr = {type: ln.replace('Chart', ''), dir: attr(kid(g, 'barDir'), 'val') || 'col', grouping: attr(kid(g, 'grouping'), 'val') || 'clustered', hole: num(kid(g, 'holeSize'), 'val', 50), series: [], varyColors: attr(kid(g, 'varyColors'), 'val') === '1'};
+    const dl = kid(g, 'dLbls'); gr.showVal = dl && attr(kid(dl, 'showVal'), 'val') === '1'; gr.showPct = dl && attr(kid(dl, 'showPercent'), 'val') === '1';
+    for (const s of kids(g, 'ser')){
+      const name = cache(kid(s, 'tx')).vals[0];
+      const cat = cache(kid(s, 'cat') || kid(s, 'xVal')), val = cache(kid(s, 'val') || kid(s, 'yVal'));
+      const sp = kid(s, 'spPr');
+      let color = null; if (sp && O.dml){ const f = O.dml.fill(sp, theme); if (typeof f === 'string' && f !== 'none') color = f; else { const l = O.dml.line(kid(sp, 'ln'), theme); if (l && l !== 'none' && l.color) color = l.color; } }
+      const pts = {}; for (const dp of kids(s, 'dPt')){ const f = O.dml && O.dml.fill(kid(dp, 'spPr'), theme); if (typeof f === 'string' && f !== 'none') pts[num(kid(dp, 'idx'), 'val', 0)] = f; }
+      const sdl = kid(s, 'dLbls'); const sv = sdl ? attr(kid(sdl, 'showVal'), 'val') === '1' : null, spc = sdl ? attr(kid(sdl, 'showPercent'), 'val') === '1' : null;
+      const mk = kid(s, 'marker'); const noMarker = mk && attr(kid(mk, 'symbol'), 'val') === 'none';
+      gr.series.push({name: name || '계열 ' + (gr.series.length + 1), cats: cat.vals, catFmt: cat.fmt, vals: val.vals, fmt: val.fmt, color, pts, showVal: sv != null ? sv : gr.showVal, showPct: spc != null ? spc : gr.showPct, noMarker, smooth: attr(kid(s, 'smooth'), 'val') === '1'});
+    }
+    return gr;
+  });
+  const vax = first(pa, 'valAx'); if (vax){ const sc = kid(vax, 'scaling'); r.min = attr(kid(sc, 'min'), 'val') != null ? num(kid(sc, 'min'), 'val') : null; r.max = attr(kid(sc, 'max'), 'val') != null ? num(kid(sc, 'max'), 'val') : null; r.vfmt = attr(kid(vax, 'numFmt'), 'formatCode'); r.vdel = attr(kid(vax, 'delete'), 'val') === '1'; r.grid = !!kid(vax, 'majorGridlines'); }
+  const cax = first(pa, 'catAx') || first(pa, 'dateAx'); if (cax) r.cdel = attr(kid(cax, 'delete'), 'val') === '1';
+  return r;
+};
+function palette(theme, i){
+  const t = (theme && theme.colors) || {};
+  const base = [t.accent1 || '#4472c4', t.accent2 || '#ed7d31', t.accent3 || '#a5a5a5', t.accent4 || '#ffc000', t.accent5 || '#5b9bd5', t.accent6 || '#70ad47'];
+  const c = base[i % 6]; const k = Math.floor(i / 6);
+  return k === 0 ? c : O.colorMods(c, [['lumMod', k % 2 ? 60000 : 80000], ['lumOff', k % 2 ? 0 : 20000]]);
+}
+function nice(min, max, n = 5){
+  if (min === max){ max = min + 1; min = Math.min(0, min); }
+  const span = max - min, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0))); const f = step0 / mag;
+  const step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag;
+  return {min: Math.floor(min / step) * step, max: Math.ceil(max / step) * step, step};
+}
+const fmtV = (v, fmt) => { if (v == null || isNaN(v)) return ''; if (fmt && O.numfmt && fmt !== 'General') return O.numfmt.format(v, fmt).text; const a = Math.abs(v); return a >= 1e6 || (a < 0.01 && a > 0) ? O.numfmt ? O.numfmt.general(v) : String(v) : (Math.round(v * 100) / 100).toLocaleString('ko-KR'); };
+function sizeOf(el){
+  const p = s => { const m = /^([\d.]+)(pt|px)?$/.exec(s || ''); return m ? parseFloat(m[1]) * (m[2] === 'pt' ? 4 / 3 : 1) : 0; };
+  return [p(el.style.width) || el.clientWidth || 480, p(el.style.height) || el.clientHeight || 300];
+}
+C.render = function(el, ch, w, h){
+  if (!ch || !ch.groups){ el.innerHTML = '<div class="ho-noimg" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center">[차트]</div>'; return; }
+  if (!w || !h) [w, h] = sizeOf(el);
+  const fs = Math.max(9, Math.min(14, Math.min(w, h) / 24));
+  let svg = '';
+  const T = (x, y, s, o = {}) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.fs || fs}" fill="${o.fill || '#404040'}" text-anchor="${o.a || 'middle'}"${o.b ? ' font-weight="700"' : ''}${o.rot ? ` transform="rotate(${o.rot} ${x.toFixed(1)} ${y.toFixed(1)})"` : ''} dominant-baseline="${o.base || 'middle'}">${esc(s)}</text>`;
+  let top = 8, bottom = h - 8, left = 8, right = w - 8;
+  const g0 = ch.groups[0];
+  const pie = g0.type === 'pie' || g0.type === 'doughnut';
+  // 제목
+  let title = ch.title;
+  if (!title && !ch.autoDel && ch.groups.reduce((a, g) => a + g.series.length, 0) === 1 && (ch.hasTitle || pie)) title = g0.series[0] && g0.series[0].name;
+  if (title){ svg += T(w / 2, top + fs * 0.8, title, {fs: fs * 1.25, b: true, fill: '#222'}); top += fs * 2; }
+  // 범례 항목
+  const items = [];
+  if (pie){ const s = g0.series[0]; if (s) s.vals.forEach((v, i) => items.push({name: s.cats[i] != null ? String(s.cats[i]) : String(i + 1), color: s.pts[i] || palette(ch.theme, i)})); }
+  else { let k = 0; for (const g of ch.groups) for (const s of g.series){ s._color = s.color || palette(ch.theme, k); k++; items.push({name: s.name, color: s._color, line: g.type === 'line' || g.type === 'scatter' || g.type === 'radar'}); } }
+  if (ch.legend && items.length){
+    if (ch.legend === 'b' || ch.legend === 't'){
+      const lh = fs * 1.6; let x = 0; const widths = items.map(it => it.name.length * fs * 0.62 + fs * 2.2); const tot = widths.reduce((a, b) => a + b, 0);
+      x = Math.max(left, (w - tot) / 2); const y = ch.legend === 'b' ? bottom - lh / 2 : top + lh / 2;
+      items.forEach((it, i) => { svg += `<rect x="${x}" y="${y - fs * 0.4}" width="${fs * 0.8}" height="${fs * 0.8}" fill="${it.color}"/>` + T(x + fs * 1.1, y, it.name, {a: 'start'}); x += widths[i]; });
+      if (ch.legend === 'b') bottom -= lh + 4; else top += lh + 4;
+    } else {
+      const lw = Math.min(w * 0.35, Math.max(...items.map(it => it.name.length)) * fs * 0.62 + fs * 2.4);
+      const lh = fs * 1.5; let y = (top + bottom) / 2 - items.length * lh / 2 + lh / 2; const x = ch.legend === 'l' ? left : right - lw;
+      items.slice(0, Math.floor((bottom - top) / lh)).forEach(it => { svg += `<rect x="${x}" y="${y - fs * 0.4}" width="${fs * 0.8}" height="${fs * 0.8}" fill="${it.color}"/>` + T(x + fs * 1.1, y, it.name.length > 24 ? it.name.slice(0, 23) + '…' : it.name, {a: 'start'}); y += lh; });
+      if (ch.legend === 'l') left += lw + 6; else right -= lw + 6;
+    }
+  }
+  if (pie){
+    const s = g0.series[0]; if (!s){ el.innerHTML = ''; return; }
+    const vals = s.vals.map(v => Math.max(0, v || 0)); const tot = vals.reduce((a, b) => a + b, 0) || 1;
+    const cx = (left + right) / 2, cy = (top + bottom) / 2, R = Math.max(10, Math.min(right - left, bottom - top) / 2 - 4), r0 = g0.type === 'doughnut' ? R * g0.hole / 100 : 0;
+    let a = -Math.PI / 2;
+    vals.forEach((v, i) => {
+      const da = v / tot * Math.PI * 2; if (da <= 0) return; const a2 = a + da; const large = da > Math.PI ? 1 : 0;
+      const p = (rr, t) => [cx + rr * Math.cos(t), cy + rr * Math.sin(t)];
+      const [x1, y1] = p(R, a), [x2, y2] = p(R, a2);
+      let d;
+      if (da >= Math.PI * 2 - 1e-6) d = r0 ? `M${cx - R},${cy}a${R},${R} 0 1,0 ${2 * R},0a${R},${R} 0 1,0 ${-2 * R},0M${cx - r0},${cy}a${r0},${r0} 0 1,1 ${2 * r0},0a${r0},${r0} 0 1,1 ${-2 * r0},0` : `M${cx - R},${cy}a${R},${R} 0 1,0 ${2 * R},0a${R},${R} 0 1,0 ${-2 * R},0`;
+      else if (r0){ const [x3, y3] = p(r0, a2), [x4, y4] = p(r0, a); d = `M${x1},${y1}A${R},${R} 0 ${large} 1 ${x2},${y2}L${x3},${y3}A${r0},${r0} 0 ${large} 0 ${x4},${y4}Z`; }
+      else d = `M${cx},${cy}L${x1},${y1}A${R},${R} 0 ${large} 1 ${x2},${y2}Z`;
+      svg += `<path d="${d}" fill="${s.pts[i] || palette(ch.theme, i)}" stroke="#fff" stroke-width="1" fill-rule="evenodd"/>`;
+      if (s.showVal || s.showPct){ const [tx, ty] = p((R + r0) / 2 + (r0 ? 0 : R * 0.15), a + da / 2); svg += T(tx, ty, (s.showPct ? Math.round(v / tot * 100) + '%' : fmtV(v, s.fmt)), {fill: '#fff', b: true}); }
+      a = a2;
+    });
+    el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" font-family="Malgun Gothic, sans-serif">${svg}</svg>`; return;
+  }
+  // 축 범위
+  const horiz = g0.type === 'bar' && g0.dir === 'bar';
+  const cats = (() => { let n = 0, c = null, cf = null; for (const g of ch.groups) for (const s of g.series){ n = Math.max(n, s.vals.length); if (!c && s.cats && s.cats.length){ c = s.cats; cf = s.catFmt; } } return Array.from({length: n}, (_, i) => c && c[i] != null ? (typeof c[i] === 'number' ? fmtV(c[i], cf) : String(c[i])) : String(i + 1)); })();
+  let vmin = Infinity, vmax = -Infinity;
+  const scatter = g0.type === 'scatter';
+  let xmin = Infinity, xmax = -Infinity;
+  for (const g of ch.groups){
+    const stacked = g.grouping === 'stacked' || g.grouping === 'percentStacked';
+    if (g.grouping === 'percentStacked'){ vmin = Math.min(vmin, 0); vmax = Math.max(vmax, 1); continue; }
+    if (stacked){ for (let i = 0; i < cats.length; i++){ let p = 0, n = 0; for (const s of g.series){ const v = s.vals[i] || 0; if (v >= 0) p += v; else n += v; } vmax = Math.max(vmax, p); vmin = Math.min(vmin, n); } }
+    else for (const s of g.series){ for (const v of s.vals) if (v != null && !isNaN(v)){ vmin = Math.min(vmin, v); vmax = Math.max(vmax, v); } if (scatter) for (const x of s.cats) if (typeof x === 'number'){ xmin = Math.min(xmin, x); xmax = Math.max(xmax, x); } }
+  }
+  if (!isFinite(vmin)){ vmin = 0; vmax = 1; }
+  if (g0.type !== 'line' && g0.type !== 'scatter' || vmin > 0 && vmin < vmax * 0.5) vmin = Math.min(0, vmin);
+  const nv = nice(ch.min != null ? ch.min : vmin, ch.max != null ? ch.max : vmax);
+  if (ch.min != null) nv.min = ch.min; if (ch.max != null) nv.max = ch.max;
+  const pct = ch.groups.some(g => g.grouping === 'percentStacked');
+  const vf = v => pct ? Math.round(v * 100) + '%' : fmtV(v, ch.vfmt || (g0.series[0] && g0.series[0].fmt));
+  // 여백(축 글자)
+  const labW = ch.vdel ? 4 : Math.max(...[nv.min, nv.max].map(v => vf(v).length)) * fs * 0.6 + 8;
+  const catH = ch.cdel ? 4 : fs * 1.8;
+  let pl = left + (horiz ? Math.min(w * 0.3, Math.max(...cats.map(c => c.length)) * fs * 0.62 + 8) : labW), pr = right - 6, pt = top + 6, pb = bottom - (horiz ? fs * 1.6 : catH);
+  if (pr - pl < 20 || pb - pt < 20){ el.innerHTML = ''; return; }
+  const V = v => horiz ? pl + (v - nv.min) / (nv.max - nv.min) * (pr - pl) : pb - (v - nv.min) / (nv.max - nv.min) * (pb - pt);
+  // 눈금선·값 축
+  for (let v = nv.min; v <= nv.max + nv.step / 1e6; v += nv.step){
+    const p = V(v);
+    if (horiz){ svg += `<line x1="${p}" y1="${pt}" x2="${p}" y2="${pb}" stroke="#d9d9d9"/>`; if (!ch.vdel) svg += T(p, pb + fs, vf(v)); }
+    else { svg += `<line x1="${pl}" y1="${p}" x2="${pr}" y2="${p}" stroke="#d9d9d9"/>`; if (!ch.vdel) svg += T(pl - 5, p, vf(v), {a: 'end'}); }
+  }
+  svg += horiz ? `<line x1="${V(Math.max(nv.min, 0))}" y1="${pt}" x2="${V(Math.max(nv.min, 0))}" y2="${pb}" stroke="#a6a6a6"/>` : `<line x1="${pl}" y1="${V(Math.max(nv.min, 0))}" x2="${pr}" y2="${V(Math.max(nv.min, 0))}" stroke="#a6a6a6"/>`;
+  const n = Math.max(1, cats.length);
+  const band = (horiz ? pb - pt : pr - pl) / n;
+  // 분류 글자
+  if (!ch.cdel && !scatter){
+    const every = horiz ? 1 : Math.max(1, Math.ceil(cats.reduce((a, c) => Math.max(a, c.length), 1) * fs * 0.62 / band));
+    cats.forEach((c, i) => { if (i % every) return; const m = (horiz ? pt : pl) + band * (i + 0.5); const s = c.length > 16 ? c.slice(0, 15) + '…' : c; svg += horiz ? T(pl - 5, m, s, {a: 'end'}) : T(m, pb + fs * 0.9, s); });
+  }
+  // 계열
+  for (const g of ch.groups){
+    const S = g.series; if (!S.length) continue;
+    if (g.type === 'bar'){
+      const stacked = g.grouping !== 'clustered' && g.grouping !== 'standard';
+      const gap = band * 0.25, bw = stacked ? band - gap * 2 : (band - gap * 2) / S.length;
+      const posAcc = new Array(n).fill(0), negAcc = new Array(n).fill(0);
+      const totals = cats.map((_, i) => S.reduce((a, s) => a + Math.abs(s.vals[i] || 0), 0) || 1);
+      S.forEach((s, k) => s.vals.forEach((v0, i) => {
+        if (v0 == null) return; let v = g.grouping === 'percentStacked' ? v0 / totals[i] : v0;
+        let a, b; if (stacked){ if (v >= 0){ a = posAcc[i]; b = a + v; posAcc[i] = b; } else { a = negAcc[i]; b = a + v; negAcc[i] = b; } } else { a = 0; b = v; }
+        const o = band * i + gap + (stacked ? 0 : bw * k);
+        const p1 = V(Math.max(nv.min, Math.min(nv.max, a))), p2 = V(Math.max(nv.min, Math.min(nv.max, b)));
+        const col = (g.varyColors && S.length === 1) ? (s.pts[i] || palette(ch.theme, i)) : (s.pts[i] || s._color);
+        if (horiz) svg += `<rect x="${Math.min(p1, p2)}" y="${pt + o}" width="${Math.abs(p2 - p1)}" height="${bw * 0.98}" fill="${col}"/>`;
+        else svg += `<rect x="${pl + o}" y="${Math.min(p1, p2)}" width="${bw * 0.98}" height="${Math.abs(p2 - p1)}" fill="${col}"/>`;
+        if (s.showVal){ const t = vf(v0); svg += horiz ? T(Math.max(p1, p2) + 4, pt + o + bw / 2, t, {a: 'start', fs: fs * 0.85}) : T(pl + o + bw / 2, Math.min(p1, p2) - fs * 0.6, t, {fs: fs * 0.85}); }
+      }));
+    } else if (g.type === 'line' || g.type === 'area' || g.type === 'radar'){
+      const stacked = g.grouping === 'stacked' || g.grouping === 'percentStacked'; const acc = new Array(n).fill(0);
+      const totals = cats.map((_, i) => S.reduce((a, s) => a + Math.abs(s.vals[i] || 0), 0) || 1);
+      const layers = [];
+      S.forEach(s => { const pts = []; s.vals.forEach((v0, i) => { if (v0 == null) { pts.push(null); return; } let v = g.grouping === 'percentStacked' ? v0 / totals[i] : v0; const base = stacked ? acc[i] : 0; if (stacked) acc[i] += v; pts.push([pl + band * (i + 0.5), V(Math.max(nv.min, Math.min(nv.max, base + v))), V(Math.max(nv.min, base)), v0]); }); layers.push([s, pts]); });
+      for (const [s, pts] of (g.type === 'area' ? layers.slice().reverse() : layers)){
+        const ok = pts.filter(Boolean); if (!ok.length) continue;
+        if (g.type === 'area'){ const d = 'M' + ok.map(p => p[0] + ',' + p[1]).join('L') + 'L' + ok.slice().reverse().map(p => p[0] + ',' + p[2]).join('L') + 'Z'; svg += `<path d="${d}" fill="${s._color}" fill-opacity=".85"/>`; }
+        else { svg += `<polyline points="${ok.map(p => p[0] + ',' + p[1]).join(' ')}" fill="none" stroke="${s._color}" stroke-width="${Math.max(1.5, fs / 6)}" stroke-linejoin="round"/>`; if (!s.noMarker) ok.forEach(p => { svg += `<circle cx="${p[0]}" cy="${p[1]}" r="${Math.max(2, fs / 4)}" fill="${s._color}"/>`; }); }
+        if (s.showVal) ok.forEach(p => { svg += T(p[0], p[1] - fs * 0.8, vf(p[3]), {fs: fs * 0.85}); });
+      }
+    } else if (g.type === 'scatter' || g.type === 'bubble'){
+      const nx = nice(isFinite(xmin) ? xmin : 0, isFinite(xmax) ? xmax : n);
+      const X = x => pl + (x - nx.min) / (nx.max - nx.min) * (pr - pl);
+      for (let x = nx.min; x <= nx.max + nx.step / 1e6; x += nx.step) svg += T(X(x), pb + fs * 0.9, fmtV(x));
+      S.forEach(s => { const pts = s.vals.map((v, i) => v == null ? null : [X(typeof s.cats[i] === 'number' ? s.cats[i] : i + 1), V(v)]).filter(Boolean); if (pts.length > 1 && !s.noMarker === false || pts.length > 1 && s.smooth) svg += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${s._color}" stroke-width="1.5"/>`; pts.forEach(p => { svg += `<circle cx="${p[0]}" cy="${p[1]}" r="${Math.max(2.5, fs / 3.5)}" fill="${s._color}"/>`; }); });
+    }
+  }
+  el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" font-family="Malgun Gothic, sans-serif" style="background:#fff">${svg}</svg>`;
+};
+})(window);
+</script>
+<script>/* pptx.js — 파워포인트(PPTX) → 슬라이드 */
+(function(G){
+const O = G.HO;
+const {kids, kid, attr, num, all, first} = O;
+const D = O.dml;
+const P = O.pptx = {};
+const pt = O.pt, emu = O.emu;
+const rid = el => { if (!el) return null; for (const a of el.attributes) if (a.localName === 'id' && a.prefix) return a.value; return attr(el, 'id'); };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- 도형 모양(사전 정의) → SVG 경로 ---------- */
+function adj(geom, i, d){ const gd = all(kid(geom, 'avLst'), 'gd')[i]; if (!gd) return d; const m = /val\s+(-?\d+)/.exec(attr(gd, 'fmla') || ''); return m ? parseInt(m[1]) : d; }
+function poly(pts){ return 'M' + pts.map(p => p[0].toFixed(2) + ',' + p[1].toFixed(2)).join('L') + 'Z'; }
+function presetPath(prst, w, h, geom){
+  const ss = Math.min(w, h);
+  switch (prst){
+    case 'rect': case 'flowChartProcess': case 'flowChartAlternateProcess': case 'snip1Rect': case 'snip2SameRect': case 'frame': case 'flowChartPredefinedProcess': case 'flowChartInternalStorage':
+      if (prst === 'flowChartAlternateProcess') return presetPath('roundRect', w, h, geom);
+      return `M0,0H${w}V${h}H0Z`;
+    case 'roundRect': case 'round1Rect': case 'round2SameRect': case 'wedgeRoundRectCallout': { const r = Math.min(ss / 2, ss * adj(geom, 0, 16667) / 100000); return `M${r},0H${w - r}A${r},${r} 0 0 1 ${w},${r}V${h - r}A${r},${r} 0 0 1 ${w - r},${h}H${r}A${r},${r} 0 0 1 0,${h - r}V${r}A${r},${r} 0 0 1 ${r},0Z`; }
+    case 'flowChartTerminator': { const r = Math.min(w, h) / 2; return `M${r},0H${w - r}A${r},${r} 0 0 1 ${w - r},${h}H${r}A${r},${r} 0 0 1 ${r},0Z`; }
+    case 'ellipse': case 'flowChartConnector': case 'cloud': case 'cloudCallout': case 'wedgeEllipseCallout': return `M0,${h / 2}A${w / 2},${h / 2} 0 1 1 ${w},${h / 2}A${w / 2},${h / 2} 0 1 1 0,${h / 2}Z`;
+    case 'donut': { const t = ss * adj(geom, 0, 25000) / 100000; return `M0,${h / 2}A${w / 2},${h / 2} 0 1 1 ${w},${h / 2}A${w / 2},${h / 2} 0 1 1 0,${h / 2}ZM${t},${h / 2}A${w / 2 - t},${h / 2 - t} 0 1 0 ${w - t},${h / 2}A${w / 2 - t},${h / 2 - t} 0 1 0 ${t},${h / 2}Z`; }
+    case 'triangle': case 'flowChartExtract': { const a = adj(geom, 0, 50000) / 100000; return poly([[w * a, 0], [w, h], [0, h]]); }
+    case 'rtTriangle': return poly([[0, 0], [w, h], [0, h]]);
+    case 'diamond': case 'flowChartDecision': return poly([[w / 2, 0], [w, h / 2], [w / 2, h], [0, h / 2]]);
+    case 'parallelogram': case 'flowChartInputOutput': { const a = ss * adj(geom, 0, 25000) / 100000; return poly([[a, 0], [w, 0], [w - a, h], [0, h]]); }
+    case 'trapezoid': case 'flowChartManualOperation': { const a = ss * adj(geom, 0, 25000) / 100000; return poly([[a, 0], [w - a, 0], [w, h], [0, h]]); }
+    case 'pentagon': return poly([[w / 2, 0], [w, h * 0.38], [w * 0.81, h], [w * 0.19, h], [0, h * 0.38]]);
+    case 'hexagon': { const a = ss * adj(geom, 0, 25000) / 100000; return poly([[a, 0], [w - a, 0], [w, h / 2], [w - a, h], [a, h], [0, h / 2]]); }
+    case 'octagon': { const a = ss * adj(geom, 0, 29289) / 100000; return poly([[a, 0], [w - a, 0], [w, a], [w, h - a], [w - a, h], [a, h], [0, h - a], [0, a]]); }
+    case 'homePlate': { const a = ss * adj(geom, 0, 50000) / 100000; return poly([[0, 0], [w - a, 0], [w, h / 2], [w - a, h], [0, h]]); }
+    case 'chevron': { const a = ss * adj(geom, 0, 50000) / 100000; return poly([[0, 0], [w - a, 0], [w, h / 2], [w - a, h], [0, h], [a, h / 2]]); }
+    case 'rightArrow': { const a1 = adj(geom, 0, 50000) / 100000, a2 = ss * adj(geom, 1, 50000) / 100000; const t = h * (1 - a1) / 2; return poly([[0, t], [w - a2, t], [w - a2, 0], [w, h / 2], [w - a2, h], [w - a2, h - t], [0, h - t]]); }
+    case 'leftArrow': { const a1 = adj(geom, 0, 50000) / 100000, a2 = ss * adj(geom, 1, 50000) / 100000; const t = h * (1 - a1) / 2; return poly([[w, t], [a2, t], [a2, 0], [0, h / 2], [a2, h], [a2, h - t], [w, h - t]]); }
+    case 'upArrow': { const a1 = adj(geom, 0, 50000) / 100000, a2 = ss * adj(geom, 1, 50000) / 100000; const t = w * (1 - a1) / 2; return poly([[t, h], [t, a2], [0, a2], [w / 2, 0], [w, a2], [w - t, a2], [w - t, h]]); }
+    case 'downArrow': { const a1 = adj(geom, 0, 50000) / 100000, a2 = ss * adj(geom, 1, 50000) / 100000; const t = w * (1 - a1) / 2; return poly([[t, 0], [w - t, 0], [w - t, h - a2], [w, h - a2], [w / 2, h], [0, h - a2], [t, h - a2]]); }
+    case 'leftRightArrow': { const a2 = ss * adj(geom, 1, 50000) / 100000, t = h * 0.25; return poly([[0, h / 2], [a2, 0], [a2, t], [w - a2, t], [w - a2, 0], [w, h / 2], [w - a2, h], [w - a2, h - t], [a2, h - t], [a2, h]]); }
+    case 'plus': case 'mathPlus': { const a = ss * adj(geom, 0, 25000) / 100000; return poly([[a, 0], [w - a, 0], [w - a, a], [w, a], [w, h - a], [w - a, h - a], [w - a, h], [a, h], [a, h - a], [0, h - a], [0, a], [a, a]].map((p, i) => i ? p : p)).replace(/./, 'M'); }
+    case 'star5': { const pts = []; for (let i = 0; i < 10; i++){ const r = i % 2 ? 0.38 : 1, a = -Math.PI / 2 + i * Math.PI / 5; pts.push([w / 2 + w / 2 * r * Math.cos(a), h / 2 + h / 2 * r * Math.sin(a) + h * 0.05]); } return poly(pts); }
+    case 'heart': return `M${w / 2},${h * 0.25}C${w / 2},0 0,0 0,${h * 0.3}C0,${h * 0.6} ${w / 2},${h * 0.8} ${w / 2},${h}C${w / 2},${h * 0.8} ${w},${h * 0.6} ${w},${h * 0.3}C${w},0 ${w / 2},0 ${w / 2},${h * 0.25}Z`;
+    case 'wedgeRectCallout': return `M0,0H${w}V${h}H0Z`;
+    case 'flowChartDocument': return `M0,0H${w}V${h * 0.83}C${w * 0.75},${h * 0.7} ${w * 0.25},${h * 1.05} 0,${h * 0.88}Z`;
+    case 'can': case 'flowChartMagneticDisk': { const e = h * 0.12; return `M0,${e}A${w / 2},${e} 0 0 1 ${w},${e}V${h - e}A${w / 2},${e} 0 0 1 0,${h - e}ZM0,${e}A${w / 2},${e} 0 0 0 ${w},${e}`; }
+    case 'line': case 'straightConnector1': case 'bentConnector2': case 'bentConnector3': case 'curvedConnector3': return 'LINE';
+    default: return `M0,0H${w}V${h}H0Z`;
+  }
+}
+function custPath(geom, w, h){
+  let d = '';
+  for (const path of all(kid(geom, 'pathLst'), 'path')){
+    const pw = num(path, 'w', 0) || w, ph = num(path, 'h', 0) || h; const sx = w / (pw || 1), sy = h / (ph || 1);
+    const pt2 = e => [num(e, 'x', 0) * sx, num(e, 'y', 0) * sy];
+    let cur = [0, 0];
+    for (const c of kids(path)){
+      const ps = kids(c, 'pt');
+      if (c.localName === 'moveTo'){ cur = pt2(ps[0]); d += 'M' + cur.join(','); }
+      else if (c.localName === 'lnTo'){ cur = pt2(ps[0]); d += 'L' + cur.join(','); }
+      else if (c.localName === 'cubicBezTo'){ const p = ps.map(pt2); cur = p[2]; d += 'C' + p.map(x => x.join(',')).join(' '); }
+      else if (c.localName === 'quadBezTo'){ const p = ps.map(pt2); cur = p[1]; d += 'Q' + p.map(x => x.join(',')).join(' '); }
+      else if (c.localName === 'arcTo'){ const wr = num(c, 'wR') * sx, hr = num(c, 'hR') * sy, st = num(c, 'stAng') / 60000 * Math.PI / 180, sw = num(c, 'swAng') / 60000 * Math.PI / 180; const cx = cur[0] - wr * Math.cos(st), cy = cur[1] - hr * Math.sin(st); const ex = cx + wr * Math.cos(st + sw), ey = cy + hr * Math.sin(st + sw); d += `A${wr},${hr} 0 ${Math.abs(sw) > Math.PI ? 1 : 0} ${sw > 0 ? 1 : 0} ${ex},${ey}`; cur = [ex, ey]; }
+      else if (c.localName === 'close') d += 'Z';
+    }
+  }
+  return d || `M0,0H${w}V${h}H0Z`;
+}
+
+/* ---------- 테마·배경 ---------- */
+async function themeOf(pkg, masterPath){
+  const rels = await O.rels(pkg, masterPath);
+  let tp = null; for (const k in rels) if (rels[k].type === 'theme') tp = rels[k].target;
+  const t = await O.docx.theme(pkg, tp || 'ppt/theme/theme1.xml');
+  const doc = await pkg.xml(tp || 'ppt/theme/theme1.xml');
+  t.bgFills = doc ? kids(first(doc, 'bgFillStyleLst')) : [];
+  t.lnStyles = doc ? kids(first(doc, 'lnStyleLst'), 'ln') : [];
+  return t;
+}
+function clrMapOf(el){ const m = {}; if (!el) return m; for (const a of el.attributes) m[a.localName] = a.value; return m; }
+
+/* ---------- 슬라이드 해석 문맥 ---------- */
+P.parse = async function(file, pkg){
+  pkg = pkg || await O.openPackage(file);
+  const pres = await pkg.xml('ppt/presentation.xml'); if (!pres) throw new Error('파워포인트 문서(presentation.xml)를 찾을 수 없습니다.');
+  const prels = await O.rels(pkg, 'ppt/presentation.xml');
+  const sz = first(pres, 'sldSz');
+  const W = emu(num(sz, 'cx', 9144000)), H = emu(num(sz, 'cy', 6858000));
+  const ts = await pkg.xml('ppt/tableStyles.xml');
+  const tstyles = {}; if (ts) for (const s of all(ts, 'tblStyle')) tstyles[attr(s, 'styleId')] = s;
+  const cacheLM = new Map();
+  const loadPart = async path => {
+    if (cacheLM.has(path)) return cacheLM.get(path);
+    const doc = await pkg.xml(path); const rels = await O.rels(pkg, path);
+    const r = {path, doc, rels, phs: []};
+    if (doc){ for (const sp of all(doc, 'sp')){ const ph = first(kid(sp, 'nvSpPr'), 'ph'); if (ph) r.phs.push({type: attr(ph, 'type') || 'body', idx: attr(ph, 'idx'), sp}); } }
+    cacheLM.set(path, r); return r;
+  };
+  const slides = [];
+  const ids = all(first(pres, 'sldIdLst'), 'sldId');
+  for (const sid of ids){
+    const rel = prels[rid(sid)]; if (!rel) continue;
+    const s = await loadPart(rel.target);
+    if (!s.doc) continue;
+    let layout = null, master = null;
+    for (const k in s.rels) if (s.rels[k].type === 'slideLayout') layout = await loadPart(s.rels[k].target);
+    if (layout) for (const k in layout.rels) if (layout.rels[k].type === 'slideMaster') master = await loadPart(layout.rels[k].target);
+    if (master && !master.theme){ master.theme = await themeOf(pkg, master.path); master.map = clrMapOf(first(master.doc, 'clrMap')); master.tx = first(master.doc, 'txStyles'); }
+    const theme = master ? master.theme : await O.docx.theme(pkg, 'ppt/theme/theme1.xml');
+    let map = master ? Object.assign({}, master.map) : {};
+    for (const part of [layout, s]){ const ov = part && first(first(part.doc, 'clrMapOvr'), 'overrideClrMapping'); if (ov) map = clrMapOf(ov); }
+    let notes = null;
+    for (const k in s.rels) if (s.rels[k].type === 'notesSlide'){ const nd = await pkg.xml(s.rels[k].target); if (nd){ const t = []; for (const sp of all(nd, 'sp')){ const ph = first(sp, 'ph'); if (ph && attr(ph, 'type') === 'body') for (const p of all(sp, 'p')) t.push(all(p, 't').map(x => x.textContent).join('')); } notes = t.join('\n').trim() || null; } }
+    const titleSp = all(s.doc, 'sp').find(sp => { const ph = first(kid(sp, 'nvSpPr'), 'ph'); return ph && /title/i.test(attr(ph, 'type') || ''); });
+    slides.push({no: slides.length + 1, part: s, layout, master, theme, map, notes, hidden: attr(s.doc.documentElement, 'show') === '0', title: titleSp ? all(titleSp, 't').map(t => t.textContent).join('').trim() : ''});
+  }
+  const ctx0 = {pkg, W, H, tstyles};
+  // 그림·차트를 미리 읽어 둠 (render는 동기)
+  for (const sl of slides) await preload(ctx0, sl);
+  const meta = await O.coreProps(pkg);
+  return {kind: 'slides', format: 'PPTX', w: W, h: H, slides, meta, render: (sl) => renderSlide(ctx0, sl)};
+};
+/* 슬라이드·레이아웃·마스터에 쓰인 그림·차트·SmartArt를 미리 읽음 */
+async function preload(ctx, sl){
+  sl.res = {};
+  for (const part of [sl.master, sl.layout, sl.part]){
+    if (!part || !part.doc) continue;
+    if (part._pre) { Object.assign(sl.res, part._pre); continue; }
+    const res = {};
+    const want = new Set();
+    for (const b of all(part.doc, 'blip')){ const id = attr(b, 'embed') || attr(b, 'link'); if (id) want.add(id); }
+    for (const c of all(part.doc, 'chart')){ const id = attr(c, 'id'); if (id) want.add('chart:' + id); }
+    for (const r of all(part.doc, 'relIds')){ const id = attr(r, 'dm'); if (id) want.add('dgm:' + id); }
+    for (const k of want){
+      if (k.startsWith('chart:')){ const rel = part.rels[k.slice(6)]; if (rel){ const cx = await ctx.pkg.xml(rel.target); if (cx) res[part.path + '#' + k] = O.chart.parse(cx, sl.theme); } continue; }
+      if (k.startsWith('dgm:')){
+        const rel = part.rels[k.slice(4)]; if (!rel) continue;
+        const dm = await ctx.pkg.xml(rel.target); let drawRel = null;
+        const ext = dm && first(dm, 'dataModelExt'); if (ext && part.rels[attr(ext, 'relId')]) drawRel = part.rels[attr(ext, 'relId')];
+        if (!drawRel) for (const kk in part.rels) if (part.rels[kk].type === 'diagramDrawing') drawRel = part.rels[kk];
+        if (drawRel){ const dd = await ctx.pkg.xml(drawRel.target); const drels = await O.rels(ctx.pkg, drawRel.target); const imgs = {}; if (dd) for (const b of all(dd, 'blip')){ const id = attr(b, 'embed'); if (id && drels[id]){ const by = await ctx.pkg.bytes(drels[id].target); if (by) imgs[id] = O.imageFromBytes(by, drels[id].target); } } res[part.path + '#' + k] = {doc: dd, imgs}; }
+        continue;
+      }
+      const rel = part.rels[k]; if (!rel) continue;
+      if (rel.external){ res[part.path + '#' + k] = {url: rel.target}; continue; }
+      const b = await ctx.pkg.bytes(rel.target); if (b) res[part.path + '#' + k] = O.imageFromBytes(b, rel.target);
+    }
+    part._pre = res; Object.assign(sl.res, res);
+  }
+}
+
+/* ---------- 글자 스타일 상속 ---------- */
+function lvlProps(el){ // a:lvl1pPr 등 → 속성 객체
+  if (!el) return null;
+  const o = {};
+  for (const a of ['algn', 'marL', 'indent', 'rtl']) if (attr(el, a) != null) o[a] = attr(el, a);
+  const ls = kid(el, 'lnSpc'); if (ls){ const p = kid(ls, 'spcPct'), q = kid(ls, 'spcPts'); if (p) o.lnPct = num(p, 'val') / 100000; if (q) o.lnPts = num(q, 'val') / 100; }
+  for (const k of ['spcBef', 'spcAft']){ const s = kid(el, k); if (s){ const p = kid(s, 'spcPct'), q = kid(s, 'spcPts'); o[k] = p ? {pct: num(p, 'val') / 100000} : q ? {pts: num(q, 'val') / 100} : null; } }
+  if (kid(el, 'buNone')) o.bu = {type: 'none'};
+  else if (kid(el, 'buChar')) o.bu = {type: 'char', char: attr(kid(el, 'buChar'), 'char')};
+  else if (kid(el, 'buAutoNum')) o.bu = {type: 'auto', scheme: attr(kid(el, 'buAutoNum'), 'type'), start: num(kid(el, 'buAutoNum'), 'startAt', 1)};
+  else if (kid(el, 'buBlip')) o.bu = {type: 'char', char: '•'};
+  if (kid(el, 'buClr')) o.buClr = kid(el, 'buClr');
+  if (kid(el, 'buSzPct')) o.buSz = num(kid(el, 'buSzPct'), 'val') / 100000;
+  if (kid(el, 'buFont')) o.buFont = attr(kid(el, 'buFont'), 'typeface');
+  const d = kid(el, 'defRPr'); if (d) o.def = d;
+  return o;
+}
+function stylesFor(sl, sp, phInfo, chainSps){
+  // 각 단계(1~9)의 속성 목록을 낮은 우선순위부터
+  const levels = [];
+  for (let L = 1; L <= 9; L++){
+    const arr = [];
+    const tx = sl.master && sl.master.tx;
+    if (tx){
+      const t = phInfo ? phInfo.type : null;
+      const st = !t ? kid(tx, 'otherStyle') : /title/i.test(t) ? kid(tx, 'titleStyle') : ['dt', 'ftr', 'sldNum'].includes(t) ? kid(tx, 'otherStyle') : kid(tx, 'bodyStyle');
+      if (st) arr.push(lvlProps(kid(st, 'lvl' + L + 'pPr')));
+    }
+    for (const s of chainSps){ const ls = first(kid(s, 'txBody'), 'lstStyle'); if (ls) arr.push(lvlProps(kid(ls, 'lvl' + L + 'pPr'))); }
+    levels.push(arr.filter(Boolean));
+  }
+  return levels;
+}
+function mergeRPr(list, rc){ // rPr 요소들 → 글자 속성
+  const o = {};
+  for (const r of list){
+    if (!r) continue;
+    if (attr(r, 'sz') != null) o.sz = num(r, 'sz') / 100;
+    if (attr(r, 'b') != null) o.b = attr(r, 'b') === '1' || attr(r, 'b') === 'true';
+    if (attr(r, 'i') != null) o.i = attr(r, 'i') === '1' || attr(r, 'i') === 'true';
+    if (attr(r, 'u') != null) o.u = attr(r, 'u') !== 'none';
+    if (attr(r, 'strike') != null) o.s = attr(r, 'strike') !== 'noStrike';
+    if (attr(r, 'baseline') != null) o.base = num(r, 'baseline') / 1000;
+    if (attr(r, 'cap') != null) o.cap = attr(r, 'cap');
+    if (attr(r, 'spc') != null) o.spc = num(r, 'spc') / 100;
+    const sf = kid(r, 'solidFill'); if (sf) o.color = D.color(sf, rc.theme, null, rc.map);
+    const gf = kid(r, 'gradFill'); if (gf){ const g = first(gf, 'gs'); if (g) o.color = D.color(g, rc.theme, null, rc.map); }
+    if (kid(r, 'noFill')) o.color = 'transparent';
+    const hl = kid(r, 'highlight'); if (hl) o.hl = D.color(hl, rc.theme, null, rc.map);
+    const la = kid(r, 'latin'), ea = kid(r, 'ea'); if (la) o.latin = attr(la, 'typeface'); if (ea) o.ea = attr(ea, 'typeface');
+  }
+  return o;
+}
+function fontName(n, theme){
+  if (!n) return null;
+  if (n.startsWith('+mj')) return n.endsWith('-ea') ? (theme.major.hang || theme.major.ea || theme.major.latin) : theme.major.latin;
+  if (n.startsWith('+mn')) return n.endsWith('-ea') ? (theme.minor.hang || theme.minor.ea || theme.minor.latin) : theme.minor.latin;
+  return n;
+}
+function runCss(r, rc, scale){
+  let s = '';
+  const sz = (r.sz || 18) * scale; s += 'font-size:' + pt(r.base ? sz * 0.7 : sz) + ';';
+  if (r.b) s += 'font-weight:700;'; if (r.i) s += 'font-style:italic;';
+  const deco = []; if (r.u) deco.push('underline'); if (r.s) deco.push('line-through'); if (deco.length) s += 'text-decoration:' + deco.join(' ') + ';';
+  if (r.color) s += 'color:' + r.color + ';';
+  if (r.hl) s += 'background:' + r.hl + ';';
+  const la = fontName(r.latin || '+mn-lt', rc.theme), ea = fontName(r.ea || '+mn-ea', rc.theme);
+  const fam = [la, ea].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i);
+  if (fam.length) s += 'font-family:' + O.fontStack(fam.join('", "')) + ';';
+  if (r.base) s += 'vertical-align:' + (r.base > 0 ? 'super' : 'sub') + ';';
+  if (r.cap === 'all') s += 'text-transform:uppercase;'; else if (r.cap === 'small') s += 'font-variant:small-caps;';
+  if (r.spc) s += 'letter-spacing:' + pt(r.spc) + ';';
+  return s;
+}
+const AUTONUM = (scheme, n) => {
+  const t = scheme || 'arabicPeriod';
+  let v = t.startsWith('alphaLc') ? O.alpha(n, false) : t.startsWith('alphaUc') ? O.alpha(n, true) : t.startsWith('romanLc') ? O.romanize(n, false) : t.startsWith('romanUc') ? O.romanize(n, true) : t.startsWith('circleNum') ? O.numFmt(n, 'decimalEnclosedCircle') : t.startsWith('ea1') || t.startsWith('hangul') ? O.numFmt(n, 'ganada') : String(n);
+  if (/ParenBoth$/.test(t)) return '(' + v + ')'; if (/ParenR$/.test(t)) return v + ')'; if (/Period$/.test(t)) return v + '.'; if (/Plain$/.test(t)) return v; return v + '.';
+};
+/* txBody → HTML 요소 */
+function textBody(txBody, levels, rc, opt){
+  const box = document.createElement('div'); box.className = 'ps-tx';
+  const bp = kid(txBody, 'bodyPr');
+  const bpChain = (opt.bodyPrs || []).concat(bp ? [bp] : []);
+  const ba = n => { let v = null; for (const b of bpChain) if (attr(b, n) != null) v = attr(b, n); return v; };
+  const ins = (n, d) => { const v = ba(n); return v != null ? emu(parseFloat(v)) : d; };
+  const pad = [ins('tIns', 3.6), ins('rIns', 7.2), ins('bIns', 3.6), ins('lIns', 7.2)];
+  let anchor = ba('anchor') || 't'; const vert = ba('vert'); const wrap = ba('wrap');
+  let scale = 1, lnRed = 0;
+  for (const b of bpChain){ const na = kid(b, 'normAutofit'); if (na){ scale = num(na, 'fontScale', 100000) / 100000; lnRed = num(na, 'lnSpcReduction', 0) / 100000; } }
+  const autoGrow = bpChain.some(b => kid(b, 'spAutoFit'));
+  box.style.cssText = 'padding:' + pad.map(pt).join(' ') + ';justify-content:' + ({t: 'flex-start', ctr: 'center', b: 'flex-end', just: 'center', dist: 'center'}[anchor] || 'flex-start') + ';' + (wrap === 'none' ? 'white-space:nowrap;' : '') + (vert && vert !== 'horz' ? 'writing-mode:vertical-rl;' : '');
+  if (autoGrow) box.classList.add('grow');
+  const counters = [];
+  const fontRefColor = opt.fontColor;
+  let hasText = false;
+  for (const p of kids(txBody, 'p')){
+    const pPr = kid(p, 'pPr');
+    const L = Math.min(9, num(pPr, 'lvl', 0) + 1);
+    const lv = levels[L - 1] || [];
+    const pp = Object.assign({}, ...lv.map(x => { const o = Object.assign({}, x); delete o.def; return o; }), lvlProps(pPr) || {});
+    const defList = lv.map(x => x.def).filter(Boolean);
+    const baseR = mergeRPr(defList, rc); if (fontRefColor) baseR.color = fontRefColor;
+    const pe = document.createElement('p'); pe.className = 'ps-p';
+    let css = 'text-align:' + ({l: 'left', ctr: 'center', r: 'right', just: 'justify', dist: 'justify'}[pp.algn] || 'left') + ';';
+    const marL = pp.marL != null ? emu(parseFloat(pp.marL)) : 0, ind = pp.indent != null ? emu(parseFloat(pp.indent)) : 0;
+    css += 'padding-left:' + pt(marL) + ';text-indent:' + pt(ind) + ';';
+    const fsz = (mergeRPr(defList.concat([...kids(p, 'r').slice(0, 1).map(r => kid(r, 'rPr'))]), rc).sz || 18) * scale;
+    const lnF = (pp.lnPct != null ? pp.lnPct : 1) * (1 - lnRed);
+    css += pp.lnPts != null ? 'line-height:' + pt(pp.lnPts) + ';' : 'line-height:' + (1.2 * lnF).toFixed(3) + ';';
+    const sp = (s) => !s ? 0 : s.pts != null ? s.pts : s.pct * fsz * 1.2;
+    css += 'margin:' + pt(sp(pp.spcBef) * (1 - lnRed)) + ' 0 ' + pt(sp(pp.spcAft)) + ';';
+    pe.style.cssText = css;
+    // 글머리
+    const runs = kids(p).filter(e => e.localName === 'r' || e.localName === 'fld' || e.localName === 'br');
+    const nonEmpty = runs.some(r => r.localName !== 'br' && O.text(kid(r, 't')));
+    counters.length = Math.max(counters.length, L);
+    for (let i = L; i < counters.length; i++) counters[i] = 0;
+    if (pp.bu && pp.bu.type !== 'none' && nonEmpty){
+      let txt = pp.bu.type === 'char' ? pp.bu.char : (counters[L - 1] = (counters[L - 1] || (pp.bu.start - 1)) + 1, AUTONUM(pp.bu.scheme, counters[L - 1]));
+      if (pp.bu.type === 'char'){ const f = (pp.buFont || '').toLowerCase(); const c = txt.charCodeAt(0); if (/wingding/.test(f)) txt = ({0xA7: '■', 0xFC: '✓', 0xD8: '➢', 0x76: '❖', 0x6E: '■', 0x71: '❑', 0xA8: '◆', 0x9F: '•', 0x6C: '●', 0xE0: '➔', 0xF0: '➔'}[c & 0xFF] || '•'); else if (/symbol/.test(f) && (c & 0xFF) === 0xB7) txt = '•'; else if (c >= 0xF000) txt = '•'; }
+      const b = document.createElement('span'); b.className = 'ps-bu';
+      const bc = pp.buClr ? D.color(pp.buClr, rc.theme, null, rc.map) : null;
+      const bsz = fsz * (pp.buSz || 1);
+      b.style.cssText = runCss(Object.assign({}, baseR, mergeRPr([kid(runs.find(r => r.localName === 'r') || p, 'rPr')], rc), {sz: bsz / scale}), rc, scale) + (bc ? 'color:' + bc + ';' : '') + 'display:inline-block;text-indent:0;' + (ind < 0 ? 'min-width:' + pt(-ind) + ';' : 'margin-right:.4em;');
+      b.textContent = txt; pe.append(b);
+    } else if (!nonEmpty === false && (!pp.bu || pp.bu.type === 'none')) counters[L - 1] = 0;
+    for (const r of runs){
+      if (r.localName === 'br'){ pe.append(document.createElement('br')); continue; }
+      const rp = mergeRPr([kid(r, 'rPr')], rc); const R = Object.assign({}, baseR, rp);
+      let text = O.text(kid(r, 't'));
+      if (r.localName === 'fld'){ const t = attr(r, 'type') || ''; if (t === 'slidenum') text = String(opt.slideNo || text); else if (/^datetime/.test(t)) text = new Date().toLocaleDateString('ko-KR'); }
+      if (!text) continue;
+      hasText = true;
+      const s = document.createElement('span'); s.style.cssText = runCss(R, rc, scale); s.textContent = text;
+      const hl = first(kid(r, 'rPr'), 'hlinkClick'); const rid = hl && attr(hl, 'id');
+      if (rid && opt.rels && opt.rels[rid] && opt.rels[rid].external){ const a = document.createElement('a'); a.href = opt.rels[rid].target; a.target = '_blank'; a.rel = 'noopener'; a.append(s); pe.append(a); } else pe.append(s);
+    }
+    if (!pe.childNodes.length){ const e = kid(p, 'endParaRPr'); const R = Object.assign({}, baseR, mergeRPr([e], rc)); pe.style.fontSize = pt((R.sz || 18) * scale); pe.append(document.createElement('br')); }
+    box.append(pe);
+  }
+  box._hasText = hasText;
+  return box;
+}
+
+/* ---------- 도형 그리기 ---------- */
+function xfrmOf(el){ const x = first(el, 'xfrm'); if (!x) return null; const o = kid(x, 'off'), e = kid(x, 'ext'); if (!o || !e) return null; return {x: emu(num(o, 'x', 0)), y: emu(num(o, 'y', 0)), w: emu(num(e, 'cx', 0)), h: emu(num(e, 'cy', 0)), rot: num(x, 'rot', 0) / 60000, fh: attr(x, 'flipH') === '1', fv: attr(x, 'flipV') === '1'}; }
+function phMatch(part, ph){
+  if (!part || !ph) return null;
+  const t = attr(ph, 'type') || 'body', idx = attr(ph, 'idx');
+  const same = p => p.type === t || (/title/i.test(p.type) && /title/i.test(t)) || (t === 'body' && p.type === 'obj');
+  return (idx != null && part.phs.find(p => p.idx === idx && (same(p) || t === 'body' || p.type === 'body' || p.type === 'obj'))) || part.phs.find(p => same(p)) || (idx != null && part.phs.find(p => p.idx === idx)) || null;
+}
+function renderSlide(ctx, sl){
+  const el = document.createElement('div'); el.className = 'ho-page slide';
+  el.style.cssText = 'width:' + pt(ctx.W) + ';height:' + pt(ctx.H) + ';';
+  if (sl.hidden) el.classList.add('hid');
+  const rc = {theme: sl.theme, map: sl.map, sl, ctx};
+  // 배경
+  for (const part of [sl.part, sl.layout, sl.master]){
+    const bg = part && first(first(part.doc, 'cSld'), 'bg'); if (!bg) continue;
+    const bp = kid(bg, 'bgPr'), br = kid(bg, 'bgRef');
+    if (bp){ const f = D.fill(bp, sl.theme, {map: sl.map}); if (f && typeof f === 'object' && f.blip){ const id = attr(first(f.blip, 'blip'), 'embed'); const im = sl.res[part.path + '#' + id]; if (im && im.url){ el.style.backgroundImage = 'url("' + im.url + '")'; el.style.backgroundSize = '100% 100%'; } } else if (typeof f === 'string' && f !== 'none') el.style.background = f; }
+    else if (br){ const idx = num(br, 'idx', 0); const c = D.color(br, sl.theme, null, sl.map); const tf = sl.theme.bgFills && sl.theme.bgFills[idx - 1001]; let f = tf ? D.fill({children: [tf], firstElementChild: tf} , sl.theme, {map: sl.map, phClr: c}) : null; if (!f && tf){ const wrap = tf.parentNode; f = null; } el.style.background = (typeof f === 'string' && f !== 'none') ? f : (c || '#fff'); }
+    break;
+  }
+  if (!el.style.background && !el.style.backgroundImage) el.style.background = '#fff';
+  const showMasterSp = attr(sl.part.doc.documentElement, 'showMasterSp') !== '0';
+  const layoutShowMaster = !sl.layout || attr(sl.layout.doc.documentElement, 'showMasterSp') !== '0';
+  const T = (x, y, w, h) => ({x, y, w, h});
+  if (showMasterSp && layoutShowMaster && sl.master) drawTree(el, first(sl.master.doc, 'spTree'), sl.master, rc, T, true);
+  if (showMasterSp && sl.layout) drawTree(el, first(sl.layout.doc, 'spTree'), sl.layout, rc, T, true);
+  drawTree(el, first(sl.part.doc, 'spTree'), sl.part, rc, T, false);
+  return el;
+}
+function drawTree(host, tree, part, rc, tf, templ){
+  if (!tree) return;
+  for (const e of kids(tree)){
+    let node = e;
+    if (e.localName === 'AlternateContent'){ node = kid(kid(e, 'Choice'), 'graphicFrame') || kid(kid(e, 'Choice'), 'sp') || kid(kid(e, 'Choice'), 'pic') || first(kid(e, 'Fallback'), 'pic') || first(kid(e, 'Fallback'), 'sp'); if (!node) continue; }
+    try { drawNode(host, node, part, rc, tf, templ); } catch(err){ console.warn('슬라이드 개체', err); }
+  }
+}
+function drawNode(host, e, part, rc, tf, templ){
+  const ln = e.localName, sl = rc.sl;
+  if (ln === 'grpSp'){
+    const gx = first(kid(e, 'grpSpPr'), 'xfrm'); if (!gx) return drawTree(host, e, part, rc, tf, templ);
+    const o = kid(gx, 'off'), ex = kid(gx, 'ext'), co = kid(gx, 'chOff'), ce = kid(gx, 'chExt');
+    const ox = emu(num(o, 'x', 0)), oy = emu(num(o, 'y', 0)), ew = emu(num(ex, 'cx', 1)), eh = emu(num(ex, 'cy', 1)), cx = emu(num(co, 'x', 0)), cy = emu(num(co, 'y', 0)), cw = emu(num(ce, 'cx', 1)) || ew, ch = emu(num(ce, 'cy', 1)) || eh;
+    const sx = ew / (cw || 1), sy = eh / (ch || 1);
+    const tf2 = (x, y, w, h) => tf(ox + (x - cx) * sx, oy + (y - cy) * sy, w * sx, h * sy);
+    for (const k of kids(e)) if (['sp', 'pic', 'grpSp', 'graphicFrame', 'cxnSp', 'AlternateContent'].includes(k.localName)){ let n = k; if (k.localName === 'AlternateContent'){ n = first(kid(k, 'Choice'), 'sp') || first(kid(k, 'Fallback'), 'pic'); if (!n) continue; } drawNode(host, n, part, rc, tf2, templ); }
+    return;
+  }
+  const nv = kid(e, 'nvSpPr') || kid(e, 'nvPicPr') || kid(e, 'nvGraphicFramePr') || kid(e, 'nvCxnSpPr');
+  const ph = nv && first(nv, 'ph');
+  if (templ && ph) return; // 레이아웃·마스터의 자리 표시자는 그리지 않음
+  if (nv && attr(first(nv, 'cNvPr'), 'hidden') === '1') return;
+  // 자리 표시자 상속
+  let chain = [e], phInfo = null;
+  if (ph){
+    phInfo = {type: attr(ph, 'type') || 'body', idx: attr(ph, 'idx')};
+    const lp = phMatch(sl.layout, ph), mp = phMatch(sl.master, lp ? first(kid(lp.sp, 'nvSpPr'), 'ph') : ph) || phMatch(sl.master, ph);
+    chain = [e, lp && lp.sp, mp && mp.sp].filter(Boolean);
+    if (['dt', 'ftr', 'sldNum'].includes(phInfo.type) && !first(e, 't') && !first(e, 'fld')) return;
+  }
+  let xf = null; for (const s of chain){ xf = xfrmOf(kid(s, 'spPr') || kid(s, 'grpSpPr') || s); if (xf) break; }
+  if (ln === 'graphicFrame'){ const x = kid(e, 'xfrm'); if (x){ const o = kid(x, 'off'), ex = kid(x, 'ext'); xf = {x: emu(num(o, 'x', 0)), y: emu(num(o, 'y', 0)), w: emu(num(ex, 'cx', 0)), h: emu(num(ex, 'cy', 0)), rot: 0}; } }
+  if (!xf) return;
+  const g = tf(xf.x, xf.y, xf.w, xf.h);
+  const wrap = document.createElement('div'); wrap.className = 'ps-sh';
+  let tr = ''; if (xf.rot) tr += 'rotate(' + xf.rot + 'deg) '; if (xf.fh) tr += 'scaleX(-1) '; if (xf.fv) tr += 'scaleY(-1) ';
+  wrap.style.cssText = 'left:' + pt(g.x) + ';top:' + pt(g.y) + ';width:' + pt(Math.max(g.w, 0.5)) + ';height:' + pt(Math.max(g.h, 0.5)) + ';' + (tr ? 'transform:' + tr + ';' : '');
+  if (ln === 'graphicFrame') return drawFrame(host, wrap, e, part, rc, g);
+  const spPr = kid(e, 'spPr');
+  const style = kid(e, 'style');
+  // 채우기·선
+  let fill; for (const s of chain){ fill = D.fill(kid(s, 'spPr'), rc.theme, {map: rc.map}); if (fill !== undefined) break; }
+  if (fill === undefined && style){ const fr = kid(style, 'fillRef'); if (fr && num(fr, 'idx', 0) > 0) fill = D.color(fr, rc.theme, null, rc.map); }
+  let line; for (const s of chain){ line = D.line(first(kid(s, 'spPr'), 'ln') && kid(kid(s, 'spPr'), 'ln'), rc.theme, {map: rc.map}); if (line !== undefined) break; }
+  if (style){ const lr = kid(style, 'lnRef'); if (lr && num(lr, 'idx', 0) > 0){ const c = D.color(lr, rc.theme, null, rc.map); if (line === undefined) line = {w: 0.75 * num(lr, 'idx', 1), color: c}; else if (line !== 'none' && !line.color) line.color = c; } }
+  if (line && line !== 'none' && line.w == null) line.w = 0.75;
+  if (line && line !== 'none' && !line.color) line.color = '#000';
+  let fontColor = null; if (style){ const fr = kid(style, 'fontRef'); if (fr) fontColor = D.color(fr, rc.theme, null, rc.map); }
+  if (ln === 'pic'){
+    const blip = first(kid(e, 'blipFill'), 'blip'); const id = blip && (attr(blip, 'embed') || attr(blip, 'link'));
+    const im = id ? rc.sl.res[part.path + '#' + id] : null;
+    const sr = first(kid(e, 'blipFill'), 'srcRect');
+    if (im && im.url){
+      const img = document.createElement('img'); img.src = im.url; img.draggable = false;
+      if (sr){ const c = k => num(sr, k, 0) / 100000; const l = c('l'), t = c('t'), r = c('r'), b = c('b'); const fw = 1 - l - r, fh = 1 - t - b; if (fw > 0.01 && fh > 0.01) img.style.cssText = 'position:absolute;width:' + (100 / fw) + '%;height:' + (100 / fh) + '%;left:' + (-l / fw * 100) + '%;top:' + (-t / fh * 100) + '%;'; }
+      else img.style.cssText = 'width:100%;height:100%;display:block';
+      wrap.style.overflow = 'hidden';
+      const geom = attr(first(spPr, 'prstGeom'), 'prst'); if (geom === 'ellipse') wrap.style.borderRadius = '50%'; else if (geom === 'roundRect') wrap.style.borderRadius = '8%';
+      if (line && line !== 'none') wrap.style.boxShadow = 'inset 0 0 0 ' + pt(line.w) + ' ' + line.color;
+      wrap.append(img);
+    } else { wrap.classList.add('ho-noimg'); wrap.textContent = im && im.unsupported ? '[' + im.unsupported + ' 그림]' : '[그림]'; }
+    host.append(wrap); return;
+  }
+  // 도형 모양
+  const geomEl = first(spPr, 'prstGeom') || first(spPr, 'custGeom') || (chain[1] && (first(kid(chain[1], 'spPr'), 'prstGeom') || first(kid(chain[1], 'spPr'), 'custGeom')));
+  const prst = geomEl ? (geomEl.localName === 'custGeom' ? 'cust' : attr(geomEl, 'prst')) : 'rect';
+  const isLine = ln === 'cxnSp' || prst === 'line' || /Connector/.test(prst || '');
+  const hasFill = typeof fill === 'string' && fill !== 'none' && fill !== 'grp';
+  const hasLine = line && line !== 'none';
+  if (hasFill || hasLine || (fill && typeof fill === 'object' && fill.blip)){
+    const W = Math.max(g.w, 0.01), H = Math.max(g.h, 0.01);
+    let svg = '<svg viewBox="0 0 ' + W.toFixed(2) + ' ' + H.toFixed(2) + '" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">';
+    const stroke = hasLine ? ' stroke="' + line.color + '" stroke-width="' + line.w.toFixed(2) + '"' + (line.dash ? ' stroke-dasharray="' + (line.dash === 'dotted' ? line.w + ' ' + line.w * 2 : line.w * 4 + ' ' + line.w * 3) + '"' : '') + ' vector-effect="non-scaling-stroke"' : '';
+    let defs = '', fillAttr = hasFill ? fill : 'none';
+    if (hasFill && /gradient/.test(fill)){
+      const m = /(linear|radial)-gradient\((?:(-?[\d.]+)deg,)?(.*)\)$/.exec(fill);
+      if (m){ const stops = m[3].split(/,(?![^(]*\))/).map(s => s.trim().split(/\s+(?=[\d.]+%$)/)); const id = 'g' + Math.random().toString(36).slice(2, 8); const ang = (parseFloat(m[2] || 180) - 90) * Math.PI / 180; defs = (m[1] === 'linear' ? `<linearGradient id="${id}" x1="${0.5 - Math.cos(ang) / 2}" y1="${0.5 - Math.sin(ang) / 2}" x2="${0.5 + Math.cos(ang) / 2}" y2="${0.5 + Math.sin(ang) / 2}">` : `<radialGradient id="${id}">`) + stops.map(s => `<stop offset="${s[1] || '0%'}" stop-color="${s[0]}"/>`).join('') + (m[1] === 'linear' ? '</linearGradient>' : '</radialGradient>'); fillAttr = 'url(#' + id + ')'; }
+    }
+    if (fill && typeof fill === 'object' && fill.blip){ const id = attr(first(fill.blip, 'blip'), 'embed'); const im = rc.sl.res[part.path + '#' + id]; if (im && im.url){ const pid = 'p' + Math.random().toString(36).slice(2, 8); defs += `<pattern id="${pid}" width="1" height="1" patternContentUnits="objectBoundingBox"><image href="${esc(im.url)}" width="1" height="1" preserveAspectRatio="none"/></pattern>`; fillAttr = 'url(#' + pid + ')'; } }
+    if (isLine){
+      let mk = ''; if (hasLine && (line.head || line.tail)){ const mid = 'm' + Math.random().toString(36).slice(2, 8); defs += `<marker id="${mid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="${line.color}"/></marker>`; mk = (line.tail ? ` marker-end="url(#${mid})"` : '') + (line.head ? ` marker-start="url(#${mid})"` : ''); }
+      svg = svg.replace('preserveAspectRatio="none"', 'preserveAspectRatio="none"') + (defs ? '<defs>' + defs + '</defs>' : '') + `<line x1="0" y1="0" x2="${W}" y2="${H}"${stroke || ' stroke="#000" stroke-width="1"'}${mk}/>`;
+    } else {
+      const d = prst === 'cust' ? custPath(geomEl, W, H) : presetPath(prst, W, H, geomEl);
+      svg += (defs ? '<defs>' + defs + '</defs>' : '') + '<path d="' + d + '" fill="' + fillAttr + '"' + stroke + ' fill-rule="evenodd"/>';
+    }
+    svg += '</svg>';
+    wrap.innerHTML = svg;
+  }
+  // 글자
+  const txb = kid(e, 'txBody');
+  if (txb && first(txb, 't') || txb && first(txb, 'fld')){
+    const levels = stylesFor(sl, e, phInfo, chain.slice().reverse());
+    const bodyPrs = chain.slice(1).reverse().map(s => first(kid(s, 'txBody'), 'bodyPr')).filter(Boolean);
+    const tb = textBody(txb, levels, rc, {bodyPrs, fontColor, slideNo: sl.no, rels: part.rels});
+    if (tb._hasText){ wrap.append(tb); if (tb.classList.contains('grow')) wrap.style.overflow = 'visible'; }
+  }
+  if (!wrap.childNodes.length) return;
+  host.append(wrap);
+}
+function drawFrame(host, wrap, e, part, rc, g){
+  const gd = first(e, 'graphicData'); if (!gd) return;
+  const uri = attr(gd, 'uri') || '';
+  const tbl = kid(gd, 'tbl');
+  if (tbl){ wrap.append(drawTable(tbl, rc, g)); wrap.style.height = 'auto'; host.append(wrap); return; }
+  const ch = first(gd, 'chart');
+  if (ch){ const c = rc.sl.res[part.path + '#chart:' + attr(ch, 'id')]; wrap.classList.add('ho-chart'); O.chart.render(wrap, c, g.w * 4 / 3, g.h * 4 / 3); host.append(wrap); return; }
+  if (/diagram/.test(uri)){
+    const ri = first(gd, 'relIds'); const dg = ri && rc.sl.res[part.path + '#dgm:' + attr(ri, 'dm')];
+    if (dg && dg.doc){
+      const tree = first(dg.doc, 'spTree');
+      const sub = Object.assign({}, rc, {sl: Object.assign({}, rc.sl, {res: Object.assign({}, rc.sl.res)})});
+      for (const k in dg.imgs) sub.sl.res['dgm#' + k] = dg.imgs[k];
+      const tf2 = (x, y, w, h) => ({x: g.x + x, y: g.y + y, w, h});
+      const fakePart = {path: 'dgm', rels: {}, phs: []};
+      for (const sp of kids(tree)) try { drawNode(host, sp.localName === 'sp' && kid(sp, 'txXfrm') ? sp : sp, fakePart, sub, tf2, false); } catch(err){}
+      // txXfrm(글자 위치가 다른 경우)는 도형 위치로 근사
+      return;
+    }
+    wrap.classList.add('ho-noimg'); wrap.textContent = '[SmartArt]'; host.append(wrap); return;
+  }
+  // OLE 등: 미리 보기 그림
+  const pic = first(e, 'pic'); if (pic){ drawNode(host, pic, part, rc, (x, y, w, h) => ({x: g.x, y: g.y, w: g.w, h: g.h}), false); return; }
+  wrap.classList.add('ho-noimg'); wrap.textContent = '[개체]'; host.append(wrap);
+}
+/* 표 */
+const MED2 = '{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}';
+function tblStyle(rc, id){
+  const el = rc.ctx.tstyles[id];
+  const part = (name) => {
+    if (el){ const p = kid(el, name); if (!p) return null; const tc = kid(p, 'tcStyle'), tx = kid(p, 'tcTxStyle'); const r = {};
+      if (tc){ const f = kid(tc, 'fill'); if (f){ const v = D.fill(f, rc.theme, {map: rc.map}); if (typeof v === 'string') r.fill = v; } const fr = kid(tc, 'fillRef'); if (fr && !r.fill) r.fill = D.color(fr, rc.theme, null, rc.map); const bd = kid(tc, 'tcBdr'); if (bd){ r.bd = {}; for (const s of ['left', 'right', 'top', 'bottom', 'insideH', 'insideV']){ const b = kid(bd, s); const l = b && D.line(kid(b, 'ln'), rc.theme, {map: rc.map}); if (l && l !== 'none') r.bd[s] = pt(l.w || 1) + ' solid ' + (l.color || '#000'); else if (l === 'none') r.bd[s] = 'none'; } } }
+      if (tx){ if (attr(tx, 'b') === 'on') r.b = true; const c = D.color(tx, rc.theme, null, rc.map); if (c) r.color = c; }
+      return r; }
+    if (id === MED2 || !id){ // 기본: 보통 스타일 2 - 강조 1
+      const a = rc.theme.colors.accent1 || '#4472c4';
+      return {wholeTbl: {fill: O.colorMods(a, [['tint', 20000]]), bd: {left: '1pt solid #fff', right: '1pt solid #fff', top: '1pt solid #fff', bottom: '1pt solid #fff', insideH: '1pt solid #fff', insideV: '1pt solid #fff'}}, band1H: {fill: O.colorMods(a, [['tint', 40000]])}, firstRow: {fill: a, b: true, color: '#fff'}, lastRow: {fill: a, b: true, color: '#fff'}, firstCol: {b: true}, lastCol: {b: true}}[name] || null;
+    }
+    return null;
+  };
+  const r = {}; for (const n of ['wholeTbl', 'band1H', 'band2H', 'band1V', 'band2V', 'firstRow', 'lastRow', 'firstCol', 'lastCol']) r[n] = part(n); return r;
+}
+function drawTable(tbl, rc, g){
+  const tp = kid(tbl, 'tblPr');
+  const flags = {firstRow: attr(tp, 'firstRow') === '1', lastRow: attr(tp, 'lastRow') === '1', bandRow: attr(tp, 'bandRow') === '1', firstCol: attr(tp, 'firstCol') === '1', lastCol: attr(tp, 'lastCol') === '1', bandCol: attr(tp, 'bandCol') === '1'};
+  const sid = O.text(kid(tp, 'tableStyleId')) || (tp && !kid(tp, 'noFill') ? MED2 : null);
+  const ST = sid ? tblStyle(rc, sid) : {};
+  const cols = kids(kid(tbl, 'tblGrid'), 'gridCol').map(c => emu(num(c, 'w', 0)));
+  const t = document.createElement('table'); t.className = 'ps-tbl';
+  t.style.width = pt(cols.reduce((a, b) => a + b, 0));
+  const cg = document.createElement('colgroup'); cols.forEach(w => { const c = document.createElement('col'); c.style.width = pt(w); cg.append(c); }); t.append(cg);
+  const rows = kids(tbl, 'tr'); const nR = rows.length;
+  rows.forEach((tr, ri) => {
+    const row = document.createElement('tr'); row.style.height = pt(emu(num(tr, 'h', 0)));
+    const tcs = kids(tr, 'tc');
+    tcs.forEach((tc, ci) => {
+      if (attr(tc, 'hMerge') === '1' || attr(tc, 'vMerge') === '1') return;
+      const td = document.createElement('td');
+      if (num(tc, 'gridSpan', 1) > 1) td.colSpan = num(tc, 'gridSpan', 1);
+      if (num(tc, 'rowSpan', 1) > 1) td.rowSpan = num(tc, 'rowSpan', 1);
+      const parts = [ST.wholeTbl];
+      if (flags.bandRow && !(flags.firstRow && ri === 0) && !(flags.lastRow && ri === nR - 1)) parts.push(((ri - (flags.firstRow ? 1 : 0)) % 2 === 0) ? ST.band1H : ST.band2H);
+      if (flags.bandCol) parts.push(ci % 2 === 0 ? ST.band1V : ST.band2V);
+      if (flags.firstCol && ci === 0) parts.push(ST.firstCol); if (flags.lastCol && ci === tcs.length - 1) parts.push(ST.lastCol);
+      if (flags.firstRow && ri === 0) parts.push(ST.firstRow); if (flags.lastRow && ri === nR - 1) parts.push(ST.lastRow);
+      let fill = null, txB = false, txC = null; const bd = {};
+      for (const p of parts.filter(Boolean)){ if (p.fill) fill = p.fill; if (p.b) txB = true; if (p.color) txC = p.color; if (p.bd) Object.assign(bd, p.bd); }
+      const pr = kid(tc, 'tcPr');
+      const f = D.fill(pr, rc.theme, {map: rc.map}); if (typeof f === 'string') fill = f === 'none' ? null : f;
+      let css = (fill ? 'background:' + fill + ';' : '');
+      const B = {top: ri === 0 ? bd.top : bd.insideH, bottom: ri === nR - 1 ? bd.bottom : bd.insideH, left: ci === 0 ? bd.left : bd.insideV, right: ci === tcs.length - 1 ? bd.right : bd.insideV};
+      for (const [k, n] of [['left', 'lnL'], ['right', 'lnR'], ['top', 'lnT'], ['bottom', 'lnB']]){ const l = D.line(kid(pr, n), rc.theme, {map: rc.map}); if (l === 'none') B[k] = 'none'; else if (l) B[k] = pt(l.w || 1) + ' solid ' + (l.color || '#000'); }
+      for (const k in B) if (B[k]) css += 'border-' + k + ':' + B[k] + ';';
+      const m = k => attr(pr, k) != null ? emu(num(pr, k)) : null;
+      css += 'padding:' + [m('marT') ?? 3.6, m('marR') ?? 7.2, m('marB') ?? 3.6, m('marL') ?? 7.2].map(pt).join(' ') + ';vertical-align:' + ({ctr: 'middle', b: 'bottom'}[attr(pr, 'anchor')] || 'top') + ';';
+      td.style.cssText = css;
+      const txb = kid(tc, 'txBody');
+      if (txb){
+        const lv = []; for (let L = 1; L <= 9; L++){ const ot = rc.sl.master && rc.sl.master.tx && kid(rc.sl.master.tx, 'otherStyle'); const arr = []; if (ot) arr.push(lvlProps(kid(ot, 'lvl' + L + 'pPr'))); const ls = kid(txb, 'lstStyle'); if (ls) arr.push(lvlProps(kid(ls, 'lvl' + L + 'pPr'))); lv.push(arr.filter(Boolean)); }
+        const tb = textBody(txb, lv, rc, {fontColor: txC, slideNo: rc.sl.no});
+        tb.style.padding = '0'; tb.classList.add('in'); if (txB) tb.style.fontWeight = '700'; if (txB) tb.querySelectorAll('span').forEach(s => { if (!s.style.fontWeight) s.style.fontWeight = '700'; });
+        td.append(tb);
+      }
+      row.append(td);
+    });
+    t.append(row);
+  });
+  return t;
+}
+P.toText = function(model){ return model.slides.map(s => { const el = model.render(s); const t = [...el.querySelectorAll('.ps-p')].map(p => p.textContent).join('\n'); return '[' + s.no + '] ' + (s.title || '') + '\n' + t + (s.notes ? '\n(메모) ' + s.notes : ''); }).join('\n\n'); };
+})(window);
+</script>
 <script>/* print.js — PDF로 저장(인쇄) 쪽 만들기 */
 (function(G){
 const O = G.HO;
@@ -4098,7 +4831,7 @@ const FMT = {
 };
 const ACCEPT = Object.keys(FMT).map(x => '.' + x).join(',');
 const extOf = n => (n.split('.').pop() || '').toLowerCase();
-const LATER = {pptx:'파워포인트(PPTX)', ppt:'파워포인트 97-2003(PPT)', doc:'워드 97-2003(DOC)', rtf:'RTF 문서', odt:'ODT 문서', ods:'ODS 시트', odp:'ODP 발표 자료'};
+const LATER = {ppt:'파워포인트 97-2003(PPT)', doc:'워드 97-2003(DOC)', rtf:'RTF 문서', odt:'ODT 문서', ods:'ODS 시트', odp:'ODP 발표 자료'};
 async function sniff(file, ext){
   const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
   const zip = head[0] === 0x50 && head[1] === 0x4B, cfb = O.isCFB(head), pdf = head[0] === 0x25 && head[1] === 0x50 && head[2] === 0x44 && head[3] === 0x46;
@@ -4153,7 +4886,7 @@ function showError(d, e){
   d.el.innerHTML = '';
   const k = d.fmt && d.fmt.k;
   let title = '이 파일을 열 수 없습니다', msg = e && e.message || String(e);
-  if (k && LATER[k]){ title = LATER[k] + ' 보기는 준비 중입니다'; msg = '다음 판에서 지원할 예정입니다. 지금은 한글(HWP·HWPX), 워드(DOCX), 엑셀(XLSX·XLS·CSV), PDF, MD·TXT를 볼 수 있습니다.'; }
+  if (k && LATER[k]){ title = LATER[k] + ' 보기는 준비 중입니다'; msg = '다음 판에서 지원할 예정입니다. 지금은 한글(HWP·HWPX), 워드(DOCX), 엑셀(XLSX·XLS·CSV), 파워포인트(PPTX), PDF, MD·TXT를 볼 수 있습니다.'; }
   if (k === 'encrypted'){ title = '암호가 걸린 문서입니다'; msg = '암호가 걸린 ' + d.fmt.t + ' 문서는 아직 열 수 없습니다. 원래 프로그램에서 암호를 해제한 뒤 여세요.'; }
   const box = el('div', {class: 'o-err'}, el('b', null, title), el('div', null, msg));
   const row = el('div', {class: 'row'});
@@ -4173,6 +4906,7 @@ async function load(d){
     case 'xlsx': d.model = await O.sheet.parseXlsx(f); return sheetView(d);
     case 'xls': d.model = await O.sheet.parseXls(f); return sheetView(d);
     case 'csv': d.model = await O.sheet.parseCsv(f); return sheetView(d);
+    case 'pptx': d.model = await O.pptx.parse(f); return slidesView(d);
     case 'pdf': return pdfView(d);
     case 'md': return mdView(d);
     case 'txt': return txtView(d);
@@ -4217,6 +4951,68 @@ async function renderFlow(d){
   if (D() === d) refreshUI();
 }
 function fitZoom(d){ const w = (d.scroll ? d.scroll.clientWidth : view.clientWidth) - (isPhone() ? 12 : 40); return Math.max(0.2, Math.min(isPhone() ? 3 : 1.25, w / d.pageW)); }
+
+/* 슬라이드 보기 */
+async function slidesView(d){
+  d.kind = 'slides';
+  d.el.innerHTML = '';
+  d.scroll = el('div', {class: 'o-scroll paper'}); d.pinch = el('div', {class: 'o-pinch'}); d.host = el('div', {class: 'ho-pages slides'});
+  d.pinch.append(d.host); d.scroll.append(d.pinch); d.el.append(d.scroll);
+  d.pages = [];
+  const showNotes = !!cfg().notes;
+  let t0 = performance.now();
+  for (const sl of d.model.slides){
+    let pg; try { pg = d.model.render(sl); } catch(e){ console.warn(e); pg = el('div', {class: 'ho-page slide', style: {width: O.pt(d.model.w), height: O.pt(d.model.h)}}, '슬라이드를 그리지 못했습니다'); }
+    pg.dataset.page = sl.no; d.host.append(pg); d.pages.push(pg);
+    if (sl.notes){ const n = el('div', {class: 'ps-notes', style: {width: O.pt(d.model.w)}}, el('b', null, '메모 '), sl.notes); n.hidden = !showNotes; d.host.append(n); }
+    if (performance.now() - t0 > 60){ await O.yieldUI(); t0 = performance.now(); }
+  }
+  d.outline = d.model.slides.map(sl => ({level: 1, text: sl.no + '. ' + (sl.title || '(제목 없음)') + (sl.hidden ? ' · 숨김' : ''), page: sl.no - 1}));
+  d.pageW = d.model.w * 4 / 3;
+  d.z = fitZoom(d); applyZoom(d, d.z, true);
+  const pos = Moa.store.get(POS, {})[d.key];
+  if (pos && pos.r != null) requestAnimationFrame(() => { d.scroll.scrollTop = pos.r * (d.scroll.scrollHeight - d.scroll.clientHeight); });
+  bindScroll(d); bindPinch(d);
+}
+/* 슬라이드 쇼 */
+function slideShow(d, from){
+  const list = d.pages.map((p, i) => i).filter(i => !d.model.slides[i].hidden);
+  if (!list.length) return;
+  let k = Math.max(0, list.findIndex(i => i >= from)); if (k < 0) k = 0;
+  const ov = el('div', {class: 'o-show', tabindex: '0'}); const stage = el('div', {class: 'o-stage'}); const cnt = el('div', {class: 'o-cnt'}); const blk = el('div', {class: 'o-blk', hidden: true});
+  ov.append(stage, cnt, blk); document.body.append(ov);
+  const show = () => {
+    stage.innerHTML = ''; const src = d.pages[list[k]]; const c = src.cloneNode(true); c.style.zoom = 1; c.classList.remove('hid');
+    const W = d.model.w * 4 / 3, H = d.model.h * 4 / 3; const s = Math.min(ov.clientWidth / W, ov.clientHeight / H);
+    c.style.transform = 'scale(' + s + ')'; c.style.transformOrigin = '0 0'; c.style.position = 'absolute'; c.style.left = ((ov.clientWidth - W * s) / 2) + 'px'; c.style.top = ((ov.clientHeight - H * s) / 2) + 'px'; c.style.boxShadow = 'none';
+    stage.append(c); cnt.textContent = (list[k] + 1) + ' / ' + d.pages.length;
+    cnt.classList.add('on'); clearTimeout(cnt._t); cnt._t = setTimeout(() => cnt.classList.remove('on'), 1500);
+  };
+  const go = n => { k = Math.max(0, Math.min(list.length - 1, n)); blk.hidden = true; show(); };
+  const close = () => { document.removeEventListener('keydown', key, true); window.removeEventListener('resize', show); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); ov.remove(); gotoPage(d, list[k]); };
+  let typed = '';
+  const key = e => {
+    const K = e.key; e.stopPropagation();
+    if (K === 'Escape'){ e.preventDefault(); close(); return; }
+    if (/^[0-9]$/.test(K)){ typed += K; return; }
+    if (K === 'Enter' && typed){ const n = +typed - 1; typed = ''; const j = list.indexOf(n); if (j >= 0) go(j); return; }
+    typed = '';
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter', 'n', 'N'].includes(K)){ e.preventDefault(); if (k >= list.length - 1) close(); else go(k + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace', 'p', 'P'].includes(K)){ e.preventDefault(); go(k - 1); }
+    else if (K === 'Home') go(0); else if (K === 'End') go(list.length - 1);
+    else if (K === 'b' || K === 'B' || K === '.'){ blk.hidden = !blk.hidden; blk.style.background = '#000'; }
+    else if (K === 'w' || K === 'W' || K === ','){ blk.hidden = !blk.hidden; blk.style.background = '#fff'; }
+  };
+  document.addEventListener('keydown', key, true); window.addEventListener('resize', show);
+  let sx = null;
+  ov.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive: true});
+  ov.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40){ dx < 0 ? (k >= list.length - 1 ? close() : go(k + 1)) : go(k - 1); ov._sw = Date.now(); } });
+  ov.addEventListener('click', e => { if (ov._sw && Date.now() - ov._sw < 400) return; if (e.target.closest('a')) return; if (e.clientX < ov.clientWidth / 3) go(k - 1); else if (k >= list.length - 1) close(); else go(k + 1); });
+  ov.addEventListener('contextmenu', e => { e.preventDefault(); Moa.menu(e.clientX, e.clientY, [{label: '다음', onClick: () => go(k + 1)}, {label: '이전', onClick: () => go(k - 1)}, {label: '검은 화면', hint: 'B', onClick: () => { blk.hidden = false; blk.style.background = '#000'; }}, '-', {label: '끝내기', hint: 'Esc', onClick: close}]); });
+  if (ov.requestFullscreen) ov.requestFullscreen().catch(() => {});
+  setTimeout(show, 60); ov.focus();
+}
+$('bShow').onclick = () => { const d = D(); if (d && d.kind === 'slides') slideShow(d, curPage(d)); };
 
 /* 시트 보기 */
 async function sheetView(d){
@@ -4355,7 +5151,7 @@ function applyZoom(d, z, silent){
   if (!d.host) return;
   const sc = d.scroll, ratioY = sc.scrollHeight > sc.clientHeight ? sc.scrollTop / (sc.scrollHeight - sc.clientHeight) : 0;
   d.z = z;
-  if (d.kind === 'pdf') layoutPdf(d); else d.host.style.zoom = z;
+  if (d.kind === 'pdf') layoutPdf(d); else { d.host.style.zoom = z; d.host.style.setProperty('--oz', z); }
   if (d.mode === 'web') d.readZ = z;
   if (!silent){ sc.scrollTop = ratioY * (sc.scrollHeight - sc.clientHeight); refreshUI(); }
   if (d.kind === 'pdf') requestAnimationFrame(() => d.ppages.forEach(b => { const r = b.getBoundingClientRect(), s = sc.getBoundingClientRect(); if (r.bottom > s.top - 600 && r.top < s.bottom + 600) drawPdfPage(d, b); }));
@@ -4380,7 +5176,7 @@ function bindScroll(d){
 }
 function curPage(d){
   if (!d.pages || !d.pages.length || !d.scroll) return 0;
-  const top = d.scroll.getBoundingClientRect().top + d.scroll.clientHeight / 3;
+  const top = d.scroll.getBoundingClientRect().top + Math.min(d.scroll.clientHeight / 3, 90);
   let lo = 0, hi = d.pages.length - 1;
   while (lo < hi){ const m = (lo + hi + 1) >> 1; if (d.pages[m].getBoundingClientRect().top <= top) lo = m; else hi = m - 1; }
   return lo;
@@ -4434,15 +5230,16 @@ function refreshUI(){
   if (typeof sideOpen !== 'undefined') renderSide();
   if (!d){ status(); return; }
   const k = d.kind;
-  const zoomable = ['flow', 'sheet', 'pdf', 'md', 'txt'].includes(k);
+  const zoomable = ['flow', 'sheet', 'pdf', 'md', 'txt', 'slides'].includes(k);
+  $('bShow').hidden = k !== 'slides'; $('bNotes').hidden = !(k === 'slides' && d.model.slides.some(x => x.notes)); $('bNotes').classList.toggle('on', !!cfg().notes);
   $('zOut').disabled = $('zIn').disabled = $('zFit').disabled = !zoomable;
   $('zVal').textContent = d.z ? Math.round(d.z * 100) + '%' : '';
   $('bRead').hidden = k !== 'flow'; $('bRead').classList.toggle('on', d.mode === 'web');
   $('bRead').querySelector('.lbl').textContent = d.mode === 'web' ? '쪽 보기' : '읽기 모드';
-  $('pgBox').hidden = !(k === 'flow' && d.mode !== 'web' || k === 'pdf');
-  $('bSide').disabled = !['flow', 'pdf', 'md', 'sheet'].includes(k);
-  $('bFind').disabled = !['flow', 'pdf', 'md', 'txt', 'sheet'].includes(k);
-  $('bPdf').disabled = !['flow', 'sheet', 'md', 'txt', 'pdf'].includes(k);
+  $('pgBox').hidden = !(k === 'flow' && d.mode !== 'web' || k === 'pdf' || k === 'slides');
+  $('bSide').disabled = !['flow', 'pdf', 'md', 'sheet', 'slides'].includes(k);
+  $('bFind').disabled = !['flow', 'pdf', 'md', 'txt', 'sheet', 'slides'].includes(k);
+  $('bPdf').disabled = !['flow', 'sheet', 'md', 'txt', 'pdf', 'slides'].includes(k);
   $('bPdf').querySelector('.lbl').textContent = k === 'pdf' ? 'PDF 받기' : 'PDF로 저장';
   $('bShare').hidden = !(navigator.canShare && navigator.canShare({files: [new File([''], 'a.txt')]}));
   status();
@@ -4452,10 +5249,10 @@ function status(){
   if (!d){ $('status').textContent = '파일을 열거나 끌어다 놓으세요'; $('status2').textContent = ''; return; }
   const parts = [d.fmt ? d.fmt.t : '', Moa.fmtBytes(d.file.size)];
   let right = '';
-  if ((d.kind === 'flow' && d.mode !== 'web') || d.kind === 'pdf'){
+  if ((d.kind === 'flow' && d.mode !== 'web') || d.kind === 'pdf' || d.kind === 'slides'){
     const p = curPage(d), n = d.pages ? d.pages.length : 0;
     $('pgNo').value = n ? p + 1 : ''; $('pgTot').textContent = '/ ' + n;
-    right = (p + 1) + ' / ' + n + '쪽';
+    right = (p + 1) + ' / ' + n + (d.kind === 'slides' ? '장' : '쪽');
   } else if (d.kind === 'flow') right = '읽기 모드';
   if (d.kind === 'sheet' && d.sel){ const s = d.sel; const sh = d.model.sheets[d.si]; parts.push(sh ? sh.name : ''); if (s.multi && s.cnt){ right = '개수 ' + s.cnt + (s.nums ? ' · 합계 ' + O.numfmt.general(+s.sum.toFixed(10)) + ' · 평균 ' + O.numfmt.general(+s.avg.toFixed(10)) : ''); } else right = s.addr; }
   if (d.model && d.model.readonlyDist) parts.push('배포용 문서');
@@ -4473,14 +5270,15 @@ $('bRead').onclick = async () => {
   await renderFlow(d);
   d.scroll.scrollTop = r * (d.scroll.scrollHeight - d.scroll.clientHeight);
 };
-window.addEventListener('resize', () => { const d = D(); if (d && (d.kind === 'flow' && d.mode !== 'web' || d.kind === 'pdf') && !d.zUser){ clearTimeout(d._rz); d._rz = setTimeout(() => applyZoom(d, fitZoom(d), false), 150); } });
+window.addEventListener('resize', () => { const d = D(); if (d && (d.kind === 'flow' && d.mode !== 'web' || d.kind === 'pdf' || d.kind === 'slides') && !d.zUser){ clearTimeout(d._rz); d._rz = setTimeout(() => applyZoom(d, fitZoom(d), false), 150); } });
 
+$('bNotes').onclick = () => { setCfg({notes: !cfg().notes}); docs.forEach(x => x.host && x.host.querySelectorAll('.ps-notes').forEach(n => n.hidden = !cfg().notes)); refreshUI(); };
 /* ---------- 목차(옆 창) ---------- */
 let sideOpen = !isPhone() && cfg().side !== false;
 $('bSide').onclick = () => { sideOpen = !sideOpen; if (!isPhone()) setCfg({side: sideOpen}); renderSide(); };
 function renderSide(){
   const s = $('side'), d = D();
-  s.hidden = !sideOpen || !d || !['flow', 'pdf', 'md', 'sheet'].includes(d.kind);
+  s.hidden = !sideOpen || !d || !['flow', 'pdf', 'md', 'sheet', 'slides'].includes(d.kind);
   $('bSide').classList.toggle('on', !s.hidden);
   if (s.hidden) return;
   s.innerHTML = '';
@@ -4488,6 +5286,12 @@ function renderSide(){
   if (d.kind === 'sheet'){
     s.append(el('h3', null, '시트'));
     d.model.sheets.forEach((sh, i) => { if (!sh.hidden) s.append(el('button', {class: 'it' + (i === d.si ? ' on' : ''), onclick: go(() => showSheet(d, i))}, sh.name)); });
+    return;
+  }
+  if (d.kind === 'slides'){
+    s.append(el('h3', null, '슬라이드 (' + d.pages.length + ')'));
+    const cp = curPage(d);
+    for (const o of d.outline) s.append(el('button', {class: 'it' + (o.page === cp ? ' on' : ''), title: o.text, onclick: go(() => gotoPage(d, o.page))}, o.text));
     return;
   }
   const ol = d.outline || [];
@@ -4572,6 +5376,9 @@ async function savePdf(){
       try { pages = await O.flow.render(d.model, tmp, {mode: 'page'}); O.print.flowPages(pages); } finally { b.remove(); tmp.remove(); }
     } else O.print.flowPages(pages);
     await O.print.run(title);
+  } else if (d.kind === 'slides'){
+    O.print.flowPages(d.pages); document.querySelectorAll('#o-print .ho-page').forEach(p => { p.style.zoom = 1; p.classList.remove('hid'); });
+    await O.print.run(title);
   } else if (d.kind === 'sheet'){
     const wb = d.model; const vis = wb.sheets.map((s, i) => i).filter(i => !wb.sheets[i].hidden && !wb.sheets[i].chartsheet);
     let which = [d.si];
@@ -4597,10 +5404,11 @@ $('bMore').onclick = e => {
   const d = D(); if (!d) return;
   const items = [];
   items.push({label: '인쇄…', hint: 'Ctrl+P', onClick: savePdf, disabled: $('bPdf').disabled || d.kind === 'pdf'});
-  if (d.kind === 'flow' || d.kind === 'md' || d.kind === 'txt' || d.kind === 'pdf') items.push({label: '글자만 저장 (.txt)', onClick: () => saveText(d)});
+  if (d.kind === 'flow' || d.kind === 'md' || d.kind === 'txt' || d.kind === 'pdf' || d.kind === 'slides') items.push({label: '글자만 저장 (.txt)', onClick: () => saveText(d)});
+  if (d.kind === 'slides') items.push({label: '슬라이드 쇼', hint: 'F5', onClick: () => slideShow(d, 0)});
   if (d.kind === 'sheet'){ items.push({label: '이 시트를 CSV로 저장', onClick: () => Moa.download(new Blob(['\uFEFF' + O.sheet.toCsv(d.model, d.si)], {type: 'text/csv'}), baseName(d.name) + (d.model.sheets.length > 1 ? ' - ' + d.model.sheets[d.si].name : '') + '.csv')}); items.push({label: '고른 칸 복사', hint: 'Ctrl+C', onClick: () => copySel(d)}); }
   if (d.kind === 'md') items.push({label: d.raw ? '서식 보기' : '원문 보기', onClick: () => toggleRaw(d)});
-  if (d.kind === 'flow' || d.kind === 'pdf') items.push({label: (cfg().darkPaper ? '✓ ' : '') + '어두운 종이', onClick: () => { setCfg({darkPaper: !cfg().darkPaper}); docs.forEach(x => x.scroll && x.scroll.classList.toggle('paper-dark', !!cfg().darkPaper)); }});
+  if (d.kind === 'flow' || d.kind === 'pdf' || d.kind === 'slides') items.push({label: (cfg().darkPaper ? '✓ ' : '') + '어두운 종이', onClick: () => { setCfg({darkPaper: !cfg().darkPaper}); docs.forEach(x => x.scroll && x.scroll.classList.toggle('paper-dark', !!cfg().darkPaper)); }});
   items.push('-');
   items.push({label: '원본 파일 받기', onClick: () => Moa.download(d.file, d.name)});
   items.push({label: '문서 정보', onClick: () => info(d)});
@@ -4611,6 +5419,7 @@ function saveText(d){
   let t = '';
   const done = s => Moa.download(new Blob([s], {type: 'text/plain;charset=utf-8'}), baseName(d.name) + '.txt');
   if (d.kind === 'flow') t = O.flow.toText(d.model);
+  else if (d.kind === 'slides') t = O.pptx.toText(d.model);
   else if (d.kind === 'md' || d.kind === 'txt') t = d.text;
   else if (d.kind === 'pdf'){ (async () => { const out = []; for (let i = 0; i < d.ppages.length; i++) out.push(await pdfText(d, i)); done(out.join('\n\n')); })(); return; }
   done(t);
@@ -4620,7 +5429,8 @@ function info(d){
   const t = el('table', {class: 'o-info'});
   const row = (k, v) => { if (v == null || v === '') return; t.append(el('tr', null, el('td', null, k), el('td', null, String(v)))); };
   row('파일 이름', d.name); row('형식', d.fmt ? d.fmt.t : ''); row('크기', Moa.fmtBytes(d.file.size)); if (d.file.lastModified) row('파일 날짜', Moa.fmtDate(new Date(d.file.lastModified)));
-  if (d.pages && d.kind !== 'sheet') row('쪽 수', d.mode === 'web' ? '(읽기 모드)' : d.pages.length);
+  if (d.pages && d.kind !== 'sheet') row(d.kind === 'slides' ? '슬라이드 수' : '쪽 수', d.mode === 'web' ? '(읽기 모드)' : d.pages.length);
+  if (d.kind === 'slides') row('슬라이드 크기', Math.round(d.model.w / 72 * 25.4) + ' × ' + Math.round(d.model.h / 72 * 25.4) + ' mm');
   if (d.kind === 'sheet') row('시트', d.model.sheets.map(s => s.name + (s.hidden ? '(숨김)' : '')).join(', '));
   if (d.pdf){ d.pdf.getMetadata().then(m => { const i = m.info || {}; row('제목', i.Title); row('만든 이', i.Author); row('만든 프로그램', i.Creator || i.Producer); }).catch(() => {}); }
   const meta = (d.model && d.model.meta) || {};
@@ -4665,11 +5475,11 @@ $('bSkin').onclick = e => Moa.themeMenu('office', e.clientX - 120, e.clientY + 1
 $('bHelp').onclick = help;
 function help(){
   Moa.modal({title: 'HANAI Office 도움말', width: 560, body: '<div style="line-height:1.7;font-size:13px">' +
-    '<b>볼 수 있는 문서</b><br>한글 HWP(2002 이후)·HWPX·배포용 문서, 워드 DOCX, 엑셀 XLSX·XLS·CSV, PDF, 마크다운 MD, 글자 TXT<br><span class="dim">파워포인트(PPTX·PPT), 옛 워드(DOC), ODT·RTF는 다음 판에서 지원합니다.</span><br><br>' +
+    '<b>볼 수 있는 문서</b><br>한글 HWP(2002 이후)·HWPX·배포용 문서, 워드 DOCX, 엑셀 XLSX·XLS·CSV, 파워포인트 PPTX, PDF, 마크다운 MD, 글자 TXT<br><span class="dim">옛 파워포인트(PPT)·옛 워드(DOC), ODT·RTF는 다음 판에서 지원합니다.</span><br><br>' +
     '<b>PDF로 저장</b><br>「PDF로 저장」을 누르면 인쇄 창이 열립니다. 대상(프린터)을 <b>「PDF로 저장」</b>으로 고르고 저장하세요. 엑셀은 파일에 저장된 인쇄 설정대로 쪽을 나눕니다.<br><br>' +
     '<b>폰에서</b><br>두 손가락으로 벌려 확대, 「읽기 모드」는 쪽 대신 화면 폭에 맞춰 글을 보여 줍니다. 마지막으로 본 위치를 기억합니다.<br><br>' +
     '<b>알아 둘 점</b><br>원본과 거의 같게 보이도록 다시 그린 것이라, 글꼴이 없으면 줄 바꿈 위치가 조금 다를 수 있습니다. 매크로·애니메이션은 실행하지 않습니다. 파일은 이 기기 안에서만 열리고 어디에도 올라가지 않습니다.<br><br>' +
-    Moa.shortcutTable([['Ctrl+O', '파일 열기'], ['Ctrl+F', '찾기'], ['Ctrl+P', 'PDF로 저장(인쇄)'], ['Ctrl + 휠, + / -', '확대·축소'], ['0', '폭에 맞춤'], ['PageUp / PageDown', '쪽 넘기기'], ['Ctrl+W', '문서 닫기'], ['Ctrl+Tab', '다음 문서'], ['F1', '도움말']]) + '</div>'});
+    Moa.shortcutTable([['Ctrl+O', '파일 열기'], ['Ctrl+F', '찾기'], ['Ctrl+P', 'PDF로 저장(인쇄)'], ['Ctrl + 휠, + / -', '확대·축소'], ['0', '폭에 맞춤'], ['PageUp / PageDown', '쪽 넘기기'], ['F5 / Shift+F5', '슬라이드 쇼 (처음부터 / 지금 슬라이드부터)'], ['쇼에서 → ← · 누르기 · 밀기', '다음·이전, B 검은 화면, 번호+Enter 이동, Esc 끝'], ['Ctrl+W', '문서 닫기'], ['Ctrl+Tab', '다음 문서'], ['F1', '도움말']]) + '</div>'});
 }
 document.addEventListener('keydown', e => {
   const tag = (e.target.tagName || '').toLowerCase(); const typing = tag === 'input' || tag === 'textarea';
@@ -4685,7 +5495,8 @@ document.addEventListener('keydown', e => {
   if (e.key === '+' || e.key === '=' ){ e.preventDefault(); zoomStep(1); }
   else if (e.key === '-'){ e.preventDefault(); zoomStep(-1); }
   else if (e.key === '0' && !c){ e.preventDefault(); zoomFit(); }
-  else if ((e.key === 'PageDown' || e.key === 'PageUp') && d.pages && (d.kind === 'pdf' || d.mode !== 'web')){ e.preventDefault(); gotoPage(d, Math.max(0, Math.min(d.pages.length - 1, curPage(d) + (e.key === 'PageDown' ? 1 : -1)))); }
+  else if (e.key === 'F5' && d.kind === 'slides'){ e.preventDefault(); slideShow(d, e.shiftKey ? curPage(d) : 0); }
+  else if ((e.key === 'PageDown' || e.key === 'PageUp') && d.pages && (d.kind === 'pdf' || d.kind === 'slides' || d.mode !== 'web')){ e.preventDefault(); gotoPage(d, Math.max(0, Math.min(d.pages.length - 1, curPage(d) + (e.key === 'PageDown' ? 1 : -1)))); }
 });
 (function(){ // 끌어다 놓기: dataTransfer.files 먼저
   let hint = null, depth = 0;
@@ -4700,7 +5511,7 @@ window.addEventListener('pagehide', () => docs.forEach(savePos));
 /* 처음 화면 형식 안내 */
 (function(){
   const g = $('fmts');
-  for (const [t, c, a, b] of [['한글', 'ty-hwp', 'HWP · HWPX', '배포용 문서도'], ['워드', 'ty-doc', 'DOCX', 'DOC는 다음 판'], ['엑셀', 'ty-xls', 'XLSX · XLS · CSV', '인쇄 설정대로 PDF'], ['파워포인트', 'ty-ppt', 'PPTX · PPT', '다음 판'], ['PDF', 'ty-pdf', 'PDF', '암호 PDF도'], ['글자', 'ty-md', 'MD · TXT', '마크다운 서식']])
+  for (const [t, c, a, b] of [['한글', 'ty-hwp', 'HWP · HWPX', '배포용 문서도'], ['워드', 'ty-doc', 'DOCX', 'DOC는 다음 판'], ['엑셀', 'ty-xls', 'XLSX · XLS · CSV', '인쇄 설정대로 PDF'], ['파워포인트', 'ty-ppt', 'PPTX', '슬라이드 쇼·메모'], ['PDF', 'ty-pdf', 'PDF', '암호 PDF도'], ['글자', 'ty-md', 'MD · TXT', '마크다운 서식']])
     g.append(el('div', {class: 'o-fmt'}, el('b', null, el('span', {class: 'ty ' + c}, t), a), b));
 })();
 renderRecent(); refreshUI();
