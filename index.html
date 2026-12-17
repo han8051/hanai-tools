@@ -110,6 +110,7 @@ Moa.icons.books = '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4
 Moa.icons.emoji = '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/>';
 Moa.icons.todo = '<path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9"/>';
 Moa.icons.summary = '<path d="M4 5h16M4 10h10M4 15h7"/><path d="M17 13l1.2 2.8L21 17l-2.8 1.2L17 21l-1.2-2.8L13 17l2.8-1.2z"/>';
+Moa.icons.office = '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8 13h8M8 17h5"/>';
 const APPS = [
   {file:'song.html', name:'HANAI Song', color:'linear-gradient(135deg,#3fc1c9,#7c8cff)', icon:'music', desc:'음악 플레이어', feats:['싱크 가사·인터넷 가사 찾기·데스크톱 가사창','라이브러리·즐겨찾기·태그 일괄 편집','EQ·음장 효과·크로스페이드·음악 편집·녹음']},
   {file:'zip.html', name:'HANAI Zip', color:'linear-gradient(135deg,#f2b134,#e0743a)', icon:'zip', desc:'압축 프로그램', feats:['ZIP·TAR·TGZ 압축/풀기, 한글 파일명','AES-256·ZipCrypto 암호','미리 보기·편집·형식 변환·압축 테스트']},
@@ -126,6 +127,7 @@ const APPS = [
   {file:'emoji.html', name:'HANAI Emoji', color:'linear-gradient(135deg,#ffb020,#ff5fa2)', icon:'emoji', desc:'캐릭터 이모티콘 만들기', feats:['그린 캐릭터의 바깥 배경만 투명하게(선 안쪽은 그대로), 끊긴 선 자동 잇기','확대해서 둘레·선 잇기·눌러 지우기/살리기·붓, HANAI Crop에서 바로 받기','움직이는 GIF: 캐릭터 중심 맞추기·움직임 효과 8가지·글자 넣기']},
   {file:'note.html', name:'HANAI Note', color:'linear-gradient(135deg,#f59e0b,#ef4444)', icon:'pen', desc:'필기 노트 (삼성 노트처럼)', feats:['S Pen 필압 펜·형광펜·지우개·올가미·도형·글상자·암기 테이프·레이저·자','빈 노트(줄·모눈·점·오선지 등)·PDF 위에 필기·사진 노트, 페이지 관리','발표 모드·PDF 목차·찾기, PDF·PNG·노트 파일 저장, 백업']},
   {file:'summary.html', name:'HANAI Summary', color:'linear-gradient(135deg,#6366f1,#06b6d4)', icon:'summary', desc:'링크·글 요약', feats:['붙여 넣은 글·PDF·DOCX·PPTX·HWPX·자막을 이 기기 안에서 요약 (무료)','세 줄·보통·자세히, 핵심 문장·키워드·기억할 문장','유튜브·기사 링크 요약은 Plus판 (각자 API 키)']},
+  {file:'office.html', name:'HANAI Office', color:'linear-gradient(135deg,#1d9bf0,#217346)', icon:'office', desc:'한글·워드·엑셀·PDF 보기', feats:['HWP·HWPX(배포용 포함)·DOCX·XLSX·XLS·CSV·PDF·MD를 광고 없이 바로 보기','폰: 폭 맞춤·두 손가락 확대·읽기 모드, 마지막 위치 기억·최근 문서','PDF로 저장(엑셀은 파일 인쇄 설정대로)·찾기·목차·공유']},
 ];
 const g = document.getElementById('grid'), hg = document.getElementById('hgrid'), hbox = document.getElementById('hidbox');
 const tabsEl = document.getElementById('tabs'), qEl = document.getElementById('q'), tabbar = document.getElementById('tabbar');
@@ -454,7 +456,7 @@ wrapEl.addEventListener('touchend', e => {
   if (j >= 0 && j < vs.length) setView(vs[j], dx < 0 ? 1 : -1);
 }, {passive:true});
 render();
-document.getElementById('skin').onclick = e => Moa.themeMenu('home', e.clientX - 120, e.clientY + 14, k => { ['song','zip','see','pdf','cap','player','photo','code','todo','books','crop','split','emoji','note','summary'].forEach(x => Moa.store.set('moa.theme.' + x, k)); Moa.store.set('moa.theme', k); });
+document.getElementById('skin').onclick = e => Moa.themeMenu('home', e.clientX - 120, e.clientY + 14, k => { ['song','zip','see','pdf','cap','player','photo','code','todo','books','crop','split','emoji','note','summary','office'].forEach(x => Moa.store.set('moa.theme.' + x, k)); Moa.store.set('moa.theme', k); });
 </script>
 </body>
 </html>
