@@ -82,13 +82,14 @@ body{overflow:auto}
   .grid{grid-template-columns:1fr}
   .tabbar .search{flex:1 1 100%}
 }
+.app li{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <div class="top"><label class="dsw" title="프로그램 설명 보기/숨기기 (이 기기에만 기억)"><input type="checkbox" id="descSw"><i></i>설명</label><select id="order" title="프로그램 배치 순서 (이 기기·이 브라우저에만 기억)"><option value="custom">직접 지정순</option><option value="name">가나다순</option><option value="recent">최근 사용순</option></select><button class="btn sm" id="orderReset" title="처음(기본) 순서로 되돌리기">↺</button><a class="btn sm" href="plus/" style="text-decoration:none">Plus판으로 ▶</a> <button class="btn sm" id="more" title="탭 편집·숨긴 도구·배치 내보내기/가져오기" aria-label="더 보기">⋯</button> <button class="btn sm" id="skin">스킨</button></div>
 <div class="wrap">
   <div class="hero"><div class="moa-logo">H</div><h1>HANAI Tools</h1></div>
-  <p class="lead">설치 없이 브라우저(Chrome·Edge 권장)에서 바로 쓰는 생활 필수 프로그램 모음입니다.<br>모든 파일은 내 컴퓨터 안에서만 처리되며 인터넷으로 전송되지 않습니다.</p>
+  <p class="lead">설치 없이 브라우저(Chrome·Edge 권장)에서 바로 쓰는 생활 필수 프로그램 모음입니다.<br>모든 파일은 내 컴퓨터 안에서만 처리되며 인터넷으로 전송되지 않습니다. HANAI Talk는 예외로, 대화와 일정을 내 구글 시트에 저장합니다.</p>
   <div id="tabanchor"></div>
   <div class="tabbar" id="tabbar"><div class="ltabs" id="tabs" role="tablist"></div><input type="search" class="search" id="q" placeholder="도구 찾기 (/)" aria-label="도구 찾기" autocomplete="off"></div>
   <div class="ohint" id="ohint"></div>
@@ -111,6 +112,7 @@ Moa.icons.emoji = '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0
 Moa.icons.todo = '<path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9"/>';
 Moa.icons.summary = '<path d="M4 5h16M4 10h10M4 15h7"/><path d="M17 13l1.2 2.8L21 17l-2.8 1.2L17 21l-1.2-2.8L13 17l2.8-1.2z"/>';
 Moa.icons.office = '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8 13h8M8 17h5"/>';
+Moa.icons.talk = '<path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 12.5h5"/>';
 const APPS = [
   {file:'song.html', name:'HANAI Song', color:'linear-gradient(135deg,#3fc1c9,#7c8cff)', icon:'music', desc:'음악 플레이어', feats:['싱크 가사·인터넷 가사 찾기·데스크톱 가사창','라이브러리·즐겨찾기·태그 일괄 편집','EQ·음장 효과·크로스페이드·음악 편집·녹음']},
   {file:'zip.html', name:'HANAI Zip', color:'linear-gradient(135deg,#f2b134,#e0743a)', icon:'zip', desc:'압축 프로그램', feats:['ZIP·TAR·TGZ 압축/풀기, 한글 파일명','AES-256·ZipCrypto 암호','미리 보기·편집·형식 변환·압축 테스트']},
@@ -128,6 +130,7 @@ const APPS = [
   {file:'note.html', name:'HANAI Note', color:'linear-gradient(135deg,#f59e0b,#ef4444)', icon:'pen', desc:'필기 노트 (삼성 노트처럼)', feats:['S Pen 필압 펜·형광펜·지우개·올가미·도형·글상자·암기 테이프·레이저·자','빈 노트(줄·모눈·점·오선지 등)·PDF 위에 필기·사진 노트, 페이지 관리','발표 모드·PDF 목차·찾기, PDF·PNG·노트 파일 저장, 백업']},
   {file:'summary.html', name:'HANAI Summary', color:'linear-gradient(135deg,#6366f1,#06b6d4)', icon:'summary', desc:'링크·글 요약', feats:['붙여 넣은 글·PDF·DOCX·PPTX·HWPX·자막을 이 기기 안에서 요약 (무료)','세 줄·보통·자세히, 핵심 문장·키워드·기억할 문장','유튜브·기사 링크 요약은 Plus판 (각자 API 키)']},
   {file:'office.html', name:'HANAI Office', color:'linear-gradient(135deg,#1d9bf0,#217346)', icon:'office', desc:'한글·워드·엑셀·PPT·PDF 보기', feats:['HWP·HWPX·DOCX·DOC·XLSX·XLS·PPTX·PPT·ODF·RTF·PDF·MD·HTML을 광고 없이 바로 보기','폰: 「공유 → HANAI Office」로 받아 열기, 폭 맞춤·확대·읽기 모드·슬라이드 쇼','단추 한 번 PDF 저장·여러 문서 한꺼번에 PDF로·찾기·목차·이어 보기']},
+  {file:'talk.html', name:'HANAI Talk', color:'linear-gradient(135deg,#3fc1c9,#5b6ee1)', icon:'talk', desc:'둘이 쓰는 채팅·캘린더', feats:['채팅·사진·파일·답장·반응·검색, 대화 속 일정 카드','월별·일별 캘린더를 함께 쓰고, 새 일정은 채팅으로 알림','구글 시트에 저장, 시트 편집자만 접속 (인터넷 필요)']},
 ];
 const g = document.getElementById('grid'), hg = document.getElementById('hgrid'), hbox = document.getElementById('hidbox');
 const tabsEl = document.getElementById('tabs'), qEl = document.getElementById('q'), tabbar = document.getElementById('tabbar');
@@ -456,7 +459,7 @@ wrapEl.addEventListener('touchend', e => {
   if (j >= 0 && j < vs.length) setView(vs[j], dx < 0 ? 1 : -1);
 }, {passive:true});
 render();
-document.getElementById('skin').onclick = e => Moa.themeMenu('home', e.clientX - 120, e.clientY + 14, k => { ['song','zip','see','pdf','cap','player','photo','code','todo','books','crop','split','emoji','note','summary','office'].forEach(x => Moa.store.set('moa.theme.' + x, k)); Moa.store.set('moa.theme', k); });
+document.getElementById('skin').onclick = e => Moa.themeMenu('home', e.clientX - 120, e.clientY + 14, k => { ['song','zip','see','pdf','cap','player','photo','code','todo','books','crop','split','emoji','note','summary','office','talk'].forEach(x => Moa.store.set('moa.theme.' + x, k)); Moa.store.set('moa.theme', k); });
 </script>
 </body>
 </html>

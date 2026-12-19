@@ -23,8 +23,9 @@
 | HANAI Note (필기 노트) | [note.html](https://han8051.github.io/hanai-tools/note.html) | [plus/note.html](https://han8051.github.io/hanai-tools/plus/note.html) |
 | HANAI Summary (링크·글 요약) | [summary.html](https://han8051.github.io/hanai-tools/summary.html) | [plus/summary.html](https://han8051.github.io/hanai-tools/plus/summary.html) |
 | HANAI Office (한글·워드·엑셀·PPT·PDF 보기) | [office.html](https://han8051.github.io/hanai-tools/office.html) | [plus/office.html](https://han8051.github.io/hanai-tools/plus/office.html) |
+| HANAI Talk (채팅·캘린더 여는 화면) | [talk.html](https://han8051.github.io/hanai-tools/talk.html) | [plus/talk.html](https://han8051.github.io/hanai-tools/plus/talk.html) |
 
-모든 파일은 사용자의 기기 안에서만 처리되며 서버로 전송되지 않습니다. HANAI ToDo의 일정, HANAI Books의 정리, HANAI Note의 노트도 그 기기의 브라우저에만 저장됩니다(기본판·Plus판은 같은 저장 공간을 씀). HANAI Books는 사용자가 「저장」을 누를 때만, 사용자가 정한 GitHub 저장소나 폴더에 정리 결과를 저장합니다.
+모든 파일은 사용자의 기기 안에서만 처리되며 서버로 전송되지 않습니다. HANAI Talk만 예외로, 사용자가 자기 구글 계정에 배포한 웹앱 주소를 여는 화면이며 대화는 그 사용자의 구글 시트·드라이브에 저장됩니다(주소는 이 저장소에 들어 있지 않음). HANAI ToDo의 일정, HANAI Books의 정리, HANAI Note의 노트도 그 기기의 브라우저에만 저장됩니다(기본판·Plus판은 같은 저장 공간을 씀). HANAI Books는 사용자가 「저장」을 누를 때만, 사용자가 정한 GitHub 저장소나 폴더에 정리 결과를 저장합니다.
 HANAI Summary Plus의 링크·AI 요약은 사용자가 「설정」에 넣은 자기 API 키로 Claude API(api.anthropic.com)나 Gemini API(generativelanguage.googleapis.com)를 부릅니다. 키는 그 기기 브라우저에만 저장되고 이 저장소에는 들어 있지 않습니다.
 Plus판의 일부 기능(MP3 저장, 글자 추출, HEIC 열기, AI 배경 지우기 — HANAI Photo·HANAI Emoji)은 처음 쓸 때 cdn.jsdelivr.net에서 오픈 소스 부품을 받습니다.
 라이선스는 [LICENSES.txt](LICENSES.txt)를 보세요.

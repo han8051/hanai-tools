@@ -1,5 +1,5 @@
 웹판 안내: https://han8051.github.io/hanai-tools/ (기본판) · https://han8051.github.io/hanai-tools/plus/ (Plus판)
-웹판에서는 파일 이름이 영문입니다: song·zip·view·pdf·capture·player·photo·code·todo·books·crop·split·emoji·note·summary·office.html
+웹판에서는 파일 이름이 영문입니다: song·zip·view·pdf·capture·player·photo·code·todo·books·crop·split·emoji·note·summary·office·talk.html
 
 ﻿HANAI Tools Plus 사용설명서
 ==========================
@@ -40,7 +40,7 @@ HANAI Tools Plus — 더해진 기능
     - 7Z 풀기와 음정 조절(HANAI Song·HANAI Player)은 인터넷 없이 바로 동작합니다.
 
 
-알툴즈처럼 쓰는 생활 필수 프로그램 16종을 브라우저용으로 만든 모음입니다.
+알툴즈처럼 쓰는 생활 필수 프로그램 17종을 브라우저용으로 만든 모음입니다.
 설치할 필요가 없고, 파일은 모두 내 컴퓨터 안에서만 처리됩니다(인터넷 전송 없음).
 
 ■ 시작하기
@@ -503,6 +503,19 @@ HANAI Tools Plus — 더해진 기능
     매크로·애니메이션은 실행하지 않음
   · 단축키: Ctrl+O 열기, Ctrl+F 찾기, Ctrl+S PDF 저장, Ctrl+P 인쇄 창으로 PDF 저장, +/- 확대·축소, 0 폭 맞춤,
     PageUp/PageDown 쪽 넘기기, F5 슬라이드 쇼, Ctrl+W 닫기, Ctrl+Tab 다음 문서, F1 도움말
+
+17. HANAI Talk (채팅·캘린더 — 둘이 함께 쓰는 구글 시트 웹앱)
+────────────────────────────────────────
+  · 대화·사진·파일과 일정을 두 사람이 함께 쓰는 프로그램. 다른 프로그램과 달리 인터넷이 필요하고,
+    대화와 일정은 내 구글 시트에, 첨부 파일은 구글 드라이브에 저장됨
+  · 처음 한 번: 「talk.html」을 열고 웹 앱 주소(https://script.google.com/…/exec)를 붙여 넣은 뒤 「저장하고 열기」.
+    주소는 그 브라우저에만 저장되고, 다음부터는 카드를 누르면 1초 뒤 바로 열림
+  · 주소 바꾸기: 여는 동안 나오는 「주소 바꾸기」
+  · 들어올 수 있는 사람: 구글 시트를 「편집자」로 공유받은 구글 계정만
+  · 채팅: 말풍선을 길게 누르면(PC는 오른쪽 클릭) 반응·답장·복사·수정·삭제, 사진 붙여넣기·끌어다 놓기, 15MB까지 첨부, 검색
+  · 캘린더: 월별·일별 보기, 새 일정은 채팅에 카드로 올라감
+  · 한계: 화면을 닫으면 새 글 알림이 오지 않음. 새 글은 몇 초 간격으로 확인함
+  · 설치(시트를 만드는 사람만): 「HANAI Talk 작업지시서.md」 4장
 
 ────────────────────────────────────────
 자주 묻는 질문
