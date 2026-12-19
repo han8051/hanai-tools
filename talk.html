@@ -32,8 +32,8 @@ html,body{height:auto;min-height:100%;overflow:auto}
 /* HANAI Talk 여는 파일 */
 (function(){
 'use strict';
-/* 여기에 배포 주소를 적어 두면 어느 기기에서나 등록 없이 바로 열립니다. (누구나 보는 웹판에는 적지 말 것) */
-const ADDRESS = '';   // 웹판은 공개 저장소이므로 비워 둠
+/* 여기에 배포 주소를 적어 두면 어느 기기에서나 등록 없이 바로 열립니다. 들어올 수 있는지는 구글 시트의 편집자 공유로 정해집니다. */
+const ADDRESS = 'https://script.google.com/macros/s/AKfycbzJ-Yg5CCsmnOYWdp_CZSpJGcjrFUbf9UEopV_7fIPQ96Zu5N9jp156zgbJuHdFfm_xVg/exec';
 const KEY = 'hanai.talk.url', el = Moa.el, box = document.getElementById('box');
 const read = () => Moa.store.get(KEY, '') || ADDRESS;
 Moa.applyTheme('talk');
@@ -57,10 +57,10 @@ function form(){
   const f = el('form', {novalidate:'', onsubmit:e => {
     e.preventDefault(); const r = check(inp.value);
     if (r.error){ err.textContent = r.error; inp.focus(); return; }
-    Moa.store.set(KEY, r.url); go(r.url);
+    Moa.store.set(KEY, r.url === ADDRESS ? '' : r.url); go(r.url);
   }}, el('label', {for:'url'}, '웹 앱 주소'), inp, err, el('div', {class:'o-btns'},
     el('button', {class:'btn primary'}, '저장하고 열기'),
-    Moa.store.get(KEY, '') ? el('button', {class:'btn', type:'button', onclick:() => { Moa.store.set(KEY, ''); form(); Moa.toast('등록한 주소를 지웠습니다.'); }}, '주소 지우기') : null));
+    Moa.store.get(KEY, '') ? el('button', {class:'btn', type:'button', onclick:() => { Moa.store.set(KEY, ''); form(); Moa.toast('처음 주소로 되돌렸습니다.'); }}, '처음 주소로') : null));
   const help = el('section', {class:'o-help', html:`<h3>주소는 어디에 있나요?</h3><ol>
 <li>HANAI Talk를 넣은 구글 시트에서 「확장 프로그램 → Apps Script」를 엽니다.</li>
 <li>처음이면 「배포 → 새 배포」에서 「웹 앱」을 고릅니다. 실행 사용자는 「웹 앱에 액세스하는 사용자」, 액세스 권한은 「Google 계정이 있는 모든 사용자」입니다.</li>
@@ -68,7 +68,7 @@ function form(){
 <li>/exec 로 끝나는 웹 앱 주소를 복사해 위 칸에 붙여 넣습니다.</li></ol>
 <p style="margin-top:14px">상대에게 주소를 받았다면 그 주소를 그대로 넣으면 됩니다. 시트를 「편집자」로 공유받은 구글 계정만 들어갈 수 있습니다.</p>`});
   box.replaceChildren(el('h2', null, now ? '주소 바꾸기' : '처음 한 번만 주소를 등록하세요'),
-    el('p', null, '등록한 주소는 이 브라우저에만 저장됩니다. 다음부터는 카드를 누르면 바로 열립니다.'), f, help);
+    el('p', null, '바꾼 주소는 이 브라우저에만 저장됩니다.'), f, help);
   if (!now) inp.focus();
 }
 function opening(url){
