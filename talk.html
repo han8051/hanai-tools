@@ -71,19 +71,16 @@ function form(){
     el('p', null, '바꾼 주소는 이 브라우저에만 저장됩니다.'), f, help);
   if (!now) inp.focus();
 }
-function opening(url){
-  const t = setTimeout(() => go(url), 1000);
-  const stop = fn => () => { clearTimeout(t); fn(); };
-  box.replaceChildren(el('h2', null, 'HANAI Talk를 여는 중'), el('p', {class:'o-url'}, url),
-    el('div', {class:'o-btns'}, el('button', {class:'btn primary', onclick:stop(() => go(url))}, '바로 열기'), el('button', {class:'btn', onclick:stop(form)}, '주소 바꾸기')));
-}
 function offline(url){
   box.replaceChildren(el('h2', null, '인터넷에 연결되어 있지 않습니다'), el('p', null, 'HANAI Talk는 인터넷이 있어야 쓸 수 있습니다. 연결한 뒤 다시 눌러 주세요.'),
     el('div', {class:'o-btns'}, el('button', {class:'btn primary', onclick:start}, '다시 열기')));
 }
+function show(fn){ document.body.style.visibility = ''; fn(); }
 function start(){
   const r = check(read());
-  if (r.error) form(); else if (!navigator.onLine) offline(r.url); else opening(r.url);
+  if (r.error || location.hash === '#url') show(form);   // 주소 바꾸기: 이 파일 주소 뒤에 #url
+  else if (!navigator.onLine) show(() => offline(r.url));
+  else { document.body.style.visibility = 'hidden'; go(r.url); }   // 아무 화면도 보이지 않고 바로 엶
 }
 start();
 })();
