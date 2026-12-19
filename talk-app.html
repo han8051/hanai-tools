@@ -1151,7 +1151,7 @@ function enter(r){
   auth = {name:r.user, email:r.email};
   if (S.email !== r.email){ db.clear('files').catch(() => {}); S.email = r.email; saveSet(); }   // 다른 계정이 담아 둔 사진은 지움
   $('gate').classList.add('hidden'); $('gateBody').replaceChildren(); $('app').classList.remove('hidden');
-  $('me').textContent = auth.name; $('me').title = auth.email; setTab('chat'); plan(0);
+  $('me').textContent = auth.name; $('me').title = auth.email; setTab('chat'); plan(0); tell('show');
 }
 /* 권한이 없어졌을 때: 화면과 이 기기에 담아 둔 것을 비움 */
 function leave(){
@@ -1163,11 +1163,16 @@ function leave(){
   closeSheet(); document.querySelectorAll('.moa-modal-bg,.k-view').forEach(x => x.remove());
   setReply(''); setAttach(null); $('msg').value = ''; resetFind(); list.replaceChildren(); $('cal').replaceChildren();
 }
+/* HANAI Tools 웹판(talk.html) 안에 떠 있으면 준비됐다고 알림. 다른 사이트가 이 앱을 끼워 넣으면 열지 않음 */
+const tell = w => { if (window.top !== window) window.top.postMessage({hanaiTalk:w}, '*'); };
+const framedBy = location.ancestorOrigins && location.ancestorOrigins.length ? location.ancestorOrigins[location.ancestorOrigins.length - 1] : '';
+const badFrame = framedBy && !/^https:\/\/(script\.google\.com|[a-z0-9-]+\.googleusercontent\.com|han8051\.github\.io)$/.test(framedBy);
 /* 들어가기 전 화면: 확인 중 / 이름 정하기 / 들어올 수 없음 */
 function gate(r){
   $('app').classList.add('hidden'); $('gate').classList.remove('hidden');
   const box = $('gateBody'), who = r && r.email && el('p', null, '지금 계정: ', el('b', null, r.email));
   if (!r) return box.replaceChildren(el('p', null, '구글 계정을 확인하는 중'));
+  tell('show');
   if (r.needName){
     const inp = el('input', {class:'k-in', type:'text', maxlength:20, 'aria-label':'이름'}), err = el('div', {class:'k-err', role:'alert'}), go = el('button', {class:'btn primary'}, '들어가기');
     inp.value = r.free.length === 1 ? r.free[0] : '';
@@ -1221,7 +1226,10 @@ addEventListener('keydown', e => {
 }, true);
 
 Moa.applyTheme('talk'); paint();
-if (window.google && google.script && google.script.run) begin();
+if (window.google && google.script && google.script.run){
+  if (badFrame) gate({error:'이 사이트 안에서는 열 수 없습니다. HANAI Tools에서 HANAI Talk를 눌러 여세요.'});
+  else { tell('ready'); begin(); }
+}
 else gate({error:'이 화면은 직접 열 수 없습니다. HANAI Tools에서 HANAI Talk를 눌러 여세요.'});
 })();
 </script>
