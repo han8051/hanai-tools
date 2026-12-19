@@ -333,7 +333,7 @@ input[type=date].k-in{color-scheme:dark}
     <div class="k-search">
       <input type="search" class="k-in" id="q" placeholder="대화·파일 이름 검색" aria-label="검색" autocomplete="off">
       <div class="k-chips" id="chips">
-        <button class="k-chip on" data-f="all">전체</button><button class="k-chip" data-f="image">이미지</button><button class="k-chip" data-f="file">파일</button><button class="k-chip" data-f="schedule">일정</button>
+        <button class="k-chip on" data-f="all">전체</button><button class="k-chip" data-f="image">이미지</button><button class="k-chip" data-f="file">파일</button>
       </div>
     </div>
     <div class="k-list" id="list"></div>
@@ -763,7 +763,7 @@ function take(r){
   if (r.same || !auth) return;
   const first = r.messages.length ? r.messages[0].n : Infinity, keep = new Set(r.messages.map(m => m.id));
   for (const [id, m] of msgs) if (m.n >= first && !keep.has(id)) msgs.delete(id);   // 시트에서 줄째 지운 글
-  const fresh = r.messages.filter(m => !msgs.has(m.id) && m.sender !== auth.name);
+  const fresh = r.messages.filter(m => !msgs.has(m.id) && m.sender !== auth.name && m.type !== 'schedule');
   r.messages.forEach(m => msgs.set(m.id, m));
   if (r.changed) msgs.set(r.changed.id, r.changed);
   outbox = outbox.filter(o => !msgs.has(o.id));
@@ -866,16 +866,12 @@ function bodyHtml(m, q){
   if (m.replyToId){ const r = msgs.get(m.replyToId); h += `<button class="k-quote" data-goto="${esc(m.replyToId)}"><b>${esc(r ? r.sender : '답장')}</b>${esc(brief(r))}</button>`; }
   if (m.type === 'image') h += `<button class="k-img" data-img="${esc(m.id)}" aria-label="사진 크게 보기">불러오는 중</button>`;
   else if (m.type === 'file'){ const [n, s] = fileParts(m); h += `<button class="k-card" data-file="${esc(m.id)}" title="내려받기">${icon('file')}<span><b>${esc(n)}</b><small>${esc(s)}</small></span></button>`; }
-  else if (m.type === 'schedule'){
-    const s = scheds.find(x => x.id === m.fileId), gone = m.fileId && !s;
-    return h + `<button class="k-card${gone ? ' gone' : ''}" data-sched="${esc(m.fileId)}" data-date="${esc(s ? s.date : m.fileInfo)}">${icon('cal')}<span><b>${esc(s ? `[${s.target}] ${s.title}` : m.text)}</b><small>${gone ? '취소된 일정' : esc(longDate(s ? s.date : m.fileInfo))}</small></span></button>`;
-  }
   return h + (m.text ? rich(m.text, q) : '');
 }
 function drawChat(first){
   const list = $('list'), q = $('q').value.trim().toLowerCase(), stick = first === true || atBottom();
   const find = !!q || filter !== 'all';
-  const all = sorted().concat(outbox);
+  const all = sorted().filter(m => m.type !== 'schedule').concat(outbox);   // 예전에 남은 일정 알림은 채팅에 보이지 않음
   const show = all.filter(m => (filter === 'all' || m.type === filter) && (!q || (m.status !== '삭제됨' && (m.text + '\n' + m.fileInfo + '\n' + m.sender).toLowerCase().includes(q))));
   let h = hasOlder ? `<button class="btn k-older" id="bOlder">${find ? '이전 대화에서 더 찾기' : '이전 대화 더 보기'}</button>` : '', day = '', who = '';
   for (const m of show){
@@ -884,7 +880,7 @@ function drawChat(first){
     const same = who === m.sender; who = m.sender;
     const reacts = Object.entries(m.reactions || {}).map(([e, u]) => `<button class="k-react${u.includes(auth.name) ? ' on' : ''}" data-react="${esc(e)}" title="${esc(u.join(', '))}">${esc(e)} ${u.length}</button>`).join('');
     const meta = m.state === 'fail' ? '<button data-retry>다시 보내기</button><button data-drop>지우기</button>' : m.state ? '보내는 중' : (m.status === '수정됨' ? '<span>수정됨</span>' : '') + `<span>${m.time.slice(11, 16)}</span>`;
-    h += `<div class="k-row${mine ? ' mine' : ''}${same ? ' same' : ''}" data-id="${esc(m.id)}">${!mine && !same ? `<div class="k-who">${esc(m.sender)}</div>` : ''}<div class="k-line"><div class="k-bub${m.status === '삭제됨' ? ' del' : m.type === 'schedule' || m.type !== 'text' && !m.text && !m.replyToId ? ' bare' : ''}">${bodyHtml(m, q)}</div><div class="k-meta">${meta}</div></div>${reacts ? `<div class="k-reacts">${reacts}</div>` : ''}</div>`;
+    h += `<div class="k-row${mine ? ' mine' : ''}${same ? ' same' : ''}" data-id="${esc(m.id)}">${!mine && !same ? `<div class="k-who">${esc(m.sender)}</div>` : ''}<div class="k-line"><div class="k-bub${m.status === '삭제됨' ? ' del' : m.type !== 'text' && !m.text && !m.replyToId ? ' bare' : ''}">${bodyHtml(m, q)}</div><div class="k-meta">${meta}</div></div>${reacts ? `<div class="k-reacts">${reacts}</div>` : ''}</div>`;
   }
   if (!show.length) h += `<div class="k-hint">${!loaded ? '불러오는 중' : find ? '찾는 대화가 없습니다.' : '첫 메시지를 보내 보세요.'}</div>`;
   const top = list.scrollTop;
@@ -988,7 +984,7 @@ function openSheet(id){
     el('div', {class:'r'}, REACTIONS.map(x => el('button', {class:(m.reactions[x] || []).includes(auth.name) ? 'on' : '', onclick:() => { closeSheet(); react(id, x); }}, x))),
     act('reply', '답장', () => setReply(id)),
     act('copy', '복사', () => copy(m.text || brief(m))),
-    mine && m.type !== 'schedule' && act('edit', '수정', () => editMsg(m)),
+    mine && act('edit', '수정', () => editMsg(m)),
     mine && act('trash', '삭제', () => delMsg(m), true)));
   const at = Date.now();
   sheet.addEventListener('click', e => { if (e.target === sheet && Date.now() - at > 350) closeSheet(); });
@@ -1005,7 +1001,7 @@ function editMsg(m){
   Moa.modal({title:'메시지 수정', body:t, closeOnBg:false, buttons:[{label:'취소', value:null}, {label:'저장', primary:true, onClick:(b, btn) => busy(btn, async () => { take(await call('editMessage', m.id, t.value)); })}]});
 }
 async function delMsg(m){
-  if (!await Moa.confirm(m.type === 'schedule' ? '채팅에서 이 일정 카드를 지울까요?\n캘린더의 일정은 남습니다.' : m.fileId ? '이 메시지를 삭제할까요?\n드라이브의 첨부 파일도 휴지통으로 옮깁니다.' : '이 메시지를 삭제할까요?', '메시지 삭제')) return;
+  if (!await Moa.confirm(m.fileId ? '이 메시지를 삭제할까요?\n드라이브의 첨부 파일도 휴지통으로 옮깁니다.' : '이 메시지를 삭제할까요?', '메시지 삭제')) return;
   try { take(await call('deleteMessage', m.id)); db.del('files', m.id).catch(() => {}); Moa.toast('삭제했습니다.'); } catch(e){ fail(e); }
 }
 /* 창 안의 단추: 기다리는 동안 잠그고, 실패하면 창을 닫지 않음 */
@@ -1020,7 +1016,6 @@ list.addEventListener('click', async e => {
   if (t.closest('[data-retry]')){ outbox.find(o => o.id === id).state = 'wait'; drawChat(); return flush(); }
   if (t.closest('[data-drop]')){ outbox = outbox.filter(o => o.id !== id); return drawChat(); }
   if (b = t.closest('[data-goto]')) return goTo(b.dataset.goto);
-  if (b = t.closest('[data-sched]')){ picked = b.dataset.date; const d = toDate(picked); if (!isNaN(d)){ calY = d.getFullYear(); calM = d.getMonth() + 1; S.view = 'month'; } return setTab('cal'); }
   if (b = t.closest('[data-img]')) return viewImg(id);
   if (b = t.closest('[data-file]')){
     if (!msgs.has(id)) return;
@@ -1097,7 +1092,7 @@ function editSched(s, date, who){
       if (!day.value){ day.focus(); Moa.toast('날짜를 골라 주세요.'); return false; }
       return busy(btn, async () => {
         const r = await call('saveSchedule', {id, edit:!!s, target, date:day.value, title:title.value, memo:memo.value});
-        picked = day.value; take(r); Moa.toast(s ? '일정을 고쳤습니다.' : '일정을 등록하고 채팅에 알렸습니다.');
+        picked = day.value; take(r); Moa.toast(s ? '일정을 고쳤습니다.' : '일정을 등록했습니다.');
       });
     }}].filter(Boolean)});
 }
@@ -1134,7 +1129,7 @@ function skinBox(){
 function help(){
   Moa.modal({title:'도움말', body:`<div class="k-help">
 <h3>채팅</h3><ul><li>말풍선을 길게 누르면(PC는 오른쪽 클릭) 반응·답장·복사·수정·삭제가 나옵니다.</li><li>Enter로 보내고 Shift+Enter로 줄을 바꿉니다.</li><li>사진은 Ctrl+V로 붙여 넣거나, 파일을 화면에 끌어다 놓아도 됩니다. 15MB까지 보낼 수 있습니다.</li><li>빨간 「다시 보내기」가 보이면 전송이 안 된 글입니다. 눌러서 다시 보내세요.</li></ul>
-<h3>캘린더</h3><ul><li>일별보기에서 빈칸을 누르면 그 사람의 그날 일정을 바로 넣습니다.</li><li>새 일정은 채팅에 카드로 올라가고, 카드를 누르면 그 날짜가 열립니다.</li><li>일정은 두 사람 모두 고치거나 지울 수 있습니다.</li></ul>
+<h3>캘린더</h3><ul><li>일별보기에서 빈칸을 누르면 그 사람의 그날 일정을 바로 넣습니다.</li><li>일정은 두 사람 모두 고치거나 지울 수 있습니다.</li></ul>
 <h3>알림</h3><ul><li>이 화면을 열어 둔 동안만 새 글 소리가 납니다. 화면을 닫으면 알림이 오지 않습니다.</li></ul>
 <h3>들어올 수 있는 사람</h3><ul><li>구글 시트를 「편집자」로 공유받은 계정만 들어옵니다. 시트 공유에서 빼면 1분 안에 막힙니다.</li><li>화면 이름은 시트의 「사용자」 탭에 있습니다.</li><li>함께 쓰는 컴퓨터에서는 구글 계정을 로그아웃하고, 아래 단추로 담아 둔 사진도 지우세요.</li></ul></div>`, width:520, buttons:[{label:'이 기기의 사진 지우기', onClick:async () => { await db.clear('files').catch(() => {}); Moa.toast('담아 둔 사진을 지웠습니다.'); return false; }}, {label:'닫기', primary:true}]});
 }
