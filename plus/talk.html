@@ -1,45 +1,6 @@
 <!DOCTYPE html>
-<!-- HANAI Talk — 구글에 배포한 채팅·캘린더를 이 페이지 안에 띄웁니다. 들어올 수 있는지는 구글 시트의 편집자 공유로 정해집니다. -->
-<html lang="ko">
-<head>
-<meta charset="UTF-8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%237c8cff%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2219%22 font-family=%22Arial%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22white%22%3EH%3C/text%3E%3C/svg%3E">
-<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<title>HANAI Talk</title>
-<style>
-html,body{height:100%;margin:0;overflow:hidden;background:#12151f}
-iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0}
-.on iframe{opacity:1}
-i{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:3px solid #2c3244;border-top-color:#3fc1c9;border-radius:50%;box-sizing:border-box;opacity:0;animation:s .9s linear infinite,f .2s 1.2s forwards}
-.on i{display:none}
-@keyframes s{to{transform:rotate(1turn)}}
-@keyframes f{to{opacity:1}}
-</style>
-</head>
-<body>
-<i role="status" aria-label="여는 중"></i>
-<script>
-(function(){
-'use strict';
-var ADDRESS = 'https://script.google.com/macros/s/AKfycbzJ-Yg5CCsmnOYWdp_CZSpJGcjrFUbf9UEopV_7fIPQ96Zu5N9jp156zgbJuHdFfm_xVg/exec';   // 배포 주소가 바뀌면 여기를 고침
-var KEY = 'hanai.talk.frame', ready = false, timer, f = document.createElement('iframe');
-function get(){ try { return JSON.parse(localStorage.getItem(KEY)) || {n:0}; } catch(e){ return {n:0}; } }
-function set(v){ try { localStorage.setItem(KEY, JSON.stringify(v)); } catch(e){} }
-/* 안에 띄울 수 없을 때(구글 로그인·권한 승인이 필요하거나, 브라우저가 막음)는 구글 화면으로 바로 감 */
-function direct(){ location.replace(ADDRESS); }
-function giveUp(){ if (ready) return; var v = get(); set({n:v.n + 1, at:Date.now()}); direct(); }
-var v = get();
-if (v.n >= 2 && Date.now() - v.at < 6 * 3600000) return direct();   // 거듭 안 되면 6시간 동안은 기다리지 않음
-addEventListener('message', function(e){
-  if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|script\.google\.com)$/.test(e.origin) || !e.data) return;
-  if (e.data.hanaiTalk === 'ready'){ ready = true; clearTimeout(timer); set({n:0}); }
-  if (e.data.hanaiTalk === 'show'){ document.body.className = 'on'; f.focus(); }
-});
-f.title = 'HANAI Talk'; f.allow = 'clipboard-read; clipboard-write; autoplay; camera';
-f.onload = function(){ if (!ready){ clearTimeout(timer); timer = setTimeout(giveUp, 5000); } };
-timer = setTimeout(giveUp, 15000);
-f.src = ADDRESS; document.body.appendChild(f);
-})();
-</script>
-</body>
-</html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HANAI Tools</title>
+<meta http-equiv="refresh" content="0; url=../talk.html">
+<script>/* Plus판은 기본판으로 합쳐졌습니다 (2026-12-20). 예전 주소·즐겨찾기를 위한 넘겨주기 */ location.replace('../talk.html' + location.search + location.hash);</script>
+</head><body style="font-family:sans-serif;padding:24px">HANAI Tools Plus판은 기본판으로 합쳐졌습니다. <a href="../talk.html">여기를 눌러 이동</a>하세요.</body></html>

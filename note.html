@@ -3316,15 +3316,13 @@ refreshHome();
 window.HanaiNote = N;
 })();
 </script>
-<script>/* 웹판: 처음 화면 · 기본판 ↔ Plus판 전환 */
+<script>/* 웹판: 처음 화면 단추 */
 (function(){
-  var plus = /\/plus\//.test(location.pathname), f = location.pathname.split('/').pop() || 'index.html';
   var t = document.querySelector('.moa-title'); if (!t) return;
-  function b(txt, href, title, ask){ var a = document.createElement('a'); a.className = 'btn sm'; a.textContent = txt; a.href = href; a.title = title; a.style.marginLeft = '6px'; a.style.textDecoration = 'none';
-    if (ask) a.onclick = function(e){ if (!confirm('지금 열려 있는 파일과 작업은 닫힙니다.\n' + (plus ? '기본판' : 'Plus판') + '으로 바꿀까요?')) e.preventDefault(); };
-    t.appendChild(a); }
-  b('처음 화면', './', 'HANAI Tools 처음 화면', true);
-  b(plus ? '기본판으로' : 'Plus판으로', (plus ? '../' : 'plus/') + f, plus ? '같은 프로그램의 기본판을 엽니다' : '같은 프로그램의 Plus판을 엽니다 (7Z·음정·MP3·글자 추출·AI 배경 지우기 등)', true);
+  var a = document.createElement('a'); a.className = 'btn sm'; a.textContent = '처음 화면'; a.href = './'; a.title = 'HANAI Tools 처음 화면';
+  a.style.marginLeft = '6px'; a.style.textDecoration = 'none';
+  a.onclick = function(e){ if (!confirm('지금 열려 있는 파일과 작업은 닫힙니다.\n처음 화면으로 갈까요?')) e.preventDefault(); };
+  t.appendChild(a);
 })();
 </script>
 </body>

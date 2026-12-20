@@ -75,6 +75,7 @@
 <script src="lib/pdf-lib.min.js"></script>
 <script src="lib/moa-common.js"></script>
 <script src="lib/moa-img.js"></script>
+<script src="lib/moa-online.js"></script>
 <script>
 (() => {
 'use strict';
@@ -113,6 +114,7 @@ Moa.toolbar($('#toolbar'), [
   {icon:'fit', label:'맞춤', onClick:()=>fit()},
   {icon:'zoomIn', label:'확대', onClick:()=>setZoom(zoom * 1.25)},
   '|',
+  {icon:'text', label:'글자 추출', title:'캡처한 그림에서 글자 읽기(OCR) (Ctrl+Shift+T)', onClick:()=>ocrImage()},
   {icon:'dropper', label:'색 추출', title:'화면 어디서나 색 뽑기 (Ctrl+Shift+C)', onClick:()=>eyedrop()},
   {icon:'palette', label:'스킨', onClick:e=>Moa.themeMenu('cap', e.clientX, e.clientY+10)},
   {icon:'gear', label:'설정', onClick:()=>settings()},
@@ -453,6 +455,22 @@ async function eyedrop(){
     Moa.modal({title:'색 추출', body:`<div class="row" style="gap:14px"><div style="width:64px;height:64px;border-radius:10px;background:${hex};border:1px solid var(--line)"></div><div style="line-height:1.9;font-family:Consolas,monospace">HEX ${hex.toUpperCase()}<br>RGB ${n >> 16}, ${(n >> 8) & 255}, ${n & 255}<br><span class="dim" style="font-family:inherit">HEX 값을 복사했고, 그리기 색으로 정했습니다.</span></div></div>`}); } catch(e){}
 }
 
+/* ================= 글자 추출 (OCR) ================= */
+async function ocrImage(){
+  if (!work) return toast('먼저 캡처하거나 그림을 여세요');
+  finishText();
+  const lang = MoaOnline.langSelect(S.ocrLang || 'kor+eng');
+  const ok = await Moa.modal({title:'글자 추출 (OCR)', body: el('div',null, el('div',{class:'dim', style:{marginBottom:'8px'}}, '그림 속 글자를 읽어 텍스트로 바꿉니다. 처음 한 번은 인터넷 연결이 필요합니다.'), el('label',{class:'field'}, el('span',null,'언어'), lang)), buttons:[{label:'취소', value:false}, {label:'인식 시작', primary:true, value:true}]});
+  if (!ok) return;
+  S.ocrLang = lang.value; saveS();
+  const prog = MoaOnline.progress('글자 인식 중');
+  try {
+    const src = Math.max(work.width, work.height) < 1200 ? MoaImg.resizeCanvas(work, work.width * 2, work.height * 2) : work;
+    const r = await MoaOnline.ocr(src, {lang:lang.value, onStatus: t => prog.set(null, t)});
+    prog.close(); MoaOnline.showText(r.text, '글자 추출 결과', fileName(''));
+  } catch(e){ prog.close(); Moa.alert(e.message || String(e), '글자 추출 실패'); }
+}
+
 /* ================= 설정 / 도움말 ================= */
 function settings(){
   const body = el('div',{style:{width:'min(460px,86vw)'}, html:`
@@ -466,8 +484,9 @@ function settings(){
 function help(){
   Moa.modal({title:'HANAI Capture 도움말', width:600, body:`<p style="margin-top:0"><b>캡처:</b> 영역 지정·전체 화면·창·지연 캡처를 누르면 브라우저가 공유할 화면(전체 화면/창/탭)을 묻습니다. 고른 화면은 '대상 바꾸기' 전까지 유지되어, 다음부터는 바로 찍힙니다. 영역 지정에서는 돋보기로 픽셀 단위까지 맞출 수 있습니다.</p>
   <p><b>편집:</b> 왼쪽 도구로 펜·형광펜·화살표·도형·글자·번호·모자이크·흐림·강조·자르기를 쓰고, 오른쪽에서 색·굵기·크기를 고릅니다. 결과는 저장(PNG/JPG/WEBP/PDF)·복사·인쇄할 수 있습니다.</p>
+  <p><b>글자 추출:</b> 캡처한 그림 속 글자를 텍스트로 읽어 복사할 수 있습니다(OCR). 처음 한 번은 인터넷 연결이 필요합니다.</p>
   <p class="dim">브라우저 보안 때문에 Print Screen 같은 시스템 전역 단축키와 스크롤 캡처는 쓸 수 없습니다. 윈도우 <span class="kbd">Win</span>+<span class="kbd">Shift</span>+<span class="kbd">S</span>로 찍고 여기서 <span class="kbd">Ctrl</span>+<span class="kbd">V</span>로 붙여 편집하는 방법도 편리합니다.</p>` +
-  Moa.shortcutTable([['Ctrl+Shift+A','영역 지정 캡처'],['Ctrl+Shift+F','전체 화면 캡처'],['Ctrl+Shift+W','창 캡처'],['Ctrl+Shift+D','지연 캡처'],['Ctrl+Shift+C','화면 색 추출'],['Ctrl+V','클립보드 그림 붙여넣기'],['Ctrl+C','복사'],['Ctrl+S','저장'],['Ctrl+P','인쇄'],['Ctrl+Z / Ctrl+Y','실행 취소 / 다시 실행'],['P H L A R E T N M B S X','펜·형광펜·선·화살표·사각형·원·글자·번호·모자이크·흐림·강조·자르기'],['Enter','자르기 적용'],['Ctrl + 휠','확대 / 축소']])});
+  Moa.shortcutTable([['Ctrl+Shift+A','영역 지정 캡처'],['Ctrl+Shift+F','전체 화면 캡처'],['Ctrl+Shift+W','창 캡처'],['Ctrl+Shift+D','지연 캡처'],['Ctrl+Shift+C','화면 색 추출'],['Ctrl+Shift+T','글자 추출 (OCR)'],['Ctrl+V','클립보드 그림 붙여넣기'],['Ctrl+C','복사'],['Ctrl+S','저장'],['Ctrl+P','인쇄'],['Ctrl+Z / Ctrl+Y','실행 취소 / 다시 실행'],['P H L A R E T N M B S X','펜·형광펜·선·화살표·사각형·원·글자·번호·모자이크·흐림·강조·자르기'],['Enter','자르기 적용'],['Ctrl + 휠','확대 / 축소']])});
 }
 
 /* ================= 단축키 ================= */
@@ -476,7 +495,7 @@ document.addEventListener('keydown', e => {
   if (document.querySelector('.moa-modal-bg,.region')) return;
   if (e.target.matches('input,textarea,select,.textedit')) return;
   const k = e.key, c = e.ctrlKey || e.metaKey;
-  if (c && e.shiftKey){ const m = {A:'region', F:'full', W:'window', D:'delay'}[k.toUpperCase()]; if (m){ e.preventDefault(); capture(m); return; } if (k.toUpperCase() === 'C'){ e.preventDefault(); eyedrop(); return; } }
+  if (c && e.shiftKey){ const m = {A:'region', F:'full', W:'window', D:'delay'}[k.toUpperCase()]; if (m){ e.preventDefault(); capture(m); return; } if (k.toUpperCase() === 'C'){ e.preventDefault(); eyedrop(); return; } if (k.toUpperCase() === 'T'){ e.preventDefault(); ocrImage(); return; } }
   if (c && (k === 'z' || k === 'Z')){ e.preventDefault(); undo(); }
   else if (c && (k === 'y' || k === 'Y')){ e.preventDefault(); redo(); }
   else if (c && (k === 's' || k === 'S')){ e.preventDefault(); save(); }
@@ -499,15 +518,13 @@ setTool('arrow'); loadHistory(); renderHist();
 window.MoaCap = {loadCanvas, setTool, get work(){ return work; }, selectRegion, applyCrop};
 })();
 </script>
-<script>/* 웹판: 처음 화면 · 기본판 ↔ Plus판 전환 */
+<script>/* 웹판: 처음 화면 단추 */
 (function(){
-  var plus = /\/plus\//.test(location.pathname), f = location.pathname.split('/').pop() || 'index.html';
   var t = document.querySelector('.moa-title'); if (!t) return;
-  function b(txt, href, title, ask){ var a = document.createElement('a'); a.className = 'btn sm'; a.textContent = txt; a.href = href; a.title = title; a.style.marginLeft = '6px'; a.style.textDecoration = 'none';
-    if (ask) a.onclick = function(e){ if (!confirm('지금 열려 있는 파일과 작업은 닫힙니다.\n' + (plus ? '기본판' : 'Plus판') + '으로 바꿀까요?')) e.preventDefault(); };
-    t.appendChild(a); }
-  b('처음 화면', './', 'HANAI Tools 처음 화면', true);
-  b(plus ? '기본판으로' : 'Plus판으로', (plus ? '../' : 'plus/') + f, plus ? '같은 프로그램의 기본판을 엽니다' : '같은 프로그램의 Plus판을 엽니다 (7Z·음정·MP3·글자 추출·AI 배경 지우기 등)', true);
+  var a = document.createElement('a'); a.className = 'btn sm'; a.textContent = '처음 화면'; a.href = './'; a.title = 'HANAI Tools 처음 화면';
+  a.style.marginLeft = '6px'; a.style.textDecoration = 'none';
+  a.onclick = function(e){ if (!confirm('지금 열려 있는 파일과 작업은 닫힙니다.\n처음 화면으로 갈까요?')) e.preventDefault(); };
+  t.appendChild(a);
 })();
 </script>
 </body>

@@ -84,7 +84,7 @@ body.notray .tray{display:none}
 .wheel b{font-size:14px}
 .wheel small{color:var(--dim);font-size:11px;line-height:1.4;text-align:center}
 .wheel .plus{position:relative}
-.wheel .plus::after{content:'Plus';position:absolute;top:8px;right:10px;font-size:10px;font-weight:800;color:var(--accent)}
+.wheel .plus::after{content:'🌐';position:absolute;top:8px;right:10px;font-size:10px;font-weight:800;color:var(--accent)}
 .table{width:100%;border-collapse:collapse;font-size:12px}
 .table td,.table th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
 .table th{color:var(--dim);font-weight:500;position:sticky;top:0;background:var(--panel2)}
@@ -130,6 +130,7 @@ body.notray .tray{display:none}
 </div>
 <script src="lib/moa-common.js"></script>
 <script src="lib/moa-img.js"></script>
+<script src="lib/moa-online.js"></script>
 <script>
 (() => {
 'use strict';
@@ -153,7 +154,7 @@ const clone = c => MoaImg.cloneCanvas(c);
 let photos = [], traySel = new Set(), uid = 0;
 async function loadBitmap(file){
   if (/\.(heic|heif)$/i.test(file.name)){
-    if (!PLUS) throw new Error('HEIC(아이폰 사진)는 브라우저가 열 수 없습니다. HANAI Tools Plus의 HANAI Photo에서 열 수 있습니다.');
+    if (!PLUS) throw new Error('HEIC(아이폰 사진)는 브라우저가 열 수 없습니다. 인터넷 연결을 확인하세요.');
     const blob = await plusHeic(file); return await createImageBitmap(blob);
   }
   try { return await createImageBitmap(file, {imageOrientation:'from-image'}); }
@@ -903,7 +904,7 @@ function edPanel(){
         el('button', {onclick:() => { if (!ed.base) return; const n = autoTrim(ed.base); toast(`투명·같은 색 여백: ${n.w}×${n.h}`); }}, '여백 크기 보기')));
     P.append(el('div', {class:'note'}, '단축키 [ / ] 붓 크기, Space를 누른 채 끌면 화면 이동.'));
     if (PLUS){
-      P.append(el('div', {class:'ph'}, 'Plus 도구'), el('div', {class:'chips'}, el('button', {onclick:plusOCR}, '글자 추출 (OCR)'), el('button', {onclick:plusRemoveBg}, 'AI 배경 지우기')),
+      P.append(el('div', {class:'ph'}, '🌐 인터넷 부품 도구'), el('div', {class:'chips'}, el('button', {onclick:plusOCR}, '글자 추출 (OCR)')),
         el('div', {class:'note', style:{marginTop:0}}, '처음 쓸 때 인터넷(cdn.jsdelivr.net)에서 부품을 받습니다. 사진은 전송되지 않고 이 컴퓨터에서 처리합니다.'));
     }
   }
@@ -1521,21 +1522,22 @@ modInit.home = () => {
   const m = $('#m-home'); const h = el('div', {class:'home'});
   const C = {edit:'#ff7a59,#ff3d77', batch:'#5b6cff,#3fc1c9', page:'#f2b134,#e0743a', join:'#34c759,#00a2c7', gif:'#c13fd1,#5b6cff', print:'#6b7390,#2b2f3a', split:'#00b3a4,#2f6fde', color:'#ff5c8a,#ffb36b', rename:'#7c8cff,#3a4bd1'};
   const D = {edit:'액자·보정·필터·글자·말풍선·스티커·자르기·잡티 제거', batch:'여러 장에 크기·보정·액자·워터마크 한 번에', page:'틀에 여러 사진을 끼워 한 장으로 (' + TEMPLATES.length + '가지 틀)', join:'사진을 가로·세로·바둑판으로 이어 붙이기', gif:'여러 사진으로 움직이는 GIF·동영상', print:'증명사진·여러 장 모아 인쇄, PDF 저장', split:'한 장을 여러 조각으로 (인스타 9칸)', color:'사진·화면에서 색 뽑기, 대표 색 찾기', rename:'촬영 날짜·번호로 파일 이름 한 번에'};
-  h.append(el('div', {class:'moa-logo', style:{width:'64px', height:'64px', fontSize:'30px', borderRadius:'18px'}}, 'P'), el('h2', null, 'HANAI Photo' + (PLUS ? ' Plus' : '')), el('p', null, '사진 편집과 꾸미기를 한곳에서. 왼쪽 서랍에 사진을 넣고 아래에서 할 일을 고르세요.'));
+  h.append(el('div', {class:'moa-logo', style:{width:'64px', height:'64px', fontSize:'30px', borderRadius:'18px'}}, 'P'), el('h2', null, 'HANAI Photo'), el('p', null, '사진 편집과 꾸미기를 한곳에서. 왼쪽 서랍에 사진을 넣고 아래에서 할 일을 고르세요.'));
   const w = el('div', {class:'wheel'});
   MODS.filter(x => x[0] !== 'home').forEach(([k, n, ic]) => w.append(el('button', {onclick:() => showMod(k)}, el('div', {class:'ic', style:{background:`linear-gradient(135deg,${C[k]})`}, html:icon(ic)}), el('b', null, n), el('small', null, D[k]))));
   w.append(el('button', {onclick:() => location.href = encodeURI('view.html')}, el('div', {class:'ic', style:{background:'linear-gradient(135deg,#e0679b,#a65cff)'}, html:icon('eye')}), el('b', null, '사진 보기'), el('small', null, 'HANAI View 열기 (같은 폴더에 있을 때)')),
     el('button', {onclick:() => location.href = encodeURI('capture.html')}, el('div', {class:'ic', style:{background:'linear-gradient(135deg,#34c759,#00a2c7)'}, html:icon('camera')}), el('b', null, '화면 캡처'), el('small', null, 'HANAI Capture 열기 (같은 폴더에 있을 때)')));
-  if (PLUS){ [['AI 배경 지우기', '사람·물건만 남기고 배경을 투명하게', 'region', plusRemoveBg], ['글자 추출', '사진 속 글자를 텍스트로 (OCR)', 'text', plusOCR], ['아이폰 HEIC 열기', 'HEIC 사진을 열고 JPG로 바꾸기', 'image', plusHeicConvert]].forEach(([n, d, ic, fn]) => w.append(el('button', {class:'plus', onclick:() => { if (fn !== plusHeicConvert) showMod('edit'); fn(); }}, el('div', {class:'ic', style:{background:'linear-gradient(135deg,var(--accent),var(--accent2))'}, html:icon(ic)}), el('b', null, n), el('small', null, d)))); }
-  h.append(w, el('p', {style:{fontSize:'12px'}}, '모든 처리는 이 컴퓨터 안에서만 합니다. 사진은 인터넷으로 보내지 않습니다.' + (PLUS ? ' (Plus 기능은 처음에 부품을 인터넷에서 받습니다)' : '')));
+  if (PLUS){ [['글자 추출', '사진 속 글자를 텍스트로 (OCR)', 'text', plusOCR], ['아이폰 HEIC 열기', 'HEIC 사진을 열고 JPG로 바꾸기', 'image', plusHeicConvert]].forEach(([n, d, ic, fn]) => w.append(el('button', {class:'plus', onclick:() => { if (fn !== plusHeicConvert) showMod('edit'); fn(); }}, el('div', {class:'ic', style:{background:'linear-gradient(135deg,var(--accent),var(--accent2))'}, html:icon(ic)}), el('b', null, n), el('small', null, d)))); }
+  h.append(w, el('p', {style:{fontSize:'12px'}}, '모든 처리는 이 컴퓨터 안에서만 합니다. 사진은 인터넷으로 보내지 않습니다.' + (PLUS ? ' (🌐 표시 기능은 처음에 부품을 인터넷에서 받습니다)' : '')));
   m.append(h);
 };
 
-/* ===================== Plus ===================== */
+/* ===================== 인터넷 부품 기능 (HEIC·OCR) ===================== */
 const plusDB = Moa.idb('hanai-photo-plus', ['libs']);
 async function plusScript(key, url, global){
   if (window[global]) return window[global];
   try { const code = await plusDB.get('libs', key); if (code){ await new Promise((res, rej) => { const s = document.createElement('script'); s.src = URL.createObjectURL(new Blob([code], {type:'text/javascript'})); s.onload = res; s.onerror = rej; document.head.append(s); }); if (window[global]) return window[global]; } } catch(e){}
+  if (window.MoaOnline && !(await MoaOnline.consent(key, 'HEIC 변환 부품'))) throw new Error('취소했습니다');
   const r = await fetch(url).catch(() => null); if (!r || !r.ok) throw new Error('부품을 받을 수 없습니다. 이 기능은 처음 한 번 인터넷 연결이 필요합니다.');
   const code = await r.text(); await new Promise((res, rej) => { const s = document.createElement('script'); s.src = URL.createObjectURL(new Blob([code], {type:'text/javascript'})); s.onload = res; s.onerror = () => rej(new Error('부품 실행 실패')); document.head.append(s); });
   if (!window[global]) throw new Error('부품을 불러오지 못했습니다'); try { await plusDB.set('libs', key, code); } catch(e){} return window[global];
@@ -1557,19 +1559,6 @@ async function plusOCR(){
   try { const res = await MoaOnline.ocr(flatten(), {lang:lang.value, onStatus:s => prog.set(null, s)}); prog.close(); MoaOnline.showText(res.text, '글자 추출 결과', baseName(ed.name) + '_글자'); }
   catch(e){ prog.close(); Moa.alert(e.message || String(e), '글자를 추출할 수 없습니다'); }
 }
-async function plusRemoveBg(){
-  if (!ed.base) return toast('먼저 사진 편집에서 사진을 여세요');
-  if (!(await Moa.confirm('AI로 배경을 지웁니다.\n처음에는 인식 모델(약 40~80MB)을 인터넷에서 받아 시간이 걸립니다. 사진은 전송하지 않고 이 컴퓨터에서 처리합니다.\n계속할까요?', 'AI 배경 지우기'))) return;
-  const prog = progressBox('AI 배경 지우기');
-  try {
-    prog.set(.02, '부품 불러오는 중…');
-    const mod = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');
-    const blob = await Moa.canvasToBlob(ed.base, 'image/png');
-    const out = await mod.removeBackground(blob, {progress:(k, a, t) => prog.set(t ? a / t : null, (/fetch/.test(k) ? '모델 받는 중… ' : '배경 찾는 중… ') + (t ? Math.round(a / t * 100) + '%' : ''))});
-    const bm = await createImageBitmap(out); prog.close();
-    edApply(() => bitmapToCanvas(bm), 'AI 배경 지우기'); toast('배경을 지웠습니다. PNG로 저장하면 투명하게 남습니다');
-  } catch(e){ prog.close(); Moa.alert((e && e.message) || String(e), 'AI 배경 지우기를 할 수 없습니다 (인터넷 연결을 확인하세요)'); }
-}
 
 /* ===================== 도움말 · 시작 ===================== */
 function helpDialog(){
@@ -1577,29 +1566,26 @@ function helpDialog(){
   const body = el('div', {style:{width:'min(640px,90vw)'}, html:`<div style="line-height:1.8;margin-bottom:10px"><b>사용 순서</b>: 왼쪽 <b>사진 서랍</b>에 사진을 넣고(끌어다 놓기·열기·붙여넣기) 위쪽 탭에서 할 일을 고릅니다. 서랍 사진을 더블클릭하면 지금 화면에 들어가고, 오른쪽 클릭으로 다른 기능에 보낼 수 있습니다.<br>
 · <b>사진 편집</b>: 홈(액자 ${Object.keys(FRAMES).length - 1}종·자동 보정·밝기·색·필터 ${Object.keys(FILTERS).length}종·크기·회전) / 사물(글자·말풍선·도형·스티커·아이콘·사진 넣기) / 자르기(비율·원형) / 도구(적목·잡티·복제 도장·모자이크·흐림·흑백·지우개·마법봉)<br>
 · <b>일괄 편집</b>·<b>페이지</b>(${TEMPLATES.length}가지 틀)·<b>이어 붙이기</b>·<b>GIF</b>·<b>인쇄</b>(증명사진·PDF)·<b>분할</b>·<b>색 추출</b>·<b>이름 바꾸기</b><br>
-· 지원 형식: JPG·PNG·GIF·WebP·BMP·AVIF${PLUS ? '·HEIC(Plus)' : ''}. 휴대폰 사진의 회전 정보(EXIF)는 자동으로 반영합니다.</div>` + Moa.shortcutTable(rows)});
+· 지원 형식: JPG·PNG·GIF·WebP·BMP·AVIF·HEIC. 휴대폰 사진의 회전 정보(EXIF)는 자동으로 반영합니다.</div>` + Moa.shortcutTable(rows)});
   Moa.modal({title:'HANAI Photo 도움말', body});
 }
 function init(){
   buildTabs(); buildTray();
   $('#bSkin').onclick = e => Moa.themeMenu('photo', e.clientX - 120, e.clientY + 14);
   $('#bHelp').onclick = helpDialog;
-  if (PLUS) $('#subTitle').innerHTML = 'HANAI Tools 사진 꾸미기 <b style="color:var(--accent)">Plus</b>';
   showMod(MODS.some(x => x[0] === S.lastMod) ? S.lastMod : 'home');
   window.HanaiPhoto = {S, get photos(){ return photos; }, traySel, addPhotos, showMod, get cur(){ return cur; }, ed, edOpenPhoto, edOpenCanvas, edApply, edDrawNow, flatten, addText, addBalloon, addEmoji, addIcon, addShape, addImageObj, objMerge, cropStart, cropApply, autoTrim, magicErase, redEye, FILTERS, FRAMES, applyFrame, adjust, backlight, autoContrast, bt, batchAdd, batchProcess, batchRun, pg, pageFill, pageRender, TEMPLATES, jn, joinAdd, joinRender, gf, gifAdd, gifFrames, gifSave, pr, printAdd, printLayout, printPages, makePDF, sp, splitOpen, splitRects, splitSave, co, colorOpen, colorPick, paletteOf, rn, renameAddPhotos, renameApply, renameDo, renamePreview, makeZip, canvasBlob, getCanvas, edUndo, edRedo, rotateFree, edSetTab, get edPanelEl(){ return $('#edPanel'); }};
 }
 init();
 })();
 </script>
-<script>/* 웹판: 처음 화면 · 기본판 ↔ Plus판 전환 */
+<script>/* 웹판: 처음 화면 단추 */
 (function(){
-  var plus = /\/plus\//.test(location.pathname), f = location.pathname.split('/').pop() || 'index.html';
   var t = document.querySelector('.moa-title'); if (!t) return;
-  function b(txt, href, title, ask){ var a = document.createElement('a'); a.className = 'btn sm'; a.textContent = txt; a.href = href; a.title = title; a.style.marginLeft = '6px'; a.style.textDecoration = 'none';
-    if (ask) a.onclick = function(e){ if (!confirm('지금 열려 있는 파일과 작업은 닫힙니다.\n' + (plus ? '기본판' : 'Plus판') + '으로 바꿀까요?')) e.preventDefault(); };
-    t.appendChild(a); }
-  b('처음 화면', './', 'HANAI Tools 처음 화면', true);
-  b(plus ? '기본판으로' : 'Plus판으로', (plus ? '../' : 'plus/') + f, plus ? '같은 프로그램의 기본판을 엽니다' : '같은 프로그램의 Plus판을 엽니다 (7Z·음정·MP3·글자 추출·AI 배경 지우기 등)', true);
+  var a = document.createElement('a'); a.className = 'btn sm'; a.textContent = '처음 화면'; a.href = './'; a.title = 'HANAI Tools 처음 화면';
+  a.style.marginLeft = '6px'; a.style.textDecoration = 'none';
+  a.onclick = function(e){ if (!confirm('지금 열려 있는 파일과 작업은 닫힙니다.\n처음 화면으로 갈까요?')) e.preventDefault(); };
+  t.appendChild(a);
 })();
 </script>
 </body>

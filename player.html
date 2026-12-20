@@ -212,6 +212,8 @@ body.nostatus .moa-status{display:none}
 <div class="preview hidden" id="preview"><canvas id="pvCanvas" width="192" height="108"></canvas><div class="cn" id="pvCh"></div><span id="pvTime"></span></div>
 <script src="lib/moa-common.js"></script>
 <script src="lib/moa-img.js"></script>
+<script src="lib/moa-pitch.js"></script>
+<script src="lib/moa-online.js"></script>
 <script>
 (() => {
 'use strict';
@@ -1959,7 +1961,7 @@ async function recordRange(a, b, {audio=true, video=true, bps=4000000, title='�
   finally { try { if (src) src.disconnect(); } catch(x){} wv.pause(); wv.removeAttribute('src'); wv.load(); wv.remove(); }
 }
 
-/* 음성 추출 (WAV, Plus: MP3) */
+/* 음성 추출 (WAV·MP3) */
 function encodeWAV(chans, sr){
   const ch = chans.length, len = chans[0].length, buf = new ArrayBuffer(44 + len * ch * 2), dv = new DataView(buf);
   const ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
@@ -1970,7 +1972,7 @@ function encodeWAV(chans, sr){
 async function audioExtractDialog(){
   if (!cur) return toast('파일을 먼저 여세요');
   const [a0, b0] = abA != null && abB != null ? [abA, abB] : [0, v.duration || 0];
-  const fA = timeField(a0), fB = timeField(b0), mono = el('input', {type:'checkbox'}), fmt = el('select', null, el('option', {value:'wav'}, 'WAV (16비트, 무손실)'), window.MoaOnline ? el('option', {value:'mp3'}, 'MP3 (Plus)') : null), kb = el('select', null, ...[128, 192, 256, 320].map(k => el('option', {value:k, selected:k === 192}, k + ' kbps')));
+  const fA = timeField(a0), fB = timeField(b0), mono = el('input', {type:'checkbox'}), fmt = el('select', null, el('option', {value:'wav'}, 'WAV (16비트, 무손실)'), window.MoaOnline ? el('option', {value:'mp3'}, 'MP3 🌐') : null), kb = el('select', null, ...[128, 192, 256, 320].map(k => el('option', {value:k, selected:k === 192}, k + ' kbps')));
   const kbRow = el('div', {class:'field', style:{display:'none'}}, el('span', null, 'MP3 음질'), kb); fmt.onchange = () => kbRow.style.display = fmt.value === 'mp3' ? '' : 'none';
   const body = el('div', {style:{width:'min(440px,86vw)'}},
     el('div', {class:'field'}, el('span', null, '시작'), el('div', {class:'row'}, fA, el('button', {class:'btn sm', onclick:() => fA.value = fmtT(0, true)}, '처음'))),
@@ -2016,7 +2018,7 @@ async function finishAudio(ab, a, b, mono, fmt, kbps, na, nb){
   await Moa.saveAs(wav, base + '.wav', [{description:'WAV 소리 파일', accept:{'audio/wav':['.wav']}}]);
   osd(`음성 추출: ${fmtT(s1 / sr - s0 / sr)} · ${Moa.fmtBytes(wav.size)}`, 2500);
 }
-/* Plus: 캡처한 화면의 글자 추출 */
+/* 캡처한 화면의 글자 추출 (OCR) */
 async function ocrCapture(){
   if (!window.MoaOnline) return;
   if (!cur || !v.videoWidth) return toast('영상을 먼저 여세요');
@@ -2186,7 +2188,7 @@ function renderAudPane(){
     el('div', {class:'seg'}, el('button', {onclick:() => setAudioDelay(S.audioDelay - 0.1)}, '-0.1초 (소리 빠르게)'), el('button', {onclick:() => setAudioDelay(0)}, '0'), el('button', {onclick:() => setAudioDelay(S.audioDelay + 0.1)}, '+0.1초 (소리 늦게)'),
       el('button', {onclick:async () => { const r = await Moa.prompt('음성 싱크 (초, + 소리 늦게 / - 소리 빠르게, -5~5)', String(S.audioDelay)); if (r != null && !isNaN(parseFloat(r))) setAudioDelay(parseFloat(r)); }}, '직접 입력')),
     el('div', {class:'note', style:{marginTop:0}}, '단축키 Ctrl+, / Ctrl+. (0.1초씩)'));
-  if (window.MoaPitch) b.append(el('div', {class:'ph'}, '음정(키) 조절 · Plus', el('span', {class:'grow'}), el('span', {class:'dim'}, (S.pitch > 0 ? '+' : '') + S.pitch + ' 반음')),
+  if (window.MoaPitch) b.append(el('div', {class:'ph'}, '음정(키) 조절', el('span', {class:'grow'}), el('span', {class:'dim'}, (S.pitch > 0 ? '+' : '') + S.pitch + ' 반음')),
     slider('음정', S.pitch, -12, 12, 0.5, x => (x > 0 ? '+' : '') + x, x => setPitch(x), 0),
     el('div', {class:'note', style:{marginTop:0}}, '속도는 그대로 두고 음 높이만 바꿉니다. 단축키 Ctrl+↑ / Ctrl+↓, 배속과 함께 쓸 수 있습니다.'));
   const at = audioTrackList();
@@ -2405,7 +2407,7 @@ function mainMenu(){
       {label:'이퀄라이저…', onClick:() => showSide('aud')}, {label:'이퀄라이저 프리셋', sub:Object.keys(allPresets()).map(n => ({label:n, radio:true, checked:S.eqOn && S.eqPreset === n, onClick:() => setEqPreset(n)})).concat(['-', {label:'이퀄라이저 끄기', onClick:() => { S.eqOn = false; saveS(); applyEQ(); }}])},
       {label:'음량 평준화', checked:S.normalize, onClick:() => setNormalize(!S.normalize)}, {label:'채널', sub:CHANS.map(([k, n]) => ({label:n, radio:true, checked:S.chan === k, onClick:() => setChan(k)}))},
       {label:'음성 싱크', sub:[{label:'0.1초 빠르게', hint:'Ctrl+,', onClick:() => setAudioDelay(S.audioDelay - 0.1)}, {label:'0.1초 늦게', hint:'Ctrl+.', onClick:() => setAudioDelay(S.audioDelay + 0.1)}, {label:'처음대로', onClick:() => setAudioDelay(0)}]},
-      window.MoaPitch ? {label:'음정 (Plus)', sub:[{label:'반음 올리기', hint:'Ctrl+↑', onClick:() => setPitch(S.pitch + 1)}, {label:'반음 내리기', hint:'Ctrl+↓', onClick:() => setPitch(S.pitch - 1)}, {label:'원래 음정', onClick:() => setPitch(0)}]} : null,
+      window.MoaPitch ? {label:'음정', sub:[{label:'반음 올리기', hint:'Ctrl+↑', onClick:() => setPitch(S.pitch + 1)}, {label:'반음 내리기', hint:'Ctrl+↓', onClick:() => setPitch(S.pitch - 1)}, {label:'원래 음정', onClick:() => setPitch(0)}]} : null,
       {label:'음성 트랙', sub:() => { const at = audioTrackList(); return at && at.length ? at.map(x => ({label:x.label, radio:true, checked:x.on, onClick:() => selectAudioTrack(x.i)})) : [{label:'바꿀 수 있는 음성 트랙이 없습니다', disabled:true}]; }}]},
     {label:'자막', sub:subMenu},
     {label:'캡처 · 저장', sub:captureMenu},
@@ -2480,7 +2482,7 @@ function settingsDialog(tab='gen'){
   Moa.modal({title:'환경 설정', body, onClose:() => { settingsRender = null; buildCbar(); applyVol(); renderSidePane(); }});
 }
 const SHORTCUTS = [['Space','재생 / 일시정지'],['Enter','전체 화면 (더블클릭도 가능)'],['Esc','전체 화면 끝내기'],['S','정지'],['← / →','5초 뒤로 / 앞으로'],['Ctrl+← / →','30초 뒤로 / 앞으로'],['Shift+← / →','1초 뒤로 / 앞으로'],['Home / End','처음 / 끝으로'],['1 ~ 9','10% ~ 90% 위치로'],['Ctrl+G','시간 이동'],['PageUp / PageDown','이전 / 다음 파일'],['Shift+PageUp / PageDown','이전 / 다음 챕터'],['Ctrl+PageUp / PageDown','이전 / 다음 책갈피'],['D / F','이전 / 다음 프레임'],['Z','기본 속도 (1배)'],['X / C','0.1배 느리게 / 빠르게'],['[ / ]','구간 반복 시작(A) / 끝(B)'],['\\','구간 반복 해제'],['B','책갈피 추가'],['Ctrl+B','책갈피 목록'],['↑ / ↓','볼륨 크게 / 작게 (마우스 휠)'],['M','음소거'],['Ctrl+, / Ctrl+.','음성 싱크 0.1초 빠르게 / 늦게'],
-  ...(window.MoaPitch ? [['Ctrl+↑ / Ctrl+↓','음정 반음 올리기 / 내리기 (Plus)']] : []),
+  ...(window.MoaPitch ? [['Ctrl+↑ / Ctrl+↓','음정 반음 올리기 / 내리기']] : []),
   ['< / >','자막 싱크 0.5초 빠르게 / 늦게'],['/','자막 싱크 처음대로'],['H','자막 보이기 / 숨기기'],['L','자막 언어 바꾸기'],['A','화면 비율 바꾸기'],['= / -','화면 확대 / 축소 (Ctrl+휠)'],['*','확대 원래대로'],['Ctrl+Shift+방향키','확대한 화면 옮기기'],['R / Shift+R','오른쪽 / 왼쪽으로 90° 회전'],['P','화면 속 화면 (PiP)'],['Ctrl+M','미니 모드'],['Tab','재생 정보 표시'],['Ctrl+E','화면 캡처 (원본 해상도)'],['Ctrl+Alt+E','화면을 클립보드로 복사'],['Ctrl+Shift+E','연속 캡처'],['Ctrl+O','파일 열기'],['Ctrl+Shift+O','폴더 열기'],['Ctrl+Alt+O','자막 열기'],['F5','환경 설정'],['F7','영상 조정'],['F8','재생목록·조정 창 보이기 / 숨기기'],['Ctrl+F1','파일 정보'],['F1','도움말'],['Delete','(재생목록) 선택 항목 삭제'],['Alt+↑ / ↓','(재생목록) 위 / 아래로 옮기기'],['오른쪽 클릭','전체 메뉴']];
 function helpDialog(){
   const body = el('div', {style:{width:'min(680px,90vw)'}});
@@ -2503,7 +2505,7 @@ function helpDialog(){
    · <b>연속 캡처</b>로 영상 전체를 한 장에 모은 미리보기 이미지를 만들 수 있습니다.<br>
    · <b>구간 GIF·구간 동영상·음성 추출</b>: 먼저 [ ]로 A-B 구간을 정해 두면 그 구간이 바로 들어갑니다.<br>
    · <b>음성 싱크</b>: 소리가 늦으면 Ctrl+, (빠르게), 소리가 빠르면 Ctrl+. (늦게).<br>
-   · 모든 처리는 이 컴퓨터 안에서만 하며, 파일은 인터넷으로 보내지 않습니다.${window.MoaOnline ? '<br>· <b>Plus</b>: MP3 저장과 글자 추출(OCR)은 인터넷에서 부품을 받습니다.' : ''}</div>`;
+   · 모든 처리는 이 컴퓨터 안에서만 하며, 파일은 인터넷으로 보내지 않습니다.${window.MoaOnline ? '<br>· MP3 저장과 글자 추출(OCR)은 처음 한 번 인터넷에서 부품을 받습니다(파일은 보내지 않음).' : ''}</div>`;
   body.querySelectorAll('.tab').forEach(b => b.onclick = () => { body.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b)); body.querySelectorAll('[data-p]').forEach(p => p.classList.toggle('hidden', p.dataset.p !== b.dataset.h)); });
   Moa.modal({title:'HANAI Player 도움말', body});
 }
@@ -2572,7 +2574,6 @@ function init(){
   document.body.classList.toggle('notoolbar', !S.toolbar); document.body.classList.toggle('nostatus', !S.statusbar);
   $('#side').classList.toggle('hidden', !S.sidebar);
   showSide(S.sideTab || 'pl'); if (!S.sidebar) $('#side').classList.add('hidden');
-  if (PLUS){ $('#subTitle').innerHTML = 'HANAI Tools 동영상 플레이어 <b style="color:var(--accent)">Plus</b>'; }
   applyFx(); applySubStyle(); applyVol(); layout(); renderStart(); updateInfoBar();
   v.playbackRate = S.rate;
   window.HanaiPlayer = {get S(){ return S; }, get cur(){ return cur; }, get items(){ return items; }, v, thumbV, addFiles, openItem, seekTo, setRate, frameStep, setA, setB, clearAB, setSubDelay, setAudioDelay, setVol, setZoom, setAspect, rotate, flip, layout, captureNow, frameCanvas, fileInfo, parseContainer, parseSubtitle, sanitize, subTracks:() => subTracks, subSources, subSel:() => subSel, setSubSel, chapters:() => chapters, meta:() => meta, fps, ensureAudio, audio:() => ({ctx:audioCtx, volG, delayN, filters, gMain, gSlave, mtx, pitchNode, slave}), buildSRT, buildSMI, loadEmbeddedSubs, makeZip, recordRange, encodeWAV, openMenu, mainMenu, closeMenus, toggleFS, toggleMini, nextItem, addBookmark, curBookmarks, togglePlay, extractEmbeddedSubs, frameT:() => frameT, vrect:() => vrect, subDelay:() => subDelay, setEqPreset, setChan, setNormalize, setPitch, loadPlaylistFile, exportList, applyFx, autoCrop, renderStart, resumeMap};
@@ -2580,15 +2581,13 @@ function init(){
 init();
 })();
 </script>
-<script>/* 웹판: 처음 화면 · 기본판 ↔ Plus판 전환 */
+<script>/* 웹판: 처음 화면 단추 */
 (function(){
-  var plus = /\/plus\//.test(location.pathname), f = location.pathname.split('/').pop() || 'index.html';
   var t = document.querySelector('.moa-title'); if (!t) return;
-  function b(txt, href, title, ask){ var a = document.createElement('a'); a.className = 'btn sm'; a.textContent = txt; a.href = href; a.title = title; a.style.marginLeft = '6px'; a.style.textDecoration = 'none';
-    if (ask) a.onclick = function(e){ if (!confirm('지금 열려 있는 파일과 작업은 닫힙니다.\n' + (plus ? '기본판' : 'Plus판') + '으로 바꿀까요?')) e.preventDefault(); };
-    t.appendChild(a); }
-  b('처음 화면', './', 'HANAI Tools 처음 화면', true);
-  b(plus ? '기본판으로' : 'Plus판으로', (plus ? '../' : 'plus/') + f, plus ? '같은 프로그램의 기본판을 엽니다' : '같은 프로그램의 Plus판을 엽니다 (7Z·음정·MP3·글자 추출·AI 배경 지우기 등)', true);
+  var a = document.createElement('a'); a.className = 'btn sm'; a.textContent = '처음 화면'; a.href = './'; a.title = 'HANAI Tools 처음 화면';
+  a.style.marginLeft = '6px'; a.style.textDecoration = 'none';
+  a.onclick = function(e){ if (!confirm('지금 열려 있는 파일과 작업은 닫힙니다.\n처음 화면으로 갈까요?')) e.preventDefault(); };
+  t.appendChild(a);
 })();
 </script>
 </body>

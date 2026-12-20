@@ -1,6 +1,6 @@
 /* HANAI Books 오프라인 실행: 앱 화면(books.html)과 부품(lib)을 받아 두었다가 인터넷이 없을 때 꺼내 줌.
    인터넷이 되면 언제나 새것을 먼저 받음(네트워크 우선). 책 정리 문서는 앱이 IndexedDB에 따로 보관함. */
-const CACHE = 'hanai-books-v2';
+const CACHE = 'hanai-books-v3';
 const IMG = 'hanai-books-img';   // 책 표지 그림 (오프라인에서도 보이게)
 const BASE = new URL('./', self.location).pathname;
 const SHELL = ['books.html', 'lib/moa.css', 'lib/moa-common.js', 'lib/moa-pdf.js', 'lib/pdfjs.js', 'lib/pdfjs-worker.js', 'lib/pdfjs-data.js', 'books.webmanifest', 'books-icon-192.png'];

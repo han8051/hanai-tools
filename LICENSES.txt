@@ -260,16 +260,14 @@ OR OTHER DEALINGS IN THE SOFTWARE.
 - HANAI Player에는 외부 오픈 소스 라이브러리가 들어 있지 않습니다.
   자막 해석(SMI·SRT·VTT·ASS), MP4·MKV 정보 읽기, 내장 자막 꺼내기, ZIP 묶기, WAV 저장은 HANAI에서 직접 작성한 코드이며,
   GIF 만들기는 HANAI View와 같은 자체 GIF 인코더(moa-img.js)를 씁니다.
-  (Plus의 HANAI Player는 MP3 저장에 lamejs, 화면 글자 추출에 tesseract.js를 위 방식으로 인터넷에서 받아 씁니다.)
+  (HANAI Player는 MP3 저장에 lamejs, 화면 글자 추출에 tesseract.js를 위 방식으로 인터넷에서 받아 씁니다.)
 
 == HANAI Photo ==
 - HANAI Photo에는 외부 오픈 소스 라이브러리가 들어 있지 않습니다.
   액자·필터·보정·잡티 제거·콜라주·분할·PDF 만들기·ZIP 묶기 등은 HANAI에서 직접 작성한 코드이며,
   GIF 만들기와 사진 정보(EXIF) 읽기는 HANAI View와 같은 moa-img.js를 씁니다.
-  (Plus의 HANAI Photo는 아래 부품을 처음 쓸 때 인터넷(cdn.jsdelivr.net)에서 받아 씁니다. 파일에 들어 있지 않습니다.)
+  (HANAI Photo는 아래 부품을 처음 쓸 때 한 번 물어본 뒤 인터넷(cdn.jsdelivr.net)에서 받아 씁니다. 파일에 들어 있지 않습니다.)
   - heic2any 0.0.4 (HEIC 열기) — MIT — https://github.com/alexcorvi/heic2any
-  - @imgly/background-removal 1.5.5 (AI 배경 지우기) — AGPL-3.0 — https://github.com/imgly/background-removal-js
-    (모델 파일은 staticimgly.com에서 받습니다)
   - tesseract.js (글자 추출) — 위 항목 참고
 
 == HANAI Office ==
@@ -284,10 +282,9 @@ OR OTHER DEALINGS IN THE SOFTWARE.
 == HANAI Summary ==
 - 입력 판별, 파일 글자 꺼내기(DOCX·PPTX·HWPX는 브라우저 내장 압축 풀기, PDF는 HANAI PDF와 같은 pdf.js), 자막 정리,
   결과 화면·기록·내보내기는 HANAI에서 직접 작성한 코드입니다. 「이 기기에서 요약」은 HANAI Books의 정리 엔진을 같이 씁니다.
-  (Plus의 링크·AI 요약은 사용자의 API 키로 Claude API·Gemini API를 부릅니다. 외부 라이브러리를 받지 않습니다.)
+  (「설정」에서 AI 사용을 켜면, 링크·AI 요약은 사용자의 API 키로 Claude API·Gemini API를 부릅니다. 외부 라이브러리를 받지 않습니다.)
 
 == HANAI Emoji ==
 - 배경 나누기(종이 색·조명 추정, 거리 변환으로 끊긴 선 잇기, 바깥에서 채우기), 둘레·선 잇기·눌러 지우기/살리기, 붓,
   스티커 테두리, 캐릭터 중심 맞추기, 움직임 효과, 글자 넣기는 HANAI에서 직접 작성한 코드입니다.
   투명 GIF 만들기에는 gifenc(MIT, lib/gifenc.js)를, ZIP 읽기·묶기에는 moa-zip.js와 pako를 씁니다.
-  (Plus의 HANAI Emoji는 AI 배경 지우기에 @imgly/background-removal 1.5.5(AGPL-3.0)를 HANAI Photo와 같은 방식으로 인터넷에서 받아 씁니다.)

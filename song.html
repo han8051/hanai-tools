@@ -203,6 +203,8 @@ body.compact .player{max-width:420px;margin:0 auto;width:100%}
 </div>
 <script src="lib/moa-common.js"></script>
 <script src="lib/moa-tags.js"></script>
+<script src="lib/moa-pitch.js"></script>
+<script src="lib/moa-online.js"></script>
 <script src="lib/pako.min.js"></script>
 <script src="lib/moa-zip.js"></script>
 <script>
@@ -215,7 +217,7 @@ const LYR_RE = /\.(lrc|txt)$/i;
 const S = Object.assign({
   vol:80, muted:false, shuffle:false, repeat:1, viz:0, eqOn:true, eq:[0,0,0,0,0,0,0,0,0,0], preamp:0, eqPreset:'기본',
   balance:0, rate:1, keepPitch:true, reverb:0, normalize:false, fade:0, remember:true, lyrFont:16, timeMode:0,
-  afterEnd:'next', userPresets:{}, autoResume:false, xfade:0, bass:0, surround:0, karaoke:0, keepBass:true, mono:false, replayGain:false, autoLyrics:true, resume:true,
+  afterEnd:'next', userPresets:{}, autoResume:false, xfade:0, pitch:0, bass:0, surround:0, karaoke:0, keepBass:true, mono:false, replayGain:false, autoLyrics:true, resume:true,
   deskMode:'lyrics', deskLines:2, deskFont:28, deskCol:'#7ff3ff', deskCol2:'#ffffff', deskBg:'#0b0d16', deskOutline:true, deskAlign:'center', deskFace:'"Malgun Gothic",sans-serif', compact:false, libGroup:'artist'
 }, Moa.store.get('moasong.settings', {}));
 const saveS = () => Moa.store.set('moasong.settings', S);
@@ -258,6 +260,7 @@ function ensureCtx(){
     analyser = ctx.createAnalyser(); analyser.fftSize = 4096; analyser.smoothingTimeConstant = .78;
     bassF = ctx.createBiquadFilter(); bassF.type = 'lowshelf'; bassF.frequency.value = 110;
     let n = preGain; filters.forEach(f => { n.connect(f); n = f; }); n.connect(bassF); n = bassF; filters.push(bassF);
+    applyPitch();
     n.connect(comp); n.connect(panner); comp.connect(panner); // normalize 토글은 연결 재구성으로 처리
     rewireNormalize();
     mtx = buildMatrix(); panner.connect(mtx.input); mtx.output.connect(dryG); mtx.output.connect(conv); conv.connect(wetG);
@@ -266,6 +269,19 @@ function ensureCtx(){
     applyAll();
   } catch(e){ console.warn('오디오 효과 초기화 실패', e); }
 }
+/* 음정(키) 조절: preGain → [음정] → 이퀄라이저 */
+let pitchNode = null, pitchBusy = false;
+async function applyPitch(){
+  if (!ctx) return;
+  if (S.pitch && !pitchNode && !pitchBusy){
+    pitchBusy = true;
+    try { pitchNode = await MoaPitch.create(ctx); preGain.disconnect(); preGain.connect(pitchNode); pitchNode.connect(filters[0]); }
+    catch(e){ toast('음정 조절을 쓸 수 없습니다: ' + e.message); S.pitch = 0; }
+    pitchBusy = false;
+  }
+  if (pitchNode) pitchNode.parameters.get('ratio').setValueAtTime(MoaPitch.ratio(S.pitch), ctx.currentTime);
+}
+function setPitch(v){ S.pitch = Math.max(-12, Math.min(12, Math.round(v * 2) / 2)); saveS(); ensureCtx(); applyPitch(); renderChips(); renderFx(); toast('음정 ' + (S.pitch > 0 ? '+' : '') + S.pitch + ' 반음' + (S.pitch ? '' : ' (원래 음정)')); }
 /* 스테레오 매트릭스: 3D 서라운드(폭 넓히기) · 보컬 제거(노래방) · 모노 */
 function buildMatrix(){
   const input = ctx.createGain(), output = ctx.createGain();
@@ -320,7 +336,7 @@ function applyAll(){
   volG.gain.setTargetAtTime(S.muted ? 0 : Math.pow(S.vol/100, 1.6), ctx.currentTime, .02);
   panner.pan.value = S.balance/100;
   wetG.gain.value = S.reverb/100 * .9; dryG.gain.value = 1 - S.reverb/100 * .35;
-  rewireNormalize(); applyMatrix(); applyRG();
+  rewireNormalize(); applyMatrix(); applyRG(); applyPitch();
 }
 
 /* ===================== 툴바 ===================== */
@@ -1088,7 +1104,7 @@ function updateAB(){
   renderChips();
 }
 function setRate(r){ S.rate = Math.round(Math.max(.5, Math.min(2, r)) * 100) / 100; decks.forEach(d => { d.playbackRate = S.rate; d.preservesPitch = S.keepPitch; }); saveS(); renderChips(); renderFx(); toast('재생 속도 ' + S.rate.toFixed(2) + '배'); }
-function rateMenu(e){ Moa.menu(e.clientX, e.clientY, [0.5,0.75,0.9,1,1.1,1.25,1.5,1.75,2].map(r => ({label:(S.rate===r?'● ':'')+r+'배속', onClick:()=>setRate(r)})).concat(['-', {label:(S.keepPitch?'☑':'☐')+' 음정 유지', onClick:()=>{ S.keepPitch = !S.keepPitch; audio.preservesPitch = S.keepPitch; saveS(); renderFx(); }}])); }
+function rateMenu(e){ Moa.menu(e.clientX, e.clientY, [0.5,0.75,0.9,1,1.1,1.25,1.5,1.75,2].map(r => ({label:(S.rate===r?'● ':'')+r+'배속', onClick:()=>setRate(r)})).concat(['-', {label:'음정 한 반음 올리기', hint:'.', onClick:()=>setPitch(S.pitch + 1)}, {label:'음정 한 반음 내리기', hint:',', onClick:()=>setPitch(S.pitch - 1)}, {label:'원래 음정으로', onClick:()=>setPitch(0)}, '-', {label:(S.keepPitch?'☑':'☐')+' 음정 유지', onClick:()=>{ S.keepPitch = !S.keepPitch; audio.preservesPitch = S.keepPitch; saveS(); renderFx(); }}])); }
 async function sleepDialog(){
   const body = el('div',{class:'col'},
     el('div',{class:'dim'}, '설정한 시간이 지나면 소리가 서서히 줄어들며 재생을 멈춥니다.'),
@@ -1110,6 +1126,7 @@ function renderChips(){
   if (S.reverb) chip('공간감 ' + S.reverb, true, () => sideTab('fx'));
   if (S.normalize) chip('볼륨 평준화', true, () => sideTab('fx'));
   if (S.balance) chip('밸런스 ' + (S.balance > 0 ? 'R' : 'L') + Math.abs(S.balance), true, () => sideTab('fx'));
+  if (S.pitch) chip('키 ' + (S.pitch > 0 ? '+' : '') + S.pitch, true, () => sideTab('fx'), '음정');
   if (S.xfade) chip('크로스페이드 ' + S.xfade + '초', true, () => sideTab('fx'));
   if (S.bass) chip('베이스 ' + S.bass, true, () => sideTab('fx'));
   if (S.surround) chip('3D ' + S.surround, true, () => sideTab('fx'));
@@ -1167,6 +1184,8 @@ function renderFx(){
     el('fieldset',null, el('legend',null,'재생'),
       slider('재생 속도', 'rate', .5, 2, .05, x => x.toFixed(2) + '배', () => { decks.forEach(d => d.playbackRate = S.rate); }),
       el('label',{class:'chk'}, el('input',{type:'checkbox', checked:S.keepPitch, onchange:e => { S.keepPitch = e.target.checked; decks.forEach(d => d.preservesPitch = S.keepPitch); saveS(); }}), '속도를 바꿔도 음정 유지'),
+      slider('음정(키)', 'pitch', -12, 12, 0.5, x => x ? (x > 0 ? '+' : '') + x + ' 반음' : '원래대로', () => applyPitch()),
+      el('div',{class:'dim', style:{fontSize:'11px', marginTop:'-4px'}}, '속도는 그대로 두고 음 높이만 바꿉니다. 노래 연습·악기 연주 때 키를 맞추세요.  단축키 , / .'),
       slider('크로스페이드', 'xfade', 0, 12, 1, x => x ? x + '초' : '끔', () => {}),
       slider('페이드 인/아웃', 'fade', 0, 10, 1, x => x ? x + '초' : '끔', () => {}),
       el('div',{class:'dim', style:{fontSize:'11px'}}, '크로스페이드: 곡이 끝나기 전에 다음 곡과 소리를 겹쳐 자연스럽게 넘어갑니다.')),
@@ -1185,7 +1204,7 @@ function renderFx(){
       el('label',{class:'chk', style:{display:'flex', margin:'4px 0'}}, el('input',{type:'checkbox', checked:S.replayGain, onchange:e => { S.replayGain = e.target.checked; ensureCtx(); applyAll(); saveS(); renderChips(); }}), 'ReplayGain 적용 (태그에 음량 정보가 있는 곡)')),
     el('div',{class:'row', style:{flexWrap:'wrap'}},
       ...[['노래방', {karaoke:90, keepBass:true, surround:0, reverb:25, bass:0, mono:false}], ['콘서트홀', {reverb:45, surround:40, bass:10, karaoke:0, mono:false}], ['베이스 쿵쿵', {bass:70, surround:15, reverb:0, karaoke:0, mono:false}], ['헤드폰 입체', {surround:60, reverb:15, bass:20, karaoke:0, mono:false}]].map(([n, o]) => el('button',{class:'btn sm', onclick:()=>{ Object.assign(S, o); ensureCtx(); applyAll(); saveS(); renderFx(); renderChips(); toast('음장: ' + n); }}, n)),
-      el('button',{class:'btn sm', onclick:()=>{ Object.assign(S, {rate:1, keepPitch:true, fade:0, xfade:0, balance:0, reverb:0, normalize:false, bass:0, surround:0, karaoke:0, mono:false}); decks.forEach(d => d.playbackRate = 1); applyAll(); saveS(); renderFx(); renderChips(); }}, '효과 모두 끄기')));
+      el('button',{class:'btn sm', onclick:()=>{ Object.assign(S, {rate:1, pitch:0, keepPitch:true, fade:0, xfade:0, balance:0, reverb:0, normalize:false, bass:0, surround:0, karaoke:0, mono:false}); decks.forEach(d => d.playbackRate = 1); applyAll(); saveS(); renderFx(); renderChips(); }}, '효과 모두 끄기')));
 }
 function showInfo(t){ if (t !== cur){ renderInfo(t); sideTab('info'); renderInfo(t); } else sideTab('info'); }
 function renderInfo(t){
@@ -1381,6 +1400,18 @@ function parseByPattern(name, pattern){
 }
 
 /* ===================== 음악 편집 (구간 자르기 · 벨소리 · WAV 변환) ===================== */
+/* 구간·페이드·모노·샘플레이트를 적용한 PCM (MP3 인코딩용) */
+function renderPCM(buf, s0, s1, opts={}){
+  const sr = opts.rate || buf.sampleRate, ch = opts.mono ? 1 : Math.min(2, buf.numberOfChannels), ratio = buf.sampleRate / sr, len = Math.floor((s1 - s0) / ratio);
+  const data = [...Array(buf.numberOfChannels)].map((_, c) => buf.getChannelData(c));
+  const fi = opts.fadeIn ? opts.fadeIn * sr : 0, fo = opts.fadeOut ? opts.fadeOut * sr : 0, gain = opts.gain || 1;
+  const chans = [...Array(ch)].map(() => new Float32Array(len));
+  for (let i = 0; i < len; i++){
+    const src = s0 + Math.floor(i * ratio); let f = gain; if (fi && i < fi) f *= i / fi; if (fo && i > len - fo) f *= (len - i) / fo;
+    for (let c = 0; c < ch; c++) chans[c][i] = (opts.mono ? (data[0][src] + (data[1] ? data[1][src] : data[0][src])) / 2 : data[Math.min(c, data.length - 1)][src]) * f;
+  }
+  return {chans, rate: sr};
+}
 function encodeWAV(buf, s0, s1, opts={}){
   const sr = opts.rate || buf.sampleRate, ch = opts.mono ? 1 : Math.min(2, buf.numberOfChannels), bits = opts.bits || 16;
   const ratio = buf.sampleRate / sr, len = Math.floor((s1 - s0) / ratio), bps = bits / 8;
@@ -1431,7 +1462,7 @@ async function audioEditor(t){
   ib.onchange = () => { const v = parse(ib.value); if (isFinite(v)) b = Math.min(D, Math.max(v, a + .05)); draw(); };
   const stopPrev = () => { if (playing){ try { playing.src.stop(); } catch(e){} clearInterval(playing.iv); playing = null; playhead = -1; draw(); } };
   const preview = () => { stopPrev(); ensureCtx(); const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); const st = ctx.currentTime; src.start(0, a, b - a); playing = {src, iv:setInterval(() => { playhead = a + (ctx.currentTime - st); if (playhead > b){ stopPrev(); } else draw(); }, 50)}; src.onended = stopPrev; };
-  const o = {fadeIn:0, fadeOut:0, mono:false, rate:0, bits:16, norm:false};
+  const o = {fadeIn:0, fadeOut:0, mono:false, rate:0, bits:16, norm:false, fmt:S.editFmt || 'mp3', kbps:S.editKbps || 192};
   const body = el('div',{style:{width:'min(720px,92vw)'}},
     el('div',{class:'dim', style:{marginBottom:'6px'}}, '파형을 클릭하거나 끌어서 시작(왼쪽 노란 선)과 끝(오른쪽 노란 선)을 정하세요.'), cv,
     el('div',{class:'row', style:{marginTop:'8px', flexWrap:'wrap'}}, '시작', ia, '끝', ib, lenTxt, el('span',{class:'grow'}),
@@ -1448,15 +1479,30 @@ async function audioEditor(t){
       el('div',{class:'row', style:{marginTop:'8px', flexWrap:'wrap', gap:'14px'}},
         el('label',null, '샘플레이트 ', el('select',{onchange:e => o.rate = +e.target.value}, el('option',{value:0}, '원본 (' + buf.sampleRate + 'Hz)'), el('option',{value:44100}, '44100Hz (CD)'), el('option',{value:22050}, '22050Hz (작은 크기)'))),
         el('label',null, '비트 ', el('select',{onchange:e => o.bits = +e.target.value}, el('option',{value:16}, '16비트'), el('option',{value:24}, '24비트'), el('option',{value:32}, '32비트 실수'))))),
-    el('div',{class:'dim', style:{fontSize:'11.5px'}}, 'WAV(무손실)로 저장합니다. MP3로 저장하는 기능은 아직 없습니다.'));
+    el('div',{class:'row', style:{marginTop:'8px', flexWrap:'wrap', gap:'14px'}},
+      el('label',null, '저장 형식 ', el('select',{onchange:e => { o.fmt = e.target.value; S.editFmt = o.fmt; saveS(); }}, el('option',{value:'mp3', selected:o.fmt === 'mp3'}, 'MP3'), el('option',{value:'wav', selected:o.fmt === 'wav'}, 'WAV (무손실)'))),
+      el('label',null, 'MP3 음질 ', el('select',{onchange:e => { o.kbps = +e.target.value; S.editKbps = o.kbps; saveS(); }}, ...[128,160,192,256,320].map(k => el('option',{value:k, selected:o.kbps === k}, k + 'kbps'))))),
+    el('div',{class:'dim', style:{fontSize:'11.5px', marginTop:'6px'}}, 'MP3는 처음 한 번 인터넷에서 인코더(약 150KB)를 받아 저장해 두고, 그 뒤로는 인터넷 없이 저장됩니다. 제목·가수·앨범아트 정보도 함께 넣습니다.'));
   draw();
-  const r = await Moa.modal({title:'음악 편집 - ' + trackTitle(t), body, width:'auto', onClose:stopPrev, buttons:[{label:'닫기', value:null}, {label:'목록에 추가', value:'add'}, {label:'WAV로 저장…', primary:true, value:'save'}]});
+  const r = await Moa.modal({title:'음악 편집 - ' + trackTitle(t), body, width:'auto', onClose:stopPrev, buttons:[{label:'닫기', value:null}, {label:'목록에 추가', value:'add'}, {label:'파일로 저장…', primary:true, value:'save'}]});
   if (!r) return;
   const sr = buf.sampleRate; const gain = o.norm && maxPeak > 0 ? Math.min(8, .98 / maxPeak) : 1;
-  const blob = encodeWAV(buf, Math.floor(a * sr), Math.floor(b * sr), {fadeIn:o.fadeIn, fadeOut:o.fadeOut, mono:o.mono, rate:o.rate || sr, bits:o.bits, gain});
-  const name = trackTitle(t) + ` (${fmt(a).replace(':', '분')}초~${fmt(b).replace(':', '분')}초).wav`.replace(/[\\/:*?"<>|]/g, '_');
-  if (r === 'save') await Moa.saveAs(blob, name, [{description:'WAV 소리 파일', accept:{'audio/wav':['.wav']}}]);
-  else { const nf = new File([blob], name, {type:'audio/wav'}); const nt = makeTrack(nf, name); nt.tag = Object.assign({}, t.tag || {}, {title: trackTitle(t) + ' (편집)', format:'WAV', picture:t.tag?.picture}); nt.tagEdited = true; nt.scanned = false; realList().tracks.push(nt); scanQueue([nt]); renderList(); persistSoon(); toast('편집한 곡을 목록에 추가했습니다'); }
+  const popts = {fadeIn:o.fadeIn, fadeOut:o.fadeOut, mono:o.mono, rate:o.rate || sr, bits:o.bits, gain};
+  let blob, ext = '.wav', mime = 'audio/wav';
+  if (o.fmt === 'mp3'){
+    const prog = MoaOnline.progress('MP3로 저장 중');
+    try {
+      const pcm = renderPCM(buf, Math.floor(a * sr), Math.floor(b * sr), popts);
+      prog.set(0, 'MP3 인코더 준비 중…');
+      const mp3 = await MoaOnline.encodeMP3(pcm.chans, pcm.rate, o.kbps, f => prog.set(f, 'MP3로 바꾸는 중… ' + Math.round(f * 100) + '%'));
+      const tg = t.tag || {};
+      blob = new Blob([MoaTags.buildID3({title: trackTitle(t) + (b - a < D - .5 ? ' (편집)' : ''), artist: tg.artist, album: tg.album, year: tg.year, genre: tg.genre, picture: tg.picture ? {mime:tg.picture.mime, data:tg.picture.data} : null}), mp3], {type:'audio/mpeg'});
+      ext = '.mp3'; mime = 'audio/mpeg'; prog.close();
+    } catch(e){ prog.close(); return Moa.alert(e.message || String(e), 'MP3로 저장할 수 없습니다'); }
+  } else blob = encodeWAV(buf, Math.floor(a * sr), Math.floor(b * sr), popts);
+  const name = (b - a >= D - .5 ? trackTitle(t) : trackTitle(t) + ` (${fmt(a).replace(':', '분')}초~${fmt(b).replace(':', '분')}초)`).replace(/[\\/:*?"<>|]/g, '_') + ext;
+  if (r === 'save') await Moa.saveAs(blob, name, [{description: ext === '.mp3' ? 'MP3 파일' : 'WAV 소리 파일', accept:{[mime]:[ext]}}]);
+  else { const nf = new File([blob], name, {type:mime}); const nt = makeTrack(nf, name); nt.tag = Object.assign({}, t.tag || {}, {title: trackTitle(t) + ' (편집)', format: ext === '.mp3' ? 'MP3' : 'WAV', picture:t.tag?.picture}); nt.tagEdited = true; nt.scanned = false; realList().tracks.push(nt); scanQueue([nt]); renderList(); persistSoon(); toast('편집한 곡을 목록에 추가했습니다'); }
 }
 
 /* ===================== 녹음기 ===================== */
@@ -1465,7 +1511,7 @@ async function recorderDialog(){
   const status = el('div',{style:{fontSize:'28px', fontWeight:800, textAlign:'center', margin:'10px 0', fontVariantNumeric:'tabular-nums'}}, '0:00');
   const meter = el('div',{class:'progress', style:{height:'12px'}}, el('i'));
   const src = el('select',null, el('option',{value:'mic'}, '마이크'), el('option',{value:'out'}, 'HANAI Song에서 재생 중인 소리 (효과 포함)'));
-  const fmtSel = el('select',null, el('option',{value:'webm'}, 'WebM/Opus (작은 크기)'), el('option',{value:'wav'}, 'WAV (무손실)'));
+  const fmtSel = el('select',null, el('option',{value:'webm'}, 'WebM/Opus (작은 크기)'), el('option',{value:'wav'}, 'WAV (무손실)'), el('option',{value:'mp3'}, 'MP3 (처음 한 번 인터넷 필요)'));
   const btn = el('button',{class:'btn primary', style:{width:'100%', marginTop:'10px'}}, '● 녹음 시작');
   const body = el('div',{style:{width:'min(420px,86vw)'}}, el('label',{class:'field'}, el('span',null,'녹음할 소리'), src), el('label',{class:'field'}, el('span',null,'저장 형식'), fmtSel), status, meter, btn,
     el('div',{class:'dim', style:{fontSize:'11.5px', marginTop:'8px'}}, '녹음한 소리는 재생목록에 추가되며 파일로도 저장할 수 있습니다.'));
@@ -1486,6 +1532,7 @@ async function recorderDialog(){
       if (src.value === 'mic') stream.getTracks().forEach(x => x.stop()); else try { analyser.disconnect(stream._dest); } catch(e){}
       let blob = new Blob(chunks, {type:'audio/webm'}); let ext = '.webm';
       if (fmtSel.value === 'wav'){ try { const b2 = await ctx.decodeAudioData(await blob.arrayBuffer()); blob = encodeWAV(b2, 0, b2.length); ext = '.wav'; } catch(e){ toast('WAV 변환 실패, WebM으로 저장합니다'); } }
+      else if (fmtSel.value === 'mp3'){ try { const b2 = await ctx.decodeAudioData(await blob.arrayBuffer()); const pcm = renderPCM(b2, 0, b2.length, {rate: [44100,48000].includes(b2.sampleRate) ? b2.sampleRate : 44100}); blob = await MoaOnline.encodeMP3(pcm.chans, pcm.rate, 192); ext = '.mp3'; } catch(e){ toast('MP3 변환 실패(' + e.message + '), WebM으로 저장합니다', 4000); } }
       const d = new Date(), p2 = n => String(n).padStart(2, '0');
       const name = `녹음 ${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}${ext}`;
       const f = new File([blob], name, {type:blob.type}); const nt = makeTrack(f, name); realList().tracks.push(nt); scanQueue([nt]); renderList(); persistSoon();
@@ -1531,13 +1578,13 @@ function settingsDialog(){
     saveS(); renderLyrics(); tick(true); if (S.remember) persist();
   }}]});
 }
-const SHORTCUTS = [['Space','재생 / 일시정지'],['←','5초 뒤로'],['→','5초 앞으로'],['Shift+← / →','30초 이동'],['Ctrl+← / →','이전 / 다음 곡'],['↑ / ↓','볼륨 크게 / 작게'],['M','음소거'],['S','셔플 켜기/끄기'],['R','반복 모드 바꾸기'],['A','구간 반복 (A → B → 해제)'],['[ / ]','재생 속도 느리게 / 빠르게'],['\\','재생 속도 1배'],['- / =','가사 싱크 -0.5초 / +0.5초'],['L','데스크톱 가사 켜기/끄기'],['Ctrl+M','미니 모드'],['Ctrl+L','인터넷에서 가사 찾기'],['K','즐겨찾기 ★'],['E','이퀄라이저 탭'],['Ctrl+O','파일 열기'],['Enter','선택한 곡 재생'],['Delete','선택한 곡 삭제'],['Ctrl+A','전체 선택'],['Alt+↑ / ↓','선택 곡 위/아래로 이동'],['Ctrl+F','재생목록 검색'],['F1','도움말']];
+const SHORTCUTS = [['Space','재생 / 일시정지'],['←','5초 뒤로'],['→','5초 앞으로'],['Shift+← / →','30초 이동'],['Ctrl+← / →','이전 / 다음 곡'],['↑ / ↓','볼륨 크게 / 작게'],['M','음소거'],['S','셔플 켜기/끄기'],['R','반복 모드 바꾸기'],['A','구간 반복 (A → B → 해제)'],['[ / ]','재생 속도 느리게 / 빠르게'],[', / .','음정(키) 한 반음 내리기 / 올리기'],['\\','재생 속도 1배'],['- / =','가사 싱크 -0.5초 / +0.5초'],['L','데스크톱 가사 켜기/끄기'],['Ctrl+M','미니 모드'],['Ctrl+L','인터넷에서 가사 찾기'],['K','즐겨찾기 ★'],['E','이퀄라이저 탭'],['Ctrl+O','파일 열기'],['Enter','선택한 곡 재생'],['Delete','선택한 곡 삭제'],['Ctrl+A','전체 선택'],['Alt+↑ / ↓','선택 곡 위/아래로 이동'],['Ctrl+F','재생목록 검색'],['F1','도움말']];
 function helpDialog(){
   Moa.modal({title:'HANAI Song 도움말', width:560, body:`<p style="margin-top:0">음악 파일과 폴더를 끌어다 놓거나 <b>파일 열기</b>로 추가하세요. 같은 이름의 <b>.lrc</b> 파일을 함께 넣으면 싱크 가사가 자동으로 연결되며, MP3 안에 저장된 싱크 가사(SYLT)와 앨범아트도 읽습니다.</p>
   <p><b>데스크톱 가사</b>는 다른 프로그램 위에 항상 떠 있는 작은 가사 창입니다(최신 Chrome·Edge). 창에 마우스를 올리면 재생·글자 크기·색상 버튼이 나타납니다.</p>
   <p><b>가사 찾기</b>는 공개 가사 데이터베이스(LRCLIB)에서 싱크 가사를 찾아 줍니다. 설정에서 자동 찾기를 켜고 끌 수 있습니다.</p>
   <p><b>라이브러리</b> 탭에서는 모든 곡을 아티스트·앨범·장르·폴더별로 보고, 즐겨찾기·많이 들은 곡·최근 재생 곡을 모아 볼 수 있습니다.</p>
-  <p><b>효과</b> 탭에는 크로스페이드, 베이스 부스트, 3D 서라운드, 보컬 제거(노래방), ReplayGain이 있습니다. <b>음악 편집</b>으로 구간을 잘라 벨소리를 만들고, <b>녹음</b>으로 마이크나 재생 중인 소리를 녹음할 수 있습니다.</p>
+  <p><b>효과</b> 탭에는 음정(키) 조절, 크로스페이드, 베이스 부스트, 3D 서라운드, 보컬 제거(노래방), ReplayGain이 있습니다. <b>음악 편집</b>으로 구간을 잘라 벨소리를 만들거나 MP3·WAV로 변환하고, <b>녹음</b>으로 마이크나 재생 중인 소리를 녹음할 수 있습니다.</p>
   <p><b>가사 편집</b>에서 가사를 붙여넣고 노래에 맞춰 Enter를 눌러 싱크 가사를 만들 수 있고, <b>태그 편집</b>에서 제목·앨범아트·가사를 MP3 파일에 기록할 수 있습니다.</p>` + Moa.shortcutTable(SHORTCUTS)});
 }
 
@@ -1570,6 +1617,8 @@ document.addEventListener('keydown', e => {
   else if (k === 'l' || k === 'L'){ toggleDeskLyrics(); }
   else if (k === 'e' || k === 'E'){ sideTab('eq'); }
   else if (k === 'k' || k === 'K'){ const ts = selTracks().length ? selTracks() : (cur ? [cur] : []); if (ts.length){ const v = !ts[0].fav; ts.forEach(t => t.fav = v); renderList(); persistSoon(); toast(v ? '★ 즐겨찾기 추가' : '즐겨찾기 해제'); } }
+  else if (k === ','){ setPitch(S.pitch - 1); }
+  else if (k === '.'){ setPitch(S.pitch + 1); }
   else if (k === '['){ setRate(S.rate - .05); }
   else if (k === ']'){ setRate(S.rate + .05); }
   else if (k === '\\'){ setRate(1); }
@@ -1668,15 +1717,13 @@ window.addEventListener('beforeunload', () => { savePosition(); persist(); close
 window.MoaSong = {lists:()=>lists, addFiles, get audio(){ return audio; }, decks, S, next, loadTrack, lyricsSearch, audioEditor, bulkTagEditor, setCompact, sideTab, renderList, get viewId(){ return viewId; }, set viewId(v){ viewId = v; }, get cur(){ return cur; }, toggleDeskLyrics, syncEditor, tagEditor};
 })();
 </script>
-<script>/* 웹판: 처음 화면 · 기본판 ↔ Plus판 전환 */
+<script>/* 웹판: 처음 화면 단추 */
 (function(){
-  var plus = /\/plus\//.test(location.pathname), f = location.pathname.split('/').pop() || 'index.html';
   var t = document.querySelector('.moa-title'); if (!t) return;
-  function b(txt, href, title, ask){ var a = document.createElement('a'); a.className = 'btn sm'; a.textContent = txt; a.href = href; a.title = title; a.style.marginLeft = '6px'; a.style.textDecoration = 'none';
-    if (ask) a.onclick = function(e){ if (!confirm('지금 열려 있는 파일과 작업은 닫힙니다.\n' + (plus ? '기본판' : 'Plus판') + '으로 바꿀까요?')) e.preventDefault(); };
-    t.appendChild(a); }
-  b('처음 화면', './', 'HANAI Tools 처음 화면', true);
-  b(plus ? '기본판으로' : 'Plus판으로', (plus ? '../' : 'plus/') + f, plus ? '같은 프로그램의 기본판을 엽니다' : '같은 프로그램의 Plus판을 엽니다 (7Z·음정·MP3·글자 추출·AI 배경 지우기 등)', true);
+  var a = document.createElement('a'); a.className = 'btn sm'; a.textContent = '처음 화면'; a.href = './'; a.title = 'HANAI Tools 처음 화면';
+  a.style.marginLeft = '6px'; a.style.textDecoration = 'none';
+  a.onclick = function(e){ if (!confirm('지금 열려 있는 파일과 작업은 닫힙니다.\n처음 화면으로 갈까요?')) e.preventDefault(); };
+  t.appendChild(a);
 })();
 </script>
 </body>

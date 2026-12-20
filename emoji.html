@@ -168,7 +168,6 @@ body{overflow:auto;-webkit-text-size-adjust:100%}
         <label class="e-ck"><input type="checkbox" id="holes">선 안쪽 흰색도 지우기 (테두리 없는 그림)</label>
         <div class="e-row" style="margin-top:6px">
           <button class="e-btn" id="applyAll">이 설정을 모든 그림에</button>
-          <button class="e-btn e-plus" id="aiBtn" hidden title="사진 속 사람·물건·인형처럼 종이 그림이 아닐 때">✨ AI 배경 지우기 (Plus)</button>
         </div>
         <p class="e-note" id="aiNote" hidden>지금은 AI 배경 지우기 결과입니다. 둘레·붓은 쓸 수 있고, 위 설정을 바꾸면 자동 나누기로 돌아갑니다.</p>
         <p class="e-note">「지우는 강도」를 올리면 연한 자국까지 종이로 봅니다. 연한 선이 사라지면 내리세요. 「끊긴 선 잇기」를 끄면 오른쪽 막대로 직접 정합니다.</p>
@@ -295,6 +294,7 @@ body{overflow:auto;-webkit-text-size-adjust:100%}
 </div>
 
 <script src="lib/moa-common.js"></script>
+<script src="lib/moa-online.js"></script>
 <script src="lib/gifenc.js"></script>
 <script src="lib/pako.min.js"></script>
 <script src="lib/moa-zip.js"></script>
@@ -1102,23 +1102,6 @@ $('sendAll').onclick = async () => {
   st1.textContent = ''; showStep('s2'); toast(items.length + '장을 ②로 보냈습니다');
 };
 
-/* Plus: AI 배경 지우기 (종이 그림이 아닌 사진용) */
-if (PLUS) $('aiBtn').hidden = false;
-$('aiBtn').onclick = async () => {
-  if (!cur) return;
-  if (!(await Moa.confirm('AI로 배경을 지웁니다. 종이 그림보다 인형·찰흙·사람 사진에 알맞습니다.\n처음에는 인식 모델(약 40~80MB)을 인터넷에서 받아 시간이 걸립니다. 사진은 전송하지 않고 이 기기에서 처리합니다.\n계속할까요?', 'AI 배경 지우기'))) return;
-  const it = cur;
-  try {
-    st1.textContent = '부품 불러오는 중…';
-    const mod = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');
-    const out = await mod.removeBackground(await Moa.canvasToBlob(it.src, 'image/png'), {progress:(k, a, t) => { st1.textContent = (/fetch/.test(k) ? '모델 받는 중… ' : '배경 찾는 중… ') + (t ? Math.round(a / t * 100) + '%' : ''); }});
-    const bm = await createImageBitmap(out), c = mk(it.W, it.H); cx(c).drawImage(bm, 0, 0, it.W, it.H);
-    const d = cx(c).getImageData(0, 0, it.W, it.H).data, a = new Uint8Array(it.W * it.H);
-    for (let i = 0; i < a.length; i++) a[i] = d[i*4+3];
-    it.ai = a; segmentItem(it); buildOut(it); if (it === cur){ render(); syncSetUI(); refreshPreview(); refreshThumb(); }
-    toast('배경을 지웠습니다');
-  } catch(e){ st1.textContent = ''; Moa.alert((e && e.message) || String(e), 'AI 배경 지우기를 할 수 없습니다 (인터넷 연결을 확인하세요)'); }
-};
 
 /* ===================== ② 움직이게 만들기 ===================== */
 const frames = [];   // {canvas, name, meta, ref, ox, oy, sc, group}
@@ -1376,7 +1359,7 @@ function helpDialog(){
 <li><b>지우개 · 되살리기</b> 붓으로 마무리. 되돌리기 Ctrl+Z, 다시 실행 Ctrl+Y. 설정을 바꿔도 손댄 것은 그대로 남습니다.</li>
 <li>「지우는 강도」를 올리면 연한 자국까지 종이로 봅니다. 연한 선이 사라지면 내리세요.</li>
 <li><b>스티커 테두리</b>, 빈 여백 자르기, 저장 형식 PNG·WebP·JPG, 모두 저장(ZIP), 「② 프레임으로 보내기」.</li>
-${PLUS ? '<li><b>AI 배경 지우기(Plus)</b>: 인형·찰흙·사람처럼 종이 그림이 아닌 사진에 씁니다. 처음에 인식 모델을 인터넷에서 받습니다.</li>' : ''}</ul>
+</ul>
 <h3>② 움직이게 만들기</h3>
 <ul><li><b>중심 맞추기</b>: 캐릭터 가운데 / 무게 중심 / 발(아래) 맞춤 / 원래 위치. 그린 위치가 달라도 캐릭터가 같은 자리에 오도록 맞춥니다. 「캐릭터 크기 맞추기」로 높이도 맞출 수 있습니다.</li>
 <li><b>위치 직접 맞추기</b>: 이전(또는 첫) 프레임을 흐리게 겹쳐 보며 끌거나 ← ↑ ↓ → 로 옮기고 크기를 조절합니다. 효과로 만든 묶음은 함께 움직일 수 있습니다.</li>
@@ -1412,15 +1395,13 @@ receiveHandoff();
 window.HanaiEmoji = {items, frames, addSources, addFrame, makeFx, showStep, setTool, layout, outSize, get cur(){ return cur; }, V, undo, redo, receiveHandoff, selectItem};
 })();
 </script>
-<script>/* 웹판: 처음 화면 · 기본판 ↔ Plus판 전환 */
+<script>/* 웹판: 처음 화면 단추 */
 (function(){
-  var plus = /\/plus\//.test(location.pathname), f = location.pathname.split('/').pop() || 'index.html';
   var t = document.querySelector('.moa-title'); if (!t) return;
-  function b(txt, href, title, ask){ var a = document.createElement('a'); a.className = 'btn sm'; a.textContent = txt; a.href = href; a.title = title; a.style.marginLeft = '6px'; a.style.textDecoration = 'none';
-    if (ask) a.onclick = function(e){ if (!confirm('지금 열려 있는 파일과 작업은 닫힙니다.\n' + (plus ? '기본판' : 'Plus판') + '으로 바꿀까요?')) e.preventDefault(); };
-    t.appendChild(a); }
-  b('처음 화면', './', 'HANAI Tools 처음 화면', true);
-  b(plus ? '기본판으로' : 'Plus판으로', (plus ? '../' : 'plus/') + f, plus ? '같은 프로그램의 기본판을 엽니다' : '같은 프로그램의 Plus판을 엽니다 (7Z·음정·MP3·글자 추출·AI 배경 지우기 등)', true);
+  var a = document.createElement('a'); a.className = 'btn sm'; a.textContent = '처음 화면'; a.href = './'; a.title = 'HANAI Tools 처음 화면';
+  a.style.marginLeft = '6px'; a.style.textDecoration = 'none';
+  a.onclick = function(e){ if (!confirm('지금 열려 있는 파일과 작업은 닫힙니다.\n처음 화면으로 갈까요?')) e.preventDefault(); };
+  t.appendChild(a);
 })();
 </script>
 </body>
