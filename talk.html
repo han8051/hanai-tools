@@ -29,7 +29,7 @@ function set(v){ try { localStorage.setItem(KEY, JSON.stringify(v)); } catch(e){
 function direct(){ location.replace(ADDRESS); }
 function giveUp(){ if (ready) return; var v = get(); set({n:v.n + 1, at:Date.now()}); direct(); }
 var v = get();
-if (v.n >= 2 && Date.now() - v.at < 6 * 3600000) return direct();   // 거듭 안 되면 6시간 동안은 기다리지 않음
+if (v.n >= 2 && Date.now() - v.at < 30 * 60000) return direct();   // 거듭 안 되면 30분 동안은 기다리지 않음
 addEventListener('message', function(e){
   if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|script\.google\.com)$/.test(e.origin) || !e.data) return;
   if (e.data.hanaiTalk === 'ready'){ ready = true; clearTimeout(timer); set({n:0}); }
