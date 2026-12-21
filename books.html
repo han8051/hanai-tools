@@ -818,7 +818,7 @@ root.BooksCore = C;
 'use strict';
 const $ = id => document.getElementById(id);
 const el = Moa.el, esc = Moa.esc, C = window.BooksCore;
-const APP_VER = '2026-12-17f';
+const APP_VER = '2026-12-21a';
 /* AI(API) 사용: 「설정」에서 켜고 끔 (이 기기에만 기억, HANAI Summary와 같이 씀). 처음엔 Claude 키가 이미 있으면 켬 */
 const AI_USE_KEY = 'hanai.ai.use';
 const PLUS = (() => { try { const v = localStorage.getItem(AI_USE_KEY); if (v != null) return v === '1'; return !!(localStorage.getItem('hanai.books.claude.key') || '').trim(); } catch(e){ return false; } })();
@@ -1413,8 +1413,8 @@ async function renderHome(){
   setShelfView(Moa.store.get('hanai.books.view', 'list'));
   tabs.classList.toggle('hidden', SIMPLE);
   if (!SIMPLE){
-    addTab('local', '이 기기', metas.length);
     addTab('github', 'GitHub 책장', remoteList.github ? remoteList.github.length : null);
+    addTab('local', '이 기기', metas.length);
     if (window.showDirectoryPicker || dirHandle) addTab('folder', '폴더 책장', remoteList.folder ? remoteList.folder.length : null);
   }
   const q = $('hSearch').value.trim().toLowerCase();
