@@ -818,7 +818,7 @@ root.BooksCore = C;
 'use strict';
 const $ = id => document.getElementById(id);
 const el = Moa.el, esc = Moa.esc, C = window.BooksCore;
-const APP_VER = '2026-12-21a';
+const APP_VER = '2026-12-21b';
 /* AI(API) 사용: 「설정」에서 켜고 끔 (이 기기에만 기억, HANAI Summary와 같이 씀). 처음엔 Claude 키가 이미 있으면 켬 */
 const AI_USE_KEY = 'hanai.ai.use';
 const PLUS = (() => { try { const v = localStorage.getItem(AI_USE_KEY); if (v != null) return v === '1'; return !!(localStorage.getItem('hanai.books.claude.key') || '').trim(); } catch(e){ return false; } })();
@@ -1074,7 +1074,7 @@ async function removeRemote(R, entry){
 }
 
 /* ───────── 상태 ───────── */
-let tab = 'local';             // local | github | folder
+let tab = 'github';            // local | github | folder (시작은 GitHub 책장)
 /* 읽기 전용 책장: GitHub에 올린 정리 문서만 바로 보여 줌 (AI 사용을 끈 상태면 처음부터 켜짐, 설정에서 끌 수 있음) */
 let SIMPLE = Moa.store.get('hanai.books.simple', !PLUS);
 if (SIMPLE) tab = 'github';
@@ -2110,7 +2110,7 @@ function settingsDialog(focus){
   }
   function save(){
     saveAI();
-    if (simple.checked !== SIMPLE){ SIMPLE = simple.checked; Moa.store.set('hanai.books.simple', SIMPLE); tab = SIMPLE ? 'github' : 'local'; setHomeHint(); }
+    if (simple.checked !== SIMPLE){ SIMPLE = simple.checked; Moa.store.set('hanai.books.simple', SIMPLE); tab = 'github'; setHomeHint(); }
     const cfg = {dir:dir.value.trim().replace(/^\/+|\/+$/g, '')}; const rv = normRepo(repo.value, cfg);
     if (repo.value.trim() && !rv){ Moa.toast('저장소는 「아이디/저장소」 모양으로 넣어 주세요 (예: han8051/hanai-tools)'); }
     Moa.store.set(GHKEY, {repo:rv, branch:branch.value.trim() || 'main', dir:cfg.dir});
