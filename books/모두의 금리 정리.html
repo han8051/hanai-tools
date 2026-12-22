@@ -1,0 +1,1486 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>모두의 금리 정리</title><style>
+:root{--bg:#fbfaf7;--fg:#1f2430;--dim:#6b7180;--acc:#b4532a;--line:#e5e1d8;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#15171c;--fg:#e6e8ee;--dim:#9aa0ad;--acc:#f0a070;--line:#2c303a;--card:#1c1f26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.8 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:820px;margin:0 auto;padding:28px 18px 80px}
+h1{font-size:26px;line-height:1.35;margin:0 0 12px}
+h2{font-size:21px;margin:44px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--acc)}
+h3{font-size:18px;margin:34px 0 8px;color:var(--acc)}
+p,li{margin:6px 0}
+ul,ol{padding-left:22px}
+blockquote{margin:12px 0;padding:10px 16px;border-left:4px solid var(--acc);background:var(--card);border-radius:0 10px 10px 0}
+blockquote p{margin:0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}
+th{background:var(--card)}
+td:first-child{white-space:nowrap;font-weight:600}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+strong{color:var(--fg);background:linear-gradient(transparent 62%,rgba(240,160,112,.32) 0)}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 18px;font-size:13px;overflow-x:auto;white-space:nowrap;z-index:5}
+nav a{color:var(--dim);text-decoration:none;margin-right:12px}
+nav a:hover{color:var(--acc)}
+@media print{nav{display:none}body{background:#fff;color:#000}}
+@media (max-width:600px){td:first-child{white-space:normal}}
+</style><style>
+.upd{background:#fff3c4;color:#8a5a00;border-radius:4px;padding:0 3px;font-weight:700}
+@media (prefers-color-scheme:dark){.upd{background:#5a4500;color:#ffe08a}}
+.fig{margin:18px 0;padding:14px 10px 10px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.fig svg{width:100%;height:auto;display:block;max-width:560px;margin:0 auto}
+.fig text{fill:var(--fg);font-family:inherit}.fig text.w{fill:#fff}.fig text.dim{fill:var(--dim)}
+.fig figcaption{font-size:13.5px;color:var(--dim);text-align:center;margin-top:8px}
+.term{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;border-bottom:1.5px dashed var(--acc);-webkit-tap-highlight-color:transparent}
+.term:focus{outline:none;background:rgba(240,160,112,.22);border-radius:3px}
+#tip{position:absolute;z-index:50;max-width:min(320px,calc(100vw - 24px));background:var(--fg);color:var(--bg);font-size:14px;line-height:1.6;padding:10px 13px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:none}
+#tip b{display:block;margin-bottom:2px;color:var(--acc)}
+#tip::after{content:"";position:absolute;left:var(--ax,20px);border:7px solid transparent}
+#tip.below::after{top:-14px;border-bottom-color:var(--fg)}#tip.above::after{bottom:-14px;border-top-color:var(--fg)}
+html:not(.js) .term:focus::after{content:attr(data-tip);position:fixed;left:12px;right:12px;bottom:16px;background:var(--fg);color:var(--bg);padding:10px 13px;border-radius:10px;font-size:14px;line-height:1.6;z-index:50}
+</style><style>
+.law{margin:18px 0;padding:12px 18px;background:#fff9e3;border:1px solid #ecd98f;border-left:5px solid #d6a400;border-radius:0 12px 12px 0}
+@media (prefers-color-scheme:dark){.law{background:#2a2614;border-color:#5a4d1c;border-left-color:#d6a400}}
+.law table{background:var(--card)}
+main a{color:var(--acc);text-underline-offset:3px;overflow-wrap:anywhere}
+@media print{
+@page{size:A4}
+:root{--bg:#fff;--fg:#1f2430;--dim:#5b6170;--acc:#b4532a;--line:#ddd8cd;--card:#fff}
+body{font-family:"Noto Sans CJK KR","Malgun Gothic",sans-serif;font-size:14.1px;line-height:1.7;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{max-width:none;padding:0}#tip{display:none!important}
+.fig,blockquote,tr,.law li,.law>p{break-inside:avoid}.law{box-decoration-break:clone;-webkit-box-decoration-break:clone}
+table{display:table;font-size:12.8px;overflow:visible;width:calc(100% - 2px)}td,th{padding-top:5px!important;padding-bottom:5px!important}.law>p:first-child,.law>p:has(+ul),.law>p:has(+table),p:has(+.fig),p:has(+table){break-after:avoid}.keep{break-inside:avoid}thead{display:table-header-group}.law:not(:has(table+p+p)){break-inside:avoid}li{margin-top:2px;margin-bottom:2px}
+h1,h2,h3{break-after:avoid}h2{margin-top:30px}h3{margin-top:22px}hr{margin:20px 0}hr:has(+h2){display:none}
+.fig{margin:12px 0;padding:10px}.fig svg{max-width:470px}p,li{orphans:3;widows:3}.term{border-bottom-width:1px}
+}</style></head><body><nav><a href="#이-노트-읽는-법">이 노트 읽는 법</a><a href="#한-문장으로">한 문장으로</a><a href="#세-줄-요약">세 줄 요약</a><a href="#금리의-큰-그림-돈의-값이-바뀌면-생기는-일">금리의 큰 그림 — 돈의 값이 바뀌면 생기는 일</a><a href="#꼭-알아야-할-단어">꼭 알아야 할 단어</a><a href="#프롤로그-할아버지의-전세금과-무너진-은행-815쪽">프롤로그 — 할아버지의 전세금과 무너진 은행 (8~15쪽)</a><a href="#1장-안전마진으로서의-금리-2259쪽">1장 안전마진으로서의 금리 (22~59쪽)</a><a href="#2장-예금과-채권-금리의-관계-60104쪽">2장 예금과 채권, 금리의 관계 (60~104쪽)</a><a href="#3장-기준금리와-시장금리-통화정책-105172쪽">3장 기준금리와 시장금리, 통화정책 (105~172쪽)</a><a href="#4장-금리와-외환시장-173249쪽">4장 금리와 외환시장 (173~249쪽)</a><a href="#5장-금리와-주식시장-250312쪽">5장 금리와 주식시장 (250~312쪽)</a><a href="#6장-금리와-부동산시장-313381쪽">6장 금리와 부동산시장 (313~381쪽)</a><a href="#7장-금리와-원자재-암호화폐-382431쪽">7장 금리와 원자재, 암호화폐 (382~431쪽)</a><a href="#8장-안전마진과-흔들리는-부의-공식-432447쪽">8장 안전마진과 흔들리는 부의 공식 (432~447쪽)</a><a href="#에필로그-아흔-살-아버지의-종이-통장-448452쪽">에필로그 — 아흔 살 아버지의 종이 통장 (448~452쪽)</a><a href="#전체-흐름-한눈에">전체 흐름 한눈에</a><a href="#책-이후-바뀐-것-한눈에-2026년-12월-기준">책 이후 바뀐 것 한눈에 (2026년 12월 기준)</a><a href="#초보가-자주-하는-오해">초보가 자주 하는 오해</a><a href="#비판적으로-읽을-점">비판적으로 읽을 점</a><a href="#더-생각해-볼-질문">더 생각해 볼 질문</a><a href="#기억해-둘-숫자">기억해 둘 숫자</a><a href="#확인한-자료와-확인하지-못한-것">확인한 자료와 확인하지 못한 것</a></nav><main><h1 id="모두의-금리-왕초보를-위한-정리">모두의 금리 — 왕초보를 위한 정리</h1>
+<ul>
+<li><strong>책:</strong> 『모두의 금리』, 조원경 지음, 에프엔미디어 (2024년 9월)</li>
+<li><strong>지은이:</strong> 기획재정부 국장과 울산시 경제부시장을 지낸 울산과학기술원(UNIST) 교수. 부모님이 장사하며 사채 이자에 쫓기던 집에서 자랐고, 나라의 외환·국제금융 일을 오래 했다.</li>
+<li><strong>이 노트:</strong> 금리를 처음 공부하는 사람을 위해 Claude가 책 전체(PDF 453쪽)를 쉬운 말로 다시 정리했다(2026-12-22). 1시간 남짓이면 읽을 수 있다.</li>
+<li><strong><span class="upd">🔄</span> 표시:</strong> 책이 나온 뒤 <strong>법이나 제도가 바뀐 곳</strong>이다. 본문을 2026년 12월 기준으로 고쳐 썼다.</li>
+<li><strong>🔎 표시:</strong> <button class="term" data-tip="중앙은행이 정하는 금리. 모든 금리의 출발점이다. 한국은 한국은행이 1년에 8번 정한다." type="button">기준금리</button>나 환율처럼 <strong>날마다 움직이는 숫자</strong>다. 책의 숫자를 그대로 두고 지금 숫자를 옆에 적었다.</li>
+</ul>
+<hr />
+<h2 id="이-노트-읽는-법">이 노트 읽는 법</h2>
+<ul>
+<li><strong>어려운 말은 처음 나올 때 바로 풀어 쓴다.</strong> 점선 밑줄이 있는 말은 누르면 뜻이 나온다. 뒤에 「꼭 알아야 할 단어」 표도 있다.</li>
+<li>처음 읽을 때는 그림과 <strong>굵은 글씨</strong>만 따라가도 된다.</li>
+<li>계산 예시에는 <strong>지우 씨(40세 회사원, 연봉 5000만 원, 모은 돈 1억 원)</strong>가 나온다. 책에 없는, 이 노트가 만든 인물이다.</li>
+<li>괄호 속 쪽수는 원본 PDF 파일의 쪽 번호다.</li>
+<li>세금과 대출이 급한 사람은 뒤쪽 「책 이후 바뀐 것 한눈에」 표부터 봐도 된다.</li>
+</ul>
+<h2 id="한-문장으로">한 문장으로</h2>
+<blockquote>
+<p>금리는 <strong>돈의 값</strong>이다. 돈의 값이 바뀌면 예금, 채권, 환율, 주식, 집값, 금값이 차례로 움직인다. 그러니 금리를 읽으면서 <strong><button class="term" data-tip="진짜 가치와 내가 산 값의 차이. 판단이 틀려도 다치지 않게 해 주는 여유." type="button">안전마진</button></strong>, 곧 틀려도 크게 다치지 않을 여유를 먼저 확보하자.</p>
+</blockquote>
+<h2 id="세-줄-요약">세 줄 요약</h2>
+<ol>
+<li><strong>금리는 모두에게 다르게 온다.</strong> 예금하는 사람에게는 높은 금리가 반갑고, 빚낸 사람에게는 무섭다. 같은 뉴스라도 내가 어느 쪽인지부터 따져야 한다.</li>
+<li><strong>금리와 자산은 '대체로' 반대로 움직이지만 공식은 자주 깨진다.</strong> 금리가 내려도 집값이 떨어진 해가 있었고, 환율이 올라도 수출이 안 는 때가 있었다. 책은 장마다 이런 '흔들리는 부의 공식'을 하나씩 뒤집는다.</li>
+<li><strong>수익보다 <button class="term" data-tip="진짜 가치와 내가 산 값의 차이. 판단이 틀려도 다치지 않게 해 주는 여유." type="button">안전마진</button>이 먼저다.</strong> 남들이 오른다고 해서가 아니라, 틀렸을 때 버틸 수 있는 값에 사야 한다.</li>
+</ol>
+<hr />
+<h2 id="금리의-큰-그림-돈의-값이-바뀌면-생기는-일">금리의 큰 그림 — 돈의 값이 바뀌면 생기는 일</h2>
+<figure class="fig"><svg aria-label="금리와 자산의 연결" role="img" viewBox="0 0 440 300" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><circle cx="220" cy="150" r="50" fill="#d6574b" fill-opacity="1" stroke="#d6574b" stroke-width="1.6"></circle><text class="w" font-size="19" font-weight="700" text-anchor="middle" x="220" y="146">금리</text><text class="w" font-size="12.5" font-weight="400" text-anchor="middle" x="220" y="166">돈의 값</text><rect fill="#4a7bd0" fill-opacity=".16" height="54" rx="9" stroke="#4a7bd0" stroke-width="1.6" width="124" x="12" y="14"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="74.0" y="37.0">예금·채권</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="74.0" y="55.0">2장</text><rect fill="#8b6ad6" fill-opacity=".16" height="54" rx="9" stroke="#8b6ad6" stroke-width="1.6" width="124" x="158" y="14"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="220.0" y="37.0">물가·통화정책</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="220.0" y="55.0">3장</text><rect fill="#2f9e6e" fill-opacity=".16" height="54" rx="9" stroke="#2f9e6e" stroke-width="1.6" width="124" x="304" y="14"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="366.0" y="37.0">환율</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="366.0" y="55.0">4장</text><rect fill="#e08a2e" fill-opacity=".16" height="54" rx="9" stroke="#e08a2e" stroke-width="1.6" width="124" x="12" y="232"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="74.0" y="255.0">주식</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="74.0" y="273.0">5장</text><rect fill="#4a7bd0" fill-opacity=".16" height="54" rx="9" stroke="#4a7bd0" stroke-width="1.6" width="124" x="158" y="232"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="220.0" y="255.0">부동산</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="220.0" y="273.0">6장</text><rect fill="#7d8696" fill-opacity=".16" height="54" rx="9" stroke="#7d8696" stroke-width="1.6" width="124" x="304" y="232"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="366.0" y="255.0">금·원자재·코인</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="366.0" y="273.0">7장</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="180" x2="110" y1="118" y2="74"></line><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="220" x2="220" y1="98" y2="74"></line><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="260" x2="330" y1="118" y2="74"></line><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="180" x2="110" y1="182" y2="226"></line><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="220" x2="220" y1="202" y2="226"></line><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="260" x2="330" y1="182" y2="226"></line><text font-size="13" font-weight="700" text-anchor="middle" x="82" y="155">1장 안전마진:</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="82" y="173">다치지 않을 여유</text><text font-size="13" font-weight="700" text-anchor="middle" x="358" y="155">8장 삶과 투자:</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="358" y="173">안전지대 지키기</text></svg><figcaption>금리가 가운데에서 모든 자산의 값을 흔든다. 책의 장 구성도 이 순서를 따른다.</figcaption></figure>
+<p>금리는 돈을 빌려 쓰는 대가다. 물건값이 오르면 덜 사듯, 돈의 값이 오르면 사람들은 돈을 덜 빌린다. 그래서 금리는 경제라는 자동차의 <strong>속도 조절 장치</strong>다.</p>
+<table class="keep">
+<thead>
+<tr>
+<th>금리가</th>
+<th>웃는 사람</th>
+<th>우는 사람</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>오르면 ▲</td>
+<td>예금한 사람, 새로 채권을 사는 사람</td>
+<td>대출받은 사람, 이미 채권을 산 사람, 빚 많은 기업</td>
+</tr>
+<tr>
+<td>내리면 ▼</td>
+<td>대출받은 사람, 이미 채권을 산 사람, 집과 주식을 가진 사람</td>
+<td>이자로 사는 은퇴자, 전세금이 오르는 세입자</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>🔎 <strong>지금은 '다시 오르는' 때다.</strong> 책은 2024년 여름, 곧 금리가 내려갈 것이라는 기대 속에서 쓰였다. 실제로 내려가긴 했지만 2026년에 방향이 다시 바뀌었다. 2026년 12월 현재 한국·미국·일본·유럽 중앙은행이 모두 금리를 <strong>올리고</strong> 있다. 책 속의 "금리 인하기에는"이라는 조언은 지금 상황과 다를 수 있다.</p>
+</blockquote>
+<figure class="fig"><svg aria-label="기준금리 비교" role="img" viewBox="0 0 440 272" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><line stroke="#7d8696" stroke-width="1.6"  x1="50" x2="425" y1="212" y2="212"></line><rect x="78" y="107.0" width="40" height="105.0" rx="4" fill="#7d8696" fill-opacity=".85"></rect><text font-size="13" font-weight="700" text-anchor="middle" x="98" y="100.0">3.5%</text><rect x="124" y="114.5" width="40" height="97.5" rx="4" fill="#d6574b" fill-opacity=".85"></rect><text font-size="13" font-weight="700" text-anchor="middle" x="144" y="107.5">3.25%</text><text font-size="14" font-weight="700" text-anchor="middle" x="121" y="232">한국</text><rect x="203" y="47.0" width="40" height="165.0" rx="4" fill="#7d8696" fill-opacity=".85"></rect><text font-size="13" font-weight="700" text-anchor="middle" x="223" y="40.0">5.5%</text><rect x="249" y="84.5" width="40" height="127.5" rx="4" fill="#d6574b" fill-opacity=".85"></rect><text font-size="13" font-weight="700" text-anchor="middle" x="269" y="77.5">4.25%</text><text font-size="14" font-weight="700" text-anchor="middle" x="246" y="232">미국</text><rect x="328" y="204.5" width="40" height="7.5" rx="4" fill="#7d8696" fill-opacity=".85"></rect><text font-size="13" font-weight="700" text-anchor="middle" x="348" y="197.5">0.25%</text><rect x="374" y="167.0" width="40" height="45.0" rx="4" fill="#d6574b" fill-opacity=".85"></rect><text font-size="13" font-weight="700" text-anchor="middle" x="394" y="160.0">1.5%</text><text font-size="14" font-weight="700" text-anchor="middle" x="371" y="232">일본</text><rect x="120" y="248" width="13" height="13" rx="3" fill="#7d8696"></rect><text font-size="12.5" font-weight="400" text-anchor="start" x="139" y="259">책 당시(2024.8)</text><rect x="248" y="248" width="13" height="13" rx="3" fill="#d6574b"></rect><text font-size="12.5" font-weight="400" text-anchor="start" x="267" y="259">지금(2026.12)</text></svg><figcaption>🔎 세 나라 기준금리. 미국은 범위의 윗값이다. 한국과 미국은 한 번 내렸다가 2026년에 다시 올리는 중이다.</figcaption></figure>
+<hr />
+<h2 id="꼭-알아야-할-단어">꼭 알아야 할 단어</h2>
+<table class="keep">
+<thead>
+<tr>
+<th>단어</th>
+<th>쉬운 뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>기준금리</strong></td>
+<td>중앙은행이 정하는 금리. 모든 금리의 출발점이다. 한국은 한국은행 금융통화위원회가 1년에 8번 정한다.</td>
+</tr>
+<tr>
+<td><strong>시장금리</strong></td>
+<td>돈을 빌려주고 빌리려는 사람들이 시장에서 정하는 금리. 3년짜리 나라 빚(국고채) 금리가 대표다.</td>
+</tr>
+<tr>
+<td><strong>안전마진</strong></td>
+<td>진짜 가치와 내가 산 값의 차이. 앞차와의 안전거리처럼, 판단이 틀려도 다치지 않게 해 주는 여유다.</td>
+</tr>
+<tr>
+<td><strong>채권</strong></td>
+<td>"언제까지 얼마를 갚겠다"고 적은 빚 문서. 나라가 쓰면 국채, 회사가 쓰면 회사채다.</td>
+</tr>
+<tr>
+<td><strong>실질금리</strong></td>
+<td>금리에서 물가상승률을 뺀 것. 이자가 3%인데 물가가 3% 오르면 실제로는 번 게 없다.</td>
+</tr>
+<tr>
+<td><strong>장단기 금리 역전</strong></td>
+<td>오래 빌려주는 금리가 짧게 빌려주는 금리보다 낮아진 상태. 경기가 나빠질 신호로 자주 읽힌다.</td>
+</tr>
+<tr>
+<td><strong>bp(비피)·%p</strong></td>
+<td>1%p는 금리 3%가 4%가 되는 것. 100bp와 같은 말이다.</td>
+</tr>
+<tr>
+<td><strong>인플레이션</strong></td>
+<td>물가가 계속 오르는 것. 돈의 가치가 줄어든다.</td>
+</tr>
+<tr>
+<td><strong>유동성</strong></td>
+<td>시중에 도는 돈, 또는 바로 현금으로 바꿀 수 있는 정도.</td>
+</tr>
+<tr>
+<td><strong>양적완화(QE)</strong></td>
+<td>금리를 더 내릴 수 없을 때 중앙은행이 채권을 사들여 돈을 직접 푸는 것. 반대는 양적긴축(QT)이다.</td>
+</tr>
+<tr>
+<td><strong>엔 캐리 트레이드</strong></td>
+<td>이자가 싼 엔화를 빌려 이자가 비싼 나라에 투자하는 것.</td>
+</tr>
+<tr>
+<td><strong>PER</strong></td>
+<td>주가를 한 주당 이익으로 나눈 것. 10이면 지금 이익으로 10년 만에 본전이라는 뜻이다.</td>
+</tr>
+<tr>
+<td><strong>DSR</strong></td>
+<td>1년 소득 중 빚(원금+이자) 갚는 데 쓰는 비율. 은행 대출은 40%까지다.</td>
+</tr>
+<tr>
+<td><strong>금융소득종합과세</strong></td>
+<td>이자와 배당이 1년에 2000만 원을 넘으면 월급 같은 다른 소득과 합쳐 세금을 매기는 제도.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="프롤로그-할아버지의-전세금과-무너진-은행-815쪽">프롤로그 — 할아버지의 전세금과 무너진 은행 (8~15쪽)</h2>
+<p>어린 저자는 할아버지에게 물었다. "왜 전세금을 받았다가 그대로 돌려줘요?" 집주인은 그 돈을 굴려 이자를 벌었던 것이다. 저자가 처음 만난 <strong>금리</strong>였다.</p>
+<p>같은 금리도 서 있는 자리에 따라 다르다. 은행에 돈을 맡긴 사람은 높을수록 좋고, 전세를 끼고 집을 산 사람은 낮을수록 좋다. 그래서 책 제목이 『모두의 금리』다.</p>
+<h3 id="실리콘밸리은행svb은-왜-이틀-만에-무너졌나">실리콘밸리은행(SVB)은 왜 이틀 만에 무너졌나</h3>
+<p>금리가 얼마나 무서운지 보여주는 사건이다.</p>
+<ol>
+<li>이 은행은 가진 돈의 55%를 장기 국채 같은 증권에 넣어 두었다. 나라가 갚는 국채니 안전하다고 믿었다.</li>
+<li>미국 물가가 9.1%까지 뛰자(2022년 6월) 중앙은행이 금리를 급하게 올렸다. 2023년 7월에는 5.25~5.5%가 됐다.</li>
+<li>금리가 오르면 이미 산 채권의 값은 떨어진다. 은행이 급히 채권을 팔아 <strong>18억 달러를 손해</strong> 봤다.</li>
+<li>소문이 돌자 하루에 <strong>460억 달러</strong>가 빠져나갔고 2023년 3월 10일 문을 닫았다.</li>
+</ol>
+<blockquote>
+<p>📌 <strong>핵심:</strong> 나라가 보증하는 안전한 채권도 <strong>팔아야 하는 때</strong>가 나쁘면 손해다. 예금은 전액 보호받았지만 이 은행의 주식과 채권을 가진 사람은 보호받지 못했다.</p>
+</blockquote>
+<p><strong>한 줄 정리:</strong> 금리는 돈의 값이고, 그 값이 갑자기 바뀌면 은행도 이틀 만에 무너진다.</p>
+<hr />
+<h2 id="1장-안전마진으로서의-금리-2259쪽">1장 안전마진으로서의 금리 (22~59쪽)</h2>
+<h3 id="오후-5시의-공포">오후 5시의 공포</h3>
+<p>저자의 아버지는 주류 도매상이었다. 집 달력에는 빨간 숫자가 가득했는데, 그날 갚아야 할 <strong>어음</strong>(정한 날 돈을 주겠다는 증서) 금액이었다. 오후 5시까지 못 갚으면 부도다. 아버지는 자주 말했다. "그놈의 사채 이자만 아니면 더 큰 돈을 벌 텐데."</p>
+<p>저자는 이 기억을 투자에 견준다. 빚으로 투자한 사람에게는 <strong>마진콜</strong>(손해가 났으니 돈을 더 넣으라는 요구)이 오후 5시다. 여유가 없으면 아무리 좋은 자산을 가졌어도 가장 나쁜 때에 팔아야 한다.</p>
+<h3 id="안전마진이란">안전마진이란</h3>
+<p>1934년 『증권분석』을 쓴 벤저민 그레이엄이 만든 말이다. 자동차가 앞차와 거리를 두듯, 투자에도 거리를 두라는 뜻이다.</p>
+<figure class="fig"><svg aria-label="안전마진" role="img" viewBox="0 0 440 220" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect x="70" y="24" width="120" height="180" rx="8" fill="#4a7bd0" fill-opacity=".16" stroke="#4a7bd0" stroke-width="1.6"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="130" y="108">진짜 가치</text><text font-size="13" font-weight="400" text-anchor="middle" x="130" y="128">1만 원</text><rect fill="#2f9e6e" fill-opacity=".16" height="108" rx="9" stroke="#2f9e6e" stroke-width="1.6" width="120" x="250" y="96"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="310.0" y="146.0">내가 산 값</text><text font-size="13.5" font-weight="400" text-anchor="middle" x="310.0" y="164.0">6000원</text><rect x="250" y="24" width="120" height="72" rx="8" fill="#e08a2e" fill-opacity=".16" stroke="#e08a2e" stroke-width="1.6" stroke-dasharray="6 4"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="310" y="56">안전마진</text><text font-size="13" font-weight="400" text-anchor="middle" x="310" y="76">4000원</text><line stroke="#7d8696" stroke-width="1.6"  x1="50" x2="390" y1="204" y2="204"></line></svg><figcaption>진짜 가치보다 싸게 산 만큼이 안전마진이다. 계산이 틀려도 이만큼은 버틴다.</figcaption></figure>
+<ul>
+<li>1만 원짜리 가치가 있는 물건을 6000원에 사면 4000원이 <button class="term" data-tip="진짜 가치와 내가 산 값의 차이. 판단이 틀려도 다치지 않게 해 주는 여유." type="button">안전마진</button>이다. 내 계산이 조금 틀려도 손해 보지 않는다.</li>
+<li>예금과 채권에서는 <strong>원금을 지키면서 꼭 확보해야 할 최소 수익</strong>이 안전마진이다. 정기예금 금리가 그 기준선이 된다.</li>
+</ul>
+<h3 id="저자가-겪은-나쁜-상품과-좋은-상품">저자가 겪은 나쁜 상품과 좋은 상품</h3>
+<table class="keep">
+<thead>
+<tr>
+<th></th>
+<th>상품</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>✗ 나쁨</td>
+<td>달마다 30만 원씩 9년 넣은 <button class="term" data-tip="보험사가 고객 돈을 주식과 채권에 굴려 결과에 따라 받는 돈이 달라지는 보험." type="button">변액보험</button></td>
+<td>수익이 30만 원 남짓</td>
+</tr>
+<tr>
+<td>✗ 나쁨</td>
+<td>가족이 8년 넣은 연금 상품</td>
+<td>26만 원 손해</td>
+</tr>
+<tr>
+<td>✓ 좋음</td>
+<td>1996년에 든 <strong>7.5% 고정금리</strong> 비과세 연금. 월 10만 6000원, 원금 약 1500만 원</td>
+<td>60세부터 월 약 50만 원, 70세 이후 약 80만 원</td>
+</tr>
+<tr>
+<td>✓ 좋음</td>
+<td>2009년에 든 5% 고정금리, 10년 비과세 예금</td>
+<td>이후 금리가 내려 더 빛났다</td>
+</tr>
+</tbody>
+</table>
+<p>변액보험은 보험사가 고객 돈을 주식과 채권에 굴리는 상품이다. 2019년 말 변액연금 268개의 평균 수익률은 -0.27%였고 65%가 마이너스였다. 수수료를 먼저 떼기 때문이다.</p>
+<blockquote>
+<p>📌 <strong>배울 점:</strong> 금리가 높을 때 <strong>고정금리로 길게</strong> 묶은 상품은 보물이 된다. 반대로 나쁜 상품은 "언젠가 오르겠지" 하지 말고 끊는 것도 방법이다.</p>
+</blockquote>
+<h3 id="은행도-안전마진을-따져-고르자">은행도 안전마진을 따져 고르자</h3>
+<p>금리가 높은 금융회사는 그만큼 위험하기 때문에 높은 이자를 준다. 저축은행이 시중은행보다 이자를 더 주는 까닭이다.</p>
+<ul>
+<li><strong>어디서 비교하나:</strong> 은행은 「은행연합회 소비자포털」, 저축은행은 「SB톡톡플러스」 앱.</li>
+<li><strong>은행의 건강 지표:</strong> 순이자마진(NIM). 이자로 번 돈에서 이자로 준 돈을 뺀 비율이다. 책은 3~5%면 안정적이라고 본다. 너무 높아도 위험한 대출이 많다는 뜻일 수 있다.</li>
+</ul>
+<div class="law">
+<p><strong><span class="upd">🔄</span> 예금자보호 한도가 5000만 원에서 1억 원으로 올랐다 (2025년 9월 1일부터)</strong></p>
+<p>책은 "저축은행 한 곳에 5000만 원 넘게 넣지 말라"고 했다. 이제는 <strong>한 금융회사에 한 사람당 원금과 이자를 합쳐 1억 원까지</strong> 보호된다. 24년 만의 변화다.</p>
+<ul>
+<li>은행, 저축은행, 보험사, 증권사뿐 아니라 <strong>새마을금고, 신협, 농협, 수협, 산림조합</strong>도 함께 1억 원이 됐다.</li>
+<li>2025년 9월 1일 전에 든 예금도 자동으로 1억 원까지 보호된다.</li>
+<li>퇴직연금(예금으로 굴린 부분), 연금저축, 사고보험금은 일반 예금과 <strong>따로 각각 1억 원</strong>이다.</li>
+</ul>
+</div>
+<figure class="fig"><svg aria-label="예금자보호 한도" role="img" viewBox="0 0 440 190" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#7d8696" fill-opacity=".16" height="62" rx="9" stroke="#7d8696" stroke-width="1.6" width="185" x="20" y="16"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="112.5" y="43.0">책 당시</text><text font-size="13.5" font-weight="400" text-anchor="middle" x="112.5" y="61.0">한 곳에 5000만 원</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="212" x2="236" y1="47" y2="47"></line><rect fill="#2f9e6e" fill-opacity=".16" height="62" rx="9" stroke="#2f9e6e" stroke-width="1.6" width="180" x="242" y="16"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="332.0" y="43.0">🔄 지금</text><text font-size="13.5" font-weight="400" text-anchor="middle" x="332.0" y="61.0">한 곳에 1억 원</text><text font-size="13" font-weight="700" text-anchor="middle" x="220" y="108">같은 은행에서도 아래 세 가지는 따로 1억 원씩</text><rect fill="#4a7bd0" fill-opacity=".16" height="54" rx="9" stroke="#4a7bd0" stroke-width="1.6" width="126" x="20" y="122"></rect><text font-size="13.5" font-weight="700" text-anchor="middle" x="83.0" y="145.0">퇴직연금</text><text font-size="12.0" font-weight="400" text-anchor="middle" x="83.0" y="163.0">(예금 부분)</text><rect fill="#4a7bd0" fill-opacity=".16" height="54" rx="9" stroke="#4a7bd0" stroke-width="1.6" width="126" x="157" y="122"></rect><text font-size="13.5" font-weight="700" text-anchor="middle" x="220.0" y="145.0">연금저축</text><text font-size="12.0" font-weight="400" text-anchor="middle" x="220.0" y="163.0">신탁·보험</text><rect fill="#4a7bd0" fill-opacity=".16" height="54" rx="9" stroke="#4a7bd0" stroke-width="1.6" width="126" x="294" y="122"></rect><text font-size="13.5" font-weight="700" text-anchor="middle" x="357.0" y="145.0">사고보험금</text><text font-size="12.0" font-weight="400" text-anchor="middle" x="357.0" y="163.0">못 받은 것</text></svg><figcaption>예금자보호 한도는 두 배가 됐다. 원금만이 아니라 이자를 합친 금액이다.</figcaption></figure>
+<blockquote>
+<p>💡 <strong>지우 씨라면:</strong> 모은 돈 1억 원을 한 저축은행에 모두 넣으면 이자까지 합쳐 1억 원을 넘으므로 넘친 이자는 보호받지 못한다. 9500만 원 정도만 넣거나 두 곳에 나누면 된다.</p>
+</blockquote>
+<h3 id="대출금리는-이렇게-만들어진다">대출금리는 이렇게 만들어진다</h3>
+<figure class="fig"><svg aria-label="대출금리 구성" role="img" viewBox="0 0 440 196" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#4a7bd0" fill-opacity=".16" height="64" rx="9" stroke="#4a7bd0" stroke-width="1.6" width="112" x="16" y="40"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="72.0" y="68.0">기준이 되는</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="72.0" y="86.0">지표금리</text><text font-size="22" font-weight="700" text-anchor="middle" x="142" y="78">+</text><rect fill="#d6574b" fill-opacity=".16" height="64" rx="9" stroke="#d6574b" stroke-width="1.6" width="112" x="156" y="40"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="212.0" y="68.0">가산금리</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="212.0" y="86.0">내 위험·비용</text><text font-size="22" font-weight="700" text-anchor="middle" x="282" y="78">−</text><rect fill="#2f9e6e" fill-opacity=".16" height="64" rx="9" stroke="#2f9e6e" stroke-width="1.6" width="126" x="296" y="40"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="359.0" y="68.0">우대금리</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="359.0" y="86.0">급여이체·카드 등</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="220" x2="220" y1="112" y2="136"></line><rect fill="#e08a2e" fill-opacity=".16" height="42" rx="9" stroke="#e08a2e" stroke-width="1.6" width="200" x="120" y="142"></rect><text font-size="16" font-weight="700" text-anchor="middle" x="220.0" y="168.0">= 내 대출금리</text><text class="dim" font-size="12.5" font-weight="400" text-anchor="middle" x="72" y="28">시장이 정한다</text><text class="dim" font-size="12.5" font-weight="400" text-anchor="middle" x="212" y="28">은행이 정한다</text><text class="dim" font-size="12.5" font-weight="400" text-anchor="middle" x="359" y="28">내가 챙긴다</text></svg><figcaption>대출금리는 세 조각이다. 내가 바꿀 수 있는 것은 신용점수와 우대 조건이다.</figcaption></figure>
+<ul>
+<li><strong>담보대출</strong>은 집 같은 담보가 있어 금리가 낮고, <strong>신용대출</strong>은 나를 믿고 빌려주니 높다.</li>
+<li><strong>마이너스통장</strong>은 편하지만 일반 신용대출보다 보통 0.5%p쯤 비싸다.</li>
+<li><strong>고정금리와 변동금리:</strong> 책의 기준은 간단하다. 3년 안에 갚을 돈이면 변동, 더 길면 고정을 먼저 살핀다.</li>
+<li><span class="upd">🔄</span> 책에는 신용등급(1~10등급)이 나오지만 이 제도는 2021년 1월 1일 사라졌다. 지금은 <strong>1~1000점의 신용점수</strong>를 쓴다.</li>
+</ul>
+<h3 id="법정-최고금리-셰익스피어의-샤일록부터">법정 최고금리 — 셰익스피어의 샤일록부터</h3>
+<p>『베니스의 상인』에서 고리대금업자 샤일록은 빚을 못 갚으면 살 1파운드를 떼겠다고 했다. 이런 일을 막으려고 법으로 정한 이자의 상한이 <strong>법정 최고금리</strong>다.</p>
+<figure class="fig"><svg aria-label="법정 최고금리 변화" role="img" viewBox="0 0 440 224" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><line stroke="#7d8696" stroke-width="1.6"  x1="24" x2="420" y1="196" y2="196"></line><rect x="30.0" y="40.900000000000006" width="33" height="155.1" rx="4" fill="#d6574b" fill-opacity=".8"></rect><text font-size="12.5" font-weight="700" text-anchor="middle" x="46.5" y="34.900000000000006">66</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="46.5" y="213">'02</text><rect x="73.5" y="80.85" width="33" height="115.15" rx="4" fill="#d6574b" fill-opacity=".8"></rect><text font-size="12.5" font-weight="700" text-anchor="middle" x="90.0" y="74.85">49</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="90.0" y="213">'07</text><rect x="117.0" y="92.6" width="33" height="103.4" rx="4" fill="#d6574b" fill-opacity=".8"></rect><text font-size="12.5" font-weight="700" text-anchor="middle" x="133.5" y="86.6">44</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="133.5" y="213">'10</text><rect x="160.5" y="104.35" width="33" height="91.65" rx="4" fill="#d6574b" fill-opacity=".8"></rect><text font-size="12.5" font-weight="700" text-anchor="middle" x="177.0" y="98.35">39</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="177.0" y="213">'11</text><rect x="204.0" y="113.985" width="33" height="82.015" rx="4" fill="#d6574b" fill-opacity=".8"></rect><text font-size="12.5" font-weight="700" text-anchor="middle" x="220.5" y="107.985">34.9</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="220.5" y="213">'14</text><rect x="247.5" y="130.435" width="33" height="65.565" rx="4" fill="#d6574b" fill-opacity=".8"></rect><text font-size="12.5" font-weight="700" text-anchor="middle" x="264.0" y="124.435">27.9</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="264.0" y="213">'16</text><rect x="291.0" y="139.6" width="33" height="56.400000000000006" rx="4" fill="#d6574b" fill-opacity=".8"></rect><text font-size="12.5" font-weight="700" text-anchor="middle" x="307.5" y="133.6">24</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="307.5" y="213">'18</text><rect x="334.5" y="149.0" width="33" height="47.0" rx="4" fill="#2f9e6e" fill-opacity=".8"></rect><text font-size="12.5" font-weight="700" text-anchor="middle" x="351.0" y="143.0">20</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="351.0" y="213">'21</text><rect x="378.0" y="149.0" width="33" height="47.0" rx="4" fill="#2f9e6e" fill-opacity=".8"></rect><text font-size="12.5" font-weight="700" text-anchor="middle" x="394.5" y="143.0">20</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="394.5" y="213">'26</text></svg><figcaption>법정 최고금리(연 %). 2002년 66%에서 2021년 20%까지 일곱 번 내렸고 지금도 20%다.</figcaption></figure>
+<p>하지만 양날의 칼이다. 상한이 낮아지면 금융회사는 신용이 낮은 사람에게 아예 빌려주지 않는다. 이렇게 밀려난 '대출 난민'이 불법 사채로 간다. 책에는 30만 원을 빌리고 일주일 이자로 20만 원을 낸 사례가 나온다.</p>
+<div class="law">
+<p><strong><span class="upd">🔄</span> 불법 사채에 대한 법이 훨씬 세졌다 (개정 대부업법, 2025년 7월 22일부터)</strong></p>
+<p>최고금리 연 20%는 그대로다. 대신 그 선을 어긴 사람을 벌하는 힘이 커졌다.</p>
+<ul>
+<li><strong>연 60%가 넘는 이자</strong>, 또는 폭행·협박·성착취가 낀 대출 계약은 <strong>원금까지 무효</strong>다. 갚지 않아도 된다.</li>
+<li>등록하지 않은 불법업자가 받는 이자는 <strong>전부 무효(0%)</strong>다.</li>
+<li>불법업자 처벌: 징역 5년·벌금 5000만 원 이하에서 <strong>징역 10년·벌금 5억 원 이하</strong>로 올랐다.</li>
+<li>도움받을 곳: 금융감독원 불법사금융신고센터 <strong>1332</strong>, 법률구조공단 <strong>132</strong>.</li>
+</ul>
+</div>
+<h3 id="채권은-차용증서다">채권은 차용증서다</h3>
+<p>채권도 안전마진으로 고른다. 책의 예시는 이렇다.</p>
+<ul>
+<li>저축은행 6개월 예금이 3.5%, 7개월 남은 HD현대중공업 회사채가 3.8%였다. 회사가 튼튼하다고 믿는다면 채권이 조금 더 낫다.</li>
+<li>그레이엄의 기준: 세금 내기 전 이익이 <strong>이자 비용의 5배</strong>가 넘는 회사만 고른다.</li>
+<li>신용등급은 AAA부터 D까지 있고, <strong>BBB까지가 '투자등급'</strong>이다. 그 아래는 위험한 대신 이자가 높다.</li>
+</ul>
+<p>나라에도 신용등급이 있다. 책은 1998년 러시아와 여러 번 돈을 못 갚은 아르헨티나를 예로 들며 "나라도 부도난다"고 말한다.</p>
+<blockquote>
+<p>🔎 <strong>국가신용등급:</strong> 책 당시 한국은 무디스 Aa2, S&amp;P AA, 피치 AA-였다. 2026년 초에도 무디스 Aa2, 피치 AA-가 유지됐다. 미국은 책에서 무디스만 최고 등급을 주고 있었는데, 2025년 5월 무디스도 Aa1으로 내렸다. 이제 <strong>3대 평가사 어디에서도 미국은 최고 등급이 아니다.</strong></p>
+</blockquote>
+<h3 id="흔들리는-부의-공식-①-이자로-사는-사람에게-금리는-높을수록-좋을까">흔들리는 부의 공식 ① 이자로 사는 사람에게 금리는 높을수록 좋을까?</h3>
+<p>꼭 그렇지는 않다. <strong>세금</strong> 때문이다. 이자와 배당에는 15.4%를 떼고, 1년에 <strong>2000만 원</strong>이 넘으면 넘는 돈을 월급 등과 합쳐 6.6~49.5%로 매긴다.</p>
+<figure class="fig"><svg aria-label="금융소득 과세" role="img" viewBox="0 0 440 172" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#2f9e6e" fill-opacity=".16" height="60" rx="9" stroke="#2f9e6e" stroke-width="1.6" width="180" x="20" y="20"></rect><text font-size="14.5" font-weight="700" text-anchor="middle" x="110.0" y="46.0">2000만 원까지</text><text font-size="13.0" font-weight="400" text-anchor="middle" x="110.0" y="64.0">15.4%만 떼고 끝</text><rect fill="#d6574b" fill-opacity=".16" height="60" rx="9" stroke="#d6574b" stroke-width="1.6" width="180" x="240" y="20"></rect><text font-size="14.5" font-weight="700" text-anchor="middle" x="330.0" y="46.0">2000만 원 넘는 부분</text><text font-size="13.0" font-weight="400" text-anchor="middle" x="330.0" y="64.0">월급 등과 합쳐 계산</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="204" x2="234" y1="50" y2="50"></line><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="330" x2="330" y1="84" y2="108"></line><rect fill="#e08a2e" fill-opacity=".16" height="44" rx="9" stroke="#e08a2e" stroke-width="1.6" width="240" x="180" y="114"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="300.0" y="141.0">누진세율 6.6~49.5%</text><text font-size="14" font-weight="700" text-anchor="middle" x="92" y="122">이자 + 배당</text><text class="dim" font-size="12.5" font-weight="400" text-anchor="middle" x="92" y="141">(1년, 세금 떼기 전)</text></svg><figcaption>이자와 배당은 1년 2000만 원이 갈림길이다. 넘는 돈에만 다른 소득과 합친 세율이 붙는다.</figcaption></figure>
+<ul>
+<li>다른 소득이 2억 원인 사람이 이자를 3000만 원 받으면, 2000만 원에는 308만 원, 넘는 1000만 원에는 <strong>418만 원</strong>의 세금이 붙는다.</li>
+<li>3억 원을 5% 예금에 3년 묶고 이자를 한꺼번에 받으면 4500만 원이 한 해에 몰린다. <strong>해마다 1500만 원씩</strong> 받으면 2000만 원을 넘지 않는다. 만기를 나누는 것만으로 세금이 준다.</li>
+</ul>
+<p><strong>세금을 줄이는 그릇들</strong> (책의 목록을 지금 법으로 고쳤다)</p>
+<table class="keep">
+<thead>
+<tr>
+<th>그릇</th>
+<th>지금 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><button class="term" data-tip="예금·주식·펀드를 한 계좌에 담고 세금 혜택을 받는 개인종합자산관리계좌." type="button">ISA</button> (일반)</td>
+<td>19세 이상(근로소득이 있으면 15세 이상). 1년 2000만 원, 모두 1억 원까지 넣는다. 이익 200만 원(서민·농어민형 400만 원)까지 세금 없음, 넘으면 9.9%. 책과 같다</td>
+</tr>
+<tr>
+<td><span class="upd">🔄</span> 생산적금융 ISA (새로 생김)</td>
+<td><strong>2027년 1월 1일 시행.</strong> 국내 상장주식과 국내주식형 펀드 등만 담는다. 이자·배당 <strong>전액 비과세</strong>. 1년 2000만 원, 모두 2억 원</td>
+</tr>
+<tr>
+<td><span class="upd">🔄</span> 비과세종합저축</td>
+<td>책은 "만 65세 이상"이라 했지만, 2026년부터 새로 드는 사람은 <strong>65세 이상이면서 기초연금을 받는 사람</strong>이어야 한다. 장애인 등 다른 자격은 따로 확인. 5000만 원까지</td>
+</tr>
+<tr>
+<td><span class="upd">🔄</span> 해외주식전용펀드</td>
+<td>새로 들 수 없다. 2017년 말에 가입이 끝났다</td>
+</tr>
+<tr>
+<td>연금저축·<button class="term" data-tip="개인형 퇴직연금. 퇴직금을 받거나 노후 자금을 모으는 계좌." type="button">IRP</button></td>
+<td>노후 자금용. 세금을 나중에 낸다</td>
+</tr>
+<tr>
+<td>채권을 싸게 사기</td>
+<td>개인이 채권을 직접 사고팔아 번 <strong>매매차익에는 세금이 없다.</strong> 이자에는 15.4%가 붙는다</td>
+</tr>
+</tbody>
+</table>
+<div class="law">
+<p><strong><span class="upd">🔄</span> 책이 "국회에 묶여 있다"고 한 ISA 확대안은 어떻게 됐나</strong></p>
+<p>2024년 정부안(1년 4000만 원, 모두 2억 원, 비과세 500만 원)은 <strong>시행되지 않았다.</strong> 일반 ISA는 책에 나온 한도 그대로다. 대신 2026년 12월 2일 국회가 새 상품인 <strong>생산적금융 ISA</strong>를 통과시켰다.</p>
+<ul>
+<li>두 계좌를 <strong>함께 가질 수 있다.</strong></li>
+<li>최근 3년 중 한 번이라도 <button class="term" data-tip="이자와 배당이 1년 2000만 원을 넘으면 넘는 돈을 다른 소득과 합쳐 세금을 매기는 제도." type="button">금융소득종합과세</button> 대상이었다면 새 계좌에 들 수 없다.</li>
+<li>미국 주식이나 해외 지수 <button class="term" data-tip="여러 자산을 한 바구니에 담아 주식처럼 사고파는 상품." type="button">ETF</button>는 담을 수 없다.</li>
+<li>34세 이하, 총급여 7500만 원 이하 등 요건을 갖춘 청년은 넣은 돈의 10%(1년 200만 원까지)를 소득공제받는다.</li>
+<li>3년 안에 깨면 아낀 세금을 다시 낸다. 실제 판매 시작일은 금융회사마다 다를 수 있다.</li>
+</ul>
+</div>
+<div class="law">
+<p><strong><span class="upd">🔄</span> 금융투자소득세는 폐지됐다 (2024년 12월 법 개정)</strong></p>
+<p>책이 쓰일 때는 2025년부터 주식·채권 매매차익에도 세금을 매기는 '금융투자소득세'가 예정돼 있었다. 이 세금은 시행 전에 <strong>없어졌다.</strong> 그래서 소액 투자자의 국내 상장주식 차익과 채권 매매차익은 지금도 비과세다. 한 종목을 50억 원 이상 가진 대주주는 예외다.</p>
+</div>
+<p><strong>한 줄 정리:</strong> 투자의 시작은 '얼마 벌까'가 아니라 '틀려도 얼마나 버틸까'이고, 예금 1억 원과 세후 금리가 그 기준선이다.</p>
+<hr />
+<h2 id="2장-예금과-채권-금리의-관계-60104쪽">2장 예금과 채권, 금리의 관계 (60~104쪽)</h2>
+<h3 id="높은-숫자에-속지-않기">높은 숫자에 속지 않기</h3>
+<p>'최고 연 11%' 적금이 있었다. 알고 보니 기본 금리는 1%이고, 매일 걷기와 마케팅 동의 같은 조건을 다 지켜야 11%였다. 하루 1만 원, 6개월만 넣을 수 있었다. 저자는 이런 상품을 <strong>낚시성</strong>이라고 부른다.</p>
+<ul>
+<li><strong>예금금리 = 기준이 되는 지표금리 + <button class="term" data-tip="급여이체나 카드 사용 같은 조건을 채우면 더 주거나 깎아 주는 금리." type="button">우대금리</button></strong></li>
+<li><strong>대출금리 = 지표금리 + <button class="term" data-tip="은행이 내 신용 위험과 비용을 따져 기준금리 위에 얹는 금리." type="button">가산금리</button>(위험·비용) − 우대금리</strong></li>
+<li>둘의 차이가 은행이 버는 <strong>예대마진</strong>이다.</li>
+</ul>
+<p>금리는 시대에 따라 크게 달랐다. 책에 따르면 우리나라 평균 금리는 1970년대 23.1%, 1980년대 14%, 1990년대 10%대, 2000년대 3~5%대였다. 부모 세대와 자식 세대가 저축을 다르게 느끼는 이유다.</p>
+<blockquote>
+<p>🔎 <strong>지금 예금의 진짜 수익:</strong> 2026년 10월 은행의 새 예금 평균 금리는 <strong>3.62%</strong>였다. 세금 15.4%를 빼면 약 3.06%다. 그달 물가가 2.8% 올랐으니 실제로 늘어난 가치는 0.3%도 안 된다. 예금은 불리는 도구라기보다 <strong>지키는 도구</strong>다.</p>
+</blockquote>
+<h3 id="보호받는-돈과-못-받는-돈">보호받는 돈과 못 받는 돈</h3>
+<table class="keep">
+<thead>
+<tr>
+<th>✓ 보호된다 (한 곳에 1억 원까지 <span class="upd">🔄</span>)</th>
+<th>✗ 보호 안 된다</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>예금, 적금, 외화예금(원화로 바꿔 계산)</td>
+<td>펀드, 주식, 채권, <button class="term" data-tip="주가지수나 주식 값이 정한 범위에 있으면 이자를 주는 상품. 크게 떨어지면 원금을 잃는다." type="button">ELS</button></td>
+</tr>
+<tr>
+<td>증권계좌에 남은 현금(예탁금)</td>
+<td>증권사 <button class="term" data-tip="증권사의 하루짜리 이자 통장. 대부분 예금자보호가 되지 않는다." type="button">CMA</button>, <button class="term" data-tip="나중에 되사기로 약속하고 파는 채권. 아주 짧게 돈을 빌리는 방법이다." type="button">RP</button>, <button class="term" data-tip="보험사가 고객 돈을 주식과 채권에 굴려 결과에 따라 받는 돈이 달라지는 보험." type="button">변액보험</button>의 투자 부분</td>
+</tr>
+<tr>
+<td>새마을금고·신협 예금(각 중앙회 기금)</td>
+<td>조합에 낸 <strong>출자금</strong></td>
+</tr>
+<tr>
+<td>우체국 예금(나라가 <strong>전액</strong> 보장)</td>
+<td><button class="term" data-tip="회사가 망하면 다른 빚을 다 갚은 뒤에야 받는 채권. 이자가 높은 대신 위험하다." type="button">후순위채권</button></td>
+</tr>
+</tbody>
+</table>
+<p>금융회사가 정말 문을 닫아 예금보험공사가 대신 줄 때는, 약속한 이자가 아니라 <strong>약속한 이율과 공사가 정한 이율 중 낮은 쪽</strong>으로 이자를 준다. 책 당시 공사 이율은 2.5%였다.</p>
+<p><span class="upd">🔄</span> 책에 나오는 <strong>'세금우대 9.5%'</strong> 상품(세금우대종합저축)은 2014년 말로 새 가입이 끝났다. 조합 예금의 세금 혜택도 2026년부터 줄었다. 총급여가 <strong>7000만 원을 넘는</strong> 준조합원 등은 새로 넣는 예탁금 이자에 세금을 낸다.</p>
+<h3 id="짧은-금리와-긴-금리">짧은 금리와 긴 금리</h3>
+<p>돈을 오래 빌려주면 위험도 크다. 그래서 보통 <strong>긴 금리가 짧은 금리보다 높다.</strong> 이 차이를 유동성 프리미엄이라고 한다. 만기별 금리를 이은 선이 <strong>수익률곡선</strong>이다.</p>
+<figure class="fig"><svg aria-label="수익률곡선 세 모양" role="img" viewBox="0 0 440 184" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><line stroke="#7d8696" stroke-width="1.6"  x1="20" x2="20" y1="30" y2="134"></line><line stroke="#7d8696" stroke-width="1.6"  x1="20" x2="138" y1="134" y2="134"></line><path d="M28 118 Q70 62 130 50" fill="none" fill-opacity="1" stroke="#2f9e6e" stroke-width="3" stroke-linecap="round" ></path><text font-size="14.5" font-weight="700" text-anchor="middle" x="79" y="20">보통</text><text class="dim" font-size="12" font-weight="400" text-anchor="middle" x="40" y="150">짧은 돈</text><text class="dim" font-size="12" font-weight="400" text-anchor="middle" x="120" y="150">긴 돈</text><text font-size="13" font-weight="400" text-anchor="middle" x="79" y="172">길수록 높다</text><line stroke="#7d8696" stroke-width="1.6"  x1="160" x2="160" y1="30" y2="134"></line><line stroke="#7d8696" stroke-width="1.6"  x1="160" x2="278" y1="134" y2="134"></line><path d="M168 84 Q210 80 270 78" fill="none" fill-opacity="1" stroke="#e08a2e" stroke-width="3" stroke-linecap="round" ></path><text font-size="14.5" font-weight="700" text-anchor="middle" x="219" y="20">평평함</text><text class="dim" font-size="12" font-weight="400" text-anchor="middle" x="180" y="150">짧은 돈</text><text class="dim" font-size="12" font-weight="400" text-anchor="middle" x="260" y="150">긴 돈</text><text font-size="13" font-weight="400" text-anchor="middle" x="219" y="172">앞날이 헷갈린다</text><line stroke="#7d8696" stroke-width="1.6"  x1="300" x2="300" y1="30" y2="134"></line><line stroke="#7d8696" stroke-width="1.6"  x1="300" x2="418" y1="134" y2="134"></line><path d="M308 52 Q350 72 410 112" fill="none" fill-opacity="1" stroke="#d6574b" stroke-width="3" stroke-linecap="round" ></path><text font-size="14.5" font-weight="700" text-anchor="middle" x="359" y="20">역전</text><text class="dim" font-size="12" font-weight="400" text-anchor="middle" x="320" y="150">짧은 돈</text><text class="dim" font-size="12" font-weight="400" text-anchor="middle" x="400" y="150">긴 돈</text><text font-size="13" font-weight="400" text-anchor="middle" x="359" y="172">침체를 걱정한다</text></svg><figcaption>수익률곡선의 세 얼굴. 세로는 금리, 가로는 빌려주는 기간이다.</figcaption></figure>
+<p>2022년 레고랜드 사태는 신용의 무서움을 보여줬다. 지방정부가 보증한 빚을 갚지 않겠다고 하자, 멀쩡한 회사들까지 돈을 못 빌리고 금리가 치솟았다.</p>
+<h3 id="채권값과-금리는-시소다">채권값과 금리는 시소다</h3>
+<figure class="fig"><svg aria-label="채권값과 금리의 시소" role="img" viewBox="0 0 440 160" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="14.5" font-weight="700" text-anchor="middle" x="112" y="20">금리가 오르면</text><polygon points="112,112 94,150 130,150" fill="#7d8696" fill-opacity=".5"></polygon><line stroke="#7d8696" stroke-width="5"  x1="28" x2="196" y1="84" y2="138"></line><rect fill="#d6574b" fill-opacity=".16" height="34" rx="9" stroke="#d6574b" stroke-width="1.6" width="82" x="12" y="44"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="53.0" y="66.0">금리 ▲</text><rect fill="#2f9e6e" fill-opacity=".16" height="34" rx="9" stroke="#2f9e6e" stroke-width="1.6" width="80" x="134" y="92"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="174.0" y="114.0">채권값 ▼</text><text font-size="14.5" font-weight="700" text-anchor="middle" x="328" y="20">금리가 내리면</text><polygon points="328,112 310,150 346,150" fill="#7d8696" fill-opacity=".5"></polygon><line stroke="#7d8696" stroke-width="5"  x1="244" x2="412" y1="84" y2="138"></line><rect fill="#2f9e6e" fill-opacity=".16" height="34" rx="9" stroke="#2f9e6e" stroke-width="1.6" width="82" x="228" y="44"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="269.0" y="66.0">채권값 ▲</text><rect fill="#d6574b" fill-opacity=".16" height="34" rx="9" stroke="#d6574b" stroke-width="1.6" width="80" x="350" y="92"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="390.0" y="114.0">금리 ▼</text></svg><figcaption>채권값과 금리는 시소의 양 끝에 앉아 있다.</figcaption></figure>
+<p>왜 반대로 움직일까? 채권은 <strong>받을 돈이 정해져 있기</strong> 때문이다.</p>
+<ul>
+<li>1년 뒤 105만 원을 받는 채권(액면 100만 원, 이자 5%)이 있다.</li>
+<li>이것을 <strong>95만 원</strong>에 사면 10만 원을 번다. 수익률은 약 10%다.</li>
+<li><strong>105만 원</strong>에 사면 한 푼도 못 번다. 수익률은 0%다.</li>
+<li>싸게 살수록 수익률(금리)이 높고, 비싸게 살수록 낮다.</li>
+</ul>
+<p>만기가 길수록 시소가 더 크게 흔들린다. 책의 예시로 30년 만기 국채는 금리가 4.5%에서 3.5%로 1%p만 내려도 값이 <strong>30% 가까이</strong> 오른다. 거꾸로 1%p 오르면 그만큼 크게 떨어진다.</p>
+<h3 id="복리의-힘과-72의-법칙">복리의 힘과 72의 법칙</h3>
+<ul>
+<li><strong>단리:</strong> 원금에만 이자가 붙는다. 1000만 원을 10%로 2년이면 1200만 원.</li>
+<li><strong>복리:</strong> 이자에도 이자가 붙는다. 같은 조건이면 1210만 원. 처음에는 차이가 작지만 시간이 갈수록 벌어진다.</li>
+<li><strong>72의 법칙:</strong> 72를 금리로 나누면 돈이 두 배가 되는 햇수가 나온다.</li>
+</ul>
+<figure class="fig"><svg aria-label="72의 법칙" role="img" viewBox="0 0 440 196" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><line stroke="#7d8696" stroke-width="1.6"  x1="110" x2="110" y1="20" y2="186"></line><text font-size="14" font-weight="700" text-anchor="end" x="100" y="43">2%</text><rect x="111" y="26" width="273.59999999999997" height="23" rx="4" fill="#4a7bd0" fill-opacity=".8"></rect><text font-size="13.5" font-weight="700" text-anchor="start" x="392.59999999999997" y="43">36년</text><text font-size="14" font-weight="700" text-anchor="end" x="100" y="75">3%</text><rect x="111" y="58" width="182.39999999999998" height="23" rx="4" fill="#4a7bd0" fill-opacity=".8"></rect><text font-size="13.5" font-weight="700" text-anchor="start" x="301.4" y="75">24년</text><text font-size="14" font-weight="700" text-anchor="end" x="100" y="107">5%</text><rect x="111" y="90" width="109.44" height="23" rx="4" fill="#4a7bd0" fill-opacity=".8"></rect><text font-size="13.5" font-weight="700" text-anchor="start" x="228.44" y="107">14.4년</text><text font-size="14" font-weight="700" text-anchor="end" x="100" y="139">7.2%</text><rect x="111" y="122" width="76.0" height="23" rx="4" fill="#4a7bd0" fill-opacity=".8"></rect><text font-size="13.5" font-weight="700" text-anchor="start" x="195.0" y="139">10년</text><text font-size="14" font-weight="700" text-anchor="end" x="100" y="171">10%</text><rect x="111" y="154" width="54.72" height="23" rx="4" fill="#4a7bd0" fill-opacity=".8"></rect><text font-size="13.5" font-weight="700" text-anchor="start" x="173.72" y="171">7.2년</text></svg><figcaption>돈이 두 배가 되는 데 걸리는 시간. 금리 몇 %p가 인생에서 십수 년을 바꾼다.</figcaption></figure>
+<h3 id="채권으로-돈-버는-두-가지-길">채권으로 돈 버는 두 가지 길</h3>
+<table class="keep">
+<thead>
+<tr>
+<th></th>
+<th>만기까지 갖기 (예금처럼)</th>
+<th>중간에 팔기 (주식처럼)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>버는 돈</td>
+<td>약속된 이자</td>
+<td>금리가 내려 채권값이 오른 차익</td>
+</tr>
+<tr>
+<td>알맞은 때</td>
+<td>언제든. 금리가 높을수록 좋다</td>
+<td>금리가 <strong>꼭대기</strong>이고 곧 내릴 때</td>
+</tr>
+<tr>
+<td>위험</td>
+<td>회사가 망하는 것</td>
+<td>금리가 오르면 손해</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>금리가 <strong>오르는 때는 짧은 채권</strong>, 내리기 시작하면 긴 채권이 낫다.</li>
+<li>저자의 조언: 금리 인하가 <strong>확실해진 다음에 들어가도 늦지 않다.</strong> 미리 맞히려다 물리는 사람이 많다.</li>
+</ul>
+<table class="keep">
+<thead>
+<tr>
+<th>채권을 사는 방법</th>
+<th>매매차익 세금</th>
+<th>만기</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>개별 채권 직접 사기</td>
+<td>없음</td>
+<td>있음</td>
+</tr>
+<tr>
+<td>채권 <button class="term" data-tip="여러 자산을 한 바구니에 담아 주식처럼 사고파는 상품." type="button">ETF</button></td>
+<td>있음(15.4%)</td>
+<td>없음</td>
+</tr>
+<tr>
+<td>만기매칭형 ETF</td>
+<td>있음(15.4%)</td>
+<td>있음. 만기까지 가면 예금과 비슷하다</td>
+</tr>
+</tbody>
+</table>
+<h3 id="투자의-사계절">투자의 사계절</h3>
+<p>일본의 분석가 우라가미 구니오는 주식시장을 네 계절로 나눴다. 계절을 바꾸는 힘은 <strong>금리와 기업 실적</strong>이다.</p>
+<figure class="fig"><svg aria-label="투자의 사계절" role="img" viewBox="0 0 440 236" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#2f9e6e" fill-opacity=".16" height="76" rx="9" stroke="#2f9e6e" stroke-width="1.6" width="180" x="20" y="20"></rect><text font-size="14.5" font-weight="700" text-anchor="middle" x="110.0" y="45.0">🌱 봄 · 금융장세</text><text font-size="13.0" font-weight="400" text-anchor="middle" x="110.0" y="63.0">금리 ▼ 실적 ▼</text><text font-size="13.0" font-weight="400" text-anchor="middle" x="110.0" y="81.0">주가 오르기 시작</text><rect fill="#e08a2e" fill-opacity=".16" height="76" rx="9" stroke="#e08a2e" stroke-width="1.6" width="180" x="240" y="20"></rect><text font-size="14.5" font-weight="700" text-anchor="middle" x="330.0" y="45.0">☀ 여름 · 실적장세</text><text font-size="13.0" font-weight="400" text-anchor="middle" x="330.0" y="63.0">금리 ▲ 실적 ▲</text><text font-size="13.0" font-weight="400" text-anchor="middle" x="330.0" y="81.0">주가 계속 오름</text><rect fill="#d6574b" fill-opacity=".16" height="76" rx="9" stroke="#d6574b" stroke-width="1.6" width="180" x="240" y="146"></rect><text font-size="14.5" font-weight="700" text-anchor="middle" x="330.0" y="171.0">🍂 가을 · 역금융장세</text><text font-size="13.0" font-weight="400" text-anchor="middle" x="330.0" y="189.0">금리 ▲▲ 실적 ▲</text><text font-size="13.0" font-weight="400" text-anchor="middle" x="330.0" y="207.0">주가 먼저 꺾임</text><rect fill="#4a7bd0" fill-opacity=".16" height="76" rx="9" stroke="#4a7bd0" stroke-width="1.6" width="180" x="20" y="146"></rect><text font-size="14.5" font-weight="700" text-anchor="middle" x="110.0" y="171.0">❄ 겨울 · 역실적장세</text><text font-size="13.0" font-weight="400" text-anchor="middle" x="110.0" y="189.0">금리 ▼ 실적 ▼▼</text><text font-size="13.0" font-weight="400" text-anchor="middle" x="110.0" y="207.0">주가 크게 떨어짐</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="204" x2="234" y1="58" y2="58"></line><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="330" x2="330" y1="100" y2="140"></line><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="236" x2="206" y1="184" y2="184"></line><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="110" x2="110" y1="142" y2="102"></line></svg><figcaption>우라가미 구니오의 사계절. 실적이 아직 좋을 때 가을이 온다는 점이 함정이다.</figcaption></figure>
+<p>삼성전자가 좋은 예다. 2021년 모두가 '10만 전자'를 말할 때가 여름의 끝이었다. 실적이 좋았는데도 주가는 내려 2022년 하반기 5만 1000원대까지 갔다. 반도체가 살아난 2024년 4월에는 8만 6000원으로 돌아왔다.</p>
+<h3 id="코스톨라니의-달걀">코스톨라니의 달걀</h3>
+<p>헝가리 출신 투자자 코스톨라니는 금리의 꼭대기와 바닥 사이에서 돈이 옮겨 다닌다고 봤다.</p>
+<figure class="fig"><svg aria-label="코스톨라니의 금리 달걀" role="img" viewBox="0 0 440 304" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><ellipse cx="220" cy="152" rx="82" ry="104" fill="#e08a2e" fill-opacity=".12" stroke="#e08a2e" stroke-width="2"></ellipse><rect fill="#d6574b" fill-opacity="1" height="40" rx="9" stroke="#d6574b" stroke-width="1.6" width="120" x="160" y="14"></rect><text class="w" font-size="14.5" font-weight="700" text-anchor="middle" x="220.0" y="39.0">금리 꼭대기</text><rect fill="#4a7bd0" fill-opacity="1" height="40" rx="9" stroke="#4a7bd0" stroke-width="1.6" width="120" x="160" y="250"></rect><text class="w" font-size="14.5" font-weight="700" text-anchor="middle" x="220.0" y="275.0">금리 바닥</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="220" y="146">오른쪽: 내려가는 길</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="220" y="166">왼쪽: 올라가는 길</text><rect fill="#2f9e6e" fill-opacity=".16" height="44" rx="9" stroke="#2f9e6e" stroke-width="1.6" width="118" x="312" y="70"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="371.0" y="97.0">채권 산다</text><rect fill="#2f9e6e" fill-opacity=".16" height="44" rx="9" stroke="#2f9e6e" stroke-width="1.6" width="118" x="312" y="134"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="371.0" y="161.0">채권 판다</text><rect fill="#2f9e6e" fill-opacity=".16" height="44" rx="9" stroke="#2f9e6e" stroke-width="1.6" width="118" x="312" y="198"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="371.0" y="225.0">부동산 산다</text><rect fill="#8b6ad6" fill-opacity=".16" height="44" rx="9" stroke="#8b6ad6" stroke-width="1.6" width="118" x="10" y="198"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="69.0" y="225.0">주식 산다</text><rect fill="#8b6ad6" fill-opacity=".16" height="44" rx="9" stroke="#8b6ad6" stroke-width="1.6" width="118" x="10" y="134"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="69.0" y="161.0">부동산 판다</text><rect fill="#8b6ad6" fill-opacity=".16" height="44" rx="9" stroke="#8b6ad6" stroke-width="1.6" width="118" x="10" y="70"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="69.0" y="97.0">주식 팔고 예금</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="371" x2="371" y1="116" y2="131"></line><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="371" x2="371" y1="180" y2="195"></line><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="69" x2="69" y1="196" y2="181"></line><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="69" x2="69" y1="132" y2="117"></line><path d="M286 34 Q352 34 368 64" fill="none" fill-opacity="1" stroke="#7d8696" stroke-width="2" stroke-linecap="round" marker-end="url(#ah)"></path><path d="M362 246 Q340 272 288 272" fill="none" fill-opacity="1" stroke="#7d8696" stroke-width="2" stroke-linecap="round" marker-end="url(#ah)"></path><path d="M154 272 Q92 272 74 248" fill="none" fill-opacity="1" stroke="#7d8696" stroke-width="2" stroke-linecap="round" marker-end="url(#ah)"></path><path d="M72 66 Q88 34 154 34" fill="none" fill-opacity="1" stroke="#7d8696" stroke-width="2" stroke-linecap="round" marker-end="url(#ah)"></path></svg><figcaption>코스톨라니의 달걀. 시계 방향으로 돈이 옮겨 다닌다.</figcaption></figure>
+<ul>
+<li>금리 꼭대기에서는 예금이 좋다. 내리기 시작하면 채권으로 옮긴다.</li>
+<li>금리가 바닥에 가까우면 부동산, 이어 주식으로 간다.</li>
+<li>금리가 다시 오르면 주식을 팔고 예금으로 돌아온다.</li>
+</ul>
+<p>저자는 이 그림이 <strong>단순하게 만든 이론</strong>이라고 못 박는다. 실제 순서는 자주 뒤바뀐다.</p>
+<h3 id="이자를-내고-돈을-맡기던-시절">이자를 내고 돈을 맡기던 시절</h3>
+<p>금리가 0보다 낮았던 적도 있다. 덴마크 위스케은행은 10년 만기 주택대출을 <strong>-0.5%</strong>로 내줬다. 빌린 돈보다 덜 갚는 셈이다. 한때 세계 국채의 25~30%가 마이너스 금리였다. 더 비싸게 사 줄 사람이 있으리라는 기대로 산 것이다. 2024년 일본이 마이너스 금리를 끝내며 이 시대가 저물었다.</p>
+<h3 id="흔들리는-부의-공식-②-채권을-만기까지-가지면-손해가-없을까">흔들리는 부의 공식 ② 채권을 만기까지 가지면 손해가 없을까?</h3>
+<p>✗ <strong>반만 맞다.</strong> 회사가 망하면 못 받고, 물가가 크게 오르면 받은 돈의 가치가 준다. 게다가 많은 사람이 채권을 <strong><button class="term" data-tip="빚이나 파생상품으로 투자 크기를 키우는 것. 이익도 손실도 몇 배가 된다." type="button">레버리지</button> ETF</strong>로 산다. 2023년 4월 30년 국채 레버리지 ETF는 14% 넘게 올랐지만 8~9월에 급락했다. 만기가 없는 상품이라 "버티면 원금"이라는 말도 통하지 않는다.</p>
+<p><strong>한 줄 정리:</strong> 채권값과 금리는 시소이고, 만기가 길수록 시소는 더 크게 흔들린다.</p>
+<hr />
+<h2 id="3장-기준금리와-시장금리-통화정책-105172쪽">3장 기준금리와 시장금리, 통화정책 (105~172쪽)</h2>
+<h3 id="멸치가-기가-막혀">멸치가 기가 막혀</h3>
+<p>1990년대 저자는 물가를 맡은 공무원이었다. 멸치값, 목욕탕값, 탁구장 요금까지 챙겼다. 지금 물가를 다루는 주된 도구는 전화가 아니라 <strong><button class="term" data-tip="중앙은행이 정하는 금리. 모든 금리의 출발점이다. 한국은 한국은행이 1년에 8번 정한다." type="button">기준금리</button></strong>다.</p>
+<h3 id="기준금리가-내-통장까지-오는-길">기준금리가 내 통장까지 오는 길</h3>
+<figure class="fig"><svg aria-label="통화정책 전달 경로" role="img" viewBox="0 0 440 300" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#d6574b" fill-opacity="1" height="42" rx="9" stroke="#d6574b" stroke-width="1.6" width="180" x="130" y="10"></rect><text class="w" font-size="15.5" font-weight="700" text-anchor="middle" x="220.0" y="36.0">기준금리 바뀜</text><rect fill="#4a7bd0" fill-opacity=".16" height="56" rx="9" stroke="#4a7bd0" stroke-width="1.6" width="98" x="12" y="86"></rect><text font-size="13.5" font-weight="700" text-anchor="middle" x="61.0" y="110.0">시장금리</text><text font-size="12.0" font-weight="400" text-anchor="middle" x="61.0" y="128.0">예금·대출금리</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="220" x2="61" y1="54" y2="82"></line><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="61" x2="164.35" y1="146" y2="174"></line><rect fill="#e08a2e" fill-opacity=".16" height="56" rx="9" stroke="#e08a2e" stroke-width="1.6" width="98" x="118" y="86"></rect><text font-size="13.5" font-weight="700" text-anchor="middle" x="167.0" y="110.0">자산 값</text><text font-size="12.0" font-weight="400" text-anchor="middle" x="167.0" y="128.0">주식·집·채권</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="220" x2="167" y1="54" y2="82"></line><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="167" x2="201.45" y1="146" y2="174"></line><rect fill="#2f9e6e" fill-opacity=".16" height="56" rx="9" stroke="#2f9e6e" stroke-width="1.6" width="98" x="224" y="86"></rect><text font-size="13.5" font-weight="700" text-anchor="middle" x="273.0" y="110.0">환율</text><text font-size="12.0" font-weight="400" text-anchor="middle" x="273.0" y="128.0">수출입 물가</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="220" x2="273" y1="54" y2="82"></line><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="273" x2="238.55" y1="146" y2="174"></line><rect fill="#8b6ad6" fill-opacity=".16" height="56" rx="9" stroke="#8b6ad6" stroke-width="1.6" width="98" x="330" y="86"></rect><text font-size="13.5" font-weight="700" text-anchor="middle" x="379.0" y="110.0">기대</text><text font-size="12.0" font-weight="400" text-anchor="middle" x="379.0" y="128.0">앞날의 전망</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="220" x2="379" y1="54" y2="82"></line><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="379" x2="275.65" y1="146" y2="174"></line><rect fill="#7d8696" fill-opacity=".16" height="42" rx="9" stroke="#7d8696" stroke-width="1.6" width="260" x="90" y="180"></rect><text font-size="14.5" font-weight="700" text-anchor="middle" x="220.0" y="206.0">쓰는 돈과 투자하는 돈이 바뀜</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="220" x2="220" y1="226" y2="244"></line><rect fill="#d6574b" fill-opacity=".16" height="40" rx="9" stroke="#d6574b" stroke-width="1.6" width="180" x="130" y="250"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="220.0" y="275.0">물가와 경기</text></svg><figcaption>기준금리는 네 갈래 길로 퍼진다. 물가에 닿기까지는 시간이 걸린다.</figcaption></figure>
+<ul>
+<li>한국은행 금융통화위원회가 1년에 <strong>8번</strong> 정한다. 목표는 물가상승률 <strong>2%</strong>다.</li>
+<li>우리나라 기준금리는 은행끼리 7일 동안 돈을 빌려주는 거래(<button class="term" data-tip="나중에 되사기로 약속하고 파는 채권. 아주 짧게 돈을 빌리는 방법이다." type="button">RP</button> 7일물)에 붙는다.</li>
+<li>짧은 금리는 기준금리를 바로 따라가지만, <strong>긴 금리는 앞날의 경기와 물가 전망</strong>이 움직인다. 그래서 기준금리가 올라도 긴 금리는 내릴 수 있다.</li>
+</ul>
+<p><strong>자주 나오는 <button class="term" data-tip="돈을 빌려주고 빌리려는 사람들이 시장에서 정하는 금리. 3년 국고채 금리가 대표다." type="button">시장금리</button>들</strong></p>
+<table class="keep">
+<thead>
+<tr>
+<th>이름</th>
+<th>무엇인가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>콜금리</td>
+<td>은행끼리 하루 정도 빌려주는 금리</td>
+</tr>
+<tr>
+<td>CD금리</td>
+<td>은행이 발행하는 3~6개월짜리 증서의 금리</td>
+</tr>
+<tr>
+<td>CP금리</td>
+<td>기업이 1년 안쪽으로 빌릴 때 쓰는 어음의 금리</td>
+</tr>
+<tr>
+<td>국고채 3년</td>
+<td>나라가 3년 빌리는 금리. 시장금리의 대표 선수</td>
+</tr>
+<tr>
+<td><button class="term" data-tip="은행이 돈을 모으는 데 든 평균 비용. 변동형 주택대출의 기준이 된다." type="button">COFIX</button></td>
+<td>은행이 돈을 모으는 데 든 평균 비용. 변동형 주택대출의 기준</td>
+</tr>
+</tbody>
+</table>
+<h3 id="중앙은행은-금리를-어떻게-정하나">중앙은행은 금리를 어떻게 정하나</h3>
+<ul>
+<li><strong>테일러 준칙:</strong> 물가가 목표보다 높고 경기가 뜨거우면 올리고, 반대면 내리라는 계산식이다. 참고용이지 정답은 아니다.</li>
+<li><strong>필립스 곡선:</strong> 실업이 줄면 물가가 오른다는 관계다. 2010년대에는 실업률이 낮아도 물가가 안 올라 "곡선이 누웠다"고 했지만, 코로나 이후 물가가 다시 뛰었다.</li>
+<li><strong>점도표:</strong> 미국 중앙은행(<button class="term" data-tip="미국의 중앙은행인 연방준비제도(Fed)." type="button">연준</button>) 위원들이 각자 예상 금리를 점으로 찍은 표다. <strong>예상일 뿐</strong> 자주 빗나갔다.</li>
+</ul>
+<blockquote>
+<p><strong>왜 하필 2%일까?</strong> 1989년 뉴질랜드에서 시작했다. 과학적 근거보다 "이 정도면 되겠다"에 가까웠다. 노벨상 수상자 스티글리츠는 3%가 낫다고 본다. 🔎 책은 연준이 물가를 평균으로 맞추는 '평균물가목표제'(2020년)를 쓴다고 소개했지만, 연준은 2025년 8월 전략을 고쳐 이 방식을 뺐다. 목표 2%는 그대로다.</p>
+</blockquote>
+<h3 id="장단기-금리가-뒤집히면-침체가-올까">장단기 금리가 뒤집히면 침체가 올까</h3>
+<p>긴 금리가 짧은 금리보다 낮아지는 역전은 시장이 "앞으로 경기가 나빠져 금리를 내릴 것"이라고 본다는 신호다.</p>
+<table class="keep">
+<thead>
+<tr>
+<th>역전이 시작된 때</th>
+<th>침체가 시작된 때</th>
+<th>걸린 시간</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1978년 8월</td>
+<td>1980년 1월</td>
+<td>17개월</td>
+</tr>
+<tr>
+<td>1980년 9월</td>
+<td>1981년 7월</td>
+<td>10개월</td>
+</tr>
+<tr>
+<td>1989년 8월</td>
+<td>1990년 7월</td>
+<td>11개월</td>
+</tr>
+<tr>
+<td>2000년 2월</td>
+<td>2001년 3월</td>
+<td>13개월</td>
+</tr>
+<tr>
+<td>2006년 6월</td>
+<td>2007년 12월</td>
+<td>18개월</td>
+</tr>
+<tr>
+<td>2019년 8월</td>
+<td>2020년 2월</td>
+<td>6개월</td>
+</tr>
+<tr>
+<td>2022년</td>
+<td>책이 나올 때까지 오지 않음</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>📌 <strong>핵심:</strong> 역전은 <strong>경고등이지 예언이 아니다.</strong> 역전됐다는 이유만으로 장기채를 몰아 사지 말라고 저자는 말한다.</p>
+</blockquote>
+<h3 id="한국과-미국의-금리-차이">한국과 미국의 금리 차이</h3>
+<p>책 당시 한국은 3.5%, 미국은 5.25~5.5%로 차이가 <strong>2.0%p</strong>까지 벌어졌다. 돈이 미국으로 다 빠져나갈까 걱정했지만 그러지 않았다. 환율, 나라의 신용, 수익 전망도 함께 보기 때문이다.</p>
+<blockquote>
+<p>🔎 <strong>지금:</strong> 한국 3.25%(2026년 11월 26일 인상), 미국 4.00~4.25%(12월 9일 인상)로 차이는 <strong>1.0%p</strong>다. 연준 의장도 제롬 파월에서 케빈 워시로 바뀌었다.</p>
+</blockquote>
+<h3 id="중앙은행의-도구-상자">중앙은행의 도구 상자</h3>
+<figure class="fig"><svg aria-label="중앙은행의 도구" role="img" viewBox="0 0 440 216" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><text font-size="15" font-weight="700" text-anchor="middle" x="110" y="20">돈 풀기 (완화)</text><text font-size="15" font-weight="700" text-anchor="middle" x="330" y="20">돈 거두기 (긴축)</text><line stroke="#7d8696" stroke-width="1.2" stroke-dasharray="5 4" x1="220" x2="220" y1="10" y2="206"></line><rect fill="#2f9e6e" fill-opacity=".16" height="48" rx="9" stroke="#2f9e6e" stroke-width="1.6" width="196" x="12" y="34"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="110.0" y="63.0">기준금리 내리기</text><rect fill="#d6574b" fill-opacity=".16" height="48" rx="9" stroke="#d6574b" stroke-width="1.6" width="196" x="232" y="34"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="330.0" y="63.0">기준금리 올리기</text><rect fill="#2f9e6e" fill-opacity=".16" height="48" rx="9" stroke="#2f9e6e" stroke-width="1.6" width="196" x="12" y="92"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="110.0" y="112.0">채권 사들이기</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="110.0" y="130.0">공개시장운영·QE</text><rect fill="#d6574b" fill-opacity=".16" height="48" rx="9" stroke="#d6574b" stroke-width="1.6" width="196" x="232" y="92"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="330.0" y="112.0">채권 줄이기</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="330.0" y="130.0">공개시장운영·QT</text><rect fill="#2f9e6e" fill-opacity=".16" height="48" rx="9" stroke="#2f9e6e" stroke-width="1.6" width="196" x="12" y="150"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="110.0" y="170.0">지급준비율 내리기</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="110.0" y="188.0">은행이 더 빌려준다</text><rect fill="#d6574b" fill-opacity=".16" height="48" rx="9" stroke="#d6574b" stroke-width="1.6" width="196" x="232" y="150"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="330.0" y="170.0">지급준비율 올리기</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="330.0" y="188.0">은행이 덜 빌려준다</text></svg><figcaption>중앙은행의 도구들. 채권을 사면 시중에 돈이 풀리고, 줄이면 거두어진다.</figcaption></figure>
+<p>금리가 0에 닿으면 더 내리기 어렵다. 그래서 나온 것이 <strong><button class="term" data-tip="금리를 더 내릴 수 없을 때 중앙은행이 채권을 사들여 시중에 돈을 푸는 것." type="button">양적완화</button></strong>다. 연준은 2008년 금융위기 뒤 6년 동안 3조 7000억 달러어치 채권을 샀다. 코로나 때는 자산이 9조 달러 가까이 불었다. '헬리콥터에서 돈을 뿌린다'는 비유가 여기서 나왔다. 사는 양을 줄이는 것이 <strong>테이퍼링</strong>, 가진 채권을 줄이는 것이 <strong><button class="term" data-tip="중앙은행이 가진 채권을 줄여 시중의 돈을 거두는 것." type="button">양적긴축</button></strong>이다.</p>
+<h3 id="엔-캐리-트레이드-와타나베-부인의-모험">엔 캐리 트레이드 — 와타나베 부인의 모험</h3>
+<figure class="fig"><svg aria-label="엔 캐리 트레이드" role="img" viewBox="0 0 440 190" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#4a7bd0" fill-opacity=".16" height="58" rx="9" stroke="#4a7bd0" stroke-width="1.6" width="120" x="8" y="22"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="68.0" y="47.0">① 엔화 빌리기</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="68.0" y="65.0">이자가 싸다</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="132" x2="154" y1="51" y2="51"></line><rect fill="#7d8696" fill-opacity=".16" height="58" rx="9" stroke="#7d8696" stroke-width="1.6" width="120" x="160" y="22"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="220.0" y="47.0">② 환전</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="220.0" y="65.0">엔화를 판다</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="284" x2="306" y1="51" y2="51"></line><rect fill="#2f9e6e" fill-opacity=".16" height="58" rx="9" stroke="#2f9e6e" stroke-width="1.6" width="120" x="312" y="22"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="372.0" y="47.0">③ 해외 투자</text><text font-size="12.5" font-weight="400" text-anchor="middle" x="372.0" y="65.0">이자가 높다</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="372" x2="372" y1="86" y2="112"></line><rect fill="#d6574b" fill-opacity=".16" height="58" rx="9" stroke="#d6574b" stroke-width="1.6" width="200" x="232" y="118"></rect><text font-size="14.5" font-weight="700" text-anchor="middle" x="332.0" y="143.0">④ 엔화가 비싸지면</text><text font-size="13.0" font-weight="400" text-anchor="middle" x="332.0" y="161.0">갚을 빚이 불어난다</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="226" x2="208" y1="147" y2="147"></line><rect fill="#d6574b" fill-opacity=".16" height="58" rx="9" stroke="#d6574b" stroke-width="1.6" width="194" x="8" y="118"></rect><text font-size="14.5" font-weight="700" text-anchor="middle" x="105.0" y="143.0">⑤ 너도나도 판다</text><text font-size="13.0" font-weight="400" text-anchor="middle" x="105.0" y="161.0">세계 주가가 출렁인다</text></svg><figcaption>엔 캐리의 구조. 엔화가 약할 때는 이중으로 벌고, 갑자기 강해지면 한꺼번에 무너진다.</figcaption></figure>
+<ul>
+<li>2007년 즈음 일본 금리는 0에 가깝고 호주·뉴질랜드 금리는 6~7%였다. 일본의 평범한 투자자를 부르는 별명이 <strong>와타나베 부인</strong>이다. 규모는 23조 4000억 엔까지 커졌다.</li>
+<li>한국에서도 이자를 아끼려고 엔화를 빌린 병원과, 엔화 빚으로 아파트를 산 사람이 많았다. 엔화가 두 배 가까이 비싸지자 <strong>빚이 갑자기 불어</strong> 파산한 병원도 나왔다.</li>
+<li>2011년 동일본 대지진 때도 엔화는 오히려 올랐다. 위기가 오면 해외에 나간 엔화가 집으로 돌아오기 때문이다.</li>
+<li>노벨상 수상자 두 명이 이끈 헤지펀드 <strong>LTCM</strong>도 작은 금리 차이를 노려 자기 돈의 30배를 빌렸다가, 1998년 러시아가 빚을 못 갚겠다고 하자 무너졌다.</li>
+</ul>
+<blockquote>
+<p>🔎 <strong>지금:</strong> 책은 2024년 8월 일본이 0.25%로 올린 것까지 다룬다. 일본은 그 뒤로도 계속 올려 2026년 12월 <strong>1.5%</strong>가 됐다. 1995년 이후 가장 높다. 그런데도 엔화는 약하다. 100엔이 12월 초 818원 안팎으로 19년 만에 가장 쌌다. "일본이 금리를 올리면 엔화가 오른다"는 공식도 흔들린 셈이다.</p>
+</blockquote>
+<h3 id="흔들리는-부의-공식-③-긴-금리는-경기-전망만-따를까">흔들리는 부의 공식 ③ 긴 금리는 경기 전망만 따를까?</h3>
+<p>✗ <strong>아니다.</strong> 중앙은행이 장기 채권을 사들이면 긴 금리도 억지로 낮아질 수 있다. 정부가 빚을 많이 내 채권이 쏟아지면 경기와 상관없이 오르기도 한다. "침체가 올 테니 30년 국채에 다 걸자"는 전략이 위험한 까닭이다.</p>
+<p><strong>한 줄 정리:</strong> 기준금리는 출발 신호일 뿐이고, 내 대출금리까지 오는 길에는 전망과 정부와 해외 돈이 끼어든다.</p>
+<hr />
+<h2 id="4장-금리와-외환시장-173249쪽">4장 금리와 외환시장 (173~249쪽)</h2>
+<h3 id="환율은-우리-돈의-바깥-값이다">환율은 우리 돈의 바깥 값이다</h3>
+<p><strong>환율이 오른다 = 1달러를 사는 데 원화가 더 든다 = 원화 가치가 떨어진다.</strong> 처음 배울 때 가장 헷갈리는 대목이니 그림으로 익히자.</p>
+<figure class="fig"><svg aria-label="환율이 오르면 내리면" role="img" viewBox="0 0 440 228" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#d6574b" fill-opacity="1" height="40" rx="9" stroke="#d6574b" stroke-width="1.6" width="200" x="12" y="12"></rect><text class="w" font-size="14.5" font-weight="700" text-anchor="middle" x="112.0" y="37.0">환율 ▲ 1200→1400원</text><rect fill="#4a7bd0" fill-opacity="1" height="40" rx="9" stroke="#4a7bd0" stroke-width="1.6" width="200" x="228" y="12"></rect><text class="w" font-size="14.5" font-weight="700" text-anchor="middle" x="328.0" y="37.0">환율 ▼ 1400→1200원</text><rect fill="#d6574b" fill-opacity=".1" height="26" rx="6" stroke="#d6574b" stroke-width="1.6" width="200" x="12" y="62"></rect><text font-size="13.5" font-weight="700" text-anchor="middle" x="112.0" y="80.0">원화가 싸진다</text><rect fill="#4a7bd0" fill-opacity=".1" height="26" rx="6" stroke="#4a7bd0" stroke-width="1.6" width="200" x="228" y="62"></rect><text font-size="13.5" font-weight="700" text-anchor="middle" x="328.0" y="80.0">원화가 비싸진다</text><rect fill="#d6574b" fill-opacity=".1" height="26" rx="6" stroke="#d6574b" stroke-width="1.6" width="200" x="12" y="94"></rect><text font-size="13.5" font-weight="700" text-anchor="middle" x="112.0" y="112.0">수출 기업에 도움</text><rect fill="#4a7bd0" fill-opacity=".1" height="26" rx="6" stroke="#4a7bd0" stroke-width="1.6" width="200" x="228" y="94"></rect><text font-size="13.5" font-weight="700" text-anchor="middle" x="328.0" y="112.0">수입 기업에 도움</text><rect fill="#d6574b" fill-opacity=".1" height="26" rx="6" stroke="#d6574b" stroke-width="1.6" width="200" x="12" y="126"></rect><text font-size="13.5" font-weight="700" text-anchor="middle" x="112.0" y="144.0">수입 물가가 오른다</text><rect fill="#4a7bd0" fill-opacity=".1" height="26" rx="6" stroke="#4a7bd0" stroke-width="1.6" width="200" x="228" y="126"></rect><text font-size="13.5" font-weight="700" text-anchor="middle" x="328.0" y="144.0">수입 물가가 내린다</text><rect fill="#d6574b" fill-opacity=".1" height="26" rx="6" stroke="#d6574b" stroke-width="1.6" width="200" x="12" y="158"></rect><text font-size="13.5" font-weight="700" text-anchor="middle" x="112.0" y="176.0">해외여행이 비싸진다</text><rect fill="#4a7bd0" fill-opacity=".1" height="26" rx="6" stroke="#4a7bd0" stroke-width="1.6" width="200" x="228" y="158"></rect><text font-size="13.5" font-weight="700" text-anchor="middle" x="328.0" y="176.0">해외여행이 싸진다</text><rect fill="#d6574b" fill-opacity=".1" height="26" rx="6" stroke="#d6574b" stroke-width="1.6" width="200" x="12" y="190"></rect><text font-size="13.5" font-weight="700" text-anchor="middle" x="112.0" y="208.0">외국인이 주식을 판다</text><rect fill="#4a7bd0" fill-opacity=".1" height="26" rx="6" stroke="#4a7bd0" stroke-width="1.6" width="200" x="228" y="190"></rect><text font-size="13.5" font-weight="700" text-anchor="middle" x="328.0" y="208.0">외국인이 주식을 산다</text></svg><figcaption>환율이 오른다는 말은 원화가 싸졌다는 뜻이다. 마지막 줄은 대체로 그렇다는 경향이다.</figcaption></figure>
+<blockquote>
+<p>🔎 <strong>환율:</strong> 2024년 상반기에는 1400원 가까이 올랐다. 저자는 적정 환율을 1100~1250원으로 봤다. 2026년 12월 21일에는 <strong>1334원</strong>이었다.</p>
+</blockquote>
+<h3 id="환율-제도의-짧은-역사">환율 제도의 짧은 역사</h3>
+<ol>
+<li><strong>1944년 브레턴우즈:</strong> 금 1온스를 35달러로 묶고 다른 돈은 달러에 묶었다.</li>
+<li><strong>1971년 닉슨 선언:</strong> 미국이 달러를 금으로 바꿔 주지 않겠다고 했다. 환율이 자유로워지기 시작했다.</li>
+<li><strong>1997년 외환위기:</strong> 태국에서 시작된 불이 한국까지 왔다. 우리나라는 그해 12월 환율을 시장에 맡겼다.</li>
+</ol>
+<p>지금도 홍콩과 사우디아라비아는 자기 돈을 달러에 묶어 둔다(페그제). 대신 금리를 스스로 정하지 못한다. <strong>환율 고정, 자유로운 돈의 이동, 독자적인 금리</strong> 세 가지를 한꺼번에 가질 수는 없다. 이것을 '삼위일체 불가능'이라 한다.</p>
+<h3 id="나라가-환율을-만지면">나라가 환율을 만지면</h3>
+<p>정부가 "지켜보고 있다"고 말하는 것을 <strong>구두개입</strong>, 급한 움직임을 달래려고 달러를 사고파는 것을 <strong>스무딩 오퍼레이션</strong>이라 한다. 미국은 다른 나라가 일부러 환율을 올리는지 감시한다. 대미 무역흑자, 경상수지 흑자, 시장 개입 세 기준 가운데 둘에 걸리면 <strong>관찰대상국</strong>이 된다.</p>
+<blockquote>
+<p>🔎 책에서 한국은 2023년 11월 명단에서 빠졌지만 2024년 11월 다시 올랐고, 2026년 7월 보고서에도 들어 있다.</p>
+</blockquote>
+<h3 id="달러는-언제-강해지나-달러-스마일">달러는 언제 강해지나 — 달러 스마일</h3>
+<figure class="fig"><svg aria-label="달러 스마일" role="img" viewBox="0 0 440 232" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><path d="M50 50 Q220 230 390 50" fill="none" fill-opacity="1" stroke="#2f9e6e" stroke-width="5" stroke-linecap="round" ></path><circle cx="50" cy="50" r="7" fill="#d6574b" fill-opacity="1" stroke="#d6574b" stroke-width="1.6"></circle><circle cx="220" cy="140" r="7" fill="#7d8696" fill-opacity="1" stroke="#7d8696" stroke-width="1.6"></circle><circle cx="390" cy="50" r="7" fill="#4a7bd0" fill-opacity="1" stroke="#4a7bd0" stroke-width="1.6"></circle><text font-size="14.5" font-weight="700" text-anchor="middle" x="66" y="24">달러 강세</text><text font-size="14.5" font-weight="700" text-anchor="middle" x="374" y="24">달러 강세</text><text font-size="14.5" font-weight="700" text-anchor="middle" x="220" y="122">달러 약세</text><rect fill="#d6574b" fill-opacity=".16" height="50" rx="9" stroke="#d6574b" stroke-width="1.6" width="132" x="8" y="170"></rect><text font-size="13.5" font-weight="700" text-anchor="middle" x="74.0" y="191.0">① 세계가 위기</text><text font-size="12.0" font-weight="400" text-anchor="middle" x="74.0" y="209.0">안전한 달러로</text><rect fill="#7d8696" fill-opacity=".16" height="50" rx="9" stroke="#7d8696" stroke-width="1.6" width="132" x="154" y="170"></rect><text font-size="13.5" font-weight="700" text-anchor="middle" x="220.0" y="191.0">② 세계가 고루 성장</text><text font-size="12.0" font-weight="400" text-anchor="middle" x="220.0" y="209.0">다른 나라로</text><rect fill="#4a7bd0" fill-opacity=".16" height="50" rx="9" stroke="#4a7bd0" stroke-width="1.6" width="132" x="300" y="170"></rect><text font-size="13.5" font-weight="700" text-anchor="middle" x="366.0" y="191.0">③ 미국만 잘나감</text><text font-size="12.0" font-weight="400" text-anchor="middle" x="366.0" y="209.0">미국으로</text></svg><figcaption>달러 스마일. 양쪽 입꼬리에서 달러가 강하고 가운데에서 약하다.</figcaption></figure>
+<p>달러는 세계의 피난처다. 그래서 위기 때 오르고, 미국이 혼자 잘나갈 때도 오른다. 세계가 골고루 좋을 때만 약해진다.</p>
+<ul>
+<li><strong>달러인덱스:</strong> 유로·엔·파운드 등 여섯 나라 돈에 견준 달러의 힘이다. 1973년 3월을 100으로 본다. 유로 비중이 57.6%로 가장 크다.</li>
+<li><strong>달러 밀크셰이크:</strong> 미국이 금리를 올리면 빨대로 빨아들이듯 세계의 돈이 미국으로 간다는 비유다.</li>
+<li><strong>트리핀 딜레마:</strong> 세계가 쓸 달러를 대려면 미국은 계속 적자를 내야 하는데, 적자가 쌓이면 달러의 믿음이 흔들린다.</li>
+</ul>
+<h3 id="플라자-합의와-3저-호황">플라자 합의와 3저 호황</h3>
+<p>1985년 미국은 일본과 독일을 뉴욕 플라자 호텔로 불러 "달러 값을 내리자"고 했다. 2년 동안 엔화가 65.7%나 비싸졌다. 일본은 수출이 막히자 금리를 5%에서 2.5%로 내렸고, 그 돈이 부동산과 주식 거품이 됐다.</p>
+<p>같은 때 한국은 웃었다. <strong>저유가, 저금리, 저달러</strong>가 겹친 '3저 호황'이다. 일본 제품이 비싸지자 우리 제품이 잘 팔렸다.</p>
+<h3 id="금리-차이는-환율에-이미-들어-있다">금리 차이는 환율에 이미 들어 있다</h3>
+<p>한국 금리 5%, 미국 금리 2%, 환율 1200원이라 하자. 미국 사람이 한국에 투자하면 3%p를 공짜로 벌까?</p>
+<ul>
+<li>이자율평형 이론에 따르면 1년 뒤 환율이 <strong>1235.29원</strong>으로 올라 이익이 사라진다.</li>
+<li>1200 × 1.05 ÷ 1.02 = 1235.29. 이자로 번 만큼 환율로 잃는다.</li>
+<li>물론 이론이다. 현실에는 수수료, 규제, 나라의 위험이 끼어든다.</li>
+</ul>
+<h3 id="달러에-투자하는-법">달러에 투자하는 법</h3>
+<table class="keep">
+<thead>
+<tr>
+<th>방법</th>
+<th>좋은 점</th>
+<th>조심할 점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>외화예금</td>
+<td>환율로 번 돈에 세금이 없다. <span class="upd">🔄</span> 원화로 바꿔 <strong>1억 원</strong>까지 보호</td>
+<td>이자에는 15.4%. 사고팔 때 수수료</td>
+</tr>
+<tr>
+<td>외화 <button class="term" data-tip="나중에 되사기로 약속하고 파는 채권. 아주 짧게 돈을 빌리는 방법이다." type="button">RP</button> (증권사)</td>
+<td>하루만 맡겨도 이자. 강달러 때 금리가 좋다</td>
+<td><strong>예금자보호가 안 된다</strong></td>
+</tr>
+<tr>
+<td>달러 표시 채권</td>
+<td>이자와 환차익을 함께 노린다</td>
+<td>환율이 내리면 손해</td>
+</tr>
+</tbody>
+</table>
+<p>채권에도 별명이 있다. 외국인이 한국에서 원화로 내면 <strong>아리랑본드</strong>, 외화로 내면 <strong>김치본드</strong>, 일본에서는 <strong>사무라이본드</strong>, 미국에서는 <strong>양키본드</strong>, 중국에서는 <strong>판다본드</strong>다.</p>
+<h3 id="햄버거로-보는-환율">햄버거로 보는 환율</h3>
+<p>같은 빅맥이 한국에서 5500원, 미국에서 5.69달러였다(2024년 1월). 두 값이 같으려면 환율은 <strong>약 967원</strong>이어야 한다. 실제는 1338.9원이었으니 원화가 27.8% 싸게 평가된 셈이다. 재미있는 잣대지만 임대료와 인건비 차이는 담지 못한다.</p>
+<p>원화는 중국 돈을 따라 움직이는 버릇도 있다. 중국에 많이 팔기 때문이다. 다만 수출에서 중국이 차지하는 비중은 2018년 26.8%에서 2023년 19.7%로 줄었다.</p>
+<h3 id="흔들리는-부의-공식-④-환율이-오르면-수출이-늘까">흔들리는 부의 공식 ④ 환율이 오르면 수출이 늘까?</h3>
+<p>✗ <strong>예전만큼은 아니다.</strong> 세계 경기가 나쁘면 싸도 안 팔린다. 원자재를 달러로 사 오니 원가도 오른다. 효과가 있더라도 시간이 걸린다. 처음에는 오히려 나빠졌다 좋아지는 모양이 알파벳 J를 닮아 <strong>J곡선</strong>이라 한다.</p>
+<figure class="fig"><svg aria-label="J곡선" role="img" viewBox="0 0 440 192" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><line stroke="#7d8696" stroke-width="1.6"  x1="50" x2="50" y1="20" y2="180"></line><line stroke="#7d8696" stroke-width="1.6"  x1="50" x2="420" y1="100" y2="100"></line><path d="M60 100 C90 170,140 170,175 135 S250 50,400 34" fill="none" fill-opacity="1" stroke="#4a7bd0" stroke-width="4" stroke-linecap="round" ></path><text class="dim" font-size="12.5" font-weight="400" text-anchor="start" x="44" y="14">무역수지</text><text class="dim" font-size="12.5" font-weight="400" text-anchor="middle" x="412" y="118">시간</text><circle cx="60" cy="100" r="6" fill="#d6574b" fill-opacity="1" stroke="#d6574b" stroke-width="1.6"></circle><text font-size="13" font-weight="700" text-anchor="middle" x="112" y="88">환율이 오른 순간</text><text font-size="13" font-weight="400" text-anchor="start" x="214" y="170">처음: 수입값부터 올라 나빠짐</text><text font-size="13" font-weight="400" text-anchor="middle" x="196" y="34">나중: 수출이 늘어 좋아짐</text></svg><figcaption>J곡선. 환율이 오른 효과는 처음에 거꾸로 나타날 수 있다.</figcaption></figure>
+<p><strong>한 줄 정리:</strong> 환율이 오르면 원화가 싸진 것이고, 달러는 세계가 아플 때와 미국만 건강할 때 비싸진다.</p>
+<hr />
+<h2 id="5장-금리와-주식시장-250312쪽">5장 금리와 주식시장 (250~312쪽)</h2>
+<h3 id="금리가-내리면-주가는-오를까">금리가 내리면 주가는 오를까</h3>
+<p>대체로 그렇다. 이유는 세 가지다.</p>
+<ol>
+<li>예금 이자가 줄면 돈이 주식으로 옮겨 간다.</li>
+<li>기업의 이자 부담이 준다.</li>
+<li><strong>앞으로 벌 돈의 지금 가치</strong>가 커진다. 금리가 낮으면 10년 뒤의 100만 원이 더 값지다.</li>
+</ol>
+<p>그러나 경기 국면에 따라 다르다. 경기가 살아날 때는 금리와 주가가 <strong>함께 오른다.</strong> 경기가 꺾일 때는 금리를 내려도 주가가 <strong>함께 떨어진다.</strong> 주가는 경기보다 먼저 움직이고 금리는 뒤따라가기 때문이다.</p>
+<blockquote>
+<p>📌 <strong>금리를 '왜' 내리는지 보자.</strong> 물가가 잡혀서 내리면 주식에 좋고, 경기가 무너져서 내리면 나쁘다.</p>
+</blockquote>
+<h3 id="배당-1만-원짜리-주식의-적당한-값">배당 1만 원짜리 주식의 적당한 값</h3>
+<p>해마다 배당을 1만 원 주는 주식이 있다. 얼마면 살 만할까? <strong><button class="term" data-tip="돈을 빌려주고 빌리려는 사람들이 시장에서 정하는 금리. 3년 국고채 금리가 대표다." type="button">시장금리</button>만큼은 벌어야</strong> 하니 금리가 답을 정한다.</p>
+<figure class="fig"><svg aria-label="배당주 적정 가격" role="img" viewBox="0 0 440 228" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><line stroke="#7d8696" stroke-width="1.6"  x1="40" x2="420" y1="198" y2="198"></line><rect x="62" y="48" width="58" height="150" rx="5" fill="#e08a2e" fill-opacity=".8"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="91" y="40">50만 원</text><text font-size="13.5" font-weight="400" text-anchor="middle" x="91" y="217">금리 2%</text><rect x="154" y="123" width="58" height="75" rx="5" fill="#e08a2e" fill-opacity=".8"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="183" y="115">25만 원</text><text font-size="13.5" font-weight="400" text-anchor="middle" x="183" y="217">금리 4%</text><rect x="246" y="138" width="58" height="60" rx="5" fill="#e08a2e" fill-opacity=".8"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="275" y="130">20만 원</text><text font-size="13.5" font-weight="400" text-anchor="middle" x="275" y="217">금리 5%</text><rect x="338" y="160.5" width="58" height="37.5" rx="5" fill="#e08a2e" fill-opacity=".8"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="367" y="152.5">12.5만 원</text><text font-size="13.5" font-weight="400" text-anchor="middle" x="367" y="217">금리 8%</text></svg><figcaption>해마다 배당 1만 원을 주는 주식의 적당한 값(배당 ÷ 금리). 금리가 오르면 같은 회사도 싸져야 팔린다.</figcaption></figure>
+<p>지금 주가가 25만 원이면 배당수익률은 4%다. 시장금리가 5%라면 굳이 살 까닭이 없으니 주가는 20만 원 쪽으로 내려간다. <strong>금리가 오르면 주가가 받는 압력</strong>이 이것이다.</p>
+<h3 id="주식에도-안전마진이-있다">주식에도 안전마진이 있다</h3>
+<ul>
+<li><strong>1 ÷ <button class="term" data-tip="주가 ÷ 한 주당 이익. 지금 이익으로 본전을 찾는 데 걸리는 햇수." type="button">PER</button> = 주식의 기대 수익률</strong>로 본다. PER이 12.5배면 8%다.</li>
+<li>이 숫자가 채권 금리보다 넉넉히 높아야 <button class="term" data-tip="진짜 가치와 내가 산 값의 차이. 판단이 틀려도 다치지 않게 해 주는 여유." type="button">안전마진</button>이 있다. 주식 8%, 채권 5%면 3%p가 위험을 지는 값이다.</li>
+</ul>
+<blockquote>
+<p>🔎 2026년 12월 21일 우리나라 10년 국고채 금리는 <strong>3.67%</strong>다. 이 잣대라면 PER 20배(5%)짜리 주식의 여유는 1.3%p 남짓이다. 직접 계산해 보면 숫자가 손에 잡힌다.</p>
+</blockquote>
+<h3 id="주식의-값을-재는-자">주식의 값을 재는 자</h3>
+<table class="keep">
+<thead>
+<tr>
+<th>자</th>
+<th>계산</th>
+<th>읽는 법</th>
+<th>함정</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PER</strong></td>
+<td>주가 ÷ 한 주당 이익</td>
+<td>낮으면 싸다</td>
+<td>이익이 꼭대기일 때 가장 낮아 보인다</td>
+</tr>
+<tr>
+<td><strong><button class="term" data-tip="주가 ÷ 한 주당 순자산. 1보다 낮으면 장부 값보다 싸다." type="button">PBR</button></strong></td>
+<td>주가 ÷ 한 주당 순자산</td>
+<td>1보다 낮으면 장부 값보다 싸다</td>
+<td>돈을 못 버는 회사라서 쌀 수 있다</td>
+</tr>
+<tr>
+<td><strong>ROE</strong></td>
+<td>이익 ÷ 자기자본</td>
+<td>높을수록 돈을 잘 굴린다</td>
+<td>빚이 많아도 높아진다</td>
+</tr>
+<tr>
+<td><strong>PSR</strong></td>
+<td>주가 ÷ 한 주당 매출</td>
+<td>켄 피셔: 0.75 이하 관심, 1.5 넘으면 피하고 3 넘으면 사지 말 것</td>
+<td>팔기만 하고 못 남기는 회사도 있다</td>
+</tr>
+</tbody>
+</table>
+<p><strong>PBR = ROE × PER</strong>이다. 자산 1조 원으로 200억 원만 버는 회사는 수익률이 2%다. 돈을 구하는 비용이 6.5%라면 사업할수록 가치가 깎인다. 이런 회사는 PBR이 1보다 낮은 게 당연하다.</p>
+<div class="law">
+<p><strong><span class="upd">🔄</span> '저평가된 한국 주식'을 바꾸려는 법이 여럿 생겼다</strong></p>
+<p>책은 2024년에 시작된 「기업 밸류업 프로그램」을 소개한다. 회사가 알아서 주주를 챙기라고 <strong>권하는</strong> 정책이었다. 그 뒤로는 <strong>법으로 정하는</strong> 쪽으로 나아갔다.</p>
+<ul>
+<li><strong>상법 1차 개정(2025년 7월):</strong> 이사는 회사뿐 아니라 <strong>주주</strong>의 이익도 지켜야 한다.</li>
+<li><strong>상법 2차 개정(2025년 8월 국회 통과):</strong> 큰 상장회사는 소액주주에게 유리한 <strong><button class="term" data-tip="이사를 여러 명 뽑을 때 가진 표를 한 사람에게 몰아줄 수 있는 제도. 소액주주에게 유리하다." type="button">집중투표제</button></strong>를 막을 수 없다.</li>
+<li><strong>상법 3차 개정(2026년 3월 6일 시행):</strong> 회사가 자기 주식을 사면 <strong>1년 안에 없애야(소각)</strong> 한다. 남은 주식 하나하나의 몫이 커진다. 임직원 보상 등 예외는 주주총회 승인을 받아야 한다.</li>
+<li><strong>배당 세금(2026년 지급분부터):</strong> 배당을 많이 하는 기업의 배당은 다른 소득과 합치지 않고 따로 세금을 낸다. 2000만 원까지 14%, 3억 원까지 20%, 50억 원까지 25%, 그 위 30%다. 지방소득세는 별도다.</li>
+<li><strong>증권거래세(2026년부터):</strong> 팔 때 내는 세금이 코스피(농어촌특별세 포함)와 코스닥 모두 <strong>0.20%</strong>로 올랐다.</li>
+</ul>
+</div>
+<h3 id="성장주와-가치주">성장주와 가치주</h3>
+<ul>
+<li><strong>성장주:</strong> 앞으로 크게 벌 회사. 먼 미래의 돈이 많아 <strong>금리가 낮을 때</strong> 유리하다.</li>
+<li><strong>가치주:</strong> 지금 잘 버는데 싼 회사. <strong>금리가 높을 때</strong> 잘 버틴다.</li>
+</ul>
+<p>하지만 2022~2024년 고금리에도 미국 빅테크가 시장을 이끌었다. 저자는 둘로 나누기보다 <strong>구조적으로 성장하는 회사</strong>, 곧 현금이 넉넉하고 값을 올려도 고객이 떠나지 않는 회사를 찾으라고 한다.</p>
+<h3 id="곡선이-서고-눕는-네-가지-모양">곡선이 서고 눕는 네 가지 모양</h3>
+<p>장기 금리와 단기 금리의 차이가 커지면 곡선이 <strong>선다</strong>(스티프닝). 줄어들면 <strong>눕는다</strong>(플래트닝). 여기에 금리가 내리면 '불(황소)', 오르면 '베어(곰)'를 붙인다. 채권값 기준의 이름이라 금리와 반대다.</p>
+<figure class="fig"><svg aria-label="수익률곡선의 네 움직임" role="img" viewBox="0 0 440 282" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#2f9e6e" fill-opacity=".08" height="126" rx="9" stroke="#2f9e6e" stroke-width="1.6" width="204" x="10" y="8"></rect><text font-size="14.5" font-weight="700" text-anchor="middle" x="112" y="30">불 스티프닝</text><line stroke="#7d8696" stroke-width="2.4" stroke-dasharray="5 4" x1="40" x2="184" y1="60" y2="50"></line><line stroke="#2f9e6e" stroke-width="3.6"  x1="40" x2="184" y1="82" y2="56"></line><text font-size="13" font-weight="400" text-anchor="middle" x="112" y="107">짧은 금리가 뚝 ▼</text><text font-size="13" font-weight="400" text-anchor="middle" x="112" y="125">인하 기대 → 가치주</text><rect fill="#e08a2e" fill-opacity=".08" height="126" rx="9" stroke="#e08a2e" stroke-width="1.6" width="204" x="226" y="8"></rect><text font-size="14.5" font-weight="700" text-anchor="middle" x="328" y="30">베어 스티프닝</text><line stroke="#7d8696" stroke-width="2.4" stroke-dasharray="5 4" x1="256" x2="400" y1="74" y2="64"></line><line stroke="#e08a2e" stroke-width="3.6"  x1="256" x2="400" y1="70" y2="38"></line><text font-size="13" font-weight="400" text-anchor="middle" x="328" y="107">긴 금리가 쑥 ▲</text><text font-size="13" font-weight="400" text-anchor="middle" x="328" y="125">경기·물가 ▲ → 가치주</text><rect fill="#4a7bd0" fill-opacity=".08" height="126" rx="9" stroke="#4a7bd0" stroke-width="1.6" width="204" x="10" y="144"></rect><text font-size="14.5" font-weight="700" text-anchor="middle" x="112" y="166">불 플래트닝</text><line stroke="#7d8696" stroke-width="2.4" stroke-dasharray="5 4" x1="40" x2="184" y1="210" y2="176"></line><line stroke="#4a7bd0" stroke-width="3.6"  x1="40" x2="184" y1="214" y2="202"></line><text font-size="13" font-weight="400" text-anchor="middle" x="112" y="243">긴 금리가 뚝 ▼</text><text font-size="13" font-weight="400" text-anchor="middle" x="112" y="261">경기 둔화 → 성장주</text><rect fill="#d6574b" fill-opacity=".08" height="126" rx="9" stroke="#d6574b" stroke-width="1.6" width="204" x="226" y="144"></rect><text font-size="14.5" font-weight="700" text-anchor="middle" x="328" y="166">베어 플래트닝</text><line stroke="#7d8696" stroke-width="2.4" stroke-dasharray="5 4" x1="256" x2="400" y1="218" y2="190"></line><line stroke="#d6574b" stroke-width="3.6"  x1="256" x2="400" y1="192" y2="184"></line><text font-size="13" font-weight="400" text-anchor="middle" x="328" y="243">짧은 금리가 쑥 ▲</text><text font-size="13" font-weight="400" text-anchor="middle" x="328" y="261">인상 기대 → 성장주</text></svg><figcaption>점선은 전, 굵은 선은 후. 왼쪽 끝이 짧은 금리, 오른쪽 끝이 긴 금리다. 어울리는 주식은 책의 분류다.</figcaption></figure>
+<p>외우지 않아도 된다. <strong>짧은 금리가 움직이면 중앙은행 탓, 긴 금리가 움직이면 경기와 물가 전망 탓</strong>이라고 기억하면 뉴스가 읽힌다.</p>
+<h3 id="주식-60-채권-40이면-안전할까">주식 60, 채권 40이면 안전할까</h3>
+<p>주식이 떨어질 때 채권이 오른다고 믿고 6대 4로 나누는 것이 교과서였다. 2022년에는 물가가 치솟아 <strong>둘 다 떨어졌다.</strong> 물가가 문제일 때는 이 방패가 뚫린다. 달러나 현금 같은 다른 방패도 함께 생각해야 한다.</p>
+<h3 id="중립금리r스타-뜨겁지도-차갑지도-않은-금리">중립금리(R스타) — 뜨겁지도 차갑지도 않은 금리</h3>
+<p>경기를 부추기지도 누르지도 않는 금리가 <strong>중립금리</strong>다. 아무도 정확히 모른다. <button class="term" data-tip="미국의 중앙은행인 연방준비제도(Fed)." type="button">연준</button>은 물가를 뺀 값을 0.5%쯤으로 봤지만, 미국 안에서도 1.1%, 2%라는 추정이 나왔다. 중립금리가 높아졌다면 <strong>예전 같은 초저금리는 돌아오지 않는다</strong>는 뜻이다. 2026년의 재인상을 보면 가볍게 넘길 논쟁이 아니다.</p>
+<h3 id="조울증-환자-미스터-마켓">조울증 환자 '미스터 마켓'</h3>
+<p>그레이엄은 시장을 감정 기복이 심한 동업자 <strong>미스터 마켓</strong>에 비유했다. 날마다 찾아와 어떤 날은 비싸게, 어떤 날은 헐값에 사고팔자고 한다. 값이 마음에 들 때만 거래하면 된다.</p>
+<figure class="fig"><svg aria-label="시장의 감정 6단계" role="img" viewBox="0 0 440 214" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><path d="M20 150 C60 145,80 120,120 90 S170 30,205 34 S255 90,290 130 S350 186,380 168 S410 156,424 152" fill="none" fill-opacity="1" stroke="#8b6ad6" stroke-width="4" stroke-linecap="round" ></path><circle cx="48" cy="142" r="11" fill="#8b6ad6" fill-opacity="1" stroke="#8b6ad6" stroke-width="1.6"></circle><text class="w" font-size="13" font-weight="700" text-anchor="middle" x="48" y="147">1</text><circle cx="112" cy="96" r="11" fill="#8b6ad6" fill-opacity="1" stroke="#8b6ad6" stroke-width="1.6"></circle><text class="w" font-size="13" font-weight="700" text-anchor="middle" x="112" y="101">2</text><circle cx="196" cy="33" r="11" fill="#8b6ad6" fill-opacity="1" stroke="#8b6ad6" stroke-width="1.6"></circle><text class="w" font-size="13" font-weight="700" text-anchor="middle" x="196" y="38">3</text><circle cx="262" cy="98" r="11" fill="#8b6ad6" fill-opacity="1" stroke="#8b6ad6" stroke-width="1.6"></circle><text class="w" font-size="13" font-weight="700" text-anchor="middle" x="262" y="103">4</text><circle cx="336" cy="172" r="11" fill="#8b6ad6" fill-opacity="1" stroke="#8b6ad6" stroke-width="1.6"></circle><text class="w" font-size="13" font-weight="700" text-anchor="middle" x="336" y="177">5</text><circle cx="412" cy="155" r="11" fill="#8b6ad6" fill-opacity="1" stroke="#8b6ad6" stroke-width="1.6"></circle><text class="w" font-size="13" font-weight="700" text-anchor="middle" x="412" y="160">6</text><text font-size="13.5" font-weight="700" text-anchor="middle" x="48" y="172">평온</text><text font-size="13.5" font-weight="700" text-anchor="end" x="98" y="84">들뜸</text><text font-size="13.5" font-weight="700" text-anchor="middle" x="196" y="14">열광</text><text font-size="13.5" font-weight="700" text-anchor="start" x="280" y="96">약간 우울</text><text font-size="13.5" font-weight="700" text-anchor="middle" x="336" y="202">절망</text><text font-size="13.5" font-weight="700" text-anchor="middle" x="408" y="136">다시 평온</text><text font-size="14" font-weight="700" text-anchor="middle" x="96" y="196">①② 에서 산다</text><text font-size="14" font-weight="700" text-anchor="middle" x="312" y="40">③ 에서 판다</text></svg><figcaption>시장의 감정 여섯 단계(제임스 충의 모델). 남들이 열광할 때 떠나는 것이 가장 어렵다.</figcaption></figure>
+<p>저자의 고백이 솔직하다.</p>
+<ul>
+<li>1999년 9만 7000원에 산 <strong>삼성전자</strong>를 끝까지 갖지 못했다. 이후 주식이 50개로 쪼개졌고 2021년 9만 원대까지 갔으니 50배 가까이 오를 수 있었다. 본전이 오자 팔고 싶어진 마음이 문제였다.</li>
+<li>2008년 직전 <strong><button class="term" data-tip="주가지수나 주식 값이 정한 범위에 있으면 이자를 주는 상품. 크게 떨어지면 원금을 잃는다." type="button">ELS</button></strong>(주가에 따라 이자가 정해지는 상품)에 2억 1000만 원을 넣었다. 한때 4000만 원까지 줄었다가 3년 뒤 2억 원을 찾았다. 그 뒤로 <strong>내가 마음대로 사고팔 수 없는 상품은 하지 않는다.</strong></li>
+</ul>
+<h3 id="흔들리는-부의-공식-⑤-per이-낮으면-안전할까">흔들리는 부의 공식 ⑤ PER이 낮으면 안전할까?</h3>
+<p>✗ <strong>경기를 타는 회사는 거꾸로다.</strong> 반도체·화학·조선은 이익이 가장 많을 때 PER이 가장 낮고, 그때가 주가의 꼭대기인 경우가 많다. 책은 이런 주식은 <strong>PER이 높을 때(이익이 바닥일 때) 사서 낮을 때 팔라</strong>고 한다. 좋은 회사가 곧 좋은 주식은 아니다. <strong>얼마에 샀는지</strong>가 중요하다.</p>
+<p><strong>한 줄 정리:</strong> 금리는 주식의 값을 재는 저울의 눈금이고, 가장 큰 적은 시장이 아니라 내 감정이다.</p>
+<hr />
+<h2 id="6장-금리와-부동산시장-313381쪽">6장 금리와 부동산시장 (313~381쪽)</h2>
+<h3 id="승자의-저주">승자의 저주</h3>
+<p>2021년 게임회사 크래프톤 직원들은 대출까지 받아 자기 회사 주식을 샀다. 상장 뒤 주가는 반토막이 났다. 경쟁에서 이겨 너무 비싸게 산 사람이 겪는 <strong>승자의 저주</strong>다. 금리가 낮을 때 건설 사업에 몰렸던 회사들도 금리가 오르자 같은 처지가 됐다. 미래 분양 수입을 믿고 빌려주는 <strong>PF 대출</strong>이 부실해졌다.</p>
+<p>버핏은 회사를 살 때 스스로 매긴 값보다 20% 낮게 부른다고 한다. 집도 마찬가지다. 1달러짜리를 40센트에 사려는 마음이 <button class="term" data-tip="진짜 가치와 내가 산 값의 차이. 판단이 틀려도 다치지 않게 해 주는 여유." type="button">안전마진</button>이다.</p>
+<h3 id="금리가-내리면-집값이-오를까">금리가 내리면 집값이 오를까</h3>
+<p><strong>꼭 그렇지 않다.</strong> 2008~2014년 우리나라 주택대출 금리는 7%대에서 3.55%까지 내려갔지만 서울 아파트값은 떨어지거나 조금밖에 오르지 않았다. '하우스푸어'라는 말이 나온 때다. 거꾸로 2023년 미국은 대출금리가 8%에 가까웠는데 집값이 올랐다. 낮은 고정금리로 빌린 집주인들이 집을 팔지 않아 <strong>매물이 말랐기</strong> 때문이다.</p>
+<figure class="fig"><svg aria-label="집값을 움직이는 힘" role="img" viewBox="0 0 440 250" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#d6574b" fill-opacity="1" height="58" rx="9" stroke="#d6574b" stroke-width="1.6" width="120" x="160" y="96"></rect><text class="w" font-size="20" font-weight="700" text-anchor="middle" x="220.0" y="130.0">집값</text><rect fill="#4a7bd0" fill-opacity=".16" height="52" rx="9" stroke="#4a7bd0" stroke-width="1.6" width="120" x="8" y="14"></rect><text font-size="14.5" font-weight="700" text-anchor="middle" x="68.0" y="36.0">금리</text><text font-size="13.0" font-weight="400" text-anchor="middle" x="68.0" y="54.0">돈 빌리는 값</text><rect fill="#2f9e6e" fill-opacity=".16" height="52" rx="9" stroke="#2f9e6e" stroke-width="1.6" width="120" x="160" y="14"></rect><text font-size="14.5" font-weight="700" text-anchor="middle" x="220.0" y="36.0">공급</text><text font-size="13.0" font-weight="400" text-anchor="middle" x="220.0" y="54.0">새 아파트·매물</text><rect fill="#e08a2e" fill-opacity=".16" height="52" rx="9" stroke="#e08a2e" stroke-width="1.6" width="120" x="312" y="14"></rect><text font-size="14.5" font-weight="700" text-anchor="middle" x="372.0" y="36.0">수요</text><text font-size="13.0" font-weight="400" text-anchor="middle" x="372.0" y="54.0">소득·가구 수</text><rect fill="#8b6ad6" fill-opacity=".16" height="52" rx="9" stroke="#8b6ad6" stroke-width="1.6" width="120" x="8" y="186"></rect><text font-size="14.5" font-weight="700" text-anchor="middle" x="68.0" y="208.0">심리</text><text font-size="13.0" font-weight="400" text-anchor="middle" x="68.0" y="226.0">더 오를까</text><rect fill="#7d8696" fill-opacity=".16" height="52" rx="9" stroke="#7d8696" stroke-width="1.6" width="120" x="160" y="186"></rect><text font-size="14.5" font-weight="700" text-anchor="middle" x="220.0" y="208.0">정책</text><text font-size="13.0" font-weight="400" text-anchor="middle" x="220.0" y="226.0">대출·세금 규제</text><rect fill="#4a7bd0" fill-opacity=".16" height="52" rx="9" stroke="#4a7bd0" stroke-width="1.6" width="120" x="312" y="186"></rect><text font-size="14.5" font-weight="700" text-anchor="middle" x="372.0" y="208.0">물가</text><text font-size="13.0" font-weight="400" text-anchor="middle" x="372.0" y="226.0">자재비·인건비</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="118" x2="164" y1="70" y2="92"></line><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="220" x2="220" y1="70" y2="92"></line><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="322" x2="276" y1="70" y2="92"></line><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="118" x2="164" y1="182" y2="158"></line><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="220" x2="220" y1="182" y2="158"></line><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="322" x2="276" y1="182" y2="158"></line></svg><figcaption>집값을 움직이는 여섯 힘. 금리는 그중 하나다.</figcaption></figure>
+<p>저자는 <strong>거래량</strong>을 보라고 한다. 거래가 늘면서 값이 회복하면 진짜 수요다. 저자도 2012년에 집을 샀는데 이듬해 초가 더 쌌다. 바닥을 정확히 맞히기는 공무원도 교수도 어렵다.</p>
+<h3 id="거품은-이렇게-터졌다">거품은 이렇게 터졌다</h3>
+<table class="keep">
+<thead>
+<tr>
+<th>곳</th>
+<th>부푼 까닭</th>
+<th>터진 까닭과 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>일본 1980년대</strong></td>
+<td>엔화가 비싸지자 금리를 2.5%까지 내림</td>
+<td>금리를 급히 올리자 주가지수가 4만에서 1만 5000으로, 아파트값은 절반 아래로</td>
+</tr>
+<tr>
+<td><strong>미국 2000년대</strong></td>
+<td>금리 1%대. 갚을 능력이 없는 사람에게도 대출(<button class="term" data-tip="신용이 낮은 사람에게 내준 미국 주택대출." type="button">서브프라임</button>)</td>
+<td>5.25%까지 17번 올리자 연쇄 부도. 2008년 세계 금융위기</td>
+</tr>
+<tr>
+<td><strong>중국 2020년대</strong></td>
+<td>땅을 판 돈으로 도시를 키움</td>
+<td>헝다가 2024년 1월 청산 명령. <button class="term" data-tip="은행처럼 돈을 굴리지만 은행만큼 규제받지 않는 금융." type="button">그림자금융</button>까지 흔들림</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>마천루의 저주:</strong> 가장 높은 건물이 올라가면 위기가 온다는 속설이다. 돈이 싸고 넘칠 때 초고층을 짓기 시작하고 다 지을 때쯤 금리가 올라 있기 때문이다. 예외도 많다.</li>
+<li>일본은 주택대출의 80%쯤이 변동금리인데도 금리가 워낙 낮아 집값이 덜 흔들렸다. 2023년 도쿄 23구 새 아파트 평균은 1억 1483만 엔까지 올랐다.</li>
+</ul>
+<h3 id="변동금리의-나라-한국">변동금리의 나라, 한국</h3>
+<p>미국 주택대출은 거의 다 고정금리(98.9%)지만 책 당시 한국은 30%대였다. 변동금리가 많으면 금리가 오를 때 이자가 바로 뛰어 집값도 더 민감하게 반응한다.</p>
+<blockquote>
+<p>🔎 2026년 10월에 새로 나간 주택대출의 평균 금리는 <strong>4.98%</strong>, 고정금리 비중은 <strong>38.1%</strong>였다. 여전히 열에 여섯은 금리가 오르면 이자가 함께 오른다.</p>
+</blockquote>
+<h3 id="금리가-전세와-월세를-가른다">금리가 전세와 월세를 가른다</h3>
+<p>전세는 한국에만 있지 않다. 기원전 15세기 메소포타미아에도 비슷한 계약이 있었고, 볼리비아에는 지금도 '안티크레티코'가 있다. 볼리비아 전체 가구의 5% 안팎이 이렇게 산다. 전세의 본질은 <strong>세입자가 집주인에게 이자 없이 돈을 빌려주고, 그 이자 대신 집을 쓰는 것</strong>이다.</p>
+<figure class="fig"><svg aria-label="금리와 전세 월세" role="img" viewBox="0 0 440 208" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#4a7bd0" fill-opacity="1" height="36" rx="9" stroke="#4a7bd0" stroke-width="1.6" width="118" x="54" y="8"></rect><text class="w" font-size="15" font-weight="700" text-anchor="middle" x="113.0" y="31.0">금리 ▼</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="113" x2="113" y1="46" y2="58"></line><rect fill="#4a7bd0" fill-opacity=".12" height="34" rx="7" stroke="#4a7bd0" stroke-width="1.6" width="202" x="12" y="62"></rect><text font-size="12.6" font-weight="700" text-anchor="middle" x="113.0" y="84.0">집주인: 전세금 굴려도 이자가 적다</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="113" x2="113" y1="96" y2="108"></line><rect fill="#4a7bd0" fill-opacity=".12" height="34" rx="7" stroke="#4a7bd0" stroke-width="1.6" width="202" x="12" y="112"></rect><text font-size="12.6" font-weight="700" text-anchor="middle" x="113.0" y="134.0">전세를 올리거나 월세로</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="113" x2="113" y1="146" y2="158"></line><rect fill="#4a7bd0" fill-opacity=".12" height="34" rx="7" stroke="#4a7bd0" stroke-width="1.6" width="202" x="12" y="162"></rect><text font-size="12.6" font-weight="700" text-anchor="middle" x="113.0" y="184.0">전세가 ▲ · 전세 물건 ▼</text><rect fill="#d6574b" fill-opacity="1" height="36" rx="9" stroke="#d6574b" stroke-width="1.6" width="118" x="268" y="8"></rect><text class="w" font-size="15" font-weight="700" text-anchor="middle" x="327.0" y="31.0">금리 ▲</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="327" x2="327" y1="46" y2="58"></line><rect fill="#d6574b" fill-opacity=".12" height="34" rx="7" stroke="#d6574b" stroke-width="1.6" width="202" x="226" y="62"></rect><text font-size="12.6" font-weight="700" text-anchor="middle" x="327.0" y="84.0">세입자: 전세대출 이자가 부담</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="327" x2="327" y1="96" y2="108"></line><rect fill="#d6574b" fill-opacity=".12" height="34" rx="7" stroke="#d6574b" stroke-width="1.6" width="202" x="226" y="112"></rect><text font-size="12.6" font-weight="700" text-anchor="middle" x="327.0" y="134.0">차라리 월세로</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="327" x2="327" y1="146" y2="158"></line><rect fill="#d6574b" fill-opacity=".12" height="34" rx="7" stroke="#d6574b" stroke-width="1.6" width="202" x="226" y="162"></rect><text font-size="12.6" font-weight="700" text-anchor="middle" x="327.0" y="184.0">전세가 ▼ · 월세 ▲</text></svg><figcaption>금리가 내리면 집주인이, 오르면 세입자가 전세를 피한다. 어느 쪽이든 월세는 늘어난다.</figcaption></figure>
+<ul>
+<li>전세가는 금리보다 <strong>9~10개월</strong> 늦게 따라온다. 특히 아파트에서 뚜렷하다.</li>
+<li>그러니 금리 인하가 모두에게 좋은 소식은 아니다. <strong>전세 세입자에게는 전셋값 인상</strong>으로 돌아올 수 있다. 올려 줄 돈이 없으면 월세로 밀려난다.</li>
+<li>서울에서 전세가 차지하는 비중은 2020년 61.6%에서 2023년 47.6%로 줄었다. 저자는 이것이 '선진화'가 아니라 <strong>어쩔 수 없는 선택</strong>일 수 있다고 말한다.</li>
+</ul>
+<p><strong>전월세 전환율</strong>은 보증금을 월세로 바꿀 때 쓰는 비율이다. 전환율이 3%면 보증금 1억 원은 1년 300만 원, 달마다 25만 원이 된다.</p>
+<blockquote>
+<p>🔎 <strong>지금 법정 상한은 5.25%다.</strong> 계약 도중 전세를 월세로 바꿀 때는 '<button class="term" data-tip="중앙은행이 정하는 금리. 모든 금리의 출발점이다. 한국은 한국은행이 1년에 8번 정한다." type="button">기준금리</button> + 2%p'를 넘을 수 없다. 기준금리 3.25%를 넣으면 5.25%이고, 보증금 1억 원에 월 <strong>43만 7500원</strong>까지다. 완전히 새로 맺는 계약에는 이 상한이 적용되지 않는다.</p>
+</blockquote>
+<div class="law">
+<p><strong><span class="upd">🔄</span> 전세를 둘러싼 규칙도 바뀌었다</strong></p>
+<ul>
+<li><strong>갭투자가 크게 막혔다.</strong> 서울 전역의 아파트 등은 <strong><button class="term" data-tip="집이나 땅을 사려면 구청의 허가를 받아야 하는 곳. 집은 보통 2년 동안 직접 살아야 한다." type="button">토지거래허가구역</button></strong>이라 사려면 허가를 받고 2년 동안 직접 살아야 한다. 이 조치는 2027년 6월 30일까지 늘어났다. 이미 세입자가 있는 집에는 입주를 미뤄 주는 예외가 있다.</li>
+<li><strong>전세대출이 까다로워졌다.</strong> 2027년 1월 1일부터 수도권·규제지역에 아파트 한 채를 세 놓고 자신은 그 집에 산 적이 없는 사람은 전세대출을 새로 받거나 연장하기 어렵다. 직계 가족이 사는 경우 등은 예외다.</li>
+<li>책은 "새 아파트 실거주 의무가 <strong>폐지</strong>됐다"고 썼지만 정확하지 않다. 2024년 법 개정은 의무를 없앤 것이 아니라 시작을 최초 입주 가능일부터 <strong>3년 안</strong>으로 미뤄 준 것이다.</li>
+<li>계약갱신청구권(2+2년)과 5% 인상 상한은 바뀐 내용을 찾지 못했다. 책의 설명 그대로 보면 된다.</li>
+</ul>
+</div>
+<h3 id="세계-인기-도시의-집값은-거품일까">세계 인기 도시의 집값은 거품일까</h3>
+<p>맨해튼, 파리, 강남의 집은 사는 곳이면서 <strong>신분을 보여주는 물건(지위재)</strong>이기도 하다. 공급은 묶여 있고 세계의 부자가 돈을 묻어 두러 온다. 그래서 소득이나 금리만으로 거품이라 단정하기 어렵다. 파리는 높은 건물을 제한하면서도 가난한 예술가에게 시세의 3분의 1로 집을 빌려준다.</p>
+<h3 id="50년-만기-대출의-두-얼굴">50년 만기 대출의 두 얼굴</h3>
+<p>책의 계산이다. <strong>3억 원을 연 4%로 빌리면</strong> 이렇게 된다.</p>
+<figure class="fig"><svg aria-label="만기별 이자 비교" role="img" viewBox="0 0 440 194" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><line stroke="#7d8696" stroke-width="1.6"  x1="110" x2="110" y1="16" y2="186"></line><text font-size="15" font-weight="700" text-anchor="end" x="100" y="50">30년</text><rect x="111" y="24" width="144" height="38" rx="4" fill="#4a7bd0" fill-opacity=".8"></rect><text class="w" font-size="13" font-weight="700" text-anchor="middle" x="183" y="48">원금 3억</text><rect x="256" y="24" width="82.08000000000001" height="38" rx="4" fill="#d6574b" fill-opacity=".8"></rect><text class="w" font-size="12" font-weight="700" text-anchor="middle" x="297.04" y="48">이자 2.16억</text><text class="dim" font-size="12" font-weight="400" text-anchor="end" x="100" y="66">월 143.2만</text><text font-size="15" font-weight="700" text-anchor="end" x="100" y="104">40년</text><rect x="111" y="78" width="144" height="38" rx="4" fill="#4a7bd0" fill-opacity=".8"></rect><text class="w" font-size="13" font-weight="700" text-anchor="middle" x="183" y="102">원금 3억</text><rect x="256" y="78" width="114.76" height="38" rx="4" fill="#d6574b" fill-opacity=".8"></rect><text class="w" font-size="12" font-weight="700" text-anchor="middle" x="313.38" y="102">이자 3.02억</text><text class="dim" font-size="12" font-weight="400" text-anchor="end" x="100" y="120">월 125.4만</text><text font-size="15" font-weight="700" text-anchor="end" x="100" y="158">50년</text><rect x="111" y="132" width="144" height="38" rx="4" fill="#4a7bd0" fill-opacity=".8"></rect><text class="w" font-size="13" font-weight="700" text-anchor="middle" x="183" y="156">원금 3억</text><rect x="256" y="132" width="149.72" height="38" rx="4" fill="#d6574b" fill-opacity=".8"></rect><text class="w" font-size="12" font-weight="700" text-anchor="middle" x="330.86" y="156">이자 3.94억</text><text class="dim" font-size="12" font-weight="400" text-anchor="end" x="100" y="174">월 115.7만</text></svg><figcaption>3억 원을 연 4%로 빌려 달마다 같은 돈을 갚을 때. 40년과 50년은 책의 숫자, 30년은 같은 방식으로 이 노트가 계산했다.</figcaption></figure>
+<p>만기가 길면 달마다 갚는 돈은 줄지만 <strong>이자가 원금보다 많아진다.</strong> 그런데도 50년을 고른 이유는 갚는 돈이 줄면 <button class="term" data-tip="1년 소득 중 모든 빚의 원금과 이자를 갚는 데 쓰는 비율." type="button">DSR</button>(소득 대비 빚 갚는 비율) 안에서 <strong>더 많이 빌릴 수 있기</strong> 때문이다. 연봉 5000만 원이면 40년 만기로 3억 9800만 원, 50년이면 4억 3100만 원까지 가능했다.</p>
+<div class="law">
+<p><strong><span class="upd">🔄</span> 이 부분은 책의 숫자를 그대로 쓰면 안 된다</strong></p>
+<p>2025년 6월과 10월 대책을 거치며 수도권과 규제지역의 주택대출이 크게 묶였다.</p>
+<table class="keep">
+<thead>
+<tr>
+<th>항목</th>
+<th>책 (2024년)</th>
+<th>지금 (수도권·규제지역)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>최대 만기</td>
+<td>40~50년</td>
+<td><strong>30년</strong></td>
+</tr>
+<tr>
+<td>한 번에 빌리는 최대 금액</td>
+<td>정해진 상한 없음</td>
+<td>집값 15억 원까지 <strong>6억 원</strong>, 25억 원까지 <strong>4억 원</strong>, 그 위 <strong>2억 원</strong></td>
+</tr>
+<tr>
+<td>집값 대비 한도(<button class="term" data-tip="집값 대비 대출 비율. 10억 원짜리 집에 40%면 4억 원까지다." type="button">LTV</button>)</td>
+<td>지역마다 다름</td>
+<td>규제지역 무주택자 <strong>40%</strong>, 생애 첫 집 70%</td>
+</tr>
+<tr>
+<td>두 번째 집</td>
+<td>조건부 가능</td>
+<td>새 대출 <strong>금지</strong>(LTV 0%). 기존 집을 6개월 안에 팔면 예외</td>
+</tr>
+<tr>
+<td>입주</td>
+<td>—</td>
+<td>6개월 안에 들어가 살아야 함</td>
+</tr>
+<tr>
+<td><button class="term" data-tip="대출 한도를 계산할 때 앞으로 금리가 오를 것에 대비해 실제보다 높은 금리를 넣어 보는 방식. 실제 이자가 오르는 것은 아니다." type="button">스트레스 DSR</button></td>
+<td>2024년 도입</td>
+<td>한도를 계산할 때 금리에 <strong>최소 3%p</strong>를 더한다</td>
+</tr>
+</tbody>
+</table>
+<p>지방(규제지역 제외)은 더 느슨하다. 더하는 금리가 0.75%p 수준이고 2027년 6월까지 이어진다.</p>
+</div>
+<blockquote>
+<p>💡 <strong>지우 씨라면:</strong> 연봉 5000만 원, 금리 4%일 때 책의 방식(40년)으로는 약 3억 9800만 원이 나왔다. 지금 수도권에서는 만기 30년에 금리를 7%로 놓고 계산하므로 약 <strong>2억 5000만 원</strong>이 된다. 같은 사람인데 한도가 3분의 1 넘게 줄었다.</p>
+</blockquote>
+<h3 id="고금리-시대의-리츠">고금리 시대의 리츠</h3>
+<p><strong><button class="term" data-tip="여러 사람의 돈을 모아 건물에 투자하고 임대료를 나눠 주는 회사." type="button">리츠</button></strong>는 여러 사람의 돈을 모아 건물에 투자하고 임대료를 나눠 주는 주식이다. 빚을 많이 쓰니 금리가 오르면 힘들다. 하지만 미국에서는 물가가 7% 넘게 오르던 때에도 상장 리츠가 1년에 10.5%를 벌어 주식시장을 3.5%p 앞섰다. <strong>임대료를 올려 받을 수 있는지</strong>가 갈림길이다.</p>
+<h3 id="집값을-재는-자">집값을 재는 자</h3>
+<table class="keep">
+<thead>
+<tr>
+<th>자</th>
+<th>뜻</th>
+<th>읽는 법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PIR</strong></td>
+<td>집값 ÷ 1년 소득</td>
+<td>10이면 한 푼도 안 쓰고 10년. 책은 5~6배를 적당하다고 본다. 서울은 전국 평균의 3배가 되기도 한다</td>
+</tr>
+<tr>
+<td><strong>RIR</strong></td>
+<td>월세 ÷ 월소득</td>
+<td>높을수록 세 살기 힘들다</td>
+</tr>
+<tr>
+<td><strong>K-HAI</strong></td>
+<td>보통 집을 대출로 살 때의 상환 부담</td>
+<td>소득의 25%가 적당한데 서울은 50%를 넘기도 했다</td>
+</tr>
+</tbody>
+</table>
+<p>저자는 국제통화기금(IMF)과 협의하며 "한국 부동산은 거품이 아니다"라는 평가를 들었다. <strong>전국 평균</strong>을 봤기 때문이다. 평균은 서울과 지방을 섞어 버린다.</p>
+<h3 id="공급이-답이다">공급이 답이다</h3>
+<p>2024년 서울 전세가는 1년 넘게 올랐다. 책이 꼽은 이유는 새 아파트 부족, 빌라 전세사기로 아파트에 몰린 수요, 4년을 채운 계약의 만료다. 2024년 서울 입주는 2만 4139가구로 한 해 전보다 21% 줄었다. 저자의 결론은 짧다. <strong>금리보다 꾸준한 공급이 집값을 안정시킨다.</strong></p>
+<h3 id="흔들리는-부의-공식-⑥-상급지로-계속-옮겨-가라">흔들리는 부의 공식 ⑥ 상급지로 계속 옮겨 가라?</h3>
+<p>저금리에 집값이 쌀 때는 맞았다. 하지만 금리가 높으면 <strong>이사 비용과 세금</strong>부터 따져야 한다. 저자는 옮기더라도 <strong>떨어지는 장에서</strong> 옮기라고 한다. 비싼 집이 더 많이 떨어져 차이가 줄기 때문이다.</p>
+<div class="law">
+<p><strong><span class="upd">🔄</span> 집을 사고팔 때의 세금 — 이 장에서 가장 많이 바뀐 곳</strong></p>
+<p>2026년 12월 2일 국회를 통과한 세법은 '오래 <strong>가진</strong> 사람'에서 '오래 <strong>산</strong> 사람'으로 혜택을 옮긴다.</p>
+<p><strong>① 그대로인 것</strong></p>
+<ul>
+<li>1세대 1주택은 2년 보유(<button class="term" data-tip="집값이 많이 올라 정부가 세금과 대출을 더 조이는 지역." type="button">조정대상지역</button>에서 산 집은 2년 거주도)하면 판 값 <strong>12억 원까지</strong> 양도세가 없다.</li>
+<li>취득세는 6억 원까지 1%, 9억 원까지 1~3%, 그 위 3%다. 단, 책은 "1~2주택자는 1~3%"라고 했지만 <strong>조정대상지역에서 두 번째 집을 사면 8%</strong>, 세 번째부터 12%다. 다른 지역은 세 번째 8%, 네 번째부터 12%다. 이사하려고 잠깐 두 채가 된 경우는 예외가 있다.</li>
+</ul>
+<p><strong>② 12억 원을 넘는 1주택의 <button class="term" data-tip="집을 오래 갖거나 오래 살았을 때 팔아서 번 돈의 일부를 세금 계산에서 빼 주는 것." type="button">장기보유특별공제</button></strong></p>
+<table class="keep">
+<thead>
+<tr>
+<th>파는 때</th>
+<th>보유 1년에</th>
+<th>거주 1년에</th>
+<th>최대</th>
+<th>공제액 한도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2027년까지 (책과 같음)</td>
+<td>4%</td>
+<td>4%</td>
+<td>80%</td>
+<td>없음</td>
+</tr>
+<tr>
+<td>2028년</td>
+<td>2%</td>
+<td>6%</td>
+<td>80%</td>
+<td>20억 원</td>
+</tr>
+<tr>
+<td>2029년부터</td>
+<td><strong>0%</strong></td>
+<td><strong>8%</strong></td>
+<td>80%</td>
+<td>10억 원</td>
+</tr>
+</tbody>
+</table>
+<p>사 두기만 하고 살지 않은 집은 2029년부터 이 공제를 받지 못한다.</p>
+<p><strong>③ 조정대상지역에서 여러 채 가진 사람의 양도세 가산</strong></p>
+<table class="keep">
+<thead>
+<tr>
+<th>파는 때</th>
+<th>2주택</th>
+<th>3주택 이상</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026년 (5월 10일부터 다시 적용)</td>
+<td>+20%p</td>
+<td>+30%p</td>
+</tr>
+<tr>
+<td>2027년</td>
+<td>+5%p</td>
+<td>+10%p</td>
+</tr>
+<tr>
+<td>2028년</td>
+<td>+10%p</td>
+<td>+15%p</td>
+</tr>
+<tr>
+<td>2029년부터</td>
+<td>+20%p</td>
+<td>+30%p</td>
+</tr>
+</tbody>
+</table>
+<p>2년 동안 짐을 덜어 줄 테니 그 사이 팔라는 신호다.</p>
+<p><strong>④ 조정대상지역:</strong> 서울 25개 구 전부와 경기 과천·광명·의왕·하남·구리, 성남(분당·수정·중원), 수원(영통·장안·팔달), 안양 동안, 용인 수지·기흥, 화성 동탄이다(2026년 10월 확인). 책 당시에는 강남 3구와 용산뿐이었다.</p>
+<p><strong>⑤ 재건축 초과이익 부담금</strong>은 아직 살아 있다. 폐지 법안과 국민청원이 있지만 국회를 통과하지 않았다.</p>
+</div>
+<p><strong>한 줄 정리:</strong> 금리는 집값의 여러 엔진 중 하나일 뿐이고, 집을 사기 전에는 대출 규제와 세금부터 새로 확인해야 한다.</p>
+<hr />
+<h2 id="7장-금리와-원자재-암호화폐-382431쪽">7장 금리와 원자재, 암호화폐 (382~431쪽)</h2>
+<h3 id="원자재는-금리보다-수급이다">원자재는 금리보다 수급이다</h3>
+<p>석유, 구리, 밀 같은 원재료 값은 금리와 어느 정도 함께 움직인다. 하지만 저자가 거듭 말하는 핵심은 <strong>수요와 공급</strong>이다. 전쟁, 날씨, 산유국의 감산이 금리보다 힘이 세다.</p>
+<ul>
+<li>석유의 세 기준: 미국 <strong>WTI</strong>, 유럽 <strong>브렌트</strong>, 중동 <strong>두바이</strong>.</li>
+<li>천연가스는 저장이 어려워 값이 심하게 출렁인다. 추운 겨울이면 뛴다.</li>
+<li>원자재는 주식과 따로 노는 때가 많아 <strong>물가 상승을 막는 방패</strong>로 쓰인다.</li>
+</ul>
+<h3 id="금과-달러-금과-금리">금과 달러, 금과 금리</h3>
+<p>금은 이자를 주지 않는다. 그래서 <strong>예금의 <button class="term" data-tip="금리에서 물가상승률을 뺀 것. 실제로 늘어나는 돈의 가치를 보여준다." type="button">실질금리</button></strong>와 경쟁한다.</p>
+<figure class="fig"><svg aria-label="실질금리와 금값" role="img" viewBox="0 0 440 208" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#2f9e6e" fill-opacity="1" height="36" rx="9" stroke="#2f9e6e" stroke-width="1.6" width="202" x="12" y="8"></rect><text class="w" font-size="14.5" font-weight="700" text-anchor="middle" x="113.0" y="31.0">실질금리 낮음 (마이너스)</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="113" x2="113" y1="46" y2="58"></line><rect fill="#2f9e6e" fill-opacity=".12" height="34" rx="7" stroke="#2f9e6e" stroke-width="1.6" width="202" x="12" y="62"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="113.0" y="84.0">예금해도 물가를 못 이긴다</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="113" x2="113" y1="96" y2="108"></line><rect fill="#2f9e6e" fill-opacity=".12" height="34" rx="7" stroke="#2f9e6e" stroke-width="1.6" width="202" x="12" y="112"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="113.0" y="134.0">금을 산다</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="113" x2="113" y1="146" y2="158"></line><rect fill="#2f9e6e" fill-opacity=".12" height="34" rx="7" stroke="#2f9e6e" stroke-width="1.6" width="202" x="12" y="162"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="113.0" y="184.0">금값 ▲</text><rect fill="#7d8696" fill-opacity="1" height="36" rx="9" stroke="#7d8696" stroke-width="1.6" width="202" x="226" y="8"></rect><text class="w" font-size="14.5" font-weight="700" text-anchor="middle" x="327.0" y="31.0">실질금리 높음</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="327" x2="327" y1="46" y2="58"></line><rect fill="#7d8696" fill-opacity=".12" height="34" rx="7" stroke="#7d8696" stroke-width="1.6" width="202" x="226" y="62"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="327.0" y="84.0">예금만 해도 남는다</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="327" x2="327" y1="96" y2="108"></line><rect fill="#7d8696" fill-opacity=".12" height="34" rx="7" stroke="#7d8696" stroke-width="1.6" width="202" x="226" y="112"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="327.0" y="134.0">이자 없는 금을 판다</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="327" x2="327" y1="146" y2="158"></line><rect fill="#7d8696" fill-opacity=".12" height="34" rx="7" stroke="#7d8696" stroke-width="1.6" width="202" x="226" y="162"></rect><text font-size="14" font-weight="700" text-anchor="middle" x="327.0" y="184.0">금값 ▼</text></svg><figcaption>실질금리 = 금리 − 물가상승률. 금의 경쟁자는 물가를 뺀 예금 이자다.</figcaption></figure>
+<ul>
+<li>금은 달러로 값을 매기므로 보통 <strong>달러와 반대</strong>로 움직인다. 하지만 코로나 초기나 전쟁 직후처럼 겁이 날 때는 둘 다 오른다.</li>
+<li>1970년대 실질금리가 크게 떨어졌을 때 금값은 26배쯤 올랐고, 2000년대에는 6배 올랐다.</li>
+<li>여러 나라 중앙은행이 달러에 덜 기대려고 금을 사들이는 것도 값을 떠받친다.</li>
+</ul>
+<blockquote>
+<p>🔎 <strong>금값:</strong> 책은 2024년 사상 최고가를 이야기한다. 그 뒤 더 올라 최근 1년 최고 5518달러까지 갔다가, 금리가 다시 오르면서 2026년 12월 21일 온스당 <strong>3644달러</strong>로 내려왔다. 꼭대기에서 34%쯤 떨어진 값이다. 안전자산도 이만큼 흔들린다.</p>
+</blockquote>
+<p><strong>금을 사는 방법과 세금</strong></p>
+<table class="keep">
+<thead>
+<tr>
+<th>방법</th>
+<th>세금</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KRX 금시장(증권사에서 계좌 개설)</td>
+<td>매매차익 세금 <strong>없음</strong></td>
+</tr>
+<tr>
+<td>국내 금 <button class="term" data-tip="여러 자산을 한 바구니에 담아 주식처럼 사고파는 상품." type="button">ETF</button></td>
+<td>차익에 15.4%. 금융소득 2000만 원 기준에 들어간다</td>
+</tr>
+<tr>
+<td>해외 금 ETF</td>
+<td>차익에서 250만 원을 뺀 뒤 22%</td>
+</tr>
+</tbody>
+</table>
+<h3 id="버핏은-왜-금을-싫어했나">버핏은 왜 금을 싫어했나</h3>
+<p>"금 1온스는 아무리 오래 가져도 1온스일 뿐이다." 버핏은 투자를 셋으로 나눴다. 예금·채권 같은 <strong>나쁜 투자</strong>, 금처럼 아무것도 낳지 않는 <strong>이상한 투자</strong>, 기업·농장처럼 무언가를 만드는 <strong>좋은 투자</strong>다. 세상의 금을 다 녹여 정육면체를 만드는 대신, 그 돈으로 미국의 모든 농지와 엑손모빌 16개를 사고도 1조 달러가 남는다고 했다(2012년).</p>
+<p>저자는 고개를 끄덕이면서도 토를 단다. 버핏도 2020년 <strong>금광 회사</strong> 주식은 샀다가 금값이 오른 뒤 팔았다. 교과서들은 재산의 10~20%쯤을 금으로 갖는 것은 괜찮다고 한다.</p>
+<h3 id="은-구리-천연가스">은, 구리, 천연가스</h3>
+<ul>
+<li><strong>은:</strong> 태양광과 전기차에 쓰는 산업 재료이기도 하다. 금값을 은값으로 나눈 <strong>금은비</strong>가 책 당시 80쯤이었다. 90까지 벌어지면 은이 싸다고 보는 사람이 있다. 2008년 몇 달 만에 반토막이 났을 만큼 출렁인다.</li>
+<li><strong>구리:</strong> 공장과 전선에 쓰여 경기를 먼저 알려 주는 '<strong>구리 박사</strong>'로 불린다. 금은 겁날 때, 구리는 경기가 좋을 때 오른다. 그래서 <strong>구리÷금 비율</strong>이 오르면 경기가 살아난다는 신호로 본다. AI 데이터센터도 전선을 많이 쓴다.</li>
+<li><strong>LNG(액화천연가스):</strong> 석탄보다 탄소가 적어 재생에너지로 가는 다리 노릇을 한다. 버핏은 2023년 미국 LNG 수출 터미널의 지분 50%를 33억 달러에 샀다. 태양광과 바람은 들쭉날쭉하고 원전은 출력을 빨리 바꾸기 어려워, 빈 곳을 채워 줄 발전이 필요하다는 것이다.</li>
+</ul>
+<h3 id="비트코인은-디지털-금일까">비트코인은 디지털 금일까</h3>
+<table class="keep">
+<thead>
+<tr>
+<th>금과 닮은 점</th>
+<th>금과 다른 점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>양이 정해져 있다(2100만 개)</td>
+<td>값이 훨씬 심하게 출렁인다</td>
+</tr>
+<tr>
+<td>어느 나라 중앙은행도 마음대로 못 찍는다</td>
+<td>역사가 짧다(2009년 시작)</td>
+</tr>
+<tr>
+<td>이자를 주지 않는다</td>
+<td>장신구나 공업용 쓰임이 없다</td>
+</tr>
+</tbody>
+</table>
+<p>버핏은 "쥐약"이라 했고, 세계 최대 자산운용사 블랙록의 래리 핑크는 의심하다가 지지로 돌아섰다. 저자는 가운데에 선다. 화폐라 부르기는 쑥스럽지만 이미 <strong>제도권 자산</strong>이 됐다는 것이다.</p>
+<p>금리와는 직접 이어져 있지 않다. 다만 금리가 오르면 시중의 돈이 줄어 <strong>기술주처럼</strong> 함께 떨어지는 때가 많았다. 거꾸로 2023년 미국 은행이 무너졌을 때는 은행을 못 믿는 돈이 몰려 올랐다.</p>
+<blockquote>
+<p>🔎 <strong>비트코인 값:</strong> 책은 2021년의 6만 8789달러를 이야기한다. 2025년 10월 <strong>12만 6198달러</strong>까지 올랐다가 2026년 12월 21일 <strong>4만 5080달러</strong>쯤이다. 꼭대기에서 64% 떨어졌다.</p>
+</blockquote>
+<div class="law">
+<p><strong><span class="upd">🔄</span> 가상자산 법과 세금</strong></p>
+<ul>
+<li><strong>이용자 보호법이 시행됐다(2024년 7월 19일).</strong> 거래소는 고객이 맡긴 돈을 <strong>은행에</strong> 따로 두어야 하고, 해킹에 대비해 보험이나 준비금을 갖춰야 한다. 시세를 조종하면 처벌받는다. 다만 <strong>예금자보호는 아니다.</strong> 값이 떨어진 손해는 아무도 물어 주지 않는다.</li>
+<li><strong>세금은 2029년부터다.</strong> 2027년 1월로 예정됐던 가상자산 과세가 2026년 12월 국회에서 <strong>2년 더 미뤄졌다.</strong> 네 번째 연기다.</li>
+<li><strong><button class="term" data-tip="값을 1달러처럼 일정하게 묶어 둔 코인. 달러나 국채를 쌓아 두고 발행한다." type="button">스테이블코인</button>(값을 1달러 등에 묶은 코인)</strong>을 다루는 우리나라 기본법은 아직 국회에서 논의 중이다. 정부안은 발행 금액의 100% 이상을 따로 쌓도록 하는 방향이다.</li>
+<li><strong>미국은 방향을 정했다.</strong> 책은 <button class="term" data-tip="미국의 중앙은행인 연방준비제도(Fed)." type="button">연준</button>이 중앙은행 디지털화폐(CBDC)에 무게를 싣는다고 했지만 반대로 갔다. 2025년 7월 스테이블코인을 허용하는 <strong>지니어스법</strong>이 만들어졌고(2027년 1월 시행 예정), 2026년 7월에는 CBDC 발행을 2030년 말까지 막는 법이 생겼다.</li>
+</ul>
+</div>
+<h3 id="흔들리는-부의-공식-⑦-암호화폐가-금융위기를-부를-수-있을까">흔들리는 부의 공식 ⑦ 암호화폐가 금융위기를 부를 수 있을까?</h3>
+<p><strong>있을 수 있다.</strong> 2022년 <strong>테라·루나</strong> 사태가 경고였다. 테라는 "1달러를 지킨다"고 했지만 달러를 쌓아 둔 게 아니라 루나라는 다른 코인으로 값을 떠받쳤다. 저자는 <strong>카드 돌려막기</strong>와 다를 바 없다고 한다. 스테이블코인이 커진 다음 한꺼번에 돈을 찾으려 하면 은행 뱅크런과 똑같은 일이 생긴다. 그래서 은행처럼 규제하거나, 국채 같은 진짜 자산을 1대1로 쌓게 해야 한다는 제안이 나왔다. 미국의 새 법이 두 번째 길을 골랐다.</p>
+<p><strong>한 줄 정리:</strong> 금은 실질금리와, 구리는 경기와, 비트코인은 사람들의 마음과 함께 움직인다.</p>
+<hr />
+<h2 id="8장-안전마진과-흔들리는-부의-공식-432447쪽">8장 안전마진과 흔들리는 부의 공식 (432~447쪽)</h2>
+<h3 id="은행의-옛날이야기">은행의 옛날이야기</h3>
+<p>고대 메소포타미아에서는 왕궁과 신전이 은행이었다. 보리를 빌리면 점토판에 적었다. '뱅크'라는 말은 중세 이탈리아 환전상이 쓰던 긴 탁자 <strong>방카(banca)</strong>에서 왔다. 『베니스의 상인』의 안토니오는 <button class="term" data-tip="진짜 가치와 내가 산 값의 차이. 판단이 틀려도 다치지 않게 해 주는 여유." type="button">안전마진</button> 없이 빌린 사람이다. 다른 사람의 지혜 덕분에 살았지만, 내 인생에 그런 구원자가 나타난다는 보장은 없다.</p>
+<h3 id="우리-경제의-안전마진을-위협하는-것들">우리 경제의 안전마진을 위협하는 것들</h3>
+<ol>
+<li><strong>나라 빚:</strong> IMF는 세계의 공공부채가 2029년 <button class="term" data-tip="한 나라가 1년 동안 새로 만들어 낸 값의 합계." type="button">GDP</button>의 99%에 이른다고 봤다(2024년 4월). 미국의 2025년 재정적자는 GDP의 7.1%로 예상했는데 선진국 평균의 세 배가 넘는다. 미국이 국채를 쏟아 내면 우리 대출금리도 오른다.</li>
+<li><strong>중국의 둔화:</strong> 부동산과 인프라로 크던 방식이 끝나 가고 있다. 중국에 많이 파는 나라들이 함께 흔들린다.</li>
+<li><strong>전쟁과 공급망:</strong> 물가를 밀어 올려 금리를 내리기 어렵게 한다.</li>
+</ol>
+<p>저자는 무작정 쓰는 돈이 아니라 <strong>연구개발처럼 성장을 낳는 데 쓰는 돈</strong>이 필요하다고 말한다. 1달러를 넣어 3~4달러를 얻는 재정이다.</p>
+<blockquote>
+<p>🔎 걱정은 상당 부분 현실이 됐다. 2026년 중동 긴장으로 에너지 값이 오르면서 각국이 금리를 다시 올렸다. 다만 한국 경제 전망은 책보다 밝다. 한국은행은 2026년 성장률을 3.9%로 내다봤다(11월).</p>
+</blockquote>
+<h3 id="골프와-인생의-안전지대">골프와 인생의 안전지대</h3>
+<figure class="fig"><svg aria-label="페어웨이와 러프" role="img" viewBox="0 0 440 176" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><path d="M20 30 Q220 6 420 30 L420 66 Q220 46 20 66 Z" fill="#7d8696" fill-opacity=".35"></path><path d="M20 70 Q220 50 420 70 L420 124 Q220 106 20 124 Z" fill="#2f9e6e" fill-opacity=".45"></path><path d="M20 128 Q220 110 420 128 L420 164 Q220 146 20 164 Z" fill="#7d8696" fill-opacity=".35"></path><text font-size="13" font-weight="400" text-anchor="middle" x="140" y="44">깊은 풀: 빚을 낸 큰 승부</text><text font-size="13" font-weight="400" text-anchor="middle" x="140" y="145">깊은 풀: 남 따라 산 투자</text><text font-size="14.5" font-weight="700" text-anchor="middle" x="215" y="108">안전지대(페어웨이)</text><circle cx="40" cy="98" r="6" fill="#d6574b" fill-opacity="1" stroke="#d6574b" stroke-width="1.6"></circle><path d="M48 94 Q200 58 372 82" fill="none" fill-opacity="1" stroke="#d6574b" stroke-width="2.4" stroke-linecap="round" marker-end="url(#ah)"></path><text font-size="12.5" font-weight="400" text-anchor="middle" x="384" y="104">300야드</text></svg><figcaption>멀리 치는 것보다 안전지대에 머무는 것이 먼저다.</figcaption></figure>
+<p>장타자 더스틴 존슨은 350야드 넘게 칠 수 있지만 300~320야드만 친다. 30야드를 더 보내려다 깊은 풀에 빠지느니 <strong>안전지대(페어웨이)</strong>를 지키는 것이다. 투자자 세스 클라먼도 1달러짜리를 싸게 사서 아래쪽을 막아 두라고 한다. 투자도 인생도 <strong>예측할 수 있는 자리</strong>를 지키는 사람이 오래간다.</p>
+<h3 id="케인스가-남긴-말">케인스가 남긴 말</h3>
+<p>케인스는 이자율을 <strong>불안의 값</strong>으로 봤다. 앞날이 무서우면 사람들은 현금을 쥐려 하고, 그 현금을 내놓게 하려면 이자를 줘야 한다. 그도 주식을 빌려 파는 공매도로 크게 잃은 적이 있다. "내가 아는 것을 모두가 안다고 여긴 것"이 실수였다고 했다. 책이 전하는 조언은 이렇다. <strong>잃을 거라면 젊어서, 적은 돈일 때 잃어 보라.</strong> 2만 달러일 때 망하는 편이 2000만 달러일 때 망하는 것보다 낫다.</p>
+<h3 id="흔들리는-부의-공식-⑧-열정과-전략이면-다-될까">흔들리는 부의 공식 ⑧ 열정과 전략이면 다 될까?</h3>
+<p>✗ <strong>운도 있다.</strong> 저자는 마이클 모부신의 책을 빌려 네 가지를 권한다.</p>
+<ol>
+<li>결과가 실력인지 운인지 모르겠으면 판단을 미루고 <strong>오래, 여러 번</strong> 시도하자.</li>
+<li><strong>실력의 역설</strong>을 알자. 모두가 잘하는 곳일수록 운이 승부를 가른다.</li>
+<li><strong>플랜 B</strong>를 늘 준비하자. 최선이 안 되면 차선도 괜찮다.</li>
+<li>세상은 복잡하게 얽혀 있다. "확실해요?"라는 물음에 확실한 답은 없다. 돌아가도 된다.</li>
+</ol>
+<p><strong>한 줄 정리:</strong> 끝까지 남는 사람은 가장 멀리 친 사람이 아니라 안전지대를 지킨 사람이다.</p>
+<hr />
+<h2 id="에필로그-아흔-살-아버지의-종이-통장-448452쪽">에필로그 — 아흔 살 아버지의 종이 통장 (448~452쪽)</h2>
+<p>저자는 2018년 G20 국제금융 회의의 공동의장으로서 가상자산을 처음 의제로 올렸다. 당시 한국에서는 '악'으로 보던 때다. <strong>"경제에 선악이라는 잣대는 없다. 부작용이 있으면 줄이면 된다."</strong> 이 책의 태도이기도 하다.</p>
+<p>마지막 장면은 가족이다. 아흔 살 아버지는 금리가 오르자 이자 붙는 재미가 쏠쏠하다고 좋아한다. 저자가 인터넷으로 들면 이자를 더 준다고 하자 고개를 젓는다. "안 돼. 종이 통장이 꼭 있어야 해." 같은 시각 누군가는 "이자 갚느라 죽겠다"고 말한다. <strong>금리는 누구에게는 기쁨, 누구에게는 슬픔이다.</strong> 그래서 '모두의' 금리다.</p>
+<hr />
+<h2 id="전체-흐름-한눈에">전체 흐름 한눈에</h2>
+<figure class="fig"><svg aria-label="책 전체 흐름" role="img" viewBox="0 0 440 332" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" markerHeight="7" markerWidth="7" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#7d8696"></path></marker></defs><rect fill="#d6574b" fill-opacity=".16" height="50" rx="9" stroke="#d6574b" stroke-width="1.6" width="300" x="70" y="8"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="220.0" y="29.0">중앙은행이 기준금리를 바꾼다</text><text font-size="13.5" font-weight="400" text-anchor="middle" x="220.0" y="47.0">물가와 경기를 보고</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="220" x2="220" y1="60" y2="71"></line><rect fill="#4a7bd0" fill-opacity=".16" height="50" rx="9" stroke="#4a7bd0" stroke-width="1.6" width="300" x="70" y="74"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="220.0" y="95.0">예금·대출·채권 금리가 따라온다</text><text font-size="13.5" font-weight="400" text-anchor="middle" x="220.0" y="113.0">채권값은 반대로</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="220" x2="220" y1="126" y2="137"></line><rect fill="#2f9e6e" fill-opacity=".16" height="50" rx="9" stroke="#2f9e6e" stroke-width="1.6" width="300" x="70" y="140"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="220.0" y="161.0">환율과 돈의 흐름이 바뀐다</text><text font-size="13.5" font-weight="400" text-anchor="middle" x="220.0" y="179.0">금리가 높은 곳으로</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="220" x2="220" y1="192" y2="203"></line><rect fill="#e08a2e" fill-opacity=".16" height="50" rx="9" stroke="#e08a2e" stroke-width="1.6" width="300" x="70" y="206"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="220.0" y="227.0">주식 · 집 · 금 · 코인 값이 흔들린다</text><text font-size="13.5" font-weight="400" text-anchor="middle" x="220.0" y="245.0">공식은 자주 깨진다</text><line stroke="#7d8696" stroke-width="2"  marker-end="url(#ah)" x1="220" x2="220" y1="258" y2="269"></line><rect fill="#8b6ad6" fill-opacity=".16" height="50" rx="9" stroke="#8b6ad6" stroke-width="1.6" width="300" x="70" y="272"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="220.0" y="293.0">내 통장과 내 삶에 닿는다</text><text font-size="13.5" font-weight="400" text-anchor="middle" x="220.0" y="311.0">안전마진이 있으면 버틴다</text></svg><figcaption>책 전체를 다섯 칸으로 줄이면 이렇다.</figcaption></figure>
+<table class="keep">
+<thead>
+<tr>
+<th>장</th>
+<th>핵심 질문</th>
+<th>뒤집은 공식</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1장</td>
+<td>틀려도 버틸 수 있는가</td>
+<td>이자로 사는 사람에게 고금리가 늘 좋다? → 세금을 보자</td>
+</tr>
+<tr>
+<td>2장</td>
+<td>채권값과 금리는 왜 반대인가</td>
+<td>만기까지 가면 손해 없다? → 상품과 물가를 보자</td>
+</tr>
+<tr>
+<td>3장</td>
+<td><button class="term" data-tip="중앙은행이 정하는 금리. 모든 금리의 출발점이다. 한국은 한국은행이 1년에 8번 정한다." type="button">기준금리</button>는 어떻게 내게 오나</td>
+<td>긴 금리는 전망만 따른다? → 중앙은행도 끼어든다</td>
+</tr>
+<tr>
+<td>4장</td>
+<td>환율과 금리는 어떻게 얽히나</td>
+<td>환율이 오르면 수출이 는다? → 예전만 못하다</td>
+</tr>
+<tr>
+<td>5장</td>
+<td>주식의 적당한 값은</td>
+<td><button class="term" data-tip="주가 ÷ 한 주당 이익. 지금 이익으로 본전을 찾는 데 걸리는 햇수." type="button">PER</button>이 낮으면 안전? → 경기주는 거꾸로다</td>
+</tr>
+<tr>
+<td>6장</td>
+<td>금리가 집값을 정하나</td>
+<td>상급지로 계속 옮겨라? → 비용과 때를 보자</td>
+</tr>
+<tr>
+<td>7장</td>
+<td>금·구리·코인은 무엇을 따르나</td>
+<td>코인은 금융위기와 무관? → 커지면 다르다</td>
+</tr>
+<tr>
+<td>8장</td>
+<td>우리 삶의 안전지대는</td>
+<td>열정이면 된다? → 운도 인정하자</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="책-이후-바뀐-것-한눈에-2026년-12월-기준">책 이후 바뀐 것 한눈에 (2026년 12월 기준)</h2>
+<h3 id="법과-제도">법과 제도 <span class="upd">🔄</span></h3>
+<table>
+<thead>
+<tr>
+<th>무엇</th>
+<th>책이 나올 때 (2024년 9월)</th>
+<th><span class="upd">🔄</span> 지금</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>예금자보호 한도</td>
+<td>5000만 원</td>
+<td><strong>1억 원</strong> (2025년 9월 1일)</td>
+</tr>
+<tr>
+<td>불법 사채</td>
+<td>처벌이 약하다</td>
+<td>연 60% 초과는 <strong>원금까지 무효</strong>, 징역 10년까지 (2025년 7월 22일)</td>
+</tr>
+<tr>
+<td>일반 <button class="term" data-tip="예금·주식·펀드를 한 계좌에 담고 세금 혜택을 받는 개인종합자산관리계좌." type="button">ISA</button></td>
+<td>한도 확대안이 국회 계류</td>
+<td>확대안 무산. <strong>한도 그대로</strong></td>
+</tr>
+<tr>
+<td>생산적금융 ISA</td>
+<td>없음</td>
+<td>신설. 이자·배당 전액 비과세 (2027년 1월 1일)</td>
+</tr>
+<tr>
+<td>비과세종합저축</td>
+<td>만 65세 이상</td>
+<td>65세 이상 <strong>기초연금 수급자</strong> (2026년 새 가입부터)</td>
+</tr>
+<tr>
+<td>조합 예탁금</td>
+<td>비과세 혜택</td>
+<td>총급여 7000만 원 초과 준조합원 등은 과세 (2026년부터)</td>
+</tr>
+<tr>
+<td>금융투자소득세</td>
+<td>2025년 시행 예정</td>
+<td><strong>폐지</strong> (2024년 12월)</td>
+</tr>
+<tr>
+<td>고배당 기업 배당</td>
+<td>다른 소득과 합산</td>
+<td>14~30%로 <strong>따로 과세</strong> 가능 (2026년부터)</td>
+</tr>
+<tr>
+<td>증권거래세</td>
+<td>내려가는 중</td>
+<td>코스피·코스닥 <strong>0.20%</strong> (2026년부터)</td>
+</tr>
+<tr>
+<td>주주 보호</td>
+<td>밸류업 권고</td>
+<td><strong>상법 세 번 개정.</strong> 주주 충실의무, 집중투표, 자사주 소각</td>
+</tr>
+<tr>
+<td>수도권 주택대출</td>
+<td>만기 40~50년</td>
+<td>만기 <strong>30년</strong>, 최대 <strong>6억·4억·2억 원</strong></td>
+</tr>
+<tr>
+<td><button class="term" data-tip="대출 한도를 계산할 때 앞으로 금리가 오를 것에 대비해 실제보다 높은 금리를 넣어 보는 방식. 실제 이자가 오르는 것은 아니다." type="button">스트레스 DSR</button></td>
+<td>단계적 도입</td>
+<td>수도권·규제지역 최소 <strong>3%p</strong> 더해 계산</td>
+</tr>
+<tr>
+<td>1주택 장기보유공제</td>
+<td>보유 4% + 거주 4%</td>
+<td>2028년부터 <strong>거주 중심</strong>, 2029년 거주 8%만</td>
+</tr>
+<tr>
+<td>다주택 양도세 가산</td>
+<td>한시적으로 면제</td>
+<td>2026년 5월 재개, 2027~2028년 완화, 2029년 복귀</td>
+</tr>
+<tr>
+<td><button class="term" data-tip="집값이 많이 올라 정부가 세금과 대출을 더 조이는 지역." type="button">조정대상지역</button></td>
+<td>강남 3구·용산</td>
+<td><strong>서울 전체와 경기 일부</strong></td>
+</tr>
+<tr>
+<td>새 아파트 실거주 의무</td>
+<td>"폐지"라고 씀</td>
+<td>폐지가 아니라 <strong>3년 유예</strong></td>
+</tr>
+<tr>
+<td>가상자산 이용자 보호</td>
+<td>막 시행</td>
+<td>시행 중. 고객 돈은 은행에 분리</td>
+</tr>
+<tr>
+<td>가상자산 세금</td>
+<td>유예 중</td>
+<td><strong>2029년</strong>으로 다시 연기</td>
+</tr>
+</tbody>
+</table>
+<h3 id="움직이는-숫자">움직이는 숫자 🔎</h3>
+<table class="keep">
+<thead>
+<tr>
+<th>무엇</th>
+<th>책 당시</th>
+<th>지금 (확인한 날)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>한국 <button class="term" data-tip="중앙은행이 정하는 금리. 모든 금리의 출발점이다. 한국은 한국은행이 1년에 8번 정한다." type="button">기준금리</button></td>
+<td>3.5%</td>
+<td>3.25% (2026.11.26 인상)</td>
+</tr>
+<tr>
+<td>미국 기준금리</td>
+<td>5.25~5.5%</td>
+<td>4.00~4.25% (12.9 인상)</td>
+</tr>
+<tr>
+<td>일본 정책금리</td>
+<td>0.25%</td>
+<td>1.5% (12.18 결정)</td>
+</tr>
+<tr>
+<td>유럽 예금금리</td>
+<td>—</td>
+<td>2.75% (12.17 결정)</td>
+</tr>
+<tr>
+<td>한미 금리 차이</td>
+<td>2.0%p</td>
+<td>1.0%p</td>
+</tr>
+<tr>
+<td>원/달러 환율</td>
+<td>상반기 한때 1400원 안팎</td>
+<td>1334원 (12.21)</td>
+</tr>
+<tr>
+<td>한국 10년 국고채</td>
+<td>—</td>
+<td>3.67% (12.21)</td>
+</tr>
+<tr>
+<td>은행 새 예금 평균</td>
+<td>6개월 3.5% 예시</td>
+<td>3.62% (10월)</td>
+</tr>
+<tr>
+<td>새 주택대출 평균</td>
+<td>—</td>
+<td>4.98% (10월)</td>
+</tr>
+<tr>
+<td>금 1온스</td>
+<td>2024년 최고가 경신</td>
+<td>3644달러 (12.21)</td>
+</tr>
+<tr>
+<td>비트코인</td>
+<td>2024년 최고가 경신</td>
+<td>4만 5080달러 (12.21)</td>
+</tr>
+<tr>
+<td>미국 신용등급(무디스)</td>
+<td>Aaa</td>
+<td>Aa1 (2025년 5월)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="초보가-자주-하는-오해">초보가 자주 하는 오해</h2>
+<ul>
+<li>✗ <strong>"금리가 내리면 다 오른다."</strong> → 경기가 무너져서 내리는 금리는 주식과 집값을 함께 끌어내릴 수 있다.</li>
+<li>✗ <strong>"국채는 안전하니 손해가 없다."</strong> → 만기 전에 팔면 손해 볼 수 있다. SVB가 그래서 무너졌다.</li>
+<li>✗ <strong>"환율이 올랐다는 건 우리 돈이 세졌다는 뜻이다."</strong> → 반대다. 같은 1달러를 사는 데 원화가 더 든다.</li>
+<li>✗ <strong>"이제 1억 원까지 보호되니 어디든 넣어도 된다."</strong> → 이자를 <strong>합쳐서</strong> 1억 원이고, 펀드·<button class="term" data-tip="증권사의 하루짜리 이자 통장. 대부분 예금자보호가 되지 않는다." type="button">CMA</button>·출자금은 보호되지 않는다.</li>
+<li>✗ <strong>"장단기 금리가 뒤집히면 곧 침체다."</strong> → 길게는 18개월, 아예 안 오기도 했다.</li>
+<li>✗ <strong>"<button class="term" data-tip="주가 ÷ 한 주당 순자산. 1보다 낮으면 장부 값보다 싸다." type="button">PBR</button>이 1보다 낮으면 무조건 싸다."</strong> → 돈을 못 벌어서 싼 회사도 많다.</li>
+<li>✗ <strong>"전세는 공짜로 사는 것이다."</strong> → 맡긴 돈이 벌었을 이자가 곧 월세다.</li>
+<li>✗ <strong>"오래 갖고 있으면 양도세가 준다."</strong> → 2029년부터는 1주택도 <strong>살아야</strong> 준다.</li>
+</ul>
+<h2 id="비판적으로-읽을-점">비판적으로 읽을 점</h2>
+<ul>
+<li><strong>때가 바뀌었다.</strong> 이 책은 금리가 곧 내려갈 것이라는 분위기에서 쓰였다. 2026년에는 금리가 다시 오르고 있다. '인하기 전략'을 그대로 따라 하면 거꾸로 갈 수 있다.</li>
+<li><strong>서로 부딪히는 조언이 있다.</strong> 어떤 곳에서는 "하락장에서 상급지로", 다른 곳에서는 "바닥은 아무도 모른다"고 한다. 원칙이라기보다 상황에 맞춘 조언으로 읽자.</li>
+<li><strong>작은 오류가 있다.</strong> 금 1온스를 28.34그램이라 했지만 금을 잴 때 쓰는 트로이온스는 <strong>약 31.1그램</strong>이다. 테일러 준칙을 설명하며 경기 과열과 침체의 부호를 거꾸로 적은 대목도 있다.</li>
+<li><strong>서울 핵심지에 기운 시선.</strong> 집은 결국 인기 지역이 오른다는 관점이 강하다. 저자 자신의 성공 경험이 섞여 있다는 점을 염두에 두자.</li>
+<li><strong>개별 종목과 시점의 사례</strong>(회사채, 삼성전자, 30년 국채)는 그때의 예시다. 추천이 아니다.</li>
+<li><strong>계절과 달걀 그림은 지도가 아니라 비유다.</strong> 지금이 어느 계절인지는 지나고 나서야 안다.</li>
+</ul>
+<h2 id="더-생각해-볼-질문">더 생각해 볼 질문</h2>
+<ol>
+<li>금리가 1%p 오르면 나는 웃는 쪽일까, 우는 쪽일까? 예금과 빚을 적어 보고 계산해 보자.</li>
+<li>내 돈 가운데 '오후 5시'에 쫓길 수 있는 돈은 얼마나 될까?</li>
+<li>지금 가진 투자는 틀렸을 때 얼마까지 잃을 수 있을까? 그 돈을 잃어도 잠을 잘 수 있을까?</li>
+<li>전세와 월세 중 나에게 싼 쪽은 어디일까? 보증금에 내 예금 금리를 곱해 비교해 보자.</li>
+<li>최근의 성공이나 실패 가운데 실력과 운은 각각 얼마였을까?</li>
+</ol>
+<h2 id="기억해-둘-숫자">기억해 둘 숫자</h2>
+<table class="keep">
+<thead>
+<tr>
+<th>항목</th>
+<th>숫자</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>예금자보호</td>
+<td>한 회사에 1억 원 (이자 포함)</td>
+</tr>
+<tr>
+<td>이자·배당 세금</td>
+<td>15.4%</td>
+</tr>
+<tr>
+<td><button class="term" data-tip="이자와 배당이 1년 2000만 원을 넘으면 넘는 돈을 다른 소득과 합쳐 세금을 매기는 제도." type="button">금융소득종합과세</button></td>
+<td>1년 2000만 원 초과</td>
+</tr>
+<tr>
+<td>법정 최고금리</td>
+<td>연 20% (60%를 넘으면 원금까지 무효)</td>
+</tr>
+<tr>
+<td>72의 법칙</td>
+<td>72 ÷ 금리 = 두 배가 되는 햇수</td>
+</tr>
+<tr>
+<td>물가 목표</td>
+<td>2%</td>
+</tr>
+<tr>
+<td><button class="term" data-tip="중앙은행이 정하는 금리. 모든 금리의 출발점이다. 한국은 한국은행이 1년에 8번 정한다." type="button">기준금리</button> 결정</td>
+<td>1년에 8번 (한국·미국 모두)</td>
+</tr>
+<tr>
+<td><button class="term" data-tip="1년 소득 중 모든 빚의 원금과 이자를 갚는 데 쓰는 비율." type="button">DSR</button></td>
+<td>은행 40%</td>
+</tr>
+<tr>
+<td>1주택 양도세 비과세</td>
+<td>12억 원까지</td>
+</tr>
+<tr>
+<td>불법 사채 신고</td>
+<td>금융감독원 1332</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="확인한-자료와-확인하지-못한-것">확인한 자료와 확인하지 못한 것</h2>
+<p><strong>확인에 쓴 주요 자료</strong> (2026년 12월 22일 확인)</p>
+<ul>
+<li>금융위원회: <a href="https://www.fsc.go.kr/no010101/84974" target="_blank" rel="noopener">예금보호한도 1억 원</a>, <a href="https://fsc.go.kr/po020201/84975" target="_blank" rel="noopener">예금보호 문답</a>, <a href="https://www.fsc.go.kr/no010101/84930" target="_blank" rel="noopener">개정 대부업법</a>, <a href="https://www.fsc.go.kr/edu/news/84845" target="_blank" rel="noopener">가계부채 관리 방안(2025.6.27)</a>, <a href="https://fsc.go.kr/no010101/75101" target="_blank" rel="noopener">신용점수제</a>, <a href="https://www.fsc.go.kr/no040101?cnId=2330" target="_blank" rel="noopener">가상자산이용자보호법</a></li>
+<li>국가법령정보센터: <a href="https://www.law.go.kr/LSW/lsRvsDocInfoR.do?lsiSeq=267581" target="_blank" rel="noopener">소득세법 개정 이유(금융투자소득세 폐지)</a></li>
+<li>중앙은행: <a href="https://www.bok.or.kr/portal/bbs/P0000559/view.do?menuNo=200690&amp;nttId=11067084" target="_blank" rel="noopener">한국은행 통화정책방향(2026.11.26)</a>, <a href="https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf" target="_blank" rel="noopener">미국 연준 기자회견(2026.12.9)</a>, <a href="https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf" target="_blank" rel="noopener">일본은행 결정문(2026.12.18)</a></li>
+<li>
+<p>2026년 12월 통과 세법: <a href="https://www.ccdailynews.com/news/articleView.html?idxno=2457770" target="_blank" rel="noopener">충청일보 해설</a>, <a href="https://www.gukjenews.com/news/articleView.html?idxno=3778480" target="_blank" rel="noopener">국제뉴스(생산적금융 ISA)</a>, <a href="https://www.kairnews.com/news/594213" target="_blank" rel="noopener">한국AI부동산신문(양도세)</a></p>
+</li>
+<li>
+<p>그 밖의 숫자: <a href="https://www.nocutnews.co.kr/news/6612343" target="_blank" rel="noopener">10월 예금·대출 금리</a>, <a href="https://www.imaeil.com/page/view/2026121013202738372" target="_blank" rel="noopener">스트레스 DSR</a>, <a href="https://hyunjiunni.com/2026-loan-regulation-strategy/" target="_blank" rel="noopener">대출 한도 종합</a>, <a href="https://www.pwc.com/kr/ko/services/governance-center/thought-leadership/whats-on/whats-on_commercial-act_mar2026.html" target="_blank" rel="noopener">자사주 소각 상법</a>, <a href="https://www.newsis.com/view/NISX20251202_0003425833" target="_blank" rel="noopener">고배당 분리과세</a></p>
+</li>
+</ul>
+<p><strong>확인이 덜 된 것</strong> — 실제로 움직이기 전에 꼭 다시 확인하자.</p>
+<ul>
+<li><strong>2026년 12월에 통과한 세법</strong>은 신문과 해설 기사로 확인했다. 12월 22일 공포됐다는 보도가 있지만 국가법령정보센터의 공포문은 아직 보지 못했다. 세부 요건은 앞으로 나올 시행령에서 정해진다.</li>
+<li><strong><button class="term" data-tip="집값이 많이 올라 정부가 세금과 대출을 더 조이는 지역." type="button">조정대상지역</button> 목록, 대출 한도, 취득세율, 증권거래세, 상법 개정</strong>은 언론과 전문기관 자료로 확인했다. 정부 원문과 하나하나 맞춰 보지는 못했다.</li>
+<li><strong>취득세:</strong> 지방세법 개정안이 12월 21일 국회 상임위를 통과한 단계다. 2027년 규정이 달라질 수 있다.</li>
+<li><strong>장기저축성보험과 브라질 국채의 비과세, 온라인투자연계금융(P2P) 규정, 예금보험공사의 현재 이율</strong>은 확인하지 못해 책의 내용을 새로 고치지 않았다.</li>
+</ul>
+<p><em>이 노트는 책 내용을 쉽게 풀어 정리한 것이다. <span class="upd">🔄</span> 표시는 2026년 12월 22일 기준으로 고쳤고 앞으로 달라질 수 있다. 계약·대출·신고 전에는 금융회사, 국세청(126), 금융감독원(1332)에 본인 상황을 확인하자. 세무·투자 자문이 아니다.</em></p></main><div id="tip" role="tooltip"></div><script>
+(function(){document.documentElement.classList.add('js');var tip=document.getElementById('tip'),cur=null;
+function hide(){tip.style.display='none';cur=null}
+function show(b){if(cur===b){hide();return}cur=b;tip.innerHTML='<b></b><span></span>';tip.firstChild.textContent=b.textContent;tip.lastChild.textContent=b.dataset.tip;tip.style.display='block';
+var r=b.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight,sx=window.scrollX,sy=window.scrollY,vw=document.documentElement.clientWidth;
+var left=Math.max(12,Math.min(r.left+r.width/2-tw/2,vw-tw-12)),below=r.top<th+70;
+tip.className=below?'below':'above';tip.style.left=(left+sx)+'px';tip.style.top=(below?r.bottom+10+sy:r.top-th-10+sy)+'px';
+tip.style.setProperty('--ax',Math.max(10,Math.min(r.left+r.width/2-left-7,tw-24))+'px')}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.term');if(b){e.preventDefault();show(b)}else if(!tip.contains(e.target))hide()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')hide()});window.addEventListener('resize',hide);})();
+</script></body></html>
