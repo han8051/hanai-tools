@@ -91,6 +91,10 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 /* 안드로이드 크롬은 continuous 를 켜면 같은 말이 여러 번 들어옴 → 한 마디씩 듣고 스스로 다시 시작 */
 const ANDROID = /Android/i.test(navigator.userAgent);
 const SILENCE = 10000;
+/* 앱 안의 미리 보기 창이나 폰에 내려받은 파일에서는 마이크가 켜지지 않고 아무 신호도 안 옴 */
+let framed = false; try { framed = window.top !== window; } catch(e){ framed = true; }
+const NOMIC = framed || /; wv\)/.test(navigator.userAgent) || (ANDROID && !/^https?:$/.test(location.protocol));
+const NOMIC_MSG = '여기서는 마이크를 켤 수 없습니다.\n앱 안의 미리 보기나 폰에 내려받은 파일에서는 받아쓰기가 되지 않습니다.\n폰은 크롬에서 웹 주소(https)로, PC는 파일을 크롬으로 열어 주세요.';
 let S = Object.assign({autoStart:false, autoStop:false, vibrate:true}, Moa.store.get(SKEY, {}));
 let notes = [], cur = null, newestId = null;
 
@@ -136,7 +140,7 @@ function listen(r){
   const rec = new SR(); r.rec = rec;
   rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = !ANDROID; rec.maxAlternatives = 1;
   const began = Date.now(); let err = '', got = false; r.gap = false;
-  rec.onstart = () => { if (cur !== r || r.rec !== rec) return; if (!r.ready){ r.ready = true; r.at = r.last = Date.now(); buzz(60); renderRec(); } };
+  rec.onstart = () => { if (cur !== r || r.rec !== rec) return; if (!r.ready){ r.ready = true; r.at = r.last = Date.now(); warn(''); buzz(60); renderRec(); } };
   rec.onresult = e => {
     if (cur !== r || r.rec !== rec) return;
     let fin = '', tmp = '';
@@ -187,7 +191,8 @@ function finish(r, msg){
   unlockScreen();
   const text = fullText(r);
   if (text){ if (addNote(text, r.at)) Moa.store.set(DKEY, null); buzz([40, 60, 40]); }
-  else { Moa.store.set(DKEY, null); if (!msg) Moa.toast('들린 말이 없어 저장하지 않았습니다.'); }
+  else { Moa.store.set(DKEY, null); if (!msg && r.ready) Moa.toast('들린 말이 없어 저장하지 않았습니다.'); }
+  if (!r.ready && !msg) warn('');
   if (msg) warn(msg + (text ? '\n\n여기까지 말한 내용은 저장했습니다.' : ''));
   if (text && $('q').value) $('q').value = '';
   renderRec(); renderList();
@@ -195,6 +200,11 @@ function finish(r, msg){
 
 function tick(){
   if (!cur) return;
+  if (!cur.ready && !cur.stopping){
+    const w = Date.now() - cur.at;
+    if (w > (NOMIC ? 3000 : 20000)) return finish(cur, NOMIC ? NOMIC_MSG : '마이크가 켜지지 않았습니다.\n· 마이크를 허용할지 묻는 창이 있으면 「허용」을 눌러 주세요.\n· 주소창 왼쪽 아이콘 → 권한에서 마이크가 「허용」인지 확인해 주세요.\n· 크롬에서 열었는지, 다른 앱이 마이크를 쓰고 있지 않은지 확인해 주세요.');
+    if (w > 4000 && !cur.hint){ cur.hint = true; warn('마이크를 허용할지 묻는 창이 있으면 「허용」을 눌러 주세요.'); }
+  }
   if (S.autoStop && cur.heard && !cur.stopping && Date.now() - cur.last > SILENCE) stop();
   renderState();
 }
