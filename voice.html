@@ -74,7 +74,7 @@ body{overflow:auto;-webkit-text-size-adjust:100%}
   </section>
   <div class="v-out hidden" id="out">
     <button class="btn primary" id="bXls"></button>
-    <button class="btn" id="bPast">지난 파일</button>
+    <button class="btn" id="bPast">파일</button>
   </div>
   <div class="v-head" id="head">
     <input type="search" id="q" placeholder="기록 찾기" autocomplete="off" aria-label="기록 찾기">
@@ -140,7 +140,7 @@ function logEdit(id, text){ const l = getLog(), x = l.find(y => y.id === id); if
 function zipStore(files){
   const enc = new TextEncoder(), parts = [], dir = []; let pos = 0, dirLen = 0;
   for (const [name, text] of files){
-    const nm = enc.encode(name), data = enc.encode(text), crc = Moa.crc32(data);
+    const nm = enc.encode(name), data = typeof text === 'string' ? enc.encode(text) : text, crc = Moa.crc32(data);
     const head = sig => { const c = sig === 0x02014b50, b = new Uint8Array(c ? 46 : 30), v = new DataView(b.buffer), o = c ? 6 : 4; v.setUint32(0, sig, true); if (c) v.setUint16(4, 20, true); v.setUint16(o, 20, true); v.setUint16(o + 8, 0x21, true); v.setUint32(o + 10, crc, true); v.setUint32(o + 14, data.length, true); v.setUint32(o + 18, data.length, true); v.setUint16(o + 22, nm.length, true); if (c) v.setUint32(42, pos, true); return b; };
     const local = head(0x04034b50); dir.push(head(0x02014b50), nm); dirLen += 46 + nm.length;
     parts.push(local, nm, data); pos += 30 + nm.length + data.length;
@@ -149,14 +149,14 @@ function zipStore(files){
   v.setUint32(0, 0x06054b50, true); v.setUint16(8, files.length, true); v.setUint16(10, files.length, true); v.setUint32(12, dirLen, true); v.setUint32(16, pos, true);
   return new Blob([...parts, ...dir, end], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
+const xstr = (ref, v, st) => '<c r="' + ref + '" s="' + st + '" t="inlineStr"><is><t xml:space="preserve">' + Moa.esc(v.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g, '').slice(0, 32000)) + '</t></is></c>';
+const sheetRows = rows => rows.map((x, i) => {
+  const d = new Date(x.at), n = i + 2;
+  return '<row r="' + n + '"><c r="A' + n + '" s="2"><v>' + (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(1899, 11, 30)) / 864e5 + '</v></c><c r="B' + n + '" s="3"><v>' + (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 86400 + '</v></c>' + xstr('C' + n, x.text, 4) + '</row>';
+}).join('');
 function makeXlsx(rows){
   const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', M = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', P = 'http://schemas.openxmlformats.org/package/2006/';
-  const str = (ref, v, st) => '<c r="' + ref + '" s="' + st + '" t="inlineStr"><is><t xml:space="preserve">' + Moa.esc(v.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g, '').slice(0, 32000)) + '</t></is></c>';
-  let body = '<row r="1">' + str('A1', '날짜', 1) + str('B1', '시간', 1) + str('C1', '텍스트', 1) + '</row>';
-  rows.forEach((x, i) => {
-    const d = new Date(x.at), n = i + 2;
-    body += '<row r="' + n + '"><c r="A' + n + '" s="2"><v>' + (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(1899, 11, 30)) / 864e5 + '</v></c><c r="B' + n + '" s="3"><v>' + (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 86400 + '</v></c>' + str('C' + n, x.text, 4) + '</row>';
-  });
+  const body = '<row r="1">' + xstr('A1', '날짜', 1) + xstr('B1', '시간', 1) + xstr('C1', '텍스트', 1) + '</row>' + sheetRows(rows);
   const xf = (num, font, al) => '<xf numFmtId="' + num + '" fontId="' + font + '" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1"><alignment vertical="top"' + al + '/></xf>';
   return zipStore([
     ['[Content_Types].xml', X + '<Types xmlns="' + P + 'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
@@ -170,29 +170,145 @@ function makeXlsx(rows){
 
 /* ── 엑셀로 뽑기 ── */
 const byTime = (a, b) => b.at - a.at;   /* 새 글이 위로 */
-const xName = t => { const d = new Date(t); return 'HANAI Voice ' + dayKey(t) + ' ' + p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds()) + '.xlsx'; };
-let exporting = false;
+const xName = t => { const d = new Date(t); return 'HANAI Voice 다시 받기 ' + dayKey(t) + ' ' + p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds()) + '.xlsx'; };
+const FNAME = 'HANAI Voice.xlsx', XTYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const kv = Moa.idb('hanai-voice', ['kv']);
+let fileH = null, exporting = false;                 /* 이어 쓸 엑셀 파일(이 폰에 기억) */
+const fileReady = kv.get('kv', 'file').then(h => { fileH = h || null; }).catch(() => {});
+function setFile(h){ fileH = h; return kv.set('kv', 'file', h).catch(() => {}); }
+class Stop extends Error {}                           /* 사용자에게 그대로 보여 줄 까닭 */
+
+/* 있던 엑셀의 제목 줄 바로 아래에 새 줄을 끼워 넣음. 사용자가 고친 줄·다른 칸·다른 시트는 그대로 둠 */
+async function unzip(buf){
+  const u = new Uint8Array(buf), v = new DataView(buf), dec = new TextDecoder(), out = []; let e = u.length - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Stop('엑셀 파일이 아니거나 잠겨 있습니다.');
+  let p = v.getUint32(e + 16, true);
+  for (let n = v.getUint16(e + 10, true); n--;){
+    const m = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), at = v.getUint32(p + 42, true);
+    const name = dec.decode(u.subarray(p + 46, p + 46 + nl)), d = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true);
+    let data = u.slice(d, d + size);
+    if (m === 8) data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    else if (m !== 0) throw new Stop('읽을 수 없는 엑셀 파일입니다.');
+    if (!name.endsWith('/')) out.push([name, data]);
+    p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  return out;
+}
+async function prependXlsx(buf, rows){
+  const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', files = new Map(await unzip(buf)), dec = new TextDecoder();
+  const bad = () => new Stop('읽을 수 없는 엑셀 파일입니다.');
+  const xml = n => { if (!files.has(n)) throw bad(); const d = new DOMParser().parseFromString(dec.decode(files.get(n)).replace(/^\ufeff/, ''), 'application/xml'); if (d.querySelector('parsererror')) throw bad(); return d; };
+  const put = (n, d) => files.set(n, '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + new XMLSerializer().serializeToString(d.documentElement));
+  const all = (d, t) => [...d.getElementsByTagNameNS(NS, t)];
+  const sheets = all(xml('xl/workbook.xml'), 'sheet'), sh = sheets.find(x => x.getAttribute('name') === '음성기록') || sheets[0];
+  if (!sh) throw bad();
+  const rels = xml('xl/_rels/workbook.xml.rels'), rid = sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+  const relList = [...rels.getElementsByTagName('*')].filter(x => x.localName === 'Relationship');
+  const rel = relList.find(x => x.getAttribute('Id') === rid); if (!rel) throw bad();
+  const tg = rel.getAttribute('Target'), path = tg[0] === '/' ? tg.slice(1) : 'xl/' + tg;
+  const d = xml(path), box = all(d, 'sheetData')[0], old = [...box.children], shared = files.has('xl/sharedStrings.xml') ? all(xml('xl/sharedStrings.xml'), 'si') : [];
+  const cell = (row, c) => row && [...row.children].find(x => (x.getAttribute('r') || '').replace(/\d+/, '') === c);
+  const text = c => { const v = c && all(c, 'v')[0], t = c && (c.getAttribute('t') === 's' ? v && shared[+v.textContent] : c); return !t ? '' : all(t, 't').map(x => x.textContent).join('') || (t === c && v ? v.textContent : ''); };
+  const head = old.find(x => x.getAttribute('r') === '1');
+  if (text(cell(head, 'A')).trim() !== '날짜' || text(cell(head, 'B')).trim() !== '시간') throw new Stop('첫 줄이 「날짜 · 시간 · 텍스트」가 아닌 파일이라 이어 쓰지 않았습니다.');
+  const first = old.find(x => +x.getAttribute('r') > 1 && cell(x, 'A')), n = rows.length;
+  const move = t => t.replace(/(\$?[A-Za-z]{1,3}\$?)(\d+)(?![\d(])/g, (m, a, b) => +b > 1 ? a + (+b + n) : m);
+  old.forEach(x => { const k = +x.getAttribute('r'); if (k > 1){ x.setAttribute('r', k + n); [...x.children].forEach(c => c.hasAttribute('r') && c.setAttribute('r', c.getAttribute('r').replace(/\d+/, y => +y + n))); } });
+  all(d, 'f').forEach(x => { x.textContent = move(x.textContent); if (x.hasAttribute('ref')) x.setAttribute('ref', move(x.getAttribute('ref'))); });
+  ['mergeCell', 'autoFilter', 'hyperlink', 'sortState'].forEach(t => all(d, t).forEach(x => x.hasAttribute('ref') && x.setAttribute('ref', move(x.getAttribute('ref')))));
+  ['conditionalFormatting', 'dataValidation'].forEach(t => all(d, t).forEach(x => x.hasAttribute('sqref') && x.setAttribute('sqref', move(x.getAttribute('sqref')))));
+  all(d, 'dimension').forEach(x => x.remove());
+  /* 날짜·시간 모양은 바로 아래 줄의 것을 따름 */
+  const fresh = new DOMParser().parseFromString('<r xmlns="' + NS + '">' + sheetRows(rows) + '</r>', 'application/xml'), st = {};
+  ['A', 'B', 'C'].forEach(c => { const x = cell(first, c); st[c] = x && x.getAttribute('s'); });
+  const own = files.has('xl/styles.xml') && dec.decode(files.get('xl/styles.xml')).includes('numFmtId="165" formatCode="hh:mm:ss"');
+  [...fresh.documentElement.children].reverse().forEach(x => {
+    [...x.children].forEach(c => { const k = c.getAttribute('r')[0]; if (st[k]) c.setAttribute('s', st[k]); else if (!own) c.removeAttribute('s'); });
+    box.insertBefore(d.importNode(x, true), head.nextSibling);
+  });
+  put(path, d);
+  if (files.has('xl/calcChain.xml')){                 /* 계산 순서표는 엑셀이 다시 만듦 */
+    files.delete('xl/calcChain.xml'); relList.filter(x => /calcChain/.test(x.getAttribute('Target'))).forEach(x => x.remove()); put('xl/_rels/workbook.xml.rels', rels);
+    const ct = xml('[Content_Types].xml'); [...ct.documentElement.children].filter(x => /calcChain/.test(x.getAttribute('PartName') || '')).forEach(x => x.remove()); put('[Content_Types].xml', ct);
+  }
+  return zipStore([...files]);
+}
+
+async function pickNew(){
+  try { return await showSaveFilePicker({suggestedName:FNAME, types:[{description:'엑셀 파일', accept:{[XTYPE]:['.xlsx']}}]}); }
+  catch(e){ if (e.name === 'AbortError') return null; throw e; }
+}
+async function allowed(h){ const o = {mode:'readwrite'}; return !h.requestPermission || await h.queryPermission(o) === 'granted' || await h.requestPermission(o) === 'granted'; }
+async function writeInto(h, rows){
+  const f = await h.getFile(), blob = f.size ? await prependXlsx(await f.arrayBuffer(), rows) : makeXlsx(rows);
+  const w = await h.createWritable(); await w.write(blob); await w.close();
+  if ((await h.getFile()).size !== blob.size) throw new Stop('파일에 다 쓰지 못했습니다.');
+}
+function markOut(ids){
+  const t = Date.now(), l = getLog(); l.forEach(x => { if (ids.has(x.id) && !x.ex) x.ex = t; }); setLog(l); renderOut();
+}
+/* 새 파일 만들기: 전에 내보낸 기록이 있으면 넣을지 물음 (단추를 눌러야 저장 창을 열 수 있어 창 안에서 바로 엶) */
+async function startFile(why){
+  const l = getLog(), rows = l.filter(x => !x.ex).sort(byTime), made = async list => { const h = await pickNew(); return h ? {h, list} : false; };
+  let got;
+  if (!why && rows.length === l.length) got = await made(rows);
+  else {
+    const buttons = [], fail = [], run = list => async () => { try { return await made(list); } catch(e){ fail.push(e); return null; } };
+    if (l.length > rows.length) buttons.push({label:'처음부터 전체 ' + l.length + '개', onClick:run(l.slice().sort(byTime))});
+    buttons.push({label:'새 기록 ' + rows.length + '개만', primary:true, onClick:run(rows)});
+    got = await Moa.modal({title:'새 엑셀 파일 만들기', width:460, buttons, body:el('div', {style:{whiteSpace:'pre-wrap', lineHeight:'1.7'}}, (why ? why + '\n' : '') + '새 파일에 어떤 기록을 넣을까요?')});
+    if (fail.length) throw fail[0];
+  }
+  if (!got || !got.h) return;
+  await writeInto(got.h, got.list); await setFile(got.h); markOut(new Set(rows.map(x => x.id)));
+  Moa.toast('「' + got.h.name + '」을 만들고 ' + got.list.length + '개를 적었습니다.', 3500);
+}
 async function exportNew(){
   if (exporting) return;
   const rows = getLog().filter(x => !x.ex).sort(byTime);
-  if (!rows.length){ Moa.toast('지난번에 뽑은 뒤로 새 기록이 없습니다.'); return; }
+  if (!rows.length){ Moa.toast('지난번에 내보낸 뒤로 새 기록이 없습니다.'); return; }
   exporting = true;
-  const t = Date.now(), ids = new Set(rows.map(x => x.id));
-  let ok = false; try { ok = await Moa.saveAs(makeXlsx(rows), xName(t)); } finally { exporting = false; }
-  if (!ok) return;                      /* 저장을 취소하면 뽑은 것으로 치지 않음 */
-  const l = getLog(); l.forEach(x => { if (ids.has(x.id) && !x.ex) x.ex = t; }); setLog(l); renderOut();
-  Moa.toast(rows.length + '개를 엑셀로 뽑았습니다.', 3000);
+  try {
+    if (!window.showSaveFilePicker){                  /* 이어 쓰기를 못 하는 브라우저: 전체가 든 파일을 새로 받음 */
+      Moa.download(makeXlsx(getLog().sort(byTime)), FNAME); markOut(new Set(rows.map(x => x.id)));
+      Moa.alert('이 브라우저는 같은 파일에 이어 쓰지 못해, 처음부터 전체가 든 파일을 새로 받았습니다.\n크롬을 최신으로 업데이트하면 한 파일에 쌓을 수 있습니다.', '새 파일로 받음'); return;
+    }
+    await fileReady;
+    if (!fileH) return await startFile('');
+    if (!await allowed(fileH)){ Moa.toast('파일 고치기를 허용해야 이어 쓸 수 있습니다.', 3500); return; }
+    let size = 0; try { size = (await fileH.getFile()).size; } catch(e){ if (e.name !== 'NotFoundError' && e.name !== 'NotReadableError') throw e; }
+    if (!size) return await startFile('쓰던 파일 「' + fileH.name + '」이 그 자리에 없습니다.');
+    await writeInto(fileH, rows); markOut(new Set(rows.map(x => x.id)));
+    Moa.toast('「' + fileH.name + '」 맨 위에 ' + rows.length + '개를 더했습니다.', 3500);
+  } catch(e){
+    Moa.alert((e instanceof Stop ? e.message : '파일에 쓰지 못했습니다. (' + (e.name || e) + ')') + '\n\n새 기록은 그대로 남아 있으니 다시 내보낼 수 있습니다. 계속 안 되면 「파일」에서 새 파일로 시작해 주세요.', '내보내지 못했습니다');
+  } finally { exporting = false; }
+}
+async function pickOld(){                             /* 옮겼거나 다른 곳에 있는 파일에 이어 쓰기 */
+  try {
+    const [h] = await showOpenFilePicker({types:[{description:'엑셀 파일', accept:{[XTYPE]:['.xlsx']}}]});
+    const f = await h.getFile(); if (f.size) await prependXlsx(await f.arrayBuffer(), []);
+    await setFile(h); Moa.toast('이제 「' + h.name + '」에 이어 씁니다.', 3500); return true;
+  } catch(e){ if (e.name !== 'AbortError') Moa.alert(e instanceof Stop ? e.message : '파일을 열지 못했습니다. (' + e.name + ')', '파일 고르기'); return false; }
 }
 function renderOut(){
   const l = getLog(), n = l.filter(x => !x.ex).length;
   $('out').classList.toggle('hidden', !l.length);
-  $('bXls').textContent = n ? '새 기록 ' + n + '개 엑셀로 뽑기' : '새로 뽑을 기록 없음'; $('bXls').disabled = !n;
+  $('bXls').textContent = n ? '새 기록 ' + n + '개 엑셀에 더하기' : '새로 더할 기록 없음'; $('bXls').disabled = !n;
 }
 function pastDialog(){
   const l = getLog(), m = new Map(); l.forEach(x => { if (x.ex) m.set(x.ex, (m.get(x.ex) || 0) + 1); });
   const again = (rows, t) => Moa.saveAs(makeXlsx(rows.sort(byTime)), xName(t));
   const box = el('div', {class:'v-past'});
-  if (!m.size) box.append(el('p', null, '아직 엑셀로 뽑은 적이 없습니다.'));
+  if (window.showSaveFilePicker){
+    const nm = el('b', null, fileH ? fileH.name : '아직 없음 (처음 더할 때 만듭니다)');
+    box.append(el('div', {class:'row'}, el('span', {class:'grow'}, '쌓는 파일: ', nm)),
+      el('div', {class:'row', style:{flexWrap:'wrap'}}, el('button', {class:'btn', onclick:async () => { if (await pickOld()) nm.textContent = fileH.name; }}, '있는 파일 고르기'),
+        fileH ? el('button', {class:'btn', onclick:async () => { await setFile(null); nm.textContent = '다음에 더할 때 새로 만듭니다'; }}, '새 파일로 시작') : null),
+      el('p', null, '파일을 다른 폴더로 옮겼으면 「있는 파일 고르기」로 다시 알려 주세요.'), el('hr'));
+  }
+  if (m.size) box.append(el('p', null, '내보낸 것 다시 받기 (따로 저장됩니다)'));
   [...m].sort((a, b) => b[0] - a[0]).forEach(([t, n]) => box.append(el('div', {class:'row'}, el('span', {class:'grow'}, dayKey(t) + ' ' + clock(t) + ' · ' + n + '개'), el('button', {class:'btn', onclick:() => again(getLog().filter(x => x.ex === t), t)}, '다시 받기'))));
   box.append(el('hr'), el('div', {class:'row'}, el('span', {class:'grow'}, '처음부터 전체 · ' + l.length + '개'), el('button', {class:'btn', onclick:() => again(getLog(), Date.now())}, '전체 받기')),
     el('p', null, '여기서 다시 받아도 「새 기록」 계산은 바뀌지 않습니다.'));
@@ -201,7 +317,7 @@ function pastDialog(){
     if (!await Moa.confirm('이미 뽑은 기록 ' + old + '개를 기록장에서 지울까요?\n엑셀 파일을 잘 받았는지 먼저 확인하세요. 되돌릴 수 없습니다.\n\n화면 목록의 글과 아직 안 뽑은 기록은 그대로 둡니다. 화면 목록은 「모두 지우기」로 지웁니다.', '뽑은 기록 비우기')) return;
     setLog(getLog().filter(x => !x.ex)); renderOut(); if (dlg) dlg.close(null);
   }}, '뽑은 기록 비우기'));
-  Moa.modal({title:'지난번에 뽑은 것', width:460, body:box}); const dlg = Moa._lastModal;
+  Moa.modal({title:'엑셀 파일', width:460, body:box}); const dlg = Moa._lastModal;
 }
 
 /* ── 받아쓰기 ── */
@@ -406,7 +522,7 @@ async function clearList(){
   if (cur) return;
   load(); const gone = found(), ids = new Set(gone.map(n => n.id)); if (!gone.length) return;
   const wait = getLog().filter(x => !x.ex && ids.has(x.id)).length;
-  if (!await Moa.confirm(($('q').value.trim() ? '찾은 글 ' : '화면의 글 ') + gone.length + '개를 모두 지울까요?\n\n' + (gone.some(n => !getLog().some(x => x.id === n.id)) ? '기록장을 비운 글이 들어 있어, 지우면 이 폰에서 다시 꺼낼 수 없습니다.' : wait ? '이 가운데 ' + wait + '개는 아직 엑셀로 뽑지 않았지만, 지워도 다음에 뽑을 때 나옵니다.' : '모두 엑셀로 뽑은 글입니다. 「지난 파일」에서 다시 받을 수 있습니다.'), '모두 지우기')) return;
+  if (!await Moa.confirm(($('q').value.trim() ? '찾은 글 ' : '화면의 글 ') + gone.length + '개를 모두 지울까요?\n\n' + (gone.some(n => !getLog().some(x => x.id === n.id)) ? '기록장을 비운 글이 들어 있어, 지우면 이 폰에서 다시 꺼낼 수 없습니다.' : wait ? '이 가운데 ' + wait + '개는 아직 엑셀에 더하지 않았지만, 지워도 다음에 더할 때 나옵니다.' : '모두 엑셀로 뽑은 글입니다. 「파일」에서 다시 받을 수 있습니다.'), '모두 지우기')) return;
   load(); notes = notes.filter(n => !ids.has(n.id)); save(); $('q').value = ''; renderList(); showUndo(gone.length + '개를 지웠습니다', gone);
 }
 $('bClear').onclick = clearList;
@@ -426,7 +542,7 @@ function settings(){
 }
 function help(){
   Moa.modal({title:'HANAI Voice 도움말', width:520, body:el('div', {class:'v-help', html:
-    '<h3>쓰는 법</h3><ul><li>큰 단추를 누르고 말합니다. 다시 누르면 저장됩니다.</li><li>마이크가 안 되는 폰에서는 「키보드로 쓰기」를 누르고 키보드의 마이크로 말하세요.</li><li>저장된 글을 누르면 고칠 수 있습니다.</li><li>기록하다가 다른 앱으로 가면 그때까지의 글을 저장하고 끝냅니다.</li><li>「새 기록 엑셀로 뽑기」는 지난번에 뽑은 뒤의 기록만 날짜·시간·텍스트로, 새 글이 위로 오게 받습니다. 화면에서 지운 글도 들어 있습니다.</li><li>「모두 지우기」는 화면의 글을 한꺼번에 지웁니다. 찾기를 하는 중이면 찾은 글만 지웁니다.</li><li>파일을 잃어버렸으면 「지난 파일」에서 다시 받으세요.</li><li>지운 글까지 완전히 없애려면 엑셀로 뽑은 뒤 「지난 파일 → 뽑은 기록 비우기」를 누르세요.</li></ul>'
+    '<h3>쓰는 법</h3><ul><li>큰 단추를 누르고 말합니다. 다시 누르면 저장됩니다.</li><li>마이크가 안 되는 폰에서는 「키보드로 쓰기」를 누르고 키보드의 마이크로 말하세요.</li><li>저장된 글을 누르면 고칠 수 있습니다.</li><li>기록하다가 다른 앱으로 가면 그때까지의 글을 저장하고 끝냅니다.</li><li>「엑셀에 더하기」는 지난번 뒤의 기록만 같은 파일(HANAI Voice.xlsx)의 맨 위에 더합니다. 화면에서 지운 글도 들어갑니다.</li><li>처음 한 번 저장할 곳을 고르면 그 파일을 기억합니다. 파일이 그 자리에 없으면 새 파일을 만듭니다.</li><li>「모두 지우기」는 화면의 글을 한꺼번에 지웁니다. 찾기를 하는 중이면 찾은 글만 지웁니다.</li><li>파일을 옮겼거나 잃어버렸으면 「파일」에서 다시 고르거나 다시 받으세요.</li><li>지운 글까지 완전히 없애려면 엑셀로 뽑은 뒤 「파일 → 뽑은 기록 비우기」를 누르세요.</li></ul>'
     + '<h3>알아 두기</h3><ul><li>크롬에서 쓰세요. 인터넷이 필요합니다.</li><li>안드로이드에서는 말을 잠깐 멈추면 다시 듣기 시작하면서 신호음이 날 수 있습니다.</li><li>기록은 이 기기에만 있습니다. 브라우저의 사이트 데이터를 지우면 함께 지워집니다.</li></ul><h3>단축키 (PC)</h3>'
     + Moa.shortcutTable([['Space','기록 시작 / 저장'],['F1','도움말']])})});
 }
@@ -455,7 +571,7 @@ if (draft && draft.text){ if (addNote(draft.text, draft.at)) Moa.store.set(DKEY,
 renderRec(); renderList(); renderOut();
 if (!SR) warn('이 브라우저는 받아쓰기를 지원하지 않습니다.\n폰과 PC 모두 크롬으로 열어 주세요.');
 else if (S.autoStart && navigator.permissions) navigator.permissions.query({name:'microphone'}).then(p => { if (p.state === 'granted' && !document.hidden) start(); }).catch(() => {});
-window.HanaiVoice = {get notes(){ return notes; }, get recording(){ return !!cur; }, get log(){ return getLog(); }, makeXlsx};
+window.HanaiVoice = {get notes(){ return notes; }, get recording(){ return !!cur; }, get log(){ return getLog(); }, makeXlsx, prependXlsx};
 })();
 </script>
 <script>/* 웹판: 처음 화면 단추 */
