@@ -245,7 +245,9 @@ input[type=date].k-in{color-scheme:dark}
 .k-seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
 .k-seg button{height:32px;padding:0 11px;border:0;background:var(--panel2);white-space:nowrap}
 .k-seg button.on{background:var(--accent);color:var(--accentText);font-weight:700}
-.k-calbody{flex:1;min-height:0;overflow-y:auto;background:var(--panel)}
+.k-calbody{flex:1;min-height:0;overflow-y:auto;background:var(--panel);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.k-hold{outline:2px solid var(--accent);outline-offset:-2px}
+.k-act:disabled{opacity:.35;pointer-events:none}
 .k-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .k-wd{padding:7px 0;text-align:center;font-size:12px;color:var(--dim)}
 .sun{color:var(--sun)!important}.sat{color:var(--sat)!important}
@@ -724,6 +726,7 @@ const el = Moa.el, esc = Moa.esc, icon = Moa.icon;
 Object.assign(Moa.icons, {
   smile:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5v.01M15 9.5v.01"/>',
   cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  paste:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/>',
   reply:'<path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 7 7v3"/>',
 });
 document.querySelectorAll('[data-ic]').forEach(b => b.insertAdjacentHTML('afterbegin', icon(b.dataset.ic)));
@@ -1111,7 +1114,66 @@ function drawCal(reset){
   if (!reset) box.scrollTop = top;
   else { const r = S.view === 'day' && box.querySelector('.k-dayrow.today'); box.scrollTop = r ? r.offsetTop - box.offsetTop - 90 : 0; }
 }
+/* ── 일정 꾹 누르기: 복사·붙여넣기·삭제 ── */
+let clip = null, calPress = 0, cx = 0, cy = 0, calHeld = false;
+/* 누른 곳 → {ev: 일정 | null, date, who} */
+function calSpot(t){
+  const evb = t.closest('[data-ev]'), ev = evb && scheds.find(s => s.id === evb.dataset.ev);
+  const slot = t.closest('[data-add]'), cell = t.closest('[data-day]');
+  const date = slot ? slot.dataset.add : cell ? cell.dataset.day : ev ? ev.date : '';
+  if (!date && !ev) return null;
+  const who = slot && slot.classList.contains('k-slot') ? slot.dataset.who : ev ? ev.target : clip && names.includes(clip.target) ? clip.target : auth.name;
+  return {ev, date: ev && !slot && !cell ? ev.date : date, who, el: evb || slot || cell};
+}
+function calMenu(sp){
+  closeSheet();
+  const act = (ic, label, fn, off, danger) => el('button', {class:'k-act' + (danger ? ' danger' : ''), disabled:off ? '' : null, html:icon(ic) + label, onclick:() => { closeSheet(); fn(); }});
+  sheet = el('div', {class:'k-sheetbg'}, el('div', {class:'k-sheet'},
+    el('p', null, sp.ev ? `${sp.ev.target} · ${sp.ev.title}` : `${longDate(sp.date)} · ${sp.who}`),
+    act('copy', '복사', () => copySched(sp.ev), !sp.ev),
+    act('paste', clip ? `붙여넣기 — ${clip.title}` : '붙여넣기', () => pasteSched(sp.date, sp.who)),
+    act('trash', '삭제', () => delSched(sp.ev), !sp.ev, true)));
+  const at = Date.now();
+  sheet.addEventListener('click', e => { if (e.target === sheet && Date.now() - at > 350) closeSheet(); });
+  document.body.append(sheet);
+}
+async function copySched(s){
+  clip = {title:s.title, memo:s.memo, target:s.target};
+  try { await navigator.clipboard.writeText(s.title + (s.memo ? '\n' + s.memo : '')); } catch(e){}
+  Moa.toast('복사했습니다.', 1500);
+}
+async function pasteSched(date, who){
+  let c = clip;
+  if (!c){
+    let t = '';
+    try { t = (await navigator.clipboard.readText()).trim(); } catch(e){}
+    if (!t) return Moa.toast('먼저 일정을 꾹 눌러 「복사」하세요.', 3000);
+    const [title, ...rest] = t.split('\n'); c = {title:title.trim().slice(0, 200), memo:rest.join('\n').trim().slice(0, 2000)};
+  }
+  const id = newId('SCH'), temp = {id, date, target:who, title:c.title, memo:c.memo, creator:auth.name};
+  scheds = scheds.concat(temp); drawCal();   // 서버를 기다리지 않고 먼저 보여 줌
+  try { take(await call('saveSchedule', {id, target:who, date, title:c.title, memo:c.memo})); Moa.toast(`${date.slice(5).replace('-', '/')} ${who}에 넣었습니다.`); }
+  catch(e){ scheds = scheds.filter(x => x.id !== id); drawCal(); fail(e); }
+}
+async function delSched(s){
+  scheds = scheds.filter(x => x.id !== s.id); drawCal();   // 바로 지움
+  try { take(await call('deleteSchedule', s.id)); Moa.toast('삭제했습니다.'); }
+  catch(e){ scheds = scheds.concat(s); drawCal(); fail(e); }
+}
+const calEnd = () => { clearTimeout(calPress); calPress = 0; $('cal').querySelectorAll('.k-hold').forEach(x => x.classList.remove('k-hold')); };
+$('cal').addEventListener('touchstart', e => {
+  calHeld = false; calEnd();
+  if (e.touches.length !== 1) return;
+  const sp = calSpot(e.target); if (!sp) return;
+  cx = e.touches[0].clientX; cy = e.touches[0].clientY;
+  calPress = setTimeout(() => { calEnd(); calHeld = true; if (navigator.vibrate) navigator.vibrate(15); calMenu(sp); }, 450);
+  sp.el.classList.add('k-hold');
+}, {passive:true});
+$('cal').addEventListener('touchmove', e => { if (calPress && Math.hypot(e.touches[0].clientX - cx, e.touches[0].clientY - cy) > 8) calEnd(); }, {passive:true});
+['touchend','touchcancel'].forEach(t => $('cal').addEventListener(t, e => { calEnd(); if (calHeld){ if (e.cancelable) e.preventDefault(); setTimeout(() => { calHeld = false; }, 60); } }));
+$('cal').addEventListener('contextmenu', e => { const sp = calSpot(e.target); if (!sp) return; e.preventDefault(); if (calPress) calHeld = true; calEnd(); calMenu(sp); });
 $('cal').addEventListener('click', e => {
+  if (calHeld){ calHeld = false; e.preventDefault(); return; }
   let b;
   if (b = e.target.closest('[data-ev]')) return editSched(scheds.find(s => s.id === b.dataset.ev));
   if (b = e.target.closest('[data-add]')) return editSched(null, b.dataset.add, b.dataset.who);
@@ -1170,7 +1232,7 @@ function help(){
   Moa.modal({title:'도움말', body:`<div class="k-help">
 <h3>채팅</h3><ul><li>말풍선을 길게 누르면(PC는 오른쪽 클릭) 반응·답장·복사·수정·삭제가 나옵니다.</li><li>Enter로 보내고 Shift+Enter로 줄을 바꿉니다.</li><li>사진은 Ctrl+V로 붙여 넣거나, 파일을 화면에 끌어다 놓아도 됩니다. 15MB까지 보낼 수 있습니다.</li><li>빨간 「다시 보내기」가 보이면 전송이 안 된 글입니다. 눌러서 다시 보내세요.</li></ul>
 <h3>상대 상태</h3><ul><li>맨 위에 상대가 「접속 중」인지, 아니면 몇 분 전에 있었는지 나옵니다. 화면을 닫으면 30초쯤 뒤에 바뀝니다.</li><li>내 글 옆의 숫자는 아직 안 읽은 사람 수입니다. 상대가 채팅 화면에서 보면 사라집니다.</li><li>상대가 쓰는 동안 입력 칸 위에 「입력 중」이 나옵니다.</li></ul>
-<h3>캘린더</h3><ul><li>일별보기에서 빈칸을 누르면 그 사람의 그날 일정을 바로 넣습니다.</li><li>일정은 두 사람 모두 고치거나 지울 수 있습니다.</li></ul>
+<h3>캘린더</h3><ul><li>일정을 꾹 누르면(PC는 오른쪽 클릭) 복사·붙여넣기·삭제가 나옵니다. 복사한 뒤 다른 칸을 꾹 눌러 붙여넣기 하면 같은 일정이 들어갑니다. 삭제는 묻지 않고 바로 지웁니다.</li><li>일별보기에서 빈칸을 누르면 그 사람의 그날 일정을 바로 넣습니다.</li><li>일정은 두 사람 모두 고치거나 지울 수 있습니다.</li></ul>
 <h3>알림</h3><ul><li>이 화면을 열어 둔 동안만 새 글 소리가 납니다. 화면을 닫으면 알림이 오지 않습니다.</li></ul>
 <h3>들어올 수 있는 사람</h3><ul><li>구글 시트를 「편집자」로 공유받은 계정만 들어옵니다. 시트 공유에서 빼면 1분 안에 막힙니다.</li><li>화면 이름은 시트의 「사용자」 탭에 있습니다.</li><li>함께 쓰는 컴퓨터에서는 구글 계정을 로그아웃하고, 아래 단추로 담아 둔 사진도 지우세요.</li></ul></div>`, width:520, buttons:[{label:'이 기기의 사진 지우기', onClick:async () => { await db.clear('files').catch(() => {}); Moa.toast('담아 둔 사진을 지웠습니다.'); return false; }}, {label:'닫기', primary:true}]});
 }
