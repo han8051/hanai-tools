@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%237c8cff%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2219%22 font-family=%22Arial%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22white%22%3EH%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12151f">
+<title>HANAI Voice - HANAI Tools 말로 쓰는 기록</title>
+<link rel="stylesheet" href="lib/moa.css">
+<style>
+/* HANAI Voice (말하면 글로 저장, 소리는 저장하지 않음) */
+html,body{height:auto;min-height:100%}
+body{overflow:auto;-webkit-text-size-adjust:100%}
+.moa-title{position:sticky;top:0;z-index:50}
+.moa-title .sp{flex:1}
+.moa-title .btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.v-app{max-width:680px;margin:0 auto;padding:20px 14px 48px;font-size:15px;line-height:1.55}
+.v-rec{display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0 18px}
+.v-btn{width:116px;height:116px;border-radius:50%;border:0;background:var(--accent);color:var(--accentText);display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.v-btn svg{width:50px;height:50px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.v-btn:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.v-btn.on{background:var(--danger);color:#fff;animation:v-pulse 1.6s ease-out infinite}
+.v-btn:disabled{opacity:.55;cursor:default}
+@keyframes v-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--danger) 55%,transparent)}100%{box-shadow:0 0 0 22px transparent}}
+@media (prefers-reduced-motion:reduce){.v-btn.on{animation:none;box-shadow:0 0 0 6px color-mix(in srgb,var(--danger) 35%,transparent)}}
+.v-state{font-size:15px;color:var(--dim);text-align:center;font-variant-numeric:tabular-nums}
+.v-state.on{color:var(--danger);font-weight:700}
+.v-live{width:100%;min-height:84px;max-height:40vh;overflow:auto;padding:14px;border:1px solid var(--danger);border-radius:12px;background:var(--bg2);font-size:18px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.v-live .tmp{color:var(--dim)}
+.v-warn{width:100%;padding:12px 14px;border:1px solid var(--warn);border-radius:12px;background:var(--panel);font-size:14px;white-space:pre-wrap}
+.v-head{display:flex;align-items:center;gap:8px;margin:4px 0 6px}
+.v-head input{flex:1;min-width:0;padding:10px 12px!important;border-radius:10px!important;font-size:16px}
+.v-day{margin:18px 0 2px;font-size:13px;color:var(--dim);font-weight:700}
+.v-item{padding:12px 0;border-bottom:1px solid var(--line)}
+.v-item.new{background:color-mix(in srgb,var(--accent) 10%,transparent);margin:0 -10px;padding:12px 10px;border-radius:10px;border-bottom-color:transparent}
+.v-text{display:block;width:100%;padding:0;border:0;background:none;text-align:left;font-size:16px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.v-text mark{background:color-mix(in srgb,var(--warn) 45%,transparent);color:inherit;border-radius:3px}
+.v-row{display:flex;align-items:center;gap:4px;margin-top:6px}
+.v-time{flex:1;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.v-act{min-width:44px;min-height:40px;padding:6px 10px;border:0;border-radius:8px;background:none;color:var(--dim);font-size:14px}
+.v-act:hover{background:var(--hover);color:var(--text)}
+.v-act.del:hover{color:var(--danger)}
+.v-empty{padding:26px 0;text-align:center;color:var(--dim)}
+.v-foot{margin-top:22px;text-align:center;color:var(--dim);font-size:12.5px;line-height:1.7}
+.v-undo{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:900;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);box-shadow:var(--shadow);white-space:nowrap}
+.v-help h3{font-size:14px;margin:14px 0 6px}.v-help h3:first-child{margin-top:0}
+.v-help ul{margin:0;padding-left:18px;line-height:1.8}
+.v-set label{display:flex;gap:10px;align-items:flex-start;padding:9px 0;cursor:pointer;font-size:14px}
+.v-set input{margin-top:4px;width:17px;height:17px;flex:none}
+.v-set small{display:block;color:var(--dim);font-size:12.5px}
+@media (max-width:520px){.moa-title .lbl,.moa-title .sub{display:none}.moa-modal{min-width:0;width:100%}}
+</style>
+</head>
+<body>
+<div class="moa-title">
+  <div class="moa-logo">H</div>
+  <h1>HANAI Voice</h1><span class="sub">말로 쓰는 기록</span>
+  <span class="sp"></span>
+  <button class="btn sm" id="bSet" title="설정" aria-label="설정"><span id="icSet"></span><span class="lbl">설정</span></button>
+  <button class="btn sm" id="bSkin" title="스킨" aria-label="스킨"><span id="icSkin"></span><span class="lbl">스킨</span></button>
+  <button class="btn sm" id="bHelp" title="도움말 (F1)" aria-label="도움말"><span id="icHelp"></span><span class="lbl">도움말</span></button>
+</div>
+
+<div class="v-app">
+  <section class="v-rec">
+    <button class="v-btn" id="rec" aria-label="기록 시작"></button>
+    <div class="v-state" id="state" role="status"></div>
+    <div class="v-live hidden" id="live"></div>
+    <div class="v-warn hidden" id="warn" role="alert"></div>
+  </section>
+  <div class="v-head" id="head">
+    <input type="search" id="q" placeholder="기록 찾기" autocomplete="off" aria-label="기록 찾기">
+    <button class="btn" id="bAll" title="모든 기록을 글 파일 하나로 저장">모두 저장</button>
+  </div>
+  <div id="list"></div>
+  <div class="v-foot">글은 이 기기의 브라우저에만 저장됩니다. 소리는 저장하지 않습니다.<br>글자로 바꾸는 동안에는 말소리가 브라우저의 음성 인식 서버(크롬은 구글)로 갈 수 있습니다.</div>
+</div>
+
+<script src="lib/moa-common.js"></script>
+<script>
+/* HANAI Voice — 브라우저 음성 인식(Web Speech API)으로 말을 글로 바꿔 localStorage에 저장 */
+(function(){
+'use strict';
+const $ = id => document.getElementById(id), el = Moa.el;
+Moa.icons.mic = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/>';
+Moa.applyTheme('voice');
+$('icSet').innerHTML = Moa.icon('gear'); $('icSkin').innerHTML = Moa.icon('palette'); $('icHelp').innerHTML = Moa.icon('help');
+
+const KEY = 'hanai.voice.data', DKEY = 'hanai.voice.draft', SKEY = 'hanai.voice.settings';
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+/* 안드로이드 크롬은 continuous 를 켜면 같은 말이 여러 번 들어옴 → 한 마디씩 듣고 스스로 다시 시작 */
+const ANDROID = /Android/i.test(navigator.userAgent);
+const SILENCE = 10000;
+let S = Object.assign({autoStart:false, autoStop:false, vibrate:true}, Moa.store.get(SKEY, {}));
+let notes = [], cur = null, newestId = null;
+
+/* ── 저장 ── */
+function load(){
+  const raw = Moa.store.get(KEY, null);
+  notes = (raw && Array.isArray(raw.notes) ? raw.notes : []).filter(n => n && n.id && typeof n.text === 'string');
+  notes.sort((a, b) => b.at - a.at);
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify({app:'HANAI Voice', version:1, notes})); }
+  catch(e){ Moa.alert('기록을 저장하지 못했습니다.\n저장 공간이 찼거나 시크릿 창일 수 있습니다.\n\n「모두 저장」으로 글 파일을 받아 두세요.', '저장 실패'); return false; }
+  if (navigator.storage && navigator.storage.persist && !save.asked){ save.asked = true; navigator.storage.persist().catch(() => {}); }
+  return true;
+}
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+function addNote(text, at){
+  load();
+  const n = {id:newId(), at:at || Date.now(), text}; notes.unshift(n); newestId = n.id;
+  return save();
+}
+
+/* ── 받아쓰기 ── */
+const join = (a, b) => { a = a.trim(); b = b.trim(); return a && b ? a + ' ' + b : a || b; };
+const fullText = r => join(join(r.done, r.fin), r.tmp);
+const buzz = p => { if (S.vibrate && navigator.vibrate) try { navigator.vibrate(p); } catch(e){} };
+
+function warn(msg){ $('warn').textContent = msg || ''; $('warn').classList.toggle('hidden', !msg); }
+
+function start(){
+  if (cur) return;
+  if (!SR){ warn('이 브라우저는 받아쓰기를 지원하지 않습니다.\n폰과 PC 모두 크롬으로 열어 주세요.'); return; }
+  warn(''); hideUndo();
+  cur = {at:Date.now(), last:Date.now(), done:'', fin:'', tmp:'', stopping:false, quick:0, rec:null, heard:false, ready:false};
+  listen(cur);
+  if (!cur) return;
+  lockScreen();
+  cur.timer = setInterval(tick, 250);
+  renderRec();
+}
+
+function listen(r){
+  const rec = new SR(); r.rec = rec;
+  rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = !ANDROID; rec.maxAlternatives = 1;
+  const began = Date.now(); let err = '', got = false; r.gap = false;
+  rec.onstart = () => { if (cur !== r || r.rec !== rec) return; if (!r.ready){ r.ready = true; r.at = r.last = Date.now(); buzz(60); renderRec(); } };
+  rec.onresult = e => {
+    if (cur !== r || r.rec !== rec) return;
+    let fin = '', tmp = '';
+    for (let i = 0; i < e.results.length; i++){
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) fin = join(fin, t); else tmp = join(tmp, t);
+    }
+    r.fin = fin; r.tmp = tmp; r.last = Date.now(); r.heard = got = true;
+    Moa.store.set(DKEY, {at:r.at, text:fullText(r)});
+    renderLive();
+  };
+  rec.onerror = e => { err = e.error; };
+  rec.onend = () => {
+    if (cur !== r || r.rec !== rec) return;
+    r.done = fullText(r); r.fin = r.tmp = '';
+    if (r.stopping) return finish(r);
+    const fatal = {
+      'not-allowed':'마이크를 쓸 수 없습니다.\n주소창 왼쪽의 아이콘 → 권한에서 마이크를 「허용」으로 바꾼 뒤 다시 눌러 주세요.',
+      'service-not-allowed':'이 브라우저에서 음성 인식이 막혀 있습니다. 크롬으로 열어 주세요.',
+      'audio-capture':'마이크를 찾지 못했습니다. 마이크가 연결되어 있는지, 다른 앱이 쓰고 있지 않은지 확인해 주세요.',
+      'network':'인터넷에 연결되지 않아 글자로 바꿀 수 없습니다.',
+      'language-not-supported':'이 브라우저는 한국어 받아쓰기를 지원하지 않습니다. 크롬으로 열어 주세요.'
+    }[err];
+    if (fatal) return finish(r, fatal);
+    /* 듣자마자 꺼지는 일이 되풀이되면 멈춤 */
+    r.quick = !got && Date.now() - began < 700 ? r.quick + 1 : 0;
+    if (r.quick >= 5) return finish(r, '음성 인식이 자꾸 꺼집니다. 잠시 뒤 다시 눌러 주세요.');
+    r.gap = true;
+    setTimeout(() => { if (cur === r && !r.stopping) listen(r); }, r.quick ? 300 : 40);
+  };
+  try { rec.start(); } catch(e){ finish(r, '받아쓰기를 시작하지 못했습니다. 다시 눌러 주세요.'); }
+}
+
+function stop(){
+  const r = cur; if (!r || r.stopping) return;
+  if (r.gap) return finish(r);   /* 다시 듣기 직전의 빈틈에 눌렀을 때 */
+  r.stopping = true; renderRec();
+  try { r.rec.stop(); } catch(e){}
+  /* 마지막 말을 글로 바꿀 시간을 주되, 답이 없으면 지금까지의 글로 저장 */
+  r.guard = setTimeout(() => finish(r), 2000);
+}
+
+function finish(r, msg){
+  if (cur !== r) return;
+  cur = null;
+  clearInterval(r.timer); clearTimeout(r.guard);
+  try { r.rec.abort(); } catch(e){}
+  unlockScreen();
+  const text = fullText(r);
+  if (text){ if (addNote(text, r.at)) Moa.store.set(DKEY, null); buzz([40, 60, 40]); }
+  else { Moa.store.set(DKEY, null); if (!msg) Moa.toast('들린 말이 없어 저장하지 않았습니다.'); }
+  if (msg) warn(msg + (text ? '\n\n여기까지 말한 내용은 저장했습니다.' : ''));
+  if (text && $('q').value) $('q').value = '';
+  renderRec(); renderList();
+}
+
+function tick(){
+  if (!cur) return;
+  if (S.autoStop && cur.heard && !cur.stopping && Date.now() - cur.last > SILENCE) stop();
+  renderState();
+}
+
+/* 기록하는 동안 화면이 꺼지지 않게 */
+let lock = null;
+async function lockScreen(){ try { const l = await navigator.wakeLock.request('screen'); if (cur) lock = l; else l.release(); } catch(e){} }
+function unlockScreen(){ if (lock){ lock.release().catch(() => {}); lock = null; } }
+
+/* ── 화면 ── */
+function renderState(){
+  const s = $('state'); s.classList.toggle('on', !!cur);
+  s.textContent = !cur ? '누르고 말하세요' : cur.stopping ? '저장하는 중…' : !cur.ready ? '마이크를 켜는 중…' : '듣는 중 ' + Moa.fmtTime((Date.now() - cur.at) / 1000) + ' · 다시 누르면 저장';
+}
+function renderLive(){
+  const b = $('live'); b.classList.toggle('hidden', !cur); b.textContent = '';
+  if (!cur) return;
+  const a = join(cur.done, cur.fin);
+  b.append(a, el('span', {class:'tmp'}, (a && cur.tmp ? ' ' : '') + cur.tmp.trim()));
+  b.scrollTop = b.scrollHeight;
+}
+function renderRec(){
+  const b = $('rec'); b.classList.toggle('on', !!cur); b.disabled = !!(cur && cur.stopping);
+  b.innerHTML = Moa.icon(cur ? 'stop' : 'mic'); b.setAttribute('aria-label', cur ? '기록 끝내고 저장' : '기록 시작');
+  renderState(); renderLive();
+}
+const p2 = n => String(n).padStart(2, '0');
+const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+function dayName(t){
+  const d = new Date(t), y = new Date(); y.setDate(y.getDate() - 1);
+  const base = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + '일월화수목금토'[d.getDay()] + '요일';
+  return dayKey(t) === dayKey(Date.now()) ? '오늘 · ' + base : dayKey(t) === dayKey(y) ? '어제 · ' + base : (d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + '년 ' : '') + base;
+}
+const clock = t => { const d = new Date(t), h = d.getHours(); return (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + ':' + p2(d.getMinutes()); };
+function mark(node, text, q){
+  const low = text.toLowerCase(); let i = 0, j;
+  while (q && (j = low.indexOf(q, i)) >= 0){ node.append(text.slice(i, j), el('mark', null, text.slice(j, j + q.length))); i = j + q.length; }
+  node.append(text.slice(i)); return node;
+}
+function renderList(){
+  const root = $('list'), q = $('q').value.trim().toLowerCase(); root.textContent = '';
+  $('head').classList.toggle('hidden', !notes.length);
+  const hit = notes.filter(n => !q || n.text.toLowerCase().includes(q));
+  if (!hit.length){ root.append(el('div', {class:'v-empty'}, notes.length ? '찾는 말이 들어 있는 기록이 없습니다.' : '아직 기록이 없습니다. 위 단추를 눌러 첫 기록을 남겨 보세요.')); return; }
+  let day = '';
+  hit.forEach(n => {
+    if (dayKey(n.at) !== day){ day = dayKey(n.at); root.append(el('div', {class:'v-day'}, dayName(n.at))); }
+    root.append(el('div', {class:'v-item' + (n.id === newestId ? ' new' : '')},
+      mark(el('button', {class:'v-text', title:'눌러서 고치기', onclick:() => { if (!String(getSelection())) edit(n.id); }}), n.text, q),
+      el('div', {class:'v-row'}, el('span', {class:'v-time'}, clock(n.at)),
+        el('button', {class:'v-act', onclick:() => copy(n.text)}, '복사'),
+        navigator.share ? el('button', {class:'v-act', onclick:() => navigator.share({text:n.text}).catch(() => {})}, '공유') : null,
+        el('button', {class:'v-act del', onclick:() => remove(n.id)}, '지우기'))));
+  });
+}
+
+/* ── 고치기·지우기·내보내기 ── */
+async function edit(id){
+  const n = notes.find(x => x.id === id); if (!n || cur) return;
+  const t = el('textarea', {rows:'8', style:{width:'100%', fontSize:'16px', lineHeight:'1.6'}}); t.value = n.text;
+  const ok = await Moa.modal({title:'기록 고치기', body:t, width:560, closeOnBg:false, buttons:[{label:'취소', value:null}, {label:'저장', primary:true, onClick:() => { if (!t.value.trim()){ Moa.toast('빈 글은 저장할 수 없습니다.'); return false; } return 'ok'; }}]});
+  if (ok !== 'ok') return;
+  load(); const m = notes.find(x => x.id === id);
+  if (m) m.text = t.value.trim(); else notes.push({id, at:n.at, text:t.value.trim()});
+  save(); load(); renderList();
+}
+let undoBar = null, undoT;
+function hideUndo(){ clearTimeout(undoT); if (undoBar){ undoBar.remove(); undoBar = null; } }
+function remove(id){
+  load(); const n = notes.find(x => x.id === id); if (!n) return renderList();
+  notes = notes.filter(x => x.id !== id); save(); renderList(); hideUndo();
+  undoBar = el('div', {class:'v-undo', role:'status'}, '지웠습니다', el('button', {class:'btn', onclick:() => { hideUndo(); load(); notes.push(n); save(); load(); renderList(); }}, '되돌리기'));
+  document.body.append(undoBar); undoT = setTimeout(hideUndo, 7000);
+}
+async function copy(text){
+  try { await navigator.clipboard.writeText(text); }
+  catch(e){ const t = el('textarea', {style:{position:'fixed', opacity:0}}); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+  Moa.toast('복사했습니다.');
+}
+function exportText(){
+  let day = '', out = '';
+  notes.slice().sort((a, b) => a.at - b.at).forEach(n => {
+    if (dayKey(n.at) !== day){ day = dayKey(n.at); out += (out ? '\r\n' : '') + '[' + day + ']\r\n'; }
+    out += clock(n.at) + '  ' + n.text.replace(/\r?\n/g, '\r\n') + '\r\n';
+  });
+  return out;
+}
+$('bAll').onclick = () => Moa.saveAs(new Blob(['\ufeff' + exportText()], {type:'text/plain'}), 'HANAI Voice ' + dayKey(Date.now()) + '.txt');
+
+function settings(){
+  const row = (k, name, desc) => { const c = el('input', {type:'checkbox'}); c.checked = S[k]; c.onchange = () => { S[k] = c.checked; Moa.store.set(SKEY, S); }; return el('label', null, c, el('span', null, name, el('small', null, desc))); };
+  Moa.modal({title:'설정', width:440, body:el('div', {class:'v-set'},
+    row('autoStart', '열면 바로 기록 시작', '마이크를 한 번 허용한 뒤부터 됩니다.'),
+    row('autoStop', '10초 동안 말이 없으면 저장', '생각하느라 멈출 때가 많으면 꺼 두세요.'),
+    row('vibrate', '시작과 저장 때 진동', '화면을 안 보고도 알 수 있습니다. (안드로이드)'))});
+}
+function help(){
+  Moa.modal({title:'HANAI Voice 도움말', width:520, body:el('div', {class:'v-help', html:
+    '<h3>쓰는 법</h3><ul><li>큰 단추를 누르고 말합니다. 다시 누르면 저장됩니다.</li><li>저장된 글을 누르면 고칠 수 있습니다.</li><li>기록하다가 다른 앱으로 가면 그때까지의 글을 저장하고 끝냅니다.</li><li>「모두 저장」은 모든 기록을 글 파일(.txt) 하나로 받습니다.</li></ul>'
+    + '<h3>알아 두기</h3><ul><li>크롬에서 쓰세요. 인터넷이 필요합니다.</li><li>안드로이드에서는 말을 잠깐 멈추면 다시 듣기 시작하면서 신호음이 날 수 있습니다.</li><li>기록은 이 기기에만 있습니다. 브라우저의 사이트 데이터를 지우면 함께 지워집니다.</li></ul><h3>단축키 (PC)</h3>'
+    + Moa.shortcutTable([['Space','기록 시작 / 저장'],['F1','도움말']])})});
+}
+
+/* ── 시작 ── */
+$('rec').onclick = () => cur ? stop() : start();
+$('q').oninput = renderList;
+$('bSet').onclick = settings; $('bHelp').onclick = help;
+$('bSkin').onclick = e => Moa.themeMenu('voice', e.clientX - 120, e.clientY + 14);
+document.addEventListener('keydown', e => {
+  if (e.key === 'F1'){ e.preventDefault(); help(); return; }
+  if (e.code !== 'Space' || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (document.querySelector('.moa-modal-bg,.moa-menu') || /^(INPUT|TEXTAREA|BUTTON|A)$/.test(e.target.tagName)) return;
+  e.preventDefault(); cur ? stop() : start();
+});
+/* 다른 앱으로 넘어가면 바로 저장 (권한 창이 떠 있는 동안은 제외) */
+document.addEventListener('visibilitychange', () => { if (document.hidden && cur && cur.ready) finish(cur); });
+window.addEventListener('pagehide', () => { if (cur) finish(cur); });
+window.addEventListener('storage', e => { if (e.key === KEY){ load(); renderList(); } });
+
+load();
+/* 갑자기 꺼졌던 기록 살리기 */
+const draft = Moa.store.get(DKEY, null);
+if (draft && draft.text){ if (addNote(draft.text, draft.at)) Moa.store.set(DKEY, null); load(); Moa.toast('지난번에 끝내지 못한 기록을 저장했습니다.', 3500); }
+renderRec(); renderList();
+if (!SR) warn('이 브라우저는 받아쓰기를 지원하지 않습니다.\n폰과 PC 모두 크롬으로 열어 주세요.');
+else if (S.autoStart && navigator.permissions) navigator.permissions.query({name:'microphone'}).then(p => { if (p.state === 'granted' && !document.hidden) start(); }).catch(() => {});
+window.HanaiVoice = {get notes(){ return notes; }, get recording(){ return !!cur; }, exportText};
+})();
+</script>
+<script>/* 웹판: 처음 화면 단추 */
+(function(){
+  var t = document.querySelector('.moa-title'); if (!t) return;
+  var a = document.createElement('a'); a.className = 'btn sm'; a.textContent = '처음 화면'; a.href = './'; a.title = 'HANAI Tools 처음 화면';
+  a.style.textDecoration = 'none';
+  t.appendChild(a);
+})();
+</script>
+</body>
+</html>
