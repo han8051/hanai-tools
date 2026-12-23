@@ -1,7 +1,7 @@
 {
  "name": "HANAI Office",
  "short_name": "HANAI Office",
- "description": "한글·워드·엑셀·PPT·PDF 문서를 광고 없이 보고 PDF로 저장",
+ "description": "한글·워드·엑셀·PPT·PDF·전자책(EPUB)을 광고 없이 보고 PDF로 저장",
  "lang": "ko",
  "id": "office.html",
  "start_url": "office.html",
@@ -43,6 +43,7 @@
       ".csv",
       ".doc",
       ".docx",
+      ".epub",
       ".htm",
       ".html",
       ".hwp",
@@ -59,6 +60,7 @@
       ".txt",
       ".xls",
       ".xlsx",
+      "application/epub+zip",
       "application/haansofthwp",
       "application/hwp+zip",
       "application/msword",
@@ -155,6 +157,9 @@
     "text/html": [
      ".html",
      ".htm"
+    ],
+    "application/epub+zip": [
+     ".epub"
     ]
    }
   }

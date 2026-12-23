@@ -30,7 +30,7 @@ html,body{overflow:hidden}
 .o-tab .x{border:0;background:none;color:inherit;font-size:15px;line-height:1;padding:0 4px;border-radius:5px;cursor:pointer}
 .o-tab .x:hover{background:var(--line)}
 .o-tab.on{background:var(--panel);border-color:var(--line);color:var(--text);font-weight:700;margin-bottom:-1px}
-.ty-hwp{background:#1d9bf0}.ty-doc{background:#2b579a}.ty-xls{background:#217346}.ty-ppt{background:#d24726}.ty-pdf{background:#e5252a}.ty-txt{background:#6b7280}.ty-md{background:#7c3aed}
+.ty-hwp{background:#1d9bf0}.ty-doc{background:#2b579a}.ty-xls{background:#217346}.ty-ppt{background:#d24726}.ty-pdf{background:#e5252a}.ty-txt{background:#6b7280}.ty-md{background:#7c3aed}.ty-epub{background:#b45309}
 /* 도구 막대 */
 .o-bar{display:flex;align-items:center;gap:3px;padding:4px 6px;background:var(--panel);border-bottom:1px solid var(--line);flex:none;overflow-x:auto;scrollbar-width:none}
 .o-bar::-webkit-scrollbar{display:none}
@@ -5585,6 +5585,179 @@ function simpleText(el, sl, W, H){
 }
 })(window);
 </script>
+<script>/* epub.js — EPUB(전자책) 읽기. 책 한 권을 장(章) 순서대로 이어 붙인 HTML 하나로 만듦 → HTML 보기(찾기·목차·확대·PDF)를 그대로 씀 */
+(function(){
+'use strict';
+const O = window.HO, E = O.epub = {};
+const dirOf = p => p.includes('/') ? p.slice(0, p.lastIndexOf('/') + 1) : '';
+const dec = s => { try { return decodeURIComponent(s); } catch(e){ return s; } };
+const splitHref = h => { const i = h.indexOf('#'); return i < 0 ? [h, ''] : [h.slice(0, i), h.slice(i + 1)]; };
+const isExternal = h => /^[a-z][a-z0-9+.-]*:/i.test(h);
+const safeId = s => String(s).replace(/[^\w\-.:가-힣]/g, '_');
+const OPS = 'http://www.idpf.org/2007/ops';
+
+function parseDoc(text){
+  let d = new DOMParser().parseFromString(text, 'application/xhtml+xml');
+  if (d.getElementsByTagName('parsererror').length) d = new DOMParser().parseFromString(text, 'text/html'); // 엉성한 XHTML도 열리게
+  return d;
+}
+
+E.parse = async function(file){
+  const pkg = await O.openPackage(file);
+  const cont = await pkg.xml('META-INF/container.xml');
+  let opfPath = null;
+  if (cont){ const rf = O.first(cont, 'rootfile'); if (rf) opfPath = dec(O.attr(rf, 'full-path') || ''); }
+  if (!opfPath || !pkg.has(opfPath)) opfPath = pkg.names.find(n => /\.opf$/i.test(n));
+  if (!opfPath) throw new Error('EPUB 책 정보(OPF)를 찾을 수 없습니다. 손상된 파일일 수 있습니다.');
+
+  // 저작권 보호(DRM)·글꼴 가리기
+  const skip = new Set(); let drm = false;
+  const enc = await pkg.xml('META-INF/encryption.xml').catch(() => null);
+  if (enc) for (const ed of O.all(enc, 'EncryptedData')){
+    const m = O.first(ed, 'EncryptionMethod'), alg = (m && O.attr(m, 'Algorithm')) || '';
+    const cr = O.first(ed, 'CipherReference'), uri = cr ? dec(O.attr(cr, 'URI') || '') : '';
+    if (/idpf\.org\/2008\/embedding|adobe\.com\/pdf\/enc#RC/i.test(alg)) skip.add(uri.replace(/^\//, '')); // 글꼴만 가린 것 → 그 글꼴만 안 씀
+    else if (uri) { drm = true; skip.add(uri.replace(/^\//, '')); }
+  }
+  if (!drm && pkg.has('META-INF/rights.xml')) drm = true;
+
+  const opf = await pkg.xml(opfPath); if (!opf) throw new Error('EPUB 책 정보(OPF)를 읽을 수 없습니다.');
+  const base = dirOf(opfPath);
+  const md = O.first(opf, 'metadata');
+  const meta1 = n => { const e = md && O.all(md, n)[0]; return e ? e.textContent.trim() : ''; };
+  const book = {title: meta1('title'), author: O.all(md, 'creator').map(e => e.textContent.trim()).filter(Boolean).join(', '), lang: meta1('language'), publisher: meta1('publisher'), date: meta1('date')};
+  const items = new Map(), byPath = new Map();
+  for (const it of O.all(O.first(opf, 'manifest'), 'item')){
+    const href = O.attr(it, 'href'); if (!href) continue;
+    const r = {id: O.attr(it, 'id'), path: O.resolve(base, dec(splitHref(href)[0])), type: (O.attr(it, 'media-type') || '').toLowerCase(), props: O.attr(it, 'properties') || ''};
+    items.set(r.id, r); byPath.set(r.path, r);
+  }
+  const spineEl = O.first(opf, 'spine');
+  const spine = O.all(spineEl, 'itemref').map(r => items.get(O.attr(r, 'idref'))).filter(r => r && /html|xml/.test(r.type) && !/ncx/.test(r.type));
+  if (!spine.length) throw new Error('EPUB에 본문이 없습니다.');
+  if (drm && spine.some(s => skip.has(s.path))) throw new Error('저작권 보호(DRM)가 걸린 전자책이라 열 수 없습니다. 이 책을 산 서점의 앱(리디·교보·밀리의 서재 등)에서 열어 주세요.');
+  let fixed = false;
+  for (const m of O.all(md, 'meta')) if (O.attr(m, 'property') === 'rendition:layout' && m.textContent.trim() === 'pre-paginated') fixed = true;
+
+  // 그림·글꼴 등 → blob 주소(필요한 것만)
+  const urls = new Map();
+  const mimeFor = (p, b) => { const it = byPath.get(p); if (it && it.type && !/xml$|html/.test(it.type)) return it.type; return O.mimeOf(p, b); };
+  async function urlFor(p){
+    if (skip.has(p)) return null;
+    if (urls.has(p)) return urls.get(p);
+    let u = null;
+    try {
+      const b = await pkg.bytes(p);
+      if (b){ const mime = mimeFor(p, b); if (/^image\//.test(mime) && !O.isBrowserImage(mime)){ const im = O.imageFromBytes(b, p); u = im && im.url || null; } else u = O.blobUrl(b, mime); }
+    } catch(e){}
+    urls.set(p, u); return u;
+  }
+  // CSS: 안의 url()·@import를 책 안 파일로 바꿈
+  const cssDone = new Set(), cssOut = [];
+  async function fixCss(text, dir){
+    text = text.replace(/\/\*[\s\S]*?\*\//g, '');
+    const imports = []; text = text.replace(/@import\s+(?:url\()?\s*["']?([^"')\s;]+)["']?\s*\)?[^;]*;/g, (m, h) => { if (!isExternal(h)) imports.push(O.resolve(dir, dec(h))); return ''; });
+    for (const p of imports) await addCss(p);
+    const parts = []; let last = 0;
+    for (const m of text.matchAll(/url\(\s*(["']?)([^"')]+)\1\s*\)/g)){
+      parts.push(text.slice(last, m.index)); last = m.index + m[0].length;
+      const h = m[2].trim();
+      if (isExternal(h) || h.startsWith('#')) { parts.push(m[0]); continue; }
+      const u = await urlFor(O.resolve(dir, dec(splitHref(h)[0])));
+      parts.push(u ? 'url("' + u + '")' : 'none');
+    }
+    parts.push(text.slice(last));
+    // 책 CSS의 body 규칙은 장(section)에 붙임 — 장마다 body의 class를 옮겨 두었음
+    return parts.join('').replace(/(^|[{},\s(>+~])body(?=[\s,{.:#\[>+~)]|$)/g, '$1.ep-ch').replace(/<\//g, '<\\/');
+  }
+  async function addCss(p){ if (cssDone.has(p)) return; cssDone.add(p); const t = await pkg.text(p).catch(() => null); if (t != null) cssOut.push('/* ' + p.replace(/\*\//g, '') + ' */\n' + await fixCss(t, dirOf(p))); }
+
+  // 장 이어 붙이기
+  const chapIdx = new Map(); spine.forEach((s, i) => chapIdx.set(s.path, i));
+  const hd = document.implementation.createHTMLDocument('');
+  const linkTo = (p, frag) => { const ci = chapIdx.get(p); if (ci == null) return null; return '#' + (frag ? 'c' + ci + '-' + safeId(dec(frag)) : 'c' + ci); };
+  const sections = []; let fxW = 0, fxH = 0;
+  for (let i = 0; i < spine.length; i++){
+    const s = spine[i], dir = dirOf(s.path);
+    let text = null; try { text = await pkg.text(s.path); } catch(e){}
+    if (text == null){ sections.push('<section class="ep-ch" id="c' + i + '"></section>'); continue; }
+    const doc = parseDoc(text);
+    for (const l of doc.querySelectorAll('link')) if (/stylesheet/i.test(l.getAttribute('rel') || '') && l.getAttribute('href') && !isExternal(l.getAttribute('href'))) await addCss(O.resolve(dir, dec(l.getAttribute('href'))));
+    for (const st of doc.querySelectorAll('style')) cssOut.push(await fixCss(st.textContent, dir));
+    if (fixed){ const vp = doc.querySelector('meta[name="viewport"]'); const m = vp && /width\s*=\s*(\d+).*?height\s*=\s*(\d+)/.exec(vp.getAttribute('content') || ''); if (m){ fxW = +m[1]; fxH = +m[2]; } }
+    const body = doc.body || doc.getElementsByTagName('body')[0] || doc.documentElement;
+    const sec = hd.createElement('section'); sec.className = 'ep-ch'; sec.id = 'c' + i;
+    for (const a of ['class', 'style', 'dir', 'lang', 'xml:lang']){ const v = body.getAttribute && body.getAttribute(a); if (v) a === 'class' ? sec.className += ' ' + v : sec.setAttribute(a === 'xml:lang' ? 'lang' : a, v); }
+    if (fixed && fxW) sec.style.cssText += ';width:' + fxW + 'px;height:' + fxH + 'px;position:relative;overflow:hidden';
+    for (const c of [...body.childNodes]) sec.append(hd.importNode(c, true));
+    // 정리: 스크립트·이벤트 빼기, id는 장 번호를 붙여 겹치지 않게, 주소는 책 안 파일로
+    sec.querySelectorAll('script,noscript').forEach(e => e.remove());
+    for (const e of sec.querySelectorAll('*')){
+      for (const at of [...e.attributes]){
+        if (/^on/i.test(at.name)) e.removeAttribute(at.name);
+        else if (/^epub:/.test(at.name)){ e.setAttribute('data-epub-' + at.name.slice(5), at.value); e.removeAttribute(at.name); } // epub:type → data-epub-type
+      }
+      if (e.id) e.id = 'c' + i + '-' + safeId(e.id);
+      if (e.localName === 'a' && e.getAttribute('name') && !e.id) e.id = 'c' + i + '-' + safeId(e.getAttribute('name'));
+    }
+    for (const e of sec.querySelectorAll('img[src],video[src],audio[src],source[src],input[src]')){ const h = e.getAttribute('src'); if (!isExternal(h)){ const u = await urlFor(O.resolve(dir, dec(splitHref(h)[0]))); if (u) e.setAttribute('src', u); else e.removeAttribute('src'); } }
+    for (const e of sec.querySelectorAll('img[srcset],source[srcset]')) e.removeAttribute('srcset');
+    for (const e of sec.querySelectorAll('image,use')){
+      const h = e.getAttribute('href') || e.getAttributeNS('http://www.w3.org/1999/xlink', 'href'); if (!h || isExternal(h) || h.startsWith('#')) continue;
+      const u = await urlFor(O.resolve(dir, dec(splitHref(h)[0]))); if (u){ e.setAttribute('href', u); e.removeAttributeNS('http://www.w3.org/1999/xlink', 'href'); }
+    }
+    for (const e of sec.querySelectorAll('[style*="url("]')){ e.setAttribute('style', await fixCss(e.getAttribute('style'), dir)); }
+    for (const a of sec.querySelectorAll('a[href]')){
+      const h = a.getAttribute('href'); if (isExternal(h)) continue;
+      const [p, frag] = splitHref(h); const target = p ? O.resolve(dir, dec(p)) : s.path;
+      const to = linkTo(target, frag); if (to) a.setAttribute('href', to); else a.removeAttribute('href');
+    }
+    sections.push(sec.outerHTML);
+  }
+
+  // 목차: EPUB 3 nav → 없으면 EPUB 2 NCX
+  const toc = [];
+  const navItem = [...items.values()].find(it => /\bnav\b/.test(it.props));
+  if (navItem){
+    try {
+      const nd = parseDoc(await pkg.text(navItem.path)), ndir = dirOf(navItem.path);
+      const navs = [...nd.getElementsByTagName('nav')];
+      const tn = navs.find(n => (n.getAttributeNS(OPS, 'type') || n.getAttribute('epub:type') || '').split(/\s+/).includes('toc')) || navs[0];
+      const walk = (ol, lv) => { for (const li of [...ol.children].filter(c => c.localName === 'li')){
+        const a = [...li.children].find(c => c.localName === 'a' || c.localName === 'span');
+        if (a){ const h = a.getAttribute('href'); let href = null; if (h && !isExternal(h)){ const [p, f] = splitHref(h); href = linkTo(p ? O.resolve(ndir, dec(p)) : navItem.path, f); } const t = a.textContent.replace(/\s+/g, ' ').trim(); if (t) toc.push({level: lv, text: t, href}); }
+        const sub = [...li.children].find(c => c.localName === 'ol' || c.localName === 'ul'); if (sub) walk(sub, lv + 1);
+      } };
+      const ol = tn && [...tn.getElementsByTagName('*')].find(c => c.localName === 'ol' || c.localName === 'ul'); if (ol) walk(ol, 1);
+    } catch(e){}
+  }
+  if (!toc.length){
+    const ncxItem = items.get(spineEl && O.attr(spineEl, 'toc')) || [...items.values()].find(it => /ncx/.test(it.type));
+    if (ncxItem){
+      try {
+        const nx = await pkg.xml(ncxItem.path), ndir = dirOf(ncxItem.path);
+        const walk = (parent, lv) => { for (const np of O.kids(parent, 'navPoint')){
+          const t = O.text(O.path(np, 'navLabel/text')).replace(/\s+/g, ' ').trim(), c = O.kid(np, 'content'), h = c && O.attr(c, 'src');
+          let href = null; if (h){ const [p, f] = splitHref(h); href = linkTo(O.resolve(ndir, dec(p)), f); }
+          if (t) toc.push({level: lv, text: t, href}); walk(np, lv + 1);
+        } };
+        walk(O.first(nx, 'navMap'), 1);
+      } catch(e){}
+    }
+  }
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+  const reader = ':where(html){background:#fff;color:#222}' +
+    ':where(body.ep-book){max-width:44em;margin:0 auto;padding:20px 22px 40vh;line-height:1.75;overflow-wrap:break-word;word-break:keep-all}' +
+    '.ep-book img,.ep-book svg,.ep-book video{max-width:100%}.ep-book :where(img){height:auto}.ep-book :where(svg){height:auto}' +
+    '.ep-ch{display:block}.ep-ch+.ep-ch{margin-top:3em}.ep-book :where(table){max-width:100%}' +
+    (fixed ? 'body.ep-book{max-width:none}.ep-ch{margin:0 auto 12px;box-shadow:0 1px 6px rgba(0,0,0,.25);background:#fff}' : '') +
+    'mark.ho-hit{background:#ffe066;color:inherit}mark.ho-hit.cur{background:#ff9f1a;outline:2px solid #ff7a00}';
+  const html = '<!DOCTYPE html>\n<html' + (book.lang ? ' lang="' + esc(book.lang) + '"' : '') + '><head><meta charset="utf-8"><title>' + esc(book.title || file.name) + '</title>\n<style>\n' + cssOut.join('\n') + '\n</style>\n<style>' + reader + '</style></head>\n<body class="ep-book' + (fixed ? ' ep-fxl' : '') + '">\n' + sections.join('\n') + '\n</body></html>';
+  return {html, book, toc, chapters: spine.length, fixed, fixedSize: fxW ? [fxW, fxH] : null};
+};
+})();
+</script>
 <script>/* print.js — PDF로 저장(인쇄) 쪽 만들기 */
 (function(G){
 const O = G.HO;
@@ -5903,9 +6076,10 @@ T.htmlToPdf = async function(frame, opt = {}){
   // 문서 전체를 SVG로 한 번 직렬화
   const styles = [...doc.querySelectorAll('style')].map(s => s.textContent).join('\n');
   const bodyClone = doc.body.cloneNode(true); await inlineAssets(bodyClone);
+  for (const e of [bodyClone, ...bodyClone.querySelectorAll('*')]) for (const at of [...e.attributes]) if (at.name.includes(':') && !at.namespaceURI && !/^(xml|xmlns|xlink):/.test(at.name)) e.removeAttribute(at.name); // XML에서 풀 수 없는 접두어 속성 빼기
   const bs = doc.defaultView.getComputedStyle(doc.body); const hs = doc.defaultView.getComputedStyle(doc.documentElement);
   const bg = hs.backgroundColor !== 'rgba(0, 0, 0, 0)' ? hs.backgroundColor : bs.backgroundColor !== 'rgba(0, 0, 0, 0)' ? bs.backgroundColor : '#fff';
-  const inner = '<div xmlns="http://www.w3.org/1999/xhtml" style="display:flow-root;width:' + W + 'px;min-height:' + total + 'px;background:' + bg + '"><style>' + styles.replace(/<\//g, '<\\/').replace(/(^|[},\s])(html|body)(?=[\s,{.:#\[])/g, '$1.hz-$2') + '</style>' + new XMLSerializer().serializeToString(bodyClone).replace(/^<body/, '<div class="hz-body"').replace(/<\/body>$/, '</div>') + '</div>';
+  const inner = '<div xmlns="http://www.w3.org/1999/xhtml" style="display:flow-root;width:' + W + 'px;min-height:' + total + 'px;background:' + bg + '"><style>' + styles.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/(^|[{},\s(>+~])(html|body)(?=[\s,{.:#\[)>+~])/g, '$1.hz-$2') + '</style>' + (bodyCls => new XMLSerializer().serializeToString(bodyClone).replace(/^<body/, '<div class="hz-body' + (bodyCls ? ' ' + bodyCls.replace(/["&<]/g, '') : '') + '"'))((() => { const c = bodyClone.getAttribute('class') || ''; bodyClone.removeAttribute('class'); return c; })()).replace(/<\/body>$/, '</div>') + '</div>';
   const {PDFDocument} = window.PDFLib; const pdf = await PDFDocument.create(); pdf.setProducer('HANAI Office'); if (opt.title) pdf.setTitle(opt.title);
   for (let i = 0; i + 1 < cuts.length; i++){
     if (opt.signal && opt.signal.aborted) throw new Error('멈췄습니다');
@@ -5982,7 +6156,8 @@ const FMT = {
   pdf: {k:'pdf', t:'PDF', c:'ty-pdf'},
   md: {k:'md', t:'MD', c:'ty-md'}, markdown: {k:'md', t:'MD', c:'ty-md'},
   txt: {k:'txt', t:'TXT', c:'ty-txt'}, text: {k:'txt', t:'TXT', c:'ty-txt'}, log: {k:'txt', t:'TXT', c:'ty-txt'}, json: {k:'txt', t:'TXT', c:'ty-txt'}, xml: {k:'txt', t:'TXT', c:'ty-txt'},
-  html: {k:'html', t:'HTML', c:'ty-txt'}, htm: {k:'html', t:'HTML', c:'ty-txt'}
+  html: {k:'html', t:'HTML', c:'ty-txt'}, htm: {k:'html', t:'HTML', c:'ty-txt'}, xhtml: {k:'html', t:'HTML', c:'ty-txt'},
+  epub: {k:'epub', t:'EPUB', c:'ty-epub'}
 };
 const ACCEPT = Object.keys(FMT).map(x => '.' + x).join(',');
 const extOf = n => (n.split('.').pop() || '').toLowerCase();
@@ -5999,6 +6174,7 @@ async function sniff(file, ext){
   if (zip && f && f.k === 'ppt') return FMT.pptx;
   if (!f && zip){
     const pkg = await O.openPackage(file);
+    if (pkg.has('META-INF/container.xml') && /epub/.test((await pkg.text('mimetype').catch(() => '')) || '')) return FMT.epub;
     if (pkg.has('word/document.xml')) return FMT.docx; if (pkg.has('xl/workbook.xml')) return FMT.xlsx; if (pkg.has('ppt/presentation.xml')) return FMT.pptx; if (pkg.names.some(n => /^Contents\/section0\.xml$/i.test(n))) return FMT.hwpx;
   }
   if (!f && cfb){ const cf = O.openCFB(new Uint8Array(await file.arrayBuffer())); if (cf.has('FileHeader')) return FMT.hwp; if (cf.has('Workbook') || cf.has('Book')) return FMT.xls; if (cf.has('WordDocument')) return FMT.doc; if (cf.has('PowerPoint Document')) return FMT.ppt; }
@@ -6071,6 +6247,7 @@ async function parseFile(file, fmt){
     case 'md': { const text = await Moa.readText(file); const node = el('article', {class: 'o-md'}); node.innerHTML = window.HC && HC.markdown ? HC.markdown(text) : esc(text); return {kind: 'md', text, node}; }
     case 'txt': { const text = await Moa.readText(file); const node = el('pre', {class: 'o-txt'}); node.textContent = text; return {kind: 'txt', text, node}; }
     case 'html': return {kind: 'html', text: await Moa.readText(file)};
+    case 'epub': { const b = await O.epub.parse(file); return {kind: 'html', text: b.html, epub: b}; }
     case 'encrypted': throw new Error('암호가 걸린 문서는 열 수 없습니다.');
     default: throw new Error(LATER[fmt.k] ? '준비 중' : '지원하지 않는 형식');
   }
@@ -6085,7 +6262,7 @@ async function load(d){
     case 'pdf': return pdfView(d);
     case 'md': return mdView(d);
     case 'txt': return txtView(d);
-    case 'html': return htmlView(d);
+    case 'html': return htmlView(d, r);
   }
 }
 
@@ -6312,29 +6489,74 @@ async function txtView(d){
   d.z = 1; applyZoom(d, d.z, true);
   bindScroll(d); bindPinch(d);
 }
-async function htmlView(d){
+async function htmlView(d, r){
   d.kind = 'html';
-  d.text = await Moa.readText(d.file);
+  d.text = r && r.text != null ? r.text : await Moa.readText(d.file);
+  d.epub = r && r.epub || null;
   d.el.innerHTML = '';
   // 스크립트는 막고(allow-scripts 없음) 문서의 서식(CSS)은 그대로. 같은 출처로 두어 찾기·확대·PDF 저장이 되게 함
   const fr = el('iframe', {class: 'o-html', sandbox: 'allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-modals'});
-  await new Promise(r => { fr.onload = r; fr.srcdoc = d.text; d.el.append(fr); });
+  await new Promise(res => { fr.onload = res; fr.srcdoc = d.text; d.el.append(fr); });
   d.frame = fr; d.doc = fr.contentDocument;
   const st = d.doc.createElement('style'); st.textContent = 'mark.ho-hit{background:#ffe066;color:inherit}mark.ho-hit.cur{background:#ff9f1a;outline:2px solid #ff7a00}'; (d.doc.head || d.doc.documentElement).append(st);
+  d.darkSt = d.doc.createElement('style'); (d.doc.head || d.doc.documentElement).append(d.darkSt);
   d.doc.querySelectorAll('a[href]').forEach(a => { const h = a.getAttribute('href'); if (!h.startsWith('#')){ a.target = '_blank'; a.rel = 'noopener'; } });
-  const missing = [...d.doc.querySelectorAll('img[src],link[rel=stylesheet][href]')].filter(e => !/^(data:|https?:)/.test(e.getAttribute('src') || e.getAttribute('href') || '')).length;
-  if (missing) Moa.toast('이 HTML과 같은 폴더에 있던 그림·스타일 파일 ' + missing + '개는 함께 열리지 않습니다', 3500);
+  if (!d.epub){
+    const missing = [...d.doc.querySelectorAll('img[src],link[rel=stylesheet][href]')].filter(e => !/^(data:|https?:|blob:)/.test(e.getAttribute('src') || e.getAttribute('href') || '')).length;
+    if (missing) Moa.toast('이 HTML과 같은 폴더에 있던 그림·스타일 파일 ' + missing + '개는 함께 열리지 않습니다', 3500);
+  }
   d.host = d.doc.body || d.doc.documentElement;
-  d.outline = [...d.doc.querySelectorAll('h1,h2,h3,h4')].map(h => ({level: +h.tagName[1], text: h.textContent.trim().slice(0, 80), elx: h})).filter(o => o.text);
+  if (d.epub && d.epub.toc.length) d.outline = d.epub.toc.map(t => ({level: Math.min(t.level, 4), text: t.text.slice(0, 80), elx: t.href ? d.doc.getElementById(t.href.slice(1)) : null})).filter(o => o.elx);
+  else d.outline = [...d.doc.querySelectorAll('h1,h2,h3,h4')].map(h => ({level: +h.tagName[1], text: h.textContent.trim().slice(0, 80), elx: h})).filter(o => o.text);
   d.z = 1;
   const t = d.doc.querySelector('title'); if (t && t.textContent.trim()) d.htmlTitle = t.textContent.trim();
+  if (d.epub){ const bk = d.epub.book; d.model = {meta: {'제목': bk.title, '지은이': bk.author, '출판사': bk.publisher, '날짜': bk.date, '장 수': d.epub.chapters, '쪽 고정 책': d.epub.fixed ? '예 (그림책·만화 등)' : ''}}; }
+  // 이어 읽기·글자 크기(EPUB은 기억)·어두운 종이
+  d.scroll = d.doc.scrollingElement || d.doc.documentElement;
+  const pos = Moa.store.get(POS, {})[d.key];
+  if (d.epub){ const z = cfg().epubZoom; if (z && z !== 1){ d.z = z; d.doc.documentElement.style.zoom = z; } }
+  if (d.epub && d.epub.fixed && d.epub.fixedSize){ const w = d.epub.fixedSize[0] + 40; const fit = Math.min(1, (fr.clientWidth || innerWidth) / w); if (fit < 1){ d.z = fit; d.doc.documentElement.style.zoom = fit; } }
+  if (d.epub) setDark(d);
+  if (pos && pos.r){ const sc = d.scroll; sc.scrollTop = pos.r * (sc.scrollHeight - sc.clientHeight); }
+  let tk = 0;
+  d.doc.addEventListener('scroll', () => { if (tk) return; tk = requestAnimationFrame(() => { tk = 0; if (D() === d) status(); clearTimeout(d._st); d._st = setTimeout(() => savePos(d), 400); }); }, {passive: true});
+  bindFramePinch(d);
+  d.doc.addEventListener('keydown', e => { // 문서 안에서 누른 단축키도 앱으로
+    if ((e.ctrlKey || e.metaKey) && 'fsopw'.includes(e.key.toLowerCase())){ e.preventDefault(); document.dispatchEvent(new KeyboardEvent('keydown', {key: e.key, ctrlKey: true, shiftKey: e.shiftKey, bubbles: true})); }
+    else if (!e.ctrlKey && !e.metaKey && !e.altKey && ['+', '=', '-', '0', 'F1'].includes(e.key)){ e.preventDefault(); document.dispatchEvent(new KeyboardEvent('keydown', {key: e.key, bubbles: true})); }
+  });
+  d.doc.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); zoomStep(e.deltaY < 0 ? 1 : -1); }, {passive: false});
+  // 문서 안 #링크(목차·각주): srcdoc 문서는 #주소가 바깥 페이지 주소로 풀려 문서가 바뀌어 버리므로 직접 이동
+  d.doc.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]'); if (!a) return; const h = a.getAttribute('href'); if (!h.startsWith('#')) return;
+    e.preventDefault(); if (h === '#') return;
+    const id = decodeURIComponent(h.slice(1)); const t = d.doc.getElementById(id) || d.doc.getElementsByName(id)[0];
+    if (t){ d.back = d.scroll.scrollTop; t.scrollIntoView({block: 'start'}); if (d.epub) Moa.toast('돌아가려면 ⋯ → 「링크 누르기 전 자리로」', 2200); }
+  });
+}
+function setDark(d){
+  if (!d.darkSt) return;
+  d.darkSt.textContent = cfg().darkPaper && d.epub ? 'html{background:#1e1f22!important}body,body *:not(img):not(svg):not(video){color:#d8d8d8!important;background-color:transparent!important;border-color:#555!important}a,a *{color:#8ab4f8!important}.ep-fxl .ep-ch{background:#fff!important}.ep-fxl .ep-ch *{color:revert!important}' : '';
+}
+/* 문서 안(iframe)에서 두 손가락으로 글자 크기 */
+function bindFramePinch(d){
+  let st = null; const doc = d.doc;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  doc.addEventListener('touchstart', e => { if (e.touches.length === 2) st = {d0: dist(e.touches), z0: d.z, k: 1}; }, {passive: true});
+  doc.addEventListener('touchmove', e => { if (!st || e.touches.length !== 2) return; e.preventDefault(); st.k = dist(e.touches) / st.d0; Moa.toast('글자 크기 ' + Math.round(Math.max(0.5, Math.min(3, st.z0 * st.k)) * 100) + '%', 600); }, {passive: false});
+  const end = () => { if (!st) return; const s = st; st = null; if (Math.abs(s.k - 1) < 0.05) return; applyZoom(d, Math.max(0.5, Math.min(3, s.z0 * s.k))); };
+  doc.addEventListener('touchend', e => { if (e.touches.length < 2) end(); }); doc.addEventListener('touchcancel', end);
 }
 
 /* ---------- 확대 ---------- */
 function applyZoom(d, z, silent){
   z = Math.max(0.1, Math.min(6, z));
   if (d.kind === 'sheet'){ d.z = Math.max(0.3, Math.min(3, z)); d.grid.setZoom(d.z); if (!silent) refreshUI(); return; }
-  if (d.kind === 'html'){ d.z = z; d.doc.documentElement.style.zoom = z; if (!silent) refreshUI(); return; }
+  if (d.kind === 'html'){ // 읽던 곳을 유지하면서 확대
+    const sc = d.scroll, r = sc && sc.scrollHeight > sc.clientHeight ? sc.scrollTop / (sc.scrollHeight - sc.clientHeight) : 0;
+    d.z = z; d.doc.documentElement.style.zoom = z; if (sc) sc.scrollTop = r * (sc.scrollHeight - sc.clientHeight);
+    if (d.epub) setCfg({epubZoom: Math.round(z * 100) / 100});
+    if (!silent) refreshUI(); return; }
   if (!d.host) return;
   const sc = d.scroll, ratioY = sc.scrollHeight > sc.clientHeight ? sc.scrollTop / (sc.scrollHeight - sc.clientHeight) : 0;
   d.z = z;
@@ -6442,6 +6664,9 @@ function status(){
     $('pgNo').value = n ? p + 1 : ''; $('pgTot').textContent = '/ ' + n;
     right = (p + 1) + ' / ' + n + (d.kind === 'slides' ? '장' : '쪽');
   } else if (d.kind === 'flow') right = '읽기 모드';
+  else if (d.kind === 'html' && d.scroll){ const sc = d.scroll, r = sc.scrollHeight > sc.clientHeight ? sc.scrollTop / (sc.scrollHeight - sc.clientHeight) : 1;
+    let ch = ''; if (d.outline && d.outline.length){ const y = sc.scrollTop + sc.clientHeight / 2; for (const o of d.outline){ const top = o.elx.getBoundingClientRect().top + sc.scrollTop; if (top <= y) ch = o.text; else if (d.epub) break; } }
+    right = (ch ? ch.slice(0, 24) + ' · ' : '') + Math.round(r * 100) + '%'; }
   if (d.kind === 'sheet' && d.sel){ const s = d.sel; const sh = d.model.sheets[d.si]; parts.push(sh ? sh.name : ''); if (s.multi && s.cnt){ right = '개수 ' + s.cnt + (s.nums ? ' · 합계 ' + O.numfmt.general(+s.sum.toFixed(10)) + ' · 평균 ' + O.numfmt.general(+s.avg.toFixed(10)) : ''); } else right = s.addr; }
   if (d.model && d.model.readonlyDist) parts.push('배포용 문서');
   $('status').textContent = parts.filter(Boolean).join(' · ');
@@ -6629,7 +6854,7 @@ async function directPdf(){
 }
 /* ---------- 여러 문서를 PDF로 ---------- */
 async function batchDialog(){
-  const list = el('div', {class: 'o-blist'}, el('div', {class: 'dim'}, '바꿀 문서를 고르세요. 한글·워드·엑셀·파워포인트·ODF·RTF·HTML·MD·TXT 문서를 PDF로 바꿉니다(PDF는 건너뜀).'));
+  const list = el('div', {class: 'o-blist'}, el('div', {class: 'dim'}, '바꿀 문서를 고르세요. 한글·워드·엑셀·파워포인트·ODF·RTF·HTML·EPUB·MD·TXT 문서를 PDF로 바꿉니다(PDF는 건너뜀).'));
   let items = [], dirHandle = null;
   const show = () => { list.innerHTML = ''; if (!items.length){ list.append(el('div', {class: 'dim'}, '고른 문서가 없습니다')); return; } for (const it of items) list.append(el('div', {class: 'o-bi'}, el('span', {class: 'nm'}, it.path), it.st = el('span', {class: 'st'}, it.msg || '대기'))); };
   const pickF = el('button', {class: 'btn', onclick: async () => { const fs = await Moa.pickFiles({accept: ACCEPT, multiple: true}); if (fs && fs.length){ dirHandle = null; items = [...fs].filter(f => extOf(f.name) !== 'pdf').map(f => ({file: f, path: f.name})); show(); } }}, '파일 고르기');
@@ -6676,7 +6901,10 @@ $('bMore').onclick = e => {
   if (d.kind === 'slides') items.push({label: '슬라이드 쇼', hint: 'F5', onClick: () => slideShow(d, 0)});
   if (d.kind === 'sheet'){ items.push({label: '이 시트를 CSV로 저장', onClick: () => Moa.download(new Blob(['\uFEFF' + O.sheet.toCsv(d.model, d.si)], {type: 'text/csv'}), baseName(d.name) + (d.model.sheets.length > 1 ? ' - ' + d.model.sheets[d.si].name : '') + '.csv')}); items.push({label: '고른 칸 복사', hint: 'Ctrl+C', onClick: () => copySel(d)}); }
   if (d.kind === 'md') items.push({label: d.raw ? '서식 보기' : '원문 보기', onClick: () => toggleRaw(d)});
-  if (d.kind === 'flow' || d.kind === 'pdf' || d.kind === 'slides') items.push({label: (cfg().darkPaper ? '✓ ' : '') + '어두운 종이', onClick: () => { setCfg({darkPaper: !cfg().darkPaper}); docs.forEach(x => x.scroll && x.scroll.classList.toggle('paper-dark', !!cfg().darkPaper)); }});
+  if (d.kind === 'html'){ items.push({label: '글자 크게', hint: '+', onClick: () => applyZoom(d, d.z * 1.15)}); items.push({label: '글자 작게', hint: '-', onClick: () => applyZoom(d, d.z / 1.15)}); }
+  if (d.kind === 'html' && d.back != null) items.push({label: '링크 누르기 전 자리로', onClick: () => { const b = d.back; d.back = null; d.scroll.scrollTop = b; }});
+  if (d.epub) items.push({label: (cfg().darkPaper ? '✓ ' : '') + '어두운 종이', onClick: () => { setCfg({darkPaper: !cfg().darkPaper}); docs.forEach(x => x.epub ? setDark(x) : x.scroll && x.scroll.classList.toggle('paper-dark', !!cfg().darkPaper)); }});
+  if (d.kind === 'flow' || d.kind === 'pdf' || d.kind === 'slides') items.push({label: (cfg().darkPaper ? '✓ ' : '') + '어두운 종이', onClick: () => { setCfg({darkPaper: !cfg().darkPaper}); docs.forEach(x => x.epub ? setDark(x) : x.kind !== 'html' && x.scroll && x.scroll.classList.toggle('paper-dark', !!cfg().darkPaper)); }});
   items.push('-');
   items.push({label: '원본 파일 받기', onClick: () => Moa.download(d.file, d.name)});
   items.push({label: '문서 정보', onClick: () => info(d)});
@@ -6744,7 +6972,7 @@ $('bSkin').onclick = e => Moa.themeMenu('office', e.clientX - 120, e.clientY + 1
 $('bHelp').onclick = help;
 function help(){
   Moa.modal({title: 'HANAI Office 도움말', width: 560, body: '<div style="line-height:1.7;font-size:13px">' +
-    '<b>볼 수 있는 문서</b><br>한글 HWP(2002 이후)·HWPX·배포용 문서, 워드 DOCX·DOC·RTF, 엑셀 XLSX·XLS·CSV, 파워포인트 PPTX·PPT, ODT·ODS·ODP, PDF, 마크다운 MD, 글자 TXT, 웹 문서 HTML(서식 그대로, 스크립트는 실행 안 함)<br><span class="dim">옛 워드(DOC)·옛 파워포인트(PPT)는 글자·표·도형 위주로 간단히 보여 줍니다.</span><br><br>' +
+    '<b>볼 수 있는 문서</b><br>한글 HWP(2002 이후)·HWPX·배포용 문서, 워드 DOCX·DOC·RTF, 엑셀 XLSX·XLS·CSV, 파워포인트 PPTX·PPT, ODT·ODS·ODP, PDF, 마크다운 MD, 글자 TXT, 웹 문서 HTML(서식 그대로, 스크립트는 실행 안 함), 전자책 EPUB(목차·이어 읽기·글자 크기·어두운 종이, DRM 걸린 책은 안 됨)<br><span class="dim">옛 워드(DOC)·옛 파워포인트(PPT)는 글자·표·도형 위주로 간단히 보여 줍니다.</span><br><br>' +
     '<b>폰에서 공유로 받기</b><br>처음 화면 「폰 홈 화면에 설치」로 설치하면 카톡·메일·파일 앱에서 「공유 → HANAI Office」로 문서를 바로 열 수 있습니다(안드로이드 Chrome). 한 번 열어 두면 인터넷 없이도 열립니다.<br><br>' +
     '<b>PDF로 저장</b><br>「PDF로 저장」을 누르면 바로 PDF 파일을 만들어 저장합니다(폰에서는 「공유」로 카톡·메일에 바로 보낼 수 있음). 이 PDF는 쪽을 그림으로 담아 글자 검색이 안 됩니다. 글자 검색이 되는 PDF가 필요하면 「더 보기 → 인쇄 창으로 PDF 저장」(Ctrl+P)에서 대상을 <b>「PDF로 저장」</b>으로 고르세요. 엑셀은 파일에 저장된 인쇄 설정대로 쪽을 나눕니다. 「더 보기 → 여러 문서를 PDF로」로 여러 파일·폴더를 한꺼번에 바꿀 수 있습니다.<br><br>' +
     '<b>폰에서</b><br>두 손가락으로 벌려 확대, 「읽기 모드」는 쪽 대신 화면 폭에 맞춰 글을 보여 줍니다. 마지막으로 본 위치를 기억합니다.<br><br>' +
@@ -6782,7 +7010,7 @@ window.addEventListener('pagehide', () => docs.forEach(savePos));
 /* 처음 화면 형식 안내 */
 (function(){
   const g = $('fmts');
-  for (const [t, c, a, b] of [['한글', 'ty-hwp', 'HWP · HWPX', '배포용 문서도'], ['워드', 'ty-doc', 'DOCX · DOC · RTF', 'ODT도'], ['엑셀', 'ty-xls', 'XLSX · XLS · CSV', 'ODS도 · 인쇄 설정대로 PDF'], ['파워포인트', 'ty-ppt', 'PPTX · PPT', '슬라이드 쇼·메모·ODP'], ['PDF', 'ty-pdf', 'PDF', '암호 PDF도'], ['글자·웹', 'ty-md', 'MD · TXT · HTML', '서식 그대로']])
+  for (const [t, c, a, b] of [['한글', 'ty-hwp', 'HWP · HWPX', '배포용 문서도'], ['워드', 'ty-doc', 'DOCX · DOC · RTF', 'ODT도'], ['엑셀', 'ty-xls', 'XLSX · XLS · CSV', 'ODS도 · 인쇄 설정대로 PDF'], ['파워포인트', 'ty-ppt', 'PPTX · PPT', '슬라이드 쇼·메모·ODP'], ['PDF', 'ty-pdf', 'PDF', '암호 PDF도'], ['전자책', 'ty-epub', 'EPUB', '목차·이어 읽기'], ['글자·웹', 'ty-md', 'MD · TXT · HTML', '서식 그대로']])
     g.append(el('div', {class: 'o-fmt'}, el('b', null, el('span', {class: 'ty ' + c}, t), a), b));
 })();
 renderRecent(); refreshUI();
