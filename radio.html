@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%237c8cff%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2219%22 font-family=%22Arial%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22white%22%3EH%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12151f">
+<meta name="referrer" content="no-referrer">
+<title>HANAI Radio - HANAI Tools 라디오 편성표</title>
+<link rel="stylesheet" href="lib/moa.css">
+<style>
+/* HANAI Radio (채널 · 편성표 · 선곡표 · 공지) — 클래스는 r- 로 시작 */
+body{overflow:hidden;-webkit-text-size-adjust:100%;font-size:14px}
+.moa-app{height:100vh;height:100dvh}
+.moa-title .sp{flex:1}
+.r-clock{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+.r-warn{padding:10px 14px;background:var(--panel2);border-bottom:2px solid var(--warn);font-size:14px;line-height:1.6;flex:none}
+/* 주파수 눈금 */
+.r-dial{position:relative;height:58px;flex:none;background:var(--bg2);border-bottom:1px solid var(--line);cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden}
+.r-scale{position:absolute;left:22px;right:22px;top:0;bottom:0}
+.r-tick{position:absolute;bottom:0;width:1px;height:7px;background:var(--line)}
+.r-tick.big{height:13px;background:var(--dim)}
+.r-tick span{position:absolute;bottom:15px;left:0;transform:translateX(-50%);font-size:11px;font-style:normal;color:var(--dim);font-variant-numeric:tabular-nums}
+.ibtn:disabled{opacity:.3;cursor:default;background:none}
+.r-st{position:absolute;top:10px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--dim)}
+.r-st.on{background:var(--danger)}
+.r-needle{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--danger);transition:left .25s ease-out}
+.r-dial.drag .r-needle{transition:none}
+@media (prefers-reduced-motion:reduce){.r-needle{transition:none}}
+
+.r-main{flex:1;min-height:0;display:grid;grid-template-columns:250px minmax(320px,1fr) minmax(360px,1.15fr)}
+.r-col{min-height:0;min-width:0;overflow:auto}
+.r-col+.r-col{border-left:1px solid var(--line)}
+
+/* 채널 */
+.r-chs{background:var(--panel);padding:6px 0 20px}
+.r-gn{padding:12px 14px 4px;font-size:12px;color:var(--dim)}
+.r-ch{position:relative;display:flex;align-items:center}
+.r-ch.on{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.r-ch:hover{background:var(--hover)}
+.r-ch .go{flex:1;min-width:0;display:block;padding:8px 0 8px 14px;border:0;background:none;text-align:left}
+.r-ch .nm{display:flex;gap:8px;align-items:baseline;font-size:14.5px;font-weight:700}
+.r-ch .fq{font-size:12px;font-weight:400;color:var(--dim);font-variant-numeric:tabular-nums}
+.r-ch .nw{display:block;font-size:12.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px}
+.r-star{width:40px;height:44px;border:0;background:none;color:color-mix(in srgb,var(--dim) 65%,transparent);display:grid;place-items:center;flex:none}
+.r-star svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.r-star:hover{color:var(--dim)}.r-star.on{color:var(--warn)}.r-star.on svg{fill:currentColor}
+
+/* 편성표 */
+.r-mstar{display:none}
+.r-head{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 14px 8px;border-bottom:1px solid var(--line)}
+.r-hrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.r-hrow h2{margin:0;font-size:19px;line-height:1.3}
+.r-hrow .fq{color:var(--dim);font-variant-numeric:tabular-nums}
+.r-song{margin-top:4px;font-size:13px;color:var(--dim);overflow-wrap:anywhere}
+.r-song b{color:var(--text);font-weight:600}
+.r-days{display:flex;align-items:center;gap:4px;margin-top:8px}
+.r-days .d{flex:1;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.r-band{padding:14px 14px 4px;font-size:12.5px;color:var(--dim);font-weight:700}
+.r-pg{display:grid;grid-template-columns:62px 1fr;gap:10px;width:100%;padding:10px 14px;border:0;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);background:none;text-align:left;align-items:start}
+.r-pg:hover{background:var(--hover)}
+.r-pg.sel{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.r-pg .tm{font-variant-numeric:tabular-nums;font-size:14px;line-height:1.5}
+.r-pg .tm small{display:block;color:var(--dim);font-size:12px}
+.r-pg .tt{font-size:15px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+.r-pg .gs{display:block;font-size:13px;color:var(--dim);line-height:1.45;overflow-wrap:anywhere}
+.r-pg.past .tt,.r-pg.past .tm{color:var(--dim);font-weight:400}
+.r-pg.short{padding-top:5px;padding-bottom:5px}.r-pg.short .tt{font-size:13px;font-weight:400;color:var(--dim)}.r-pg.short .tm{font-size:13px;color:var(--dim)}.r-pg.short .tm small{display:none}
+.r-pg.now .tm{color:var(--danger);font-weight:700}
+.r-prog{display:block;height:3px;margin-top:7px;background:var(--line);border-radius:2px;overflow:hidden}
+.r-prog i{display:block;height:100%;background:var(--danger)}
+.r-left{display:block;font-size:12px;color:var(--danger);margin-top:3px}
+
+/* 프로그램 */
+.r-det{background:var(--panel)}
+.r-back{display:none}
+.r-top{display:flex;gap:14px;padding:16px 16px 12px}
+.r-top img{width:148px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--bg2);flex:none}
+.r-top h2{margin:0;font-size:20px;line-height:1.35;overflow-wrap:anywhere}
+.r-top p{margin:4px 0 0;color:var(--dim);font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}
+.r-acts{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 12px}
+.r-acts .btn{min-height:36px}
+.r-det .tabs{position:sticky;top:0;background:var(--panel);z-index:4}
+.r-det .tab{padding:10px 12px;font-size:14px}
+.r-body{padding:12px 16px 40px}
+.r-msg{padding:22px 0;color:var(--dim);line-height:1.7;overflow-wrap:anywhere}
+.r-msg .btn{margin:10px 8px 0 0}
+.r-note{margin:0 0 10px;font-size:13px;color:var(--dim)}
+.r-sday{display:flex;align-items:center;gap:4px;margin-bottom:6px}
+.r-sday .d{font-weight:700;font-variant-numeric:tabular-nums}
+.r-sg{display:grid;grid-template-columns:44px 44px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.r-sg .t{font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+.r-sg .al{width:44px;height:44px;border-radius:5px;background:var(--bg2);display:grid;place-items:center;overflow:hidden;color:var(--line)}
+.r-sg .al img{width:100%;height:100%;object-fit:cover}
+.r-sg .al svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
+.r-sg b{display:block;font-size:14.5px;line-height:1.4;overflow-wrap:anywhere}
+.r-sg small{display:block;font-size:13px;color:var(--dim);overflow-wrap:anywhere}
+.r-link{color:var(--accent);text-decoration:none;font-size:13px;padding:10px 4px;white-space:nowrap}
+.r-link:hover{text-decoration:underline}
+.r-h3{margin:18px 0 4px;font-size:13px;color:var(--dim);font-weight:700}
+.r-h3:first-child{margin-top:4px}
+.r-it{padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);line-height:1.6;overflow-wrap:anywhere}
+.r-it b{font-size:14.5px}.r-it .m{color:var(--dim);font-size:12.5px}
+.r-it p{margin:3px 0 0;font-size:13.5px;color:var(--dim);white-space:pre-line}
+.r-it.today b::after{content:'오늘';margin-left:8px;font-size:12px;color:var(--danger)}
+.r-it summary{cursor:pointer;list-style-position:outside}
+.r-it .tx{margin-top:8px;padding:10px 12px;background:var(--bg2);border-radius:8px;white-space:pre-line;font-size:14px;color:var(--text)}
+.r-it audio{width:100%;margin-top:8px;height:38px}
+.r-bar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--panel2);border-top:1px solid var(--line);flex:none}
+.r-bars{flex:none}
+.moa-toast{bottom:calc(var(--bars,0px) + 44px)}
+.r-rec{background:var(--panel)}
+.r-dot{width:12px;height:12px;border-radius:50%;background:var(--danger);flex:none;animation:r-blink 1.6s ease-in-out infinite}
+@keyframes r-blink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.r-dot{animation:none}}
+#recS{font-variant-numeric:tabular-nums}
+.r-rl .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.r-rl .btn{min-height:36px}
+.r-rl audio{width:100%;margin-top:8px;height:38px}
+.r-play{width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--accentText);display:grid;place-items:center;flex:none}
+.r-play svg{width:22px;height:22px;fill:currentColor}
+.r-now{flex:1;min-width:0;border:0;background:none;text-align:left;padding:2px 0}
+.r-now b,.r-now span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.err .r-now span{white-space:normal}
+.r-now b{font-size:14.5px}.r-now span{font-size:13px;color:var(--dim)}
+#barV{width:120px}
+.r-ch.air .nw{color:var(--danger)}
+.r-foot{padding:4px 12px;font-size:12px;color:var(--dim);background:var(--bg2);border-top:1px solid var(--line);flex:none}
+
+@media (max-width:1080px) and (min-width:761px){.r-main{grid-template-columns:200px minmax(270px,1fr) minmax(300px,1.1fr)}.r-top{flex-direction:column}}
+@media (max-width:760px){
+  .moa-title .sub,.moa-title .lbl{display:none}
+  .moa-title{gap:6px;padding:6px 8px}.moa-title .btn{padding:6px 9px}.moa-title .btn.sm{min-height:33px}
+  .moa-title .r-clock,#bSkin{display:none}
+  .r-main{display:flex;flex-direction:column}
+  .r-chs{display:flex;flex:none;gap:6px;overflow-x:auto;padding:8px 10px;border-bottom:1px solid var(--line);scrollbar-width:none}
+  .r-chs::-webkit-scrollbar{display:none}
+  .r-gn,.r-ch .nw,.r-ch .r-star{display:none}
+  .r-mstar{display:grid}
+  .r-ch{flex:none;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+  .r-ch.on{border-color:var(--accent)}
+  .r-ch .go{padding:6px 12px;min-height:44px}
+  .r-ch .nm{flex-direction:column;gap:0;white-space:nowrap;font-size:13.5px;line-height:1.3}
+  .r-col+.r-col{border-left:0}
+  .r-sch{flex:1}
+  .r-det{position:fixed;inset:0;z-index:100;display:none}
+  .r-det.open{display:block}
+  .r-back{display:flex;position:sticky;top:0;z-index:6;height:48px;align-items:center;padding:0 6px;background:var(--bg2);border-bottom:1px solid var(--line)}
+  .r-back .btn{border:0;background:none;font-size:15px;min-height:44px}
+  .r-det .tabs{top:48px}
+  .r-top img{width:116px}
+  .r-days .ibtn,.r-sday .ibtn{width:44px;height:40px}
+  .r-foot,#barV{display:none}
+  .r-ch.air .fq{color:var(--danger)}
+  .r-bars{position:relative;z-index:101}
+  .r-bar .ibtn{width:44px;height:44px}
+  .r-det{bottom:var(--bars,0px)}
+  .moa-modal{min-width:0;width:calc(100vw - 32px)!important;max-width:none}
+  .r-hrow .fq{display:none}
+}
+</style>
+</head>
+<body>
+<div class="moa-app">
+  <div class="moa-title"><div class="moa-logo">H</div><h1>HANAI Radio</h1><span class="sub">라디오 편성표와 선곡표</span><span class="sp"></span>
+    <span class="r-clock" id="clock"></span>
+    <button class="btn" id="bRecs" title="녹음한 방송 목록">녹음 목록</button>
+    <button class="btn" id="bSkin" title="스킨 바꾸기">스킨</button><button class="btn" id="bHelp" title="도움말 (F1)">도움말</button></div>
+  <div class="r-warn hidden" id="warn" role="alert"></div>
+  <div class="r-dial" id="dial" aria-hidden="true"><div class="r-scale" id="scale"></div></div>
+  <div class="r-main">
+    <nav class="r-col r-chs" id="chs" aria-label="채널"></nav>
+    <section class="r-col r-sch" id="sch" aria-label="편성표"></section>
+    <section class="r-col r-det" id="det" aria-label="프로그램 내용"></section>
+  </div>
+  <div class="r-bars" id="bars">
+  <div class="r-bar r-rec hidden" id="rec" role="region" aria-label="녹음"><i class="r-dot"></i><div class="r-now"><b id="recT"></b><span id="recS"></span></div><button class="btn" id="recX">녹음 끝내기</button></div>
+  <div class="r-bar hidden" id="bar" role="region" aria-label="재생">
+    <button class="r-play" id="barP"></button>
+    <button class="r-now" id="barN" title="이 채널 편성표 보기"><b id="barT"></b><span id="barS" aria-live="polite"></span></button>
+    <button class="btn hidden" id="barO">공식 화면에서 듣기</button>
+    <input type="range" id="barV" min="0" max="100" aria-label="음량">
+    <button class="ibtn" id="barX" title="닫기" aria-label="재생 끝내기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  </div>
+  <div class="r-foot">편성과 선곡은 각 방송사가 공개한 정보를 그때그때 읽어 옵니다. 실제 방송과 다를 수 있습니다.</div>
+</div>
+<script>/* 막힌 연결 알아채기: 맨 먼저 켜 둠 */
+window.hanaiBlocked = 0;
+document.addEventListener('securitypolicyviolation', function(e){ if (!/^(img|font)-src/.test(e.effectiveDirective || '')){ window.hanaiBlocked++; window.hanaiOnBlock && window.hanaiOnBlock(); } });</script>
+<script src="lib/moa-common.js"></script>
+<script src="lib/hls.light.min.js"></script>
+<script src="lib/radio-rec.js"></script>
+<script src="lib/radio-mp3.js"></script>
+<script>/* radio-app.js */
+(function(){
+'use strict';
+const $ = Moa.$, el = Moa.el;
+Moa.applyTheme('radio');
+
+/* ── 채널 ──
+   src: 자료를 읽는 방법(kbs·mbc·sbs), 없으면 공식 편성표 링크만.
+   d0: 방송사가 하루를 시작하는 시각(시). 이 시각 전이면 전날 편성에 들어 있음. */
+const mini = c => 'https://miniwebapp.imbc.com/index?channel=' + c;
+const kbsAir = c => 'https://onair.kbs.co.kr/index.html?sname=onair&stype=live&ch_code=' + c + '&ch_type=radioList';
+const CH = [
+  {id:'mbcfm',  g:'MBC', n:'MBC 표준FM', f:95.9,  src:'mbc', c:'FM',      som:'STFM', d0:5, air:mini('sfm'), live:'sfm'},
+  {id:'fm4u',   g:'MBC', n:'MBC FM4U',   f:91.9,  src:'mbc', c:'FM4U',    som:'FM4U', d0:5, air:mini('mfm'), live:'mfm'},
+  {id:'mbcall', g:'MBC', n:'올댓뮤직',    f:0,     src:'mbc', c:'ALLTHAT', som:'CHAM', d0:5, air:mini('chm'), live:'chm'},
+  {id:'power',  g:'SBS', n:'SBS 파워FM', f:107.7, src:'sbs', c:'Power',     d0:1, air:'https://www.sbs.co.kr/live/S07', live:'S07'},
+  {id:'love',   g:'SBS', n:'SBS 러브FM', f:103.5, src:'sbs', c:'Love',      d0:2, air:'https://www.sbs.co.kr/live/S08', live:'S08'},
+  {id:'gorm',   g:'SBS', n:'고릴라M',     f:0,     src:'sbs', c:'DMB%20Radio', d0:0, air:'https://www.sbs.co.kr/live/S19', live:'S19'},
+  {id:'kbs1',   g:'KBS', n:'KBS 1라디오', f:97.3,  src:'kbs', c:'21', d0:5, air:kbsAir(21), live:'21'},
+  {id:'kbs2',   g:'KBS', n:'KBS 해피FM',  f:106.1, src:'kbs', c:'22', d0:5, air:kbsAir(22), live:'22'},
+  {id:'kbs3',   g:'KBS', n:'KBS 3라디오', f:104.9, src:'kbs', c:'23', d0:5, air:kbsAir(23), live:'23'},
+  {id:'kbsc',   g:'KBS', n:'KBS 클래식FM', f:93.1, src:'kbs', c:'24', d0:5, air:kbsAir(24), live:'24'},
+  {id:'cool',   g:'KBS', n:'KBS 쿨FM',    f:89.1,  src:'kbs', c:'25', d0:5, air:kbsAir(25), live:'25'},
+  {id:'cbs',    g:'다른 방송', n:'CBS 표준FM', f:98.1, web:'https://www.cbs.co.kr/schedule?type=fm',      air:'https://www.cbs.co.kr/onair/fm', live:'cbs981'},
+  {id:'cbsm',   g:'다른 방송', n:'CBS 음악FM', f:93.9, web:'https://www.cbs.co.kr/schedule?type=musicFm', air:'https://www.cbs.co.kr/onair/musicFm', live:'cbs939'},
+  {id:'ebs',    g:'다른 방송', n:'EBS FM',     f:104.5, web:'https://www.ebs.co.kr/schedule?channelCd=RADIO', air:'https://www.ebs.co.kr/onair?channelCodeString=radio'},
+  {id:'tbs',    g:'다른 방송', n:'TBS FM',     f:95.1, web:'https://tbs.seoul.kr/fm/schedule.do',         air:'https://tbs.seoul.kr/fm/index.do'},
+];
+const byId = id => CH.find(c => c.id === id);
+
+const KEY = 'hanai.radio';
+const S = Object.assign({ch:'fm4u', fav:[]}, Moa.store.get(KEY, {}));
+if (!byId(S.ch)) S.ch = 'fm4u';
+if (!Array.isArray(S.fav)) S.fav = [];
+const save = () => Moa.store.set(KEY, S);
+
+/* ── 날짜·시각 (항상 한국 시각) ── */
+const DAY = 864e5, WD = '일월화수목금토', WEN = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const kst = () => new Date(Date.now() + 9*36e5);
+const p2 = n => String(n).padStart(2, '0');
+const ymd = d => '' + d.getUTCFullYear() + p2(d.getUTCMonth()+1) + p2(d.getUTCDate());
+const toD = s => new Date(Date.UTC(+s.slice(0,4), +s.slice(4,6)-1, +s.slice(6,8)));
+const addD = (s, n) => ymd(new Date(+toD(s) + n*DAY));
+const dash = s => s.slice(0,4) + '-' + s.slice(4,6) + '-' + s.slice(6,8);
+const dName = s => { const d = toD(s); return (d.getUTCMonth()+1) + '월 ' + d.getUTCDate() + '일 ' + WD[d.getUTCDay()] + '요일'; };
+const today = c => ymd(new Date(+kst() - (c.d0||0)*36e5));            /* 그 채널의 「방송하는 날」 */
+const nowMin = c => Math.floor((+kst() - +toD(today(c))) / 6e4);      /* 방송하는 날 0시부터 지난 분 */
+const hm = m => p2(Math.floor(m/60)%24) + ':' + p2(m%60);
+const min = t => { const m = /^(\d{1,2}):?(\d{2})/.exec(t||''); return m ? +m[1]*60 + +m[2] : null; };
+const isNow = (c, day, p) => { const n = nowMin(c); return day === today(c) && p.s <= n && n < p.e; };
+
+/* ── 읽어 오기 ── */
+const safeUrl = u => { try { const x = new URL(String(u||'').trim().replace(/^\/\//, 'https://')); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch(e){ return ''; } };
+const safeImg = u => safeUrl(u).replace(/^http:/, 'https:');
+async function getJson(u){
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+  try { const r = await fetch(u, {signal:c.signal, credentials:'omit'}); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+let jn = 0;
+/* 다른 주소에서 fetch를 막아 둔 자료는 방송사가 함께 여는 JSONP로 읽음 */
+function jsonp(u){
+  return new Promise((ok, no) => {
+    const f = 'hanaiRadio' + (++jn), s = el('script', {src:u + (u.includes('?')?'&':'?') + 'callback=' + f});
+    const end = (g, v) => { clearTimeout(t); s.remove(); window[f] = () => {}; g(v); };
+    const t = setTimeout(() => end(no, new Error('시간 초과')), 12000);
+    window[f] = d => end(ok, d); s.onerror = () => end(no, new Error('연결 실패'));
+    document.head.append(s);
+  });
+}
+const mem = new Map();
+function cached(key, ms, fn){
+  const h = mem.get(key); if (h && Date.now() - h.at < ms) return h.p;
+  const p = fn(); mem.set(key, {at:Date.now(), p}); p.catch(() => { if (mem.get(key)?.p === p) mem.delete(key); });
+  return p;
+}
+const arr = x => Array.isArray(x) ? x : [];
+const clean = s => String(s ?? '').replace(/\s+/g, ' ').trim();
+/* HTML 조각 → 글자만 (스크립트·그림은 실행되지 않음) */
+function plain(h){
+  const d = new DOMParser().parseFromString(String(h||'').replace(/<br\s*\/?>|<\/(p|div|li|h\d|tr)>/gi, '$&\n'), 'text/html');
+  d.querySelectorAll('script,style').forEach(x => x.remove());
+  return d.body.textContent.replace(/\u00a0/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n\s*\n+/g, '\n\n').trim();
+}
+
+/* 편성표 → [{s,e(분),t,host,guest,img,home,…}] */
+const SCHED = {
+  async mbc(c, day){
+    const a = await getJson('https://control.imbc.com/Schedule/Radio?sDate=' + day + '&sType=' + c.c);
+    if (!Array.isArray(a)) throw new Error('편성표 형식이 다릅니다');
+    let last = -1;
+    return a.map(x => {
+      let s = min(x.StartTime), e = min(x.EndTime);
+      if (s == null) return null;
+      while (s < last) s += 1440;                     /* 자정을 넘긴 시각 */
+      last = s; if (e == null) e = s + (+x.RunningTime||0); while (e <= s) e += 1440;
+      return {s, e, t:clean(x.Title), guest:clean(x.Players), img:safeImg(x.Photo), home:safeUrl(x.HomepageURL), bid:String(x.BroadcastID||''), gid:x.GrpId||0};
+    }).filter(Boolean);
+  },
+  async sbs(c, day){
+    const a = await getJson('https://static.cloud.sbs.co.kr/schedule/' + [+day.slice(0,4), +day.slice(4,6), +day.slice(6,8)].join('/') + '/' + c.c + '.json');
+    return arr(a).map(x => {
+      const s = min(x.start_time); let e = min(x.end_time); if (s == null || e == null) return null;
+      if (e <= s) e += 1440;
+      return {s, e, t:clean(x.title), guest:clean(x.bora_title || x.guest), intro:clean(x.description), img:safeImg(x.program_image), home:safeUrl(x.homepage_url), code:/^[\w-]+$/.test(x.programcode||'') ? x.programcode : ''};
+    }).filter(Boolean);
+  },
+  async kbs(c, day){
+    /* 다섯 채널을 한 번에 받아 나눠 씀 */
+    const all = await cached('kbs' + day, 30*6e4, async () => {
+      const u = 'https://static.api.kbs.co.kr/mediafactory/v1/schedule/weekly?local_station_code=00&channel_code=21,22,23,24,25&program_planned_date_from=' + day + '&program_planned_date_to=' + day;
+      try { return await getJson(u + '&rtype=json'); } catch(e){ return await jsonp(u + '&rtype=jsonp'); }
+    });
+    const out = [];
+    for (const x of arr(arr(all).find(x => x.channel_code === c.c)?.schedules)){
+      const s = min(x.program_planned_start_time), e = min(x.program_planned_end_time); if (s == null || e == null) continue;
+      if (e - s <= 2) continue;                       /* 1~2분짜리 캠페인·홍보는 뺌 */
+      const t = clean(x.programming_table_title || x.program_title), q = out[out.length-1];
+      if (q && q.t === t && s - q.e <= 2){ q.e = e; continue; }   /* 30분씩 나뉜 같은 프로그램은 합침 */
+      out.push({s, e, t, host:clean(x.program_actor), staff:clean(x.program_staff), intro:clean(x.program_intention), sub:clean(x.program_subtitle), img:safeImg(x.image_w), home:safeUrl(x.homepage_url)});
+    }
+    return out;
+  }
+};
+const sched = (c, day) => cached('s' + c.id + day, 30*6e4, () => SCHED[c.src](c, day));
+
+/* 선곡표 → [{at:'18:02', t, a, img, len}] */
+const songT = (t, a, at, img, len) => ({t:clean(t), a:clean(a), at, img:safeImg(img), len:+len||0});
+const sbsMenu = code => cached('menu' + code, 30*6e4, () => getJson('https://static.apis.sbs.co.kr/program-api/1.0/menu/' + code));
+const sbsMain = code => cached('main' + code, 10*6e4, () => getJson('https://static.apis.sbs.co.kr/program-api/2.0/main/' + code));
+const songs = {
+  mbc: async (p, day) => arr((await jsonp('https://miniapi.imbc.com/music/trackList?bid=' + encodeURIComponent(p.bid) + '&gid=' + p.gid + '&BroadDate=' + dash(day)))?.tList)
+    .map(x => songT(x.TrackTitle, x.ArtistName, (m => m == null ? '' : hm(m))(min(String(x.StartTime||'').padStart(6,'0'))), x.AlbumImageUrl, x.PlayTime)),
+  sbs: async (p, day) => {
+    const vod = (await sbsMenu(p.code))?.program?.vodid; if (!vod) return [];
+    const r = await getJson('https://apis.sbs.co.kr/radio-api/playlist/' + encodeURIComponent(vod) + '/' + day);
+    return arr(r?.data?.playlist).filter(x => x.DISPLAY_YN !== 'N').sort((a, b) => a.START_TIME - b.START_TIME)
+      .map(x => { const t = String(x.START_TIME||''); return songT(x.SONG_TITLE, x.DISPLAY_NAME || x.ARTIST_NAME, t.length >= 12 ? t.slice(8,10) + ':' + t.slice(10,12) : '', x.ALBUM_IMG, x.PLAY_TIME); });
+  }
+};
+const hasInfo = (c, p) => c.src === 'mbc' ? !!(p.bid && p.gid) : c.src === 'sbs' ? !!p.code : false;
+/* 밤 12시를 넘겨 하는 프로그램: MBC는 실제 날짜로 선곡표를 묶음 */
+const songDay = (c, p, day) => c.src === 'mbc' && p.s >= 1440 ? addD(day, 1) : day;
+
+/* ── 상태 ── */
+let ch = byId(S.ch), day = today(ch), list = null, cur = null, tab = 'songs', sDay = '', seq = 0, tabSeq = 0, follow = true;
+
+/* ── 주파수 눈금 ── */
+const F0 = 87.5, F1 = 108.5, pos = f => (f - F0) / (F1 - F0) * 100;
+const needle = el('i', {class:'r-needle'});
+function drawDial(){
+  const sc = $('#scale'); sc.textContent = '';
+  for (let f = 88; f <= 108; f++) sc.append(el('i', {class:'r-tick' + (f%4 ? '' : ' big'), style:{left:pos(f)+'%'}}, f%4 ? null : el('span', null, String(f))));
+  CH.filter(c => c.f).forEach(c => sc.append(el('i', {class:'r-st', 'data-id':c.id, title:c.n + ' ' + c.f, style:{left:pos(c.f)+'%'}})));
+  sc.append(needle);
+}
+function setDial(c){
+  needle.style.display = c.f ? '' : 'none'; if (c.f) needle.style.left = pos(c.f) + '%';
+  Moa.$$('.r-st').forEach(x => x.classList.toggle('on', x.dataset.id === c.id));
+}
+(function(){
+  const d = $('#dial'); let on = false, pick = null;
+  const move = e => {
+    const r = $('#scale').getBoundingClientRect(), f = F0 + (e.clientX - r.left) / r.width * (F1 - F0);
+    pick = CH.filter(c => c.f).reduce((a, b) => Math.abs(b.f - f) < Math.abs(a.f - f) ? b : a);
+    needle.style.display = ''; needle.style.left = Math.max(0, Math.min(100, pos(f))) + '%';
+    Moa.$$('.r-st').forEach(x => x.classList.toggle('on', x.dataset.id === pick.id));
+    Moa.toast(pick.n + '  ' + pick.f.toFixed(1), 900);
+  };
+  d.addEventListener('pointerdown', e => { on = true; d.classList.add('drag'); d.setPointerCapture(e.pointerId); move(e); });
+  d.addEventListener('pointermove', e => on && move(e));
+  d.addEventListener('pointerup', () => { if (!on) return; on = false; d.classList.remove('drag'); if (pick) setCh(pick.id); setDial(ch); });
+  d.addEventListener('pointercancel', () => { on = false; d.classList.remove('drag'); setDial(ch); });
+})();
+
+/* ── 채널 목록 ── */
+const ordered = () => [...S.fav.map(byId).filter(Boolean), ...CH.filter(c => !S.fav.includes(c.id))];
+function toggleFav(id){ S.fav = S.fav.includes(id) ? S.fav.filter(i => i !== id) : [...S.fav, id]; save(); drawChs(); }
+function drawChs(){
+  const box = $('#chs'), y = box.scrollTop, x = box.scrollLeft; box.textContent = '';
+  let g = '';
+  for (const c of ordered()){
+    const fav = S.fav.includes(c.id), gn = fav ? '즐겨찾기' : c.g;
+    if (gn !== g){ g = gn; box.append(el('div', {class:'r-gn'}, g)); }
+    box.append(el('div', {class:'r-ch' + (c === ch ? ' on' : ''), 'data-id':c.id},
+      el('button', {class:'go', 'aria-current':c === ch ? 'true' : null, onclick:() => setCh(c.id)},
+        el('span', {class:'nm'}, c.n, el('span', {class:'fq'}, c.f ? c.f.toFixed(1) : '인터넷')),
+        el('span', {class:'nw'}, c._now || (c.src ? '' : '공식 편성표로 연결'))),
+      el('button', {class:'r-star' + (fav ? ' on' : ''), title:fav ? '즐겨찾기 빼기' : '즐겨찾기', 'aria-label':c.n + ' 즐겨찾기', 'aria-pressed':String(fav), html:Moa.icon('star'),
+        onclick:() => toggleFav(c.id)})));
+  }
+  box.scrollTop = y; box.scrollLeft = x; drawBar();
+}
+async function fillNow(){
+  await Promise.all(CH.filter(c => c.src).map(async c => {
+    let t = ''; try { const d = today(c); c._cur = null; const q = (await sched(c, d)).find(p => isNow(c, d, p)); if (q) c._cur = {t:q.t, e:q.e, end:+toD(d) - 9*36e5 + q.e*6e4}; t = q?.t || ''; } catch(e){ t = '편성표를 읽지 못함'; }
+    c._now = t; const n = $('.r-ch[data-id="' + c.id + '"] .nw'); if (n) n.textContent = t; if (P.c === c) drawBar();
+  }));
+}
+function setCh(id){
+  const same = ch.id === id;
+  ch = byId(id); S.ch = id; save(); setDial(ch); follow = true;
+  drawChs(); $('.r-ch.on')?.scrollIntoView({block:'nearest', inline:'center'});
+  if (same && list) return;
+  day = today(ch); cur = null; loadSched(true);
+}
+
+/* ── 편성표 ── */
+const nav = (label, icon, fn, off) => el('button', {class:'ibtn', title:label, 'aria-label':label, disabled:!!off, html:'<svg viewBox="0 0 24 24"><path d="' + (icon < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '"/></svg>', onclick:fn});
+const band = m => { const h = m/60; return h >= 24 ? '자정 이후' : h < 6 ? '새벽' : h < 9 ? '아침' : h < 12 ? '오전' : h < 18 ? '오후' : h < 21 ? '저녁' : '밤'; };
+const open1 = u => { if (!u) return; window.open(u, '_blank', 'noopener'); };
+let win = null;
+function openAir(c){
+  if (matchMedia('(max-width:760px)').matches) return open1(c.air);
+  win = window.open(c.air, 'hanaiRadioAir', 'width=1000,height=760'); if (!win) return Moa.toast('팝업이 막혔습니다. 주소창에서 팝업을 허용해 주세요.', 4000);
+  try { win.focus(); } catch(e){}
+}
+
+/* ── 바로 듣기 ──
+   재생 주소는 듣기를 누를 때마다 방송사에서 새로 받음(시간이 지나면 못 쓰게 되는 주소라 저장하지 않음). */
+const STREAM = {
+  MBC: async c => (await jsonp('https://sminiplay.imbc.com/aacplay.ashx?agent=webapp&channel=' + c.live))?.AACLiveURL,
+  SBS: async c => { const s = (await getJson('https://apis.sbs.co.kr/play-api/1.0/onair/channel/' + c.live + '?v_type=2&platform=pcweb&protocol=hls&ssl=Y&jwt-token='))?.onair?.source; return (arr(s?.mediasourcelist)[0] || s?.mediasource)?.mediaurl; },
+  KBS: async c => arr((await getJson('https://cfpwwwapi.kbs.co.kr/api/v1/landing/live/channel_code/' + c.live))?.channel_item)[0]?.service_url,
+  CBS: async c => 'https://m-aac.cbs.co.kr/mweb_' + c.live + '/_definst_/' + c.live + '.stream/playlist.m3u8'
+};
+const streamOf = async c => safeImg(await STREAM[STREAM[c.g] ? c.g : 'CBS'](c));
+const au = new Audio(), HLS = !!au.canPlayType('application/vnd.apple.mpegurl');
+const MSE = !!(window.Hls && Hls.isSupported());
+const P = {c:null, st:'off', n:0, tries:0, t:0, why:'', h:null, hls:!HLS};               /* st: off · load · on · tap(한 번 더 눌러야 함) · err */
+const canLive = c => !!c.live && (HLS || MSE);
+S.vol = Number.isFinite(S.vol) ? Math.max(0, Math.min(1, S.vol)) : 1; au.volume = S.vol;
+function listen(c){
+  if (!canLive(c)) return openAir(c);
+  if (P.c === c && P.st === 'tap') return void au.play().catch(() => fail());
+  if (P.c === c && P.st !== 'off' && P.st !== 'err') return stopLive();
+  P.tries = 0; P.why = ''; P.hls = !HLS; startLive(c);
+}
+async function startLive(c){
+  const my = ++P.n; clearTimeout(P.t); stopAudio(); P.c = c; P.st = 'load'; cut(); drawBar();
+  try {
+    P.why = '방송사에서 재생 주소를 받지 못함';
+    const u = await streamOf(c); if (my !== P.n) return;
+    if (!u) throw new Error('주소 없음');
+    P.why = '방송이 열리지 않음'; P.t = setTimeout(() => { if (my === P.n && P.st === 'load'){ P.why = '방송사 응답이 없음'; again(); } }, 15000);
+    if (P.hls && MSE) await new Promise((ok, no) => {      /* 예비 방식: 브라우저가 직접 못 틀 때 hls.js로 */
+      const h = P.h = new Hls({liveSyncDurationCount:3});
+      h.on(Hls.Events.MANIFEST_PARSED, ok);
+      h.on(Hls.Events.ERROR, (_, d) => { if (!d.fatal || my !== P.n) return; P.why = '방송이 열리지 않음 (' + d.details + ')'; no(new Error(d.details)); if (P.st === 'on') again(); });
+      h.loadSource(u); h.attachMedia(au);
+    }); else au.src = u;
+    if (my !== P.n) return;
+    await au.play();
+  } catch(e){
+    if (my !== P.n || e.name === 'AbortError') return;
+    if (e.name === 'NotAllowedError'){ clearTimeout(P.t); P.st = 'tap'; drawBar(); } else { if (e.message && /받지/.test(P.why)) P.why += ' (' + e.message + ')'; again(); }
+  }
+}
+function cut(){ if (P.h){ P.h.destroy(); P.h = null; } au.pause(); }
+/* 끊기면 주소를 새로 받아 세 번까지 다시 이음. 직접 재생과 예비 방식을 번갈아 씀 */
+function again(){ if (P.st === 'off' || P.st === 'err') return; clearTimeout(P.t); const c = P.c, my = ++P.n; if (window.hanaiBlocked || ++P.tries > 3) return fail(); if (HLS && MSE) P.hls = !P.hls; P.st = 'load'; drawBar(); P.t = setTimeout(() => { if (my === P.n) startLive(c); }, P.tries * 1000); }
+function drop(){ P.n++; clearTimeout(P.t); cut(); au.removeAttribute('src'); au.load(); }
+function fail(){ drop(); P.st = 'err'; drawBar(); }
+function stopLive(){ drop(); P.st = 'off'; P.c = null; drawBar(); }
+au.addEventListener('playing', () => { if (!P.c) return; clearTimeout(P.t); P.st = 'on'; P.tries = 0; drawBar(); });
+au.addEventListener('error', () => { if (P.c && !P.h && au.getAttribute('src')){ P.why = '방송이 열리지 않음 (' + (au.error ? '오류 ' + au.error.code : '연결 끊김') + ')'; again(); } });
+au.addEventListener('ended', () => { if (P.c) again(); });
+au.addEventListener('waiting', () => { if (P.st !== 'on') return; P.st = 'load'; drawBar(); const my = P.n; clearTimeout(P.t); P.t = setTimeout(() => { if (my === P.n && P.st === 'load') again(); }, 15000); });
+/* 이어폰 단추나 전화 때문에 멈춘 경우: 생방송이라 다시 누르면 지금 방송부터 */
+au.addEventListener('pause', () => { if (P.st === 'on' && (P.h || au.getAttribute('src')) && !au.ended) stopLive(); });
+window.hanaiOnBlock = () => { const w = $('#warn'); if (!w.classList.contains('hidden')) return; w.classList.remove('hidden');
+  w.textContent = '지금 이 화면은 방송사 연결이 막혀 있습니다. Claude 앱의 미리 보기로 여신 것 같습니다. 파일을 내려받은 뒤, 내려받은 폴더에서 두 번 눌러 크롬이나 엣지로 열어 주세요.'; };
+if (window.hanaiBlocked) window.hanaiOnBlock();
+function drawBar(){
+  const b = $('#bar'), c = P.c; b.classList.toggle('hidden', !c); b.classList.toggle('err', P.st === 'err');
+  Moa.$$('[data-air]').forEach(x => { const me = c && x.dataset.air === c.id && P.st !== 'err'; x.textContent = me && P.st !== 'tap' ? '멈춤' : '듣기'; });
+  Moa.$$('.r-ch').forEach(x => x.classList.toggle('air', !!c && x.dataset.id === c.id && P.st === 'on'));
+  if (!c){ if (navigator.mediaSession) navigator.mediaSession.metadata = null; return; }
+  $('#barT').textContent = c.n; const now = c.src && c._now && c._now !== '편성표를 읽지 못함' ? c._now : '';
+  $('#barS').textContent = {load:'연결하는 중…', on:now || '생방송', tap:'재생 단추를 한 번 더 눌러 주세요', err:window.hanaiBlocked ? '미리 보기에서는 재생할 수 없습니다. 크롬이나 엣지에서 열어 주세요.' : '재생하지 못했습니다: ' + P.why}[P.st];
+  const k = $('#barP'), play = P.st === 'tap' || P.st === 'err'; k.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + (play ? 'M8 5v14l11-7z' : 'M6 6h12v12H6z') + '"/></svg>'; k.title = play ? '듣기' : '멈춤'; k.setAttribute('aria-label', k.title);
+  $('#barO').classList.toggle('hidden', P.st !== 'err');
+  if (navigator.mediaSession && window.MediaMetadata){
+    navigator.mediaSession.metadata = new MediaMetadata({title:now || c.n, artist:now ? c.n : 'HANAI Radio'});
+    for (const a of ['pause', 'stop']) try { navigator.mediaSession.setActionHandler(a, stopLive); } catch(e){}
+  }
+}
+/* ── 녹음 ──
+   듣기와 따로 움직임: 소리를 끄거나 다른 채널을 들어도 녹음은 이어짐. 받은 조각은 바로 이 기기(IndexedDB)에 적어 두어, 갑자기 꺼져도 그때까지는 남음. */
+const DB = Moa.idb('hanai-radio', ['recs', 'parts']), MAXREC = 6*36e5;
+const R = {on:null, mem:{}, lock:null};
+const canRec = c => !!c.live && !!window.Worker && !!window.RadioRec;
+const recBtn = c => canRec(c) ? el('button', {class:'btn', 'data-rec':c.id, title:'지금 방송 녹음하기', onclick:e => recMenu(c, e.currentTarget)}, R.on?.c === c ? '녹음 끝내기' : '녹음') : null;
+const pk = (id, i) => id + '/' + String(i).padStart(6, '0');
+function recMenu(c, b){
+  if (R.on) return R.on.c === c ? recStop() : void Moa.toast('지금 ' + R.on.c.n + '을(를) 녹음하고 있습니다. 먼저 끝내 주세요.', 3500);
+  const q = c._cur && c._cur.end > Date.now() ? c._cur : null, at = b.getBoundingClientRect(), hour = n => () => recStart(c, Date.now() + n*36e5);
+  Moa.menu(at.left, at.bottom + 4, [{label:'직접 끝낼 때까지', onClick:() => recStart(c, 0)}, q ? {label:'이 프로그램 끝까지', hint:hm(q.e), onClick:() => recStart(c, q.end + 6e4)} : null, {label:'30분', onClick:hour(.5)}, {label:'1시간', onClick:hour(1)}, {label:'2시간', onClick:hour(2)}].filter(Boolean));
+}
+async function recStart(c, stopAt){
+  if (R.on) return;
+  const id = 'r' + Date.now().toString(36), r = R.on = {id, c, stopAt, t:c._cur?.t || c.n, n:0, sec:0, bytes:0, gap:0, at:Date.now(), db:true, q:Promise.resolve(), ctl:null, why:''};
+  drawRec(); lock();
+  try {
+    const u = await streamOf(c); if (!u) throw new Error('재생 주소를 받지 못함'); if (R.on !== r) return;
+    try { await DB.set('recs', id, meta(r)); navigator.storage?.persist?.().catch(() => {}); } catch(e){ r.db = false; R.mem[id] = []; }
+    if (R.on !== r) return;
+    r.ctl = RadioRec.start(u, stopAt || Date.now() + MAXREC, m => recMsg(r, m));
+  } catch(e){ if (R.on === r) recEnd(r, '녹음을 시작하지 못했습니다: ' + e.message); }
+}
+const meta = (r, done) => ({id:r.id, ch:r.c.n, t:r.t, at:r.at, n:r.n, sec:r.sec, bytes:r.bytes, gap:r.gap, done:!!done});
+function recMsg(r, m){
+  if (R.on !== r) return;
+  if (m.k === 'data'){
+    const i = r.n++; r.sec += m.sec; r.bytes += m.d.length;
+    if (r.db) r.q = r.q.then(() => DB.set('parts', pk(r.id, i), m.d)).then(() => DB.set('recs', r.id, meta(r))).catch(e => { if (R.on === r && !r.why){ r.why = '저장 공간이 모자라 녹음을 끝냈습니다'; r.ctl.stop(); } });
+    else R.mem[r.id].push(m.d);
+    drawRec();
+  } else if (m.k === 'gap') r.gap += m.sec;
+  else if (m.k === 'renew') streamOf(r.c).then(u => u && r.ctl.url(u)).catch(() => {});
+  else if (m.k === 'end') recEnd(r, r.why || m.why);
+}
+function recStop(){ const r = R.on; if (!r) return; if (r.ctl) r.ctl.stop(); else recEnd(r, ''); }
+async function recEnd(r, why){
+  if (R.on !== r) return; R.on = null; drawRec(); R.lock?.release?.().catch(() => {}); R.lock = null;
+  await r.q; if (!r.n){ if (r.db) DB.del('recs', r.id).catch(() => {}); delete R.mem[r.id]; Moa.toast(why || '녹음된 소리가 없습니다. 몇 초 더 녹음해 주세요.', 5000); return; }
+  if (r.db) await DB.set('recs', r.id, meta(r, true)).catch(() => {}); else R.mem[r.id].meta = meta(r, true);
+  Moa.toast(why || '녹음을 마쳤습니다', 4000); recList();
+}
+/* 폰·노트북이 잠들면 녹음도 멈추므로 화면을 켜 둠 */
+async function lock(){ try { if (R.on && document.visibilityState === 'visible') R.lock = await navigator.wakeLock?.request('screen'); } catch(e){} }
+document.addEventListener('visibilitychange', () => { if (R.on) lock(); });
+window.addEventListener('beforeunload', e => { if (R.on || X.id){ e.preventDefault(); e.returnValue = ''; } });
+const dur = s => { s = Math.floor(s); return p2(Math.floor(s/3600)) + ':' + p2(Math.floor(s/60)%60) + ':' + p2(s%60); };
+function drawRec(){
+  const r = R.on; $('#rec').classList.toggle('hidden', !r);
+  Moa.$$('[data-rec]').forEach(b => b.textContent = r && r.c.id === b.dataset.rec ? '녹음 끝내기' : '녹음');
+  if (!r) return; const e = r.stopAt ? new Date(r.stopAt + 9*36e5) : null;
+  $('#recT').textContent = '녹음 중  ' + r.c.n + (r.t !== r.c.n ? ', ' + r.t : '');
+  $('#recS').textContent = r.n ? dur(r.sec) + '  ' + Moa.fmtBytes(r.bytes) + (e ? '  ' + p2(e.getUTCHours()) + ':' + p2(e.getUTCMinutes()) + '에 끝남' : '') : '연결하는 중…';
+}
+async function recParts(m){
+  const a = R.mem[m.id] ? [...R.mem[m.id]] : []; if (!R.mem[m.id]) for (let i = 0; i < m.n; i += 200) a.push(...await Promise.all(Array.from({length:Math.min(200, m.n - i)}, (_, k) => DB.get('parts', pk(m.id, i + k)))));
+  return a.filter(Boolean);
+}
+const recDate = m => new Date(m.at + 9*36e5).toISOString().slice(0, 10);
+const recFile = async m => RadioRec.m4a(await recParts(m), m.t, m.ch, recDate(m));
+/* MP3 만들기: 한 번에 하나. 목록을 닫아도 계속 만들고, 다 되면 내려받기 폴더에 저장 */
+const X = {id:'', pct:0, stop:false};
+const xDraw = () => Moa.$$('[data-mp3]').forEach(b => { b.textContent = X.id && b.dataset.mp3 === X.id ? 'MP3 만드는 중 ' + X.pct + '% (멈추기)' : 'MP3로 저장'; });
+async function toMp3(m){
+  if (X.id) return X.id === m.id ? void (X.stop = true) : void Moa.toast('다른 녹음을 MP3로 만들고 있습니다. 끝난 뒤에 눌러 주세요.', 3500);
+  X.id = m.id; X.pct = 0; X.stop = false; xDraw();
+  try {
+    const b = await RadioMp3.make(await recParts(m), {title:m.t, artist:m.ch, date:recDate(m)}, 192, p => { X.pct = Math.floor(p * 100); xDraw(); return !X.stop; });
+    if (b){ Moa.download(b, recName(m, '.mp3')); Moa.toast('MP3를 내려받기 폴더에 저장했습니다', 4000); } else Moa.toast('MP3 만들기를 멈췄습니다');
+  } catch(e){ Moa.toast('MP3로 만들지 못했습니다: ' + e.message, 5000); }
+  X.id = ''; xDraw();
+}
+const recName = (m, ext) => { const d = new Date(m.at + 9*36e5).toISOString(); return (d.slice(0, 10) + ' ' + d.slice(11, 13) + d.slice(14, 16) + ' ' + m.ch + (m.t !== m.ch ? ' ' + m.t : '')).replace(/[\\/:*?"<>|]/g, '_') + ext; };
+async function recList(){
+  if ($('.r-rl')) return; const box = el('div', {class:'r-rl'}), urls = [];
+  const draw = async () => {
+    let a = []; try { a = await DB.all('recs'); } catch(e){}
+    a = [...a, ...Object.values(R.mem).map(x => x.meta).filter(Boolean)].filter(m => m.id !== R.on?.id && m.n).sort((x, y) => y.at - x.at); box.textContent = '';
+    if (!a.length) box.append(el('div', {class:'r-msg'}, '아직 녹음한 방송이 없습니다. 채널을 고르고 「녹음」을 눌러 보세요.'));
+    for (const m of a){
+      const d = new Date(m.at + 9*36e5), acts = el('div', {class:'acts'}), it = el('div', {class:'r-it'}, el('b', null, m.t), el('div', {class:'m'}, m.ch + ', ' + (d.getUTCMonth()+1) + '월 ' + d.getUTCDate() + '일 ' + p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()) + ', ' + dur(m.sec) + ', ' + Moa.fmtBytes(m.bytes)),
+        m.gap >= 1 ? el('div', {class:'m'}, '연결이 끊겨 중간에 약 ' + Math.round(m.gap) + '초가 빠졌습니다') : null, m.done ? null : el('div', {class:'m'}, '녹음 중에 앱이 닫혀 그때까지만 남아 있습니다'), acts);
+      const busy = (b, f) => async () => { b.disabled = true; try { await f(); } catch(e){ Moa.toast('녹음을 열지 못했습니다: ' + e.message, 4000); } b.disabled = false; };
+      const bp = el('button', {class:'btn'}, '듣기'), bs = el('button', {class:'btn primary'}, 'M4A로 저장'), b3 = el('button', {class:'btn primary', 'data-mp3':m.id}, 'MP3로 저장'), bd = el('button', {class:'btn danger'}, '지우기');
+      bp.onclick = busy(bp, async () => { const u = URL.createObjectURL((await recFile(m)).blob); urls.push(u); if (P.c) stopLive(); Moa.$$('audio', box).forEach(x => x.pause()); const x = el('audio', {controls:true, src:u}); acts.before(x); bp.remove(); x.play().catch(() => {}); });
+      bs.onclick = busy(bs, async () => { await Moa.saveAs((await recFile(m)).blob, recName(m, '.m4a'), [{description:'소리 파일', accept:{'audio/mp4':['.m4a']}}]); });
+      b3.onclick = () => toMp3(m);
+      bd.onclick = () => { if (bd.dataset.sure){ (async () => { if (R.mem[m.id]) delete R.mem[m.id]; else { await DB.del('recs', m.id); for (let i = 0; i < m.n; i++) await DB.del('parts', pk(m.id, i)); } draw(); })(); } else { bd.dataset.sure = 1; bd.textContent = '정말 지우기'; setTimeout(() => { delete bd.dataset.sure; bd.textContent = '지우기'; }, 4000); } };
+      acts.append(bp, b3, bs, bd); box.append(it);
+    }
+    if (a.length) box.append(el('p', {class:'r-note', style:{marginTop:'14px'}}, '녹음은 이 기기의 브라우저 안에 들어 있습니다. 오래 두려면 파일로 저장해 주세요. 혼자 들을 용도로만 쓰고, 다른 곳에 올리거나 나눠 주지 마세요.'));
+  };
+  await draw(); Moa.modal({title:'녹음 목록', width:560, body:box, onClose:() => { Moa.$$('audio', box).forEach(x => x.pause()); setTimeout(() => urls.forEach(u => URL.revokeObjectURL(u)), 1000); }}); xDraw();
+}
+$('#bRecs').onclick = recList; $('#recX').onclick = recStop;
+if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--bars', $('#bars').offsetHeight + 'px')).observe($('#bars'));
+
+const airText = c => !canLive(c) ? '공식 화면에서 듣기' : P.c === c && P.st !== 'err' && P.st !== 'tap' ? '멈춤' : '듣기';
+function head(){
+  const t = today(ch), diff = Math.round((toD(day) - toD(t)) / DAY);
+  return el('div', {class:'r-head'},
+    el('div', {class:'r-hrow'}, el('h2', null, ch.n), ch.f ? el('span', {class:'fq'}, ch.f.toFixed(1) + ' MHz') : null, el('span', {class:'grow'}),
+      el('button', {class:'r-star r-mstar' + (S.fav.includes(ch.id) ? ' on' : ''), 'aria-label':ch.n + ' 즐겨찾기', html:Moa.icon('star'), onclick:e => { toggleFav(ch.id); e.currentTarget.classList.toggle('on', S.fav.includes(ch.id)); }}),
+      el('button', {class:'btn primary', id:'bAir', 'data-air':canLive(ch) ? ch.id : null, title:canLive(ch) ? '바로 듣기' : '방송사 공식 화면에서 듣기', onclick:() => listen(ch)}, airText(ch)),
+      recBtn(ch)),
+    el('div', {class:'r-song', id:'som'}),
+    ch.src ? el('div', {class:'r-days'}, nav('전날', -1, () => goDay(-1), diff <= -14),
+      el('span', {class:'d'}, dName(day) + (diff === 0 ? ' (오늘)' : diff === 1 ? ' (내일)' : diff === -1 ? ' (어제)' : '')),
+      nav('다음 날', 1, () => goDay(1), diff >= 7),
+      el('button', {class:'btn sm', id:'bNow', onclick:() => { follow = true; if (day !== today(ch)){ day = today(ch); loadSched(true); } else { const p = list?.find(p => isNow(ch, day, p)); if (p) select(p, false); toNow(true); } }}, '지금')) : null);
+}
+function goDay(n){ if (!ch.src) return; const d = addD(day, n), k = Math.round((toD(d) - toD(today(ch))) / DAY); if (k < -14 || k > 7) return; day = d; follow = false; loadSched(day === today(ch)); }
+async function loadSched(pick){
+  const my = ++seq, box = $('#sch'); list = null; box.textContent = ''; box.scrollTop = 0; box.append(head()); showSom();
+  if (!ch.src){
+    box.append(el('div', {class:'r-msg', style:{padding:'22px 16px'}}, ch.n + '은(는) 방송사가 다른 곳에서 편성표를 읽지 못하게 해 두어, 공식 편성표로 연결합니다.', el('br'), el('button', {class:'btn', onclick:() => open1(ch.web)}, '공식 편성표 열기')));
+    cur = null; drawDet(); return;
+  }
+  const w = el('div', {class:'r-msg', style:{padding:'22px 16px'}}, '편성표를 읽는 중…'); box.append(w); if (pick || !cur) { cur = null; drawDet(); }
+  try {
+    const l = await sched(ch, day); if (my !== seq) return; list = l; w.remove();
+    if (!l.length) box.append(el('div', {class:'r-msg', style:{padding:'22px 16px'}}, '이날 편성표가 아직 올라오지 않았습니다.'));
+    drawList(); const n = l.find(p => isNow(ch, day, p));
+    cur = null;
+    if (!wide()) drawDet(); else if (n) select(n, false); else if (l.length) select(l.find(p => p.e - p.s > 10) || l[0], false);
+    if (n) toNow();
+  } catch(e){
+    if (my !== seq) return; w.textContent = '편성표를 읽지 못했습니다. 인터넷 연결을 확인해 주세요. (' + e.message + ')';
+    w.append(el('br'), el('button', {class:'btn', onclick:() => loadSched(true)}, '다시 읽기'));
+  }
+}
+function drawList(){
+  const box = $('#sch'); Moa.$$('.r-pg,.r-band', box).forEach(x => x.remove());
+  let b = ''; const nm = nowMin(ch), t = today(ch);
+  for (const p of list){
+    const k = band(p.s); if (k !== b){ b = k; box.append(el('div', {class:'r-band'}, k)); }
+    const on = isNow(ch, day, p), past = day < t || (day === t && p.e <= nm);
+    const r = el('button', {class:'r-pg' + (on ? ' now' : '') + (past ? ' past' : '') + (p.e - p.s <= 10 ? ' short' : '') + (p === cur ? ' sel' : ''), onclick:() => select(p, true)},
+      el('span', {class:'tm'}, hm(p.s), el('small', null, '~ ' + hm(p.e))),
+      el('span', null, el('span', {class:'tt'}, p.t), sub(p) ? el('span', {class:'gs'}, sub(p)) : null,
+        on ? el('span', {class:'r-prog'}, el('i', {style:{width:(nm - p.s) / (p.e - p.s) * 100 + '%'}})) : null,
+        on ? el('span', {class:'r-left'}, '방송 중, ' + (p.e - nm) + '분 남음') : null));
+    p._row = r; box.append(r);
+  }
+}
+const sub = p => { const h = p.host && !p.t.includes(p.host) ? p.host : ''; return [h, p.guest].filter(Boolean).join(' / '); };
+function toNow(smooth){ const r = $('.r-pg.now'), b = $('#sch'); if (r) b.scrollTo({top:r.offsetTop - b.offsetTop - $('.r-head').offsetHeight - 60, behavior:smooth ? 'smooth' : 'auto'}); }
+
+/* 지금 나오는 곡 (MBC만 알려 줌) */
+async function showSom(){
+  const c = ch; if (!c.som) return;
+  try {
+    const x = arr(await cached('som', 45e3, () => jsonp('https://miniapi.imbc.com/music/somitem?rtype=jsonp'))).find(x => x.Channel === c.som);
+    const n = $('#som'); if (!n || c !== ch) return; n.textContent = '';
+    const at = Date.parse(String(x?.RegDate||'').replace(' ', 'T') + '+09:00');
+    if (!x || !(Date.now() - at < 10*6e4)) return;       /* 오래된 곡 정보는 보여 주지 않음 */
+    n.append('방금 나온 곡 ', el('b', null, clean(x.SomItem).replace(/^♬\s*/, '')));
+  } catch(e){}
+}
+
+/* ── 프로그램 내용 ── */
+const wide = () => !matchMedia('(max-width:760px)').matches;
+function select(p, user){
+  cur = p; sDay = songDay(ch, p, day); follow = !user && follow || isNow(ch, day, p);
+  Moa.$$('.r-pg.sel').forEach(x => x.classList.remove('sel')); p._row?.classList.add('sel');
+  drawDet();
+  if (user && !wide()){ $('#det').classList.add('open'); $('#det').scrollTop = 0; try { history.pushState({radio:1}, ''); } catch(e){} }
+}
+function closeDet(back){ const d = $('#det'); if (!d.classList.contains('open')) return false; if (back && history.state && history.state.radio) history.back(); else { d.classList.remove('open'); stopAudio(); } return true; }
+window.addEventListener('popstate', () => closeDet(false));
+const stopAudio = () => Moa.$$('#det audio').forEach(a => a.pause());
+const TABS = [['songs','선곡표'],['notice','공지'],['corner','코너'],['again','다시듣기']];
+function drawDet(){
+  const d = $('#det'); stopAudio(); tabSeq++; d.textContent = '';
+  if (!cur){ d.append(el('div', {class:'r-msg', style:{padding:'40px 20px'}}, ch.src ? '편성표에서 프로그램을 고르면 선곡표와 공지를 보여 드립니다.' : '')); return; }
+  const p = cur, info = hasInfo(ch, p);
+  const im = p.img ? el('img', {src:p.img, alt:'', loading:'lazy'}) : null; if (im) im.onerror = () => im.remove();
+  d.append(el('div', {class:'r-back'}, el('button', {class:'btn', onclick:() => closeDet(true)}, '‹ 편성표')),
+    el('div', {class:'r-top'}, im, el('div', {class:'grow'}, el('h2', null, p.t),
+      el('p', null, ch.n + ', ' + dName(day) + ' ' + hm(p.s) + '~' + hm(p.e)),
+      p.host ? el('p', null, '진행 ' + p.host) : null, p.guest ? el('p', null, '출연 ' + p.guest) : null,
+      p.staff ? el('p', null, '제작 ' + p.staff) : null, p.sub ? el('p', null, p.sub) : null, p.intro ? el('p', null, p.intro) : null)),
+    el('div', {class:'r-acts'}, isNow(ch, day, p) ? (c => el('button', {class:'btn primary', 'data-air':canLive(c) ? c.id : null, onclick:() => listen(c)}, airText(c)))(ch) : null, isNow(ch, day, p) ? recBtn(ch) : null,
+      p.home ? el('button', {class:'btn', onclick:() => open1(p.home)}, '프로그램 홈페이지') : null));
+  if (!info){
+    d.append(el('div', {class:'r-body'}, el('div', {class:'r-msg'}, ch.src === 'kbs' ? (p.home ? 'KBS 프로그램의 선곡표와 공지는 프로그램 홈페이지에서 볼 수 있습니다.' : '이 프로그램은 홈페이지가 따로 없습니다.') : '이 프로그램은 선곡표와 공지를 따로 올리지 않습니다.')));
+    return;
+  }
+  d.append(el('div', {class:'tabs', role:'tablist'}, TABS.map(([k, n]) => el('button', {class:'tab' + (k === tab ? ' active' : ''), role:'tab', 'aria-selected':String(k === tab), 'data-k':k, onclick:() => { tab = k; Moa.$$('.r-det .tab').forEach(b => { b.classList.toggle('active', b.dataset.k === k); b.setAttribute('aria-selected', String(b.dataset.k === k)); }); drawTab(); }}, n))),
+    el('div', {class:'r-body', id:'body'}));
+  drawTab();
+}
+async function drawTab(quiet){
+  const my = ++tabSeq, b = $('#body'), c = ch, p = cur; if (!b) return;
+  if (!quiet){ stopAudio(); b.textContent = ''; b.append(el('div', {class:'r-msg'}, '읽는 중…')); }
+  try { const n = await VIEW[tab](c, p, () => my === tabSeq, quiet); if (my !== tabSeq || !n) return; b.textContent = ''; b.append(...n.filter(Boolean)); }
+  catch(e){ if (my !== tabSeq || quiet) return; b.textContent = ''; b.append(el('div', {class:'r-msg'}, '읽지 못했습니다. (' + e.message + ')', el('br'), el('button', {class:'btn', onclick:() => drawTab()}, '다시 읽기'), p.home ? el('button', {class:'btn', onclick:() => open1(p.home)}, '프로그램 홈페이지') : null)); }
+}
+const getSongs = (c, p, d, live) => cached('g' + c.id + (p.bid||p.code) + d, live ? 40e3 : 10*6e4, () => songs[c.src](p, d));
+const empty = t => [el('div', {class:'r-msg'}, t)];
+
+const VIEW = {
+  async songs(c, p, ok, quiet){
+    const base = songDay(c, p, day), max = songDay(c, p, today(c)); let note = '', a, d = sDay;
+    a = await getSongs(c, p, d, d === max); if (!ok()) return;
+    /* 처음 열었는데 아직 곡이 없으면 가장 가까운 지난 방송을 찾음 (7일까지) */
+    if (!a.length && d === base && !quiet && !p._stay){
+      const from = d < max ? d : max;
+      for (let i = d > max ? 0 : 1; i <= 7; i++){ const q = addD(from, -i), r = await getSongs(c, p, q); if (!ok()) return; if (r.length){ a = r; d = q; note = dName(base) + ' 선곡표가 아직 없어 지난 방송 것을 보여 드립니다.'; break; } }
+    }
+    if (quiet && !a.length) return;
+    sDay = d;
+    const go = n => { p._stay = true; sDay = addD(d, n); drawTab(); };
+    const out = [el('div', {class:'r-sday'}, nav('전날 선곡표', -1, () => go(-1)), el('span', {class:'d'}, dName(d)), nav('다음 날 선곡표', 1, () => go(1), d >= max), el('span', {class:'grow'}),
+      a.length ? el('button', {class:'btn sm', id:'bCopy', onclick:() => copySongs(p, d, a)}, '목록 복사') : null)];
+    if (note) out.push(el('p', {class:'r-note'}, note));
+    if (!a.length) return [...out, ...empty('이날 선곡표가 없습니다.')];
+    if (!note) out.push(el('p', {class:'r-note'}, a.length + '곡'));
+    a.forEach(s => {
+      const im = s.img ? el('img', {src:s.img, alt:'', loading:'lazy'}) : null, al = el('span', {class:'al', html:im ? '' : Moa.icon('music')});
+      if (im){ im.onerror = () => { al.innerHTML = Moa.icon('music'); }; al.append(im); }
+      out.push(el('div', {class:'r-sg'}, el('span', {class:'t'}, s.at), al, el('span', null, el('b', null, s.t), el('small', null, s.a)),
+        el('a', {class:'r-link', target:'_blank', rel:'noopener', title:'유튜브에서 찾기', href:'https://www.youtube.com/results?search_query=' + encodeURIComponent(s.a + ' ' + s.t)}, '유튜브')));
+    });
+    return out;
+  },
+  async notice(c, p, ok){
+    const out = [];
+    if (c.src === 'mbc'){
+      const [msg, bora] = await Promise.allSettled([
+        jsonp('https://miniapi.imbc.com/minimsg/msgListForTempate?bid=' + encodeURIComponent(p.bid) + '&gid=' + p.gid + '&page=1&pagesize=1'),
+        getJson('https://control.imbc.com/Radio/Template/BoraSchedule?bid=' + encodeURIComponent(p.bid) + '&grpid=' + p.gid)]);
+      if (!ok()) return;
+      if (msg.status === 'rejected' && bora.status === 'rejected') throw msg.reason;
+      /* 제작진이 위에 고정한 글만. 청취자가 쓴 글은 가져오지 않음 */
+      const pin = arr(msg.value?.MsgList).filter(x => String(x.Rank) === '1');
+      const t0 = dash(today(c)), bo = arr(bora.value).filter(x => x.Date >= t0 && x.Guest);
+      if (bo.length) out.push(el('h3', {class:'r-h3'}, '출연 일정'), ...bo.map(x => el('div', {class:'r-it' + (x.Date === t0 ? ' today' : '')}, el('b', null, clean(x.Guest)), el('div', {class:'m'}, dName(x.Date.replace(/-/g, '')) + ' ' + hm(min(x.StartTime)||0) + '~' + hm(min(x.EndTime)||0)))));
+      if (pin.length) out.push(el('h3', {class:'r-h3'}, '제작진 공지'), ...pin.map(x => el('div', {class:'r-it'}, plain(x.Comment), el('div', {class:'m'}, clean(x.RegDate).slice(0, 10)))));
+    } else {
+      const [menu, main] = await Promise.all([sbsMenu(p.code), sbsMain(p.code).catch(() => null)]); if (!ok()) return;
+      const boards = sbsFlat(menu).filter(x => x.menutype === 'T2' && /^[\w-]+$/.test(x.board_code||'')).slice(0, 12);
+      const got = await Promise.allSettled(boards.map(b => cached('bd' + b.board_code, 10*6e4, () => jsonp('https://api.board.sbs.co.kr/bbs/V2.0/basic/board/lists?board_code=' + b.board_code + '&offset=0&limit=1&action_type=callback'))));
+      if (!ok()) return;
+      if (boards.length && got.every(g => g.status === 'rejected')) throw got[0].reason;
+      const news = arr(main?.layers).filter(l => l.layer === 'notice' || l.layer === 'promotion' || l.layer === 'fixed').flatMap(l => arr(l.items)).map(x => ({t:clean(x.title || x.image_alt), u:safeUrl(x.link_url)})).filter(x => x.t && x.t !== clean(p.t) && x.u);
+      if (news.length) out.push(el('h3', {class:'r-h3'}, '알립니다'), ...news.map(x => el('div', {class:'r-it'}, x.t, ' ', el('a', {class:'r-link', href:x.u, target:'_blank', rel:'noopener'}, '열기'))));
+      const ns = got.flatMap((g, i) => arr(g.value?.notice).map(n => ({n, b:boards[i]}))).sort((a, b) => String(b.n.REG_DATE).localeCompare(String(a.n.REG_DATE)));
+      if (ns.length) out.push(el('h3', {class:'r-h3'}, '게시판 공지'), ...ns.map(({n, b}) => {
+        const tx = el('div', {class:'tx'}, '읽는 중…'); let done = false;
+        const dt = el('details', {class:'r-it'}, el('summary', null, el('b', null, clean(n.TITLE)), el('div', {class:'m'}, clean(b.menuname) + ', ' + String(n.REG_DATE||'').slice(0, 10))), tx);
+        dt.addEventListener('toggle', async () => {
+          if (!dt.open || done) return; done = true;
+          const link = el('a', {class:'r-link', target:'_blank', rel:'noopener', href:'https://programs.sbs.co.kr/radio/' + p.code + '/board/' + encodeURIComponent(b.mnuid) + '?cmd=view&page=1&board_no=' + encodeURIComponent(n.NO) + '&board_notice=Y'}, '홈페이지에서 보기');
+          try { const r = await jsonp('https://api.board.sbs.co.kr/bbs/V2.0/basic/board/detail_notice/' + encodeURIComponent(n.NO) + '?action_type=callback&board_code=' + b.board_code);
+            tx.textContent = plain(r?.Response_Data_For_Detail?.CONTENT) || '글 없이 그림만 있는 공지입니다.'; }
+          catch(e){ tx.textContent = '내용을 읽지 못했습니다.'; done = false; }
+          tx.after(link); if (!done) dt.addEventListener('toggle', () => link.remove(), {once:true});
+        });
+        return dt;
+      }));
+    }
+    return out.length ? out : empty('지금 올라온 공지가 없습니다.');
+  },
+  async corner(c, p, ok){
+    const out = [], wd = toD(day).getUTCDay();
+    if (c.src === 'mbc'){
+      const r = await cached('co' + p.bid, 30*6e4, () => getJson('https://control.imbc.com/Radio/' + encodeURIComponent(p.bid) + '/Corner?device=P')); if (!ok()) return;
+      const row = x => {
+        const w = String(x.WeekCsv||'').split(',').map(k => WEN.indexOf(k.trim())).filter(i => i >= 0), de = plain(x.CornerDescription), more = plain(x.CornerSubTxt);
+        return el('div', {class:'r-it' + (w.includes(wd) && day === today(c) ? ' today' : '')}, el('b', null, clean(x.CornerName)), w.length ? el('div', {class:'m'}, w.map(i => WD[i]).join('·') + '요일') : null,
+          more.length > de.length ? el('p', null, more) : de ? el('p', null, de) : null,
+          x.DetailYn === 'Y' && /^https:\/\/program\.imbc\.com\/radio\//.test(p.home) ? el('a', {class:'r-link', style:{paddingLeft:0}, target:'_blank', rel:'noopener', href:p.home.replace(/\/$/, '') + '/corners/' + encodeURIComponent(x.CornerId)}, '코너 게시판') : null);
+      };
+      if (arr(r?.Daily).length) out.push(el('h3', {class:'r-h3'}, '매일 코너'), ...r.Daily.map(row));
+      if (arr(r?.Week).length) out.push(el('h3', {class:'r-h3'}, '요일 코너'), ...r.Week.map(row));
+    } else {
+      const m = await sbsMenu(p.code); if (!ok()) return;
+      const skip = /선곡표|프로그램 소개|상품\s?문의|클립|숏폼|포토|팟캐스트|다시듣기|고릴라/;
+      const line = x => { const u = safeUrl(x.menuurl); return el('div', {class:'r-it' + (new RegExp('^\\[[^\\]]*' + WD[wd]).test(x.menuname) && day === today(c) ? ' today' : '')}, el('b', null, clean(x.menuname)), ' ', u ? el('a', {class:'r-link', href:u, target:'_blank', rel:'noopener'}, '열기') : null); };
+      for (const g of arr(m?.menus)){
+        if (g.visible === false || skip.test(g.menuname)) continue;
+        const kids = arr(g.submenus).filter(x => x.visible !== false && !skip.test(x.menuname));
+        if (kids.length) out.push(el('h3', {class:'r-h3'}, clean(g.menuname)), ...kids.map(line)); else if (g.menuurl) out.push(line(g));
+      }
+    }
+    return out.length ? out : empty('등록된 코너가 없습니다.');
+  },
+  async again(c, p, ok){
+    if (c.src === 'mbc'){
+      const a = arr((await cached('po' + p.bid, 10*6e4, () => jsonp('https://miniapi.imbc.com/podcast/itemlist?bid=' + encodeURIComponent(p.bid) + '&page=1&pagesize=20&rtype=jsonp')))?.Itemlist); if (!ok()) return;
+      if (!a.length) return empty('올라온 다시듣기가 없습니다.');
+      return a.map(x => { const u = safeImg(x.EncloserURL), it = el('div', {class:'r-it'}, el('b', null, clean(x.ContentTitle)), el('div', {class:'m'}, String(x.BroadDate||'').slice(0, 10) + (x.Duration ? ', ' + Moa.fmtTime(+x.Duration) : '')));
+        if (u) it.append(el('button', {class:'btn sm', style:{marginTop:'6px'}, onclick:e => { stopAudio(); if (P.c) stopLive(); const au = el('audio', {controls:true, src:u}); au.onplay = () => { if (P.c) stopLive(); }; au.onerror = () => Moa.toast('이 회차를 재생하지 못했습니다. 프로그램 홈페이지에서 들어 보세요.', 4000); e.target.replaceWith(au); au.play().catch(() => {}); }}, '여기서 듣기'));
+        return it; });
+    }
+    const a = arr((await sbsMain(p.code))?.layers).filter(l => l.layer === 'podcast').flatMap(l => arr(l.items)); if (!ok()) return;
+    if (!a.length) return empty('올라온 다시듣기가 없습니다.');
+    return a.map(x => { const u = safeUrl(x.link_url); return el('div', {class:'r-it'}, el('b', null, clean(x.title)), el('div', {class:'m'}, clean(x.date)), u ? el('a', {class:'r-link', style:{paddingLeft:0}, href:u, target:'_blank', rel:'noopener'}, 'SBS 플레이어로 듣기') : null); });
+  }
+};
+const sbsFlat = m => arr(m?.menus).flatMap(x => [x, ...arr(x.submenus)]).filter(x => x.visible !== false);
+async function copySongs(p, d, a){
+  const t = p.t + ' 선곡표 (' + dash(d) + ')\n' + a.map(s => [s.at, s.t + ' - ' + s.a].filter(Boolean).join('  ')).join('\n');
+  try { await navigator.clipboard.writeText(t); }
+  catch(e){ const x = el('textarea', {style:{position:'fixed', opacity:0}}); x.value = t; document.body.append(x); x.select(); document.execCommand('copy'); x.remove(); }
+  Moa.toast('선곡표 ' + a.length + '곡을 복사했습니다');
+}
+
+/* ── 시간이 흐르면 ── */
+let lastMin = -1, lastDay = '';
+function tick(){
+  const k = kst(), m = k.getUTCHours()*60 + k.getUTCMinutes(); $('#clock').textContent = p2(k.getUTCHours()) + ':' + p2(k.getUTCMinutes());
+  if (m === lastMin) return; const first = lastMin < 0; lastMin = m; if (first){ lastDay = today(ch); return; }
+  const t = today(ch);
+  if (t !== lastDay && day === lastDay && follow){ lastDay = t; day = t; loadSched(true); fillNow(); return; }
+  lastDay = t; fillNow(); showSom();
+  if (list && day === t){
+    drawList(); const n = list.find(p => isNow(ch, day, p));
+    if (follow && n && n !== cur && wide() && !Moa.$$('#det audio').some(a => !a.paused)){ select(n, false); toNow(); }
+    else if (cur && tab === 'songs' && hasInfo(ch, cur) && isNow(ch, day, cur) && sDay === songDay(ch, cur, t)) drawTab(true);
+  }
+}
+setInterval(tick, 1000);
+
+/* ── 도움말·단축키 ── */
+$('#bSkin').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); Moa.themeMenu('radio', r.left, r.bottom + 4); };
+function help(){
+  Moa.modal({title:'HANAI Radio 도움말', width:560, body:el('div', {style:{fontSize:'14px', lineHeight:1.75}},
+    el('p', {style:{marginTop:0}}, '채널을 누르거나 위쪽 주파수 눈금을 끌어 채널을 고릅니다. 별을 누르면 그 채널이 맨 위로 옵니다.'),
+    el('p', null, '편성표에서 프로그램을 누르면 선곡표, 공지, 코너, 다시듣기가 나옵니다. 날짜는 지난 14일부터 7일 뒤까지 볼 수 있습니다.'),
+    el('p', null, 'MBC와 SBS는 프로그램 내용을 여기서 보여 주고, KBS는 편성표와 소개까지 보여 준 뒤 홈페이지로 연결합니다. CBS, EBS, TBS는 공식 편성표로 연결합니다.'),
+    el('p', null, '「녹음」은 지금 방송을 음질 그대로 담고, MP3나 M4A 파일로 저장합니다. M4A는 방송 음질 그대로이고, MP3는 다시 압축해서 만듭니다. 듣지 않거나 다른 채널을 들어도 녹음은 이어지고, 앱을 닫거나 컴퓨터가 잠들면 멈춥니다. 「듣기」를 누르면 이 화면에서 바로 재생하고, 다른 채널의 편성표를 봐도 소리는 이어집니다. EBS와 TBS는 공식 화면을 엽니다. 즐겨찾기는 이 기기의 브라우저에만 저장됩니다.'),
+    el('p', {style:{marginBottom:0}}, '단축키: ↑ ↓ 채널, ← → 날짜, N 지금, L 듣기·멈춤, R 녹음, F1 도움말'))});
+}
+$('#bHelp').onclick = help;
+document.addEventListener('keydown', e => {
+  if (e.key === 'F1'){ e.preventDefault(); if (!$('.moa-modal-bg')) help(); return; }
+  if ($('.moa-modal-bg') || e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT|AUDIO/.test(e.target.tagName)) return;
+  if (e.key === 'Escape'){ closeDet(true); return; }
+  const i = ordered().indexOf(ch), go = {ArrowUp:() => i > 0 && setCh(ordered()[i-1].id), ArrowDown:() => i < CH.length-1 && setCh(ordered()[i+1].id), ArrowLeft:() => goDay(-1), ArrowRight:() => goDay(1), n:() => $('#bNow')?.click(), r:() => canRec(ch) && recMenu(R.on ? R.on.c : ch, $('[data-rec]') || $('#bRecs')), l:() => listen(ch)}[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+  if (go){ e.preventDefault(); go(); }
+});
+
+$('#barP').onclick = () => { if (P.c) listen(P.c); }; $('#barX').onclick = stopLive; $('#barO').onclick = () => { if (P.c) openAir(P.c); }; $('#barN').onclick = () => { if (P.c){ if ($('#det').classList.contains('open')) closeDet(true); setCh(P.c.id); } };
+$('#barV').value = S.vol * 100; $('#barV').oninput = e => { S.vol = e.target.value / 100; au.volume = S.vol; save(); };
+drawDial(); setDial(ch); drawChs(); tick(); loadSched(true); fillNow();
+window.HanaiRadio = {R, P, au, STREAM, SCHED, songs, CH, VIEW, today, songDay};
+})();
+</script>
+<script>/* 웹판: 처음 화면 단추 */
+(function(){
+  var t = document.querySelector('.moa-title'); if (!t) return;
+  var a = document.createElement('a'); a.className = 'btn sm'; a.textContent = '처음 화면'; a.href = './'; a.title = 'HANAI Tools 처음 화면';
+  a.style.textDecoration = 'none';
+  t.appendChild(a);
+})();
+</script>
+</body>
+</html>

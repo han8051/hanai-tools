@@ -121,6 +121,7 @@ Moa.icons.todo = '<path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M
 Moa.icons.summary = '<path d="M4 5h16M4 10h10M4 15h7"/><path d="M17 13l1.2 2.8L21 17l-2.8 1.2L17 21l-1.2-2.8L13 17l2.8-1.2z"/>';
 Moa.icons.office = '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8 13h8M8 17h5"/>';
 Moa.icons.talk = '<path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 12.5h5"/>';
+Moa.icons.radio = '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-5"/><circle cx="8.5" cy="14" r="2.7"/><path d="M14.5 12h3.5M14.5 16h3.5"/>';
 Moa.icons.voice = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/>';
 const APPS = [
   {file:'song.html', name:'HANAI Song', color:'linear-gradient(135deg,#3fc1c9,#7c8cff)', icon:'music', desc:'음악 플레이어', feats:['싱크 가사·인터넷 가사 찾기·데스크톱 가사창','라이브러리·즐겨찾기·태그 일괄 편집','음정(키) 조절·MP3 저장·EQ·음장 효과·녹음']},
@@ -141,6 +142,7 @@ const APPS = [
   {file:'office.html', name:'HANAI Office', color:'linear-gradient(135deg,#1d9bf0,#217346)', icon:'office', desc:'한글·워드·엑셀·PPT·PDF 보기', feats:['HWP·HWPX·DOCX·DOC·XLSX·XLS·PPTX·PPT·ODF·RTF·PDF·EPUB·MD·HTML을 광고 없이 바로 보기','폰: 「공유 → HANAI Office」로 받아 열기, 폭 맞춤·확대·읽기 모드·슬라이드 쇼','단추 한 번 PDF 저장·여러 문서 한꺼번에 PDF로·찾기·목차·이어 보기']},
   {file:'talk.html?v=4', name:'HANAI Talk', color:'linear-gradient(135deg,#3fc1c9,#5b6ee1)', icon:'talk', desc:'둘이 쓰는 채팅·캘린더', feats:['채팅·사진·파일·답장·반응·검색','월별·일별 캘린더를 함께 씀','구글 시트에 저장, 시트 편집자만 접속 (인터넷 필요)']},
   {file:'voice.html', name:'HANAI Voice', color:'linear-gradient(135deg,#ff6b81,#ff9f5a)', icon:'voice', desc:'말로 쓰는 기록', feats:['단추를 누르고 말하면 글로 저장 (소리는 저장 안 함)','다시 누르면 끝, 글 고치기·찾기·복사·공유','새 기록을 엑셀 파일 하나에 계속 쌓기 (지운 글도 포함) 🌐']},
+  {file:'radio.html', name:'HANAI Radio', cat:'h', color:'linear-gradient(135deg,#f43f5e,#3fc1c9)', icon:'radio', desc:'라디오 편성표·듣기·녹음', feats:['채널별 시간대별 편성표와 지금 방송, 바로 듣기 (인터넷 필요)','MBC·SBS 선곡표·공지·코너·다시듣기','생방송을 녹음해 MP3·M4A로 저장']},
 ];
 const g = document.getElementById('grid'), hg = document.getElementById('hgrid'), hbox = document.getElementById('hidbox');
 const tabsEl = document.getElementById('tabs'), qEl = document.getElementById('q'), tabbar = document.getElementById('tabbar');
@@ -477,7 +479,7 @@ wrapEl.addEventListener('touchend', e => {
   if (j >= 0 && j < vs.length) setView(vs[j], dx < 0 ? 1 : -1);
 }, {passive:true});
 render();
-document.getElementById('skin').onclick = e => Moa.themeMenu('home', e.clientX - 120, e.clientY + 14, k => { ['song','zip','see','pdf','cap','player','photo','code','todo','books','crop','split','emoji','note','summary','office','talk','voice'].forEach(x => Moa.store.set('moa.theme.' + x, k)); Moa.store.set('moa.theme', k); });
+document.getElementById('skin').onclick = e => Moa.themeMenu('home', e.clientX - 120, e.clientY + 14, k => { ['song','zip','see','pdf','cap','player','photo','code','todo','books','crop','split','emoji','note','summary','office','talk','voice','radio'].forEach(x => Moa.store.set('moa.theme.' + x, k)); Moa.store.set('moa.theme', k); });
 </script>
 </body>
 </html>
