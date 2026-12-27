@@ -1,0 +1,27 @@
+name: 책장 목록 만들기
+on:
+  push:
+    branches: [main]
+    paths: ['books/**', 'pdf/**', '!books/_files.json', '!pdf/_files.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: book-list
+  cancel-in-progress: false
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 목록 만들기
+        run: python3 .github/make_list.py
+      - name: 바뀌었으면 올리기
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A books/_files.json pdf/_files.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -m "책장 목록 갱신"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1

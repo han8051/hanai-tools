@@ -818,7 +818,7 @@ root.BooksCore = C;
 'use strict';
 const $ = id => document.getElementById(id);
 const el = Moa.el, esc = Moa.esc, C = window.BooksCore;
-const APP_VER = '2026-12-21b';
+const APP_VER = '2026-12-27a';
 /* AI(API) 사용: 「설정」에서 켜고 끔 (이 기기에만 기억, HANAI Summary와 같이 씀). 처음엔 Claude 키가 이미 있으면 켬 */
 const AI_USE_KEY = 'hanai.ai.use';
 const PLUS = (() => { try { const v = localStorage.getItem(AI_USE_KEY); if (v != null) return v === '1'; return !!(localStorage.getItem('hanai.books.claude.key') || '').trim(); } catch(e){ return false; } })();
@@ -922,11 +922,19 @@ const GH = {
     const pre = '/' + (dir ? dir + '/' : '');
     return (j.files || []).filter(f => f.name.startsWith(pre) && !f.name.slice(pre.length).includes('/')).map(f => ({name:f.name.slice(pre.length), size:f.size}));
   },
+  /* 저장소의 「책장 목록 만들기」(GitHub Actions)가 올릴 때마다 만드는 <폴더>/_files.json — API 시간당 60번 제한 없이 읽음 */
+  async fileList(dirOver){
+    const c = ghCfg(), dir = (dirOver != null ? dirOver : c.dir).replace(/^\/+|\/+$/g, '');
+    const t = await this.rawRead((dir ? dir + '/' : '') + '_files.json');
+    if (!t) return null;
+    try { const j = JSON.parse(t); return Array.isArray(j.files) ? j.files.filter(f => f && f.name && f.name !== '_files.json') : null; } catch(e){ return null; }
+  },
   async list(){
+    if (!ghTok()){ const l = await this.fileList(); if (l) return l; }
     try { return await this.apiList(); }
     catch(e){
-      if (ghTok()) throw e;
-      try { const l = await this.cdnList(); status('GitHub 직접 조회가 막혀 jsDelivr로 목록을 받았습니다 (최근에 올린 파일은 늦게 보일 수 있음)'); return l; } catch(e2){ throw e; }
+      if (!ghTok()){ const l = await this.fileList(); if (l) return l; }
+      throw e;   // jsDelivr는 브랜치 목록을 오래 붙들고 있어(예전 목록이 보임) 쓰지 않음
     }
   },
   async apiList(){
@@ -961,11 +969,12 @@ const pdfDir = () => { const d = ghCfg().dir.replace(/^\/+|\/+$/g, ''), i = d.la
 let pdfFiles = null;   // [{name, size}] — 모르면 null
 async function listPdfs(){
   const c = ghCfg(), dir = pdfDir(); let files;
-  try {
+  if (!ghTok()) files = await GH.fileList(dir);
+  if (!files){
     const r = await GH.api('/contents/' + encPath(dir) + '?ref=' + encodeURIComponent(c.branch), {allow404:true});
     const arr = r ? await r.json() : [];
     files = Array.isArray(arr) ? arr.filter(f => f.type === 'file').map(f => ({name:f.name, size:f.size})) : [];
-  } catch(e){ if (ghTok()) throw e; files = await GH.cdnList(dir); }
+  }
   pdfFiles = files.filter(f => /\.pdf$/i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
   try { await db.set('kv', 'pdfs:' + GH.where(), pdfFiles); } catch(e){}
   return pdfFiles;
@@ -1529,7 +1538,7 @@ async function refreshRemote(R){
     if (R === GH) listPdfs().then(() => { if (!cur && tab === 'github') renderHome(); }).catch(() => {});
   } catch(e){
     let cached = null; try { cached = await db.get('kv', 'list:' + R.kind + ':' + R.where()); remoteTags[R.kind] = (await db.get('kv', 'tags:' + R.kind + ':' + R.where())) || {}; remoteCovers[R.kind] = (await db.get('kv', 'covers:' + R.kind + ':' + R.where())) || {}; } catch(e2){}
-    if (cached && cached.length){ remoteList[R.kind] = cached; remoteOffline[R.kind] = true; status('인터넷에 연결되지 않아 마지막으로 받은 목록을 보여 줍니다'); }
+    if (cached && cached.length){ remoteList[R.kind] = cached; remoteOffline[R.kind] = true; status('목록을 받지 못해 이 기기에 저장된 예전 목록을 보여 줍니다 — ' + e.message); Moa.toast('새 목록을 받지 못해 예전 목록을 보여 줍니다'); }
     else { remoteList[R.kind] = []; status(R.label + ' 목록 오류'); Moa.alert(e.message); }
   }
   renderHome();
